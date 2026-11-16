@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mynah-inspect"
+version = "0.1.0"
+description = "Static + runtime inspector for speech / speech-to-speech model architectures (headers only, no weights)"
+requires-python = ">=3.9"
+dependencies = []
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+trace = ["torch"]
+test = ["pytest"]
+
+[project.scripts]
+mynah-inspect = "mynah_inspect.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
