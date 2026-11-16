@@ -187,3 +187,27 @@ def test_shared_structure_found_across_models(tmp_path):
     assert "`b` · `model:codec`" in shared and "`c` · `model:codec`" in shared
     assert "model:codec.layers" not in shared  # implied by the shared parent
     assert "`a`" not in shared
+
+
+def test_generic_role_inherits_modality_ancestor():
+    assert analyze.role_hint("tts_model.tts_model.backbone")["value"].startswith("speech generator")
+    assert analyze.role_hint("stt_model.llm")["value"] == "language model backbone"
+    assert analyze.role_hint("thinker.audio_tower")["value"] == "audio encoder (perception)"
+    assert analyze.role_hint("decoder", "speech_tokenizer")["value"].startswith("codec")
+    assert analyze.role_hint("tts_model.audio_codec")["value"].startswith("codec")
+    assert analyze.role_hint("talker.codec_head")["value"].startswith("speech generator")
+
+
+def test_graph_view_lanes_stages_and_seam(tmp_path):
+    from mynah_inspect.graph import graph_view
+    r = analyze.analyze(collect(LocalFS(str(make_repo(tmp_path)))))
+    g = graph_view(r)
+    u = g["units"][0]
+    ids = [l["id"] for l in u["lanes"]]
+    assert all("stage" in l for l in u["lanes"])
+    blocks = [n for l in u["lanes"] for n in l["nodes"] if n["type"] == "block"]
+    assert {b["pattern"] for b in blocks} == {"ABAA", "AA"}
+    assert all(t["ops"] for b in blocks for t in b["types"])
+    assert any(e.get("from") == "proj" or e.get("to") == "proj" for e in u["edges"]), (ids, u["edges"])
+    html = render.to_html(r)
+    assert "__GRAPH__" not in html and "__DATA__" not in html and str(tmp_path) not in html

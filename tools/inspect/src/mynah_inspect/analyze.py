@@ -99,8 +99,8 @@ def block_label(kinds):
 
 
 ROLE_HINTS = [  # (role, regex on one path segment); a HYPOTHESIS, the regex is printed as ``why``
-    ("codec / audio tokenizer", r"(codec|vocoder|mimi|snac|dac|encodec|vae|speech_tokenizer|audio_tokenizer|"
-                                r"quantizer|code2wav|token2wav|flow)"),
+    ("codec / audio tokenizer", r"(^codec$|^audio_codec$|codec_model|vocoder|mimi|snac|^dac$|encodec|vae|"
+                                r"speech_tokenizer|audio_tokenizer|quantizer|code2wav|token2wav|^flow$)"),
     ("vision encoder", r"^(visual|vision.*|vpm|vit|siglip.*|image_encoder)$"),
     ("speech generator (talker / TTS)", r"(tts|talker|speech_decoder|audio_decoder|depformer|depth|acoustic)"),
     ("audio encoder (perception)", r"(perception|audio_tower|audio_encoder|whisper|conformer|^apm$|feature_extractor)"),
@@ -116,17 +116,31 @@ ROLE_HINTS = [  # (role, regex on one path segment); a HYPOTHESIS, the regex is 
 CODEC_UNIT = re.compile(r"(tokenizer|codec|vocoder|mimi|snac|dac|vae|code2wav|token2wav)", re.I)
 
 
+GENERIC_ROLES = {"language model backbone", "output head", "projection / bridge", "embeddings"}
+
+
 def role_hint(name, unit=""):
-    """Most specific path segment wins; a whole unit named like a codec/tokenizer makes everything inside a codec."""
+    """Most specific path segment wins, except that a generic role (backbone, head, projection, embeddings) under
+    an ancestor with a modality role (talker, codec, audio/vision encoder) takes the ancestor's role. A whole unit
+    named like a codec/tokenizer makes everything inside a codec."""
     if CODEC_UNIT.search(os.path.basename(unit)):
         return ev("codec / audio tokenizer", "HYPOTHESIS", why=f"checkpoint unit {unit!r} named like a codec")
     segs = name.lower().split(".")
+    found = []  # (index, role, seg, rx) from most specific to least
     for i in range(len(segs), 0, -1):
         seg = segs[i - 1]
         for role, rx in ROLE_HINTS:
             if re.search(rx, seg):
-                return ev(role, "HYPOTHESIS", why=f"path segment {seg!r} matches /{rx}/")
-    return None
+                found.append((i, role, seg, rx))
+                break
+    if not found:
+        return None
+    _, role, seg, rx = found[0]
+    if role in GENERIC_ROLES:
+        anc = next((f for f in found[1:] if f[1] not in GENERIC_ROLES), None)
+        if anc:
+            return ev(anc[1], "HYPOTHESIS", why=f"{seg!r} is generic; ancestor segment {anc[2]!r} matches /{anc[3]}/")
+    return ev(role, "HYPOTHESIS", why=f"path segment {seg!r} matches /{rx}/")
 
 
 # --- tree ----------------------------------------------------------------------------------------------------------
@@ -164,8 +178,8 @@ def _signature(node):
     return tuple(sorted((rel, tuple(t["shape"]), t["dtype"]) for rel, t in _leaves(node)))
 
 
-def _kinds(node):
-    return sorted({leaf_kind(rel, t["shape"], t["dtype"]) for rel, t in _leaves(node)})
+def _kinds(node, prefix=""):
+    return sorted({leaf_kind(prefix + rel, t["shape"], t["dtype"]) for rel, t in _leaves(node)})
 
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -186,7 +200,7 @@ def finalize(node, depth=0):
         blocks, pattern = [], {}
         for letter, (sig, idxs) in zip(LETTERS, groups.items()):
             first = numeric[str(idxs[0])]
-            kinds = _kinds(first)
+            kinds = _kinds(first, f"{node['name']}.{idxs[0]}." if node["name"] else "")
             blocks.append({
                 "type": letter, "count": len(idxs), "indices": idxs,
                 "params_each": first["params"], "params_total": first["params"] * len(idxs),

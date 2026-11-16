@@ -9,7 +9,7 @@ but nothing in the core is specific to one model.
 model (HF id · HF-cache dir · local dir · ssh:HOST:PATH)
    │  static: config + checkpoint headers only (no weights, no remote code)
    ▼
-report.json ── report.md ── overview.mmd (Mermaid) ── index.html (interactive tree, search, block patterns)
+report.json ── report.md ── overview.mmd (Mermaid) ── index.html (interactive graph, see below)
    ▲  merge-trace: forward-hook trace + timeline from a real run (lab host)
    │
 compare: one Markdown table across several reports
@@ -41,6 +41,23 @@ PYTHONPATH=src python3 -m mynah_inspect compare out/*/report.json --out compare.
 # or: pip install -e . && mynah-inspect ...
 ```
 `--save-bundle FILE` keeps the raw collected metadata, so the analysis can be run again offline.
+
+### The interactive page (`index.html`)
+One self-contained file: no CDN, works offline, dark or light theme.
+- **Canvas.** Components are columns, grouped in top-down stages: input / perception → language model → speech
+  generation → codec → other. Nodes are coloured by kind (attention, SSM, MLP, MoE, conv, embedding, head,
+  codebook…).
+- **Repeated blocks** show as one `×N` node with its typed pattern strip. Click one to expand the operations of each
+  block type (tensor shapes, `in→out`). The **Expand blocks** button, or `#expand` in the URL, opens them all.
+- **Candidate seams** are dashed cyan edges labelled with their width; they are H. Pan by dragging, zoom with the
+  wheel, ⤢ fits the view. Search takes a regex, also matches operations inside blocks, and fades the rest.
+- **Side panel.** *Overview*: parameters by kind (donut), the layer stacks, the summary card with tags, the seams.
+  *Node*: tensors, the source line (`--src-repo`), the block operations. *Config*: config facts, cross-checks, the
+  model card. *Trace* (when a trace is merged; `#trace` opens it): the timeline lanes, modules by time, the modules
+  that never ran, the limits of hooks. *About*: what the tags mean and what is not observable.
+- **After `merge-trace`**: a green dot marks modules that executed; modules that never ran are faded.
+- Order inside a column follows name cues (stems / embeddings first, layers, then norms / projections / heads).
+  It is a reading aid, not a traced execution order, and the page says so.
 
 ### Runtime trace (Phase 2) and timeline (Phase 3), on the lab host
 ```python
