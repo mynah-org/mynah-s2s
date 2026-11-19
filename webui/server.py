@@ -104,6 +104,13 @@ DEMO_SCRIPT = {
            "Большое спасибо, до свидания!"],
     "et": ["Tere, kas teil on kolmekohaline diivan ja kui palju see maksab?", "Suurepärane, kas te toote ka koju?",
            "Suur aitäh, head aega!"],
+    # African profile (--talker africa); not reviewed by native speakers yet
+    "sw": ["Habari, mna sofa ya viti vitatu na bei yake ni ngapi?", "Vizuri, mnaweza kuileta nyumbani kwangu?",
+           "Asante sana, kwaheri!"],
+    "sn": ["Mhoro, mune sofa yevanhu vatatu here, uye mutengo wayo ndeyi?", "Zvakanaka, munogona kuiunza kumba kwangu here?",
+           "Ndatenda zvikuru, chisarai zvakanaka!"],
+    "lg": ["Gyebale ko, mulina sofa ey'abantu basatu, era omuwendo gwayo guli wa?", "Kirungi, musobola okugireeta ewaka wange?",
+           "Webale nnyo, weeraba!"],
 }
 
 

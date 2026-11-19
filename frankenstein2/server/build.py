@@ -189,7 +189,7 @@ def resolve_llm(a) -> None:
     if ch in ("qwen4b", "afrique"):
         os.environ.setdefault("QWEN_OWN_LMHEAD", "int8")      # the measured default: int8 lm_head too
     if ch == "afrique":
-        a.qwen_model = os.environ.get("F2_AFRIQUE_QWEN") or getattr(a, "qwen_model", "")
+        a.qwen_model = getattr(a, "qwen_model", "") or os.environ.get("F2_AFRIQUE_QWEN", "")   # explicit / LoRA first
 
 
 def child_env(a, extra: dict | None = None) -> dict:
