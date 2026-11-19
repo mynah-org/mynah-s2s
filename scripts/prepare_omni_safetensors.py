@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Official Meta OmniASR `.pt` -> our safetensors + token table (PyTorch only).
 
-No ONNX and no onnxruntime are used. The checkpoint is the official:
-  facebook/omniASR-CTC-300M/omniASR-CTC-300M.pt
-  facebook/omniASR-CTC-1B/omniASR-CTC-1B.pt
-and the matching omniASR_tokenizer.model.
+No ONNX and no onnxruntime are used. The checkpoints are the official ones, and the tokenizer must be the one of
+the same release:
+  v2 (Dec 2025, better CER): https://dl.fbaipublicfiles.com/mms/omniASR-CTC-{300M,1B,3B}-v2.pt
+                             + omniASR_tokenizer_written_v2.model (10288 tokens)
+  v1: facebook/omniASR-CTC-{300M,1B} on Hugging Face + omniASR_tokenizer.model (9812 tokens)
 
   python scripts/prepare_omni_safetensors.py \
-    --checkpoint omniASR-CTC-300M.pt --tokenizer omniASR_tokenizer.model \
-    --out omni300.safetensors --tokens-out omni300_tokens.txt
+    --checkpoint omniASR-CTC-1B-v2.pt --tokenizer omniASR_tokenizer_written_v2.model \
+    --out omni1b_v2.safetensors --tokens-out omni_v2_tokens.txt
 """
 from __future__ import annotations
 
@@ -67,9 +68,9 @@ def make_state(m: dict) -> tuple[dict, dict]:
             s[f"layers.{i}.{short}.weight"] = m[f"{p}.{path}.weight"].to(torch.bfloat16)
             s[f"layers.{i}.{short}.bias"] = m[f"{p}.{path}.bias"].to(torch.bfloat16)
     cfg = {"format": "frankenstein2-omni-torch-v1", "layers": n_layers, "hidden": hidden, "ffn": ffn,
-           "heads": 16, "feature": 512, "strides": [5, 2, 2, 2, 2, 2, 2],
+           "heads": 16, "feature": 512,      # 16 heads in every size (300M, 1B, 3B, 7B; fairseq2 large_lv60k) "strides": [5, 2, 2, 2, 2, 2, 2],
            "vocab": int(m["final_proj.bias"].shape[0]), "sample_rate": 16000, "subsampling": 320,
-           "source": "facebook/omniASR-CTC official .pt"}
+           "source": "facebook/omniASR-CTC official .pt"}       # v1 (HF facebook/omniASR-CTC-*) or v2 (*-v2.pt)
     return s, cfg
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Held-out evaluation of the merged African tool SFT (tool choice, args, final)."""
+"""Held-out tool evaluation of an African LLM (base, tool LoRA, instruct): tool choice, args, final."""
 from __future__ import annotations
 import argparse, json, re, string, sys
 from pathlib import Path
@@ -37,15 +37,19 @@ def parse(text):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--model", required=True); ap.add_argument("--heldout", required=True)
     ap.add_argument("--out", required=True); ap.add_argument("--max-new", type=int, default=160)
+    ap.add_argument("--system-file", default="", help="a system prompt put before every case (default none, as in "
+                    "the LoRA training); the server's store prompt measures the served condition")
     a = ap.parse_args()
+    system = Path(a.system_file).read_text().strip() if a.system_file else ""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from scripts.train_africa_tools_lora import TOOLS
     from frankenstein2.llm.qwen_own import QwenOwn
     rows = json.loads(Path(a.heldout).read_text())
-    eng = QwenOwn(a.model, device="cuda", mode="int8", slots=1, max_len=2048)
+    eng = QwenOwn(a.model, device="cuda", mode="int8", slots=1, max_len=4096)
     s = eng.open(); out = []
     for i, r in enumerate(rows):
-        ids = eng.chat_ids(r["messages"], tools=TOOLS)
+        msgs = ([{"role": "system", "content": system}] if system else []) + r["messages"]
+        ids = eng.chat_ids(msgs, tools=TOOLS)
         # A final sentence is one line; a tool call necessarily contains newlines.
         stop = ("</tool_call>",) if r.get("tool") else ("\n", "</tool_call>")
         text = "".join(e.get("text", "") for e in eng.generate(s, ids, max_new=a.max_new, stop=stop))

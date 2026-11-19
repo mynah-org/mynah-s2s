@@ -85,8 +85,9 @@ def add_args(ap) -> None:
     ap.add_argument("--ep-thr", action="append", default=[], help="LANG=threshold for the endpoint head")
     ap.add_argument("--omni-safetensors", default="", help="Omni .safetensors (our Torch model)")
     ap.add_argument("--omni-tokens", default="", help="Omni token table (official tokenizer-derived)")
-    ap.add_argument("--omni-size", default="", choices=["", "300m", "1b"],
-                    help="named Omni model; uses F2_OMNI_300_SAFETENSORS/F2_OMNI_1B_SAFETENSORS. "
+    ap.add_argument("--omni-size", default="", choices=["", "300m", "1b", "3b"],
+                    help="named Omni model; uses F2_OMNI_300_SAFETENSORS / F2_OMNI_1B_SAFETENSORS / "
+                         "F2_OMNI_3B_SAFETENSORS and F2_OMNI_TOKENS (one release: v1 or v2). "
                          "For --talker africa the default is 1b + int4.")
     ap.add_argument("--omni-device", default="cuda", choices=["cpu", "cuda"], help="Torch Omni device")
     ap.add_argument("--omni-precision", default="bf16", choices=["bf16", "int8", "int4"],
@@ -440,10 +441,12 @@ def omni_paths(a) -> tuple[str, str]:
         model = model or env("F2_OMNI_300_SAFETENSORS", "")
     elif size == "1b":
         model = model or env("F2_OMNI_1B_SAFETENSORS", "")
+    elif size == "3b":
+        model = model or env("F2_OMNI_3B_SAFETENSORS", "")
     tokens = tokens or env("F2_OMNI_TOKENS", "")
     if not model or not tokens:
         raise SystemExit(f"--omni-size {size or '<empty>'} needs F2_OMNI_300_SAFETENSORS/"
-                         "F2_OMNI_1B_SAFETENSORS and F2_OMNI_TOKENS, or explicit --omni-safetensors/--omni-tokens")
+                         "F2_OMNI_1B_SAFETENSORS/F2_OMNI_3B_SAFETENSORS and F2_OMNI_TOKENS, or explicit --omni-safetensors/--omni-tokens")
     return model, tokens
 
 

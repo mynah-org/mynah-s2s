@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real Waxal clips: 300M/1B int4 WER/CER, per language."""
+"""Real Waxal clips: WER/CER per language for any set of Omni models (v1/v2, 300M/1B/3B, bf16/int8/int4)."""
 from __future__ import annotations
 import argparse, json, string, time
 from pathlib import Path
@@ -19,23 +19,29 @@ def cer(r,h): return lev(norm(r).replace(" ",""),norm(h).replace(" ",""))/max(1,
 
 
 def main():
-    ap=argparse.ArgumentParser(); ap.add_argument("--clips",required=True); ap.add_argument("--out",required=True)
-    ap.add_argument("--omni300",required=True); ap.add_argument("--omni1b",required=True)
-    ap.add_argument("--tokens300",required=True); ap.add_argument("--tokens1b",required=True)
+    ap=argparse.ArgumentParser(); ap.add_argument("--clips",required=True,help="clips.json (wav names relative to it)")
+    ap.add_argument("--audio-dir",default="",help="where the wavs are (default: next to clips.json)")
+    ap.add_argument("--model",action="append",required=True,
+                    help="TAG=weights.safetensors:tokens.txt:precision (repeatable; e.g. 1b_v2_int4=...:...:int4)")
+    ap.add_argument("--out",required=True)
     a=ap.parse_args()
     import torch
+    from math import gcd
+    from scipy.signal import resample_poly
     from frankenstein2.omni.torch_asr import OmniTorchASR
     clips=json.loads(Path(a.clips).read_text()); models={}
-    for tag,w,t in [("300m_int4",a.omni300,a.tokens300),("1b_int4",a.omni1b,a.tokens1b)]:
-        print("LOAD",tag,flush=True); asr=OmniTorchASR(w,t,device="cuda",precision="int4",batch_size=4)
+    audio=Path(a.audio_dir) if a.audio_dir else Path(a.clips).parent
+    for spec in a.model:
+        tag,_,rest=spec.partition("="); w,t,prec=rest.split(":")
+        print("LOAD",tag,flush=True); asr=OmniTorchASR(w,t,device="cuda",precision=prec,batch_size=4)
+        asr(np.zeros(16000,np.float32))                                    # warm-up, not timed
         for c in clips:
-            x,sr=sf.read(c["wav"],dtype="float32")
+            x,sr=sf.read(audio/Path(c["wav"]).name,dtype="float32")
             if sr!=16000:
-                import torchaudio.functional as AF
-                x=AF.resample(torch.from_numpy(x)[None],sr,16000)[0].numpy()
+                g=gcd(16000,sr); x=resample_poly(x,16000//g,sr//g).astype(np.float32)
             t0=time.perf_counter(); hyp=asr(x); dt=time.perf_counter()-t0
             r={"lang":c["lang"],"ref":c["ref"],"hyp":hyp,"wer":round(wer(c["ref"],hyp),3),
-               "cer":round(cer(c["ref"],hyp),3),"s":round(dt,3)}
+               "cer":round(cer(c["ref"],hyp),3),"s":round(dt,3),"audio_s":round(len(x)/16000,2)}
             models.setdefault(tag,[]).append(r); print(tag,c["lang"],r,flush=True)
         asr.close(); del asr; torch.cuda.empty_cache()
     summary={}

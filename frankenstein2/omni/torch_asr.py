@@ -34,6 +34,10 @@ class OmniTorchASR:
                 t, i = line.rsplit(" ", 1)
                 tok[int(i)] = t
         self.tok = tok
+        vocab = int(self.model.cfg.get("vocab", 0) or 0)
+        if vocab and len(tok) != vocab:          # v1 (9812) and v2 (10288) token tables are not interchangeable
+            raise ValueError(f"Omni token table {tokens} has {len(tok)} entries, the model {weights} expects {vocab}: "
+                             "use the tokenizer of the same release (v1 / v2)")
         self.blank = 0
         self.weights = str(weights)
         self.providers = [f"torch:{self.device.type}:{precision}"]
