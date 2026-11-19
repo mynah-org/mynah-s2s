@@ -68,7 +68,8 @@ def make_state(m: dict) -> tuple[dict, dict]:
             s[f"layers.{i}.{short}.weight"] = m[f"{p}.{path}.weight"].to(torch.bfloat16)
             s[f"layers.{i}.{short}.bias"] = m[f"{p}.{path}.bias"].to(torch.bfloat16)
     cfg = {"format": "frankenstein2-omni-torch-v1", "layers": n_layers, "hidden": hidden, "ffn": ffn,
-           "heads": 16, "feature": 512,      # 16 heads in every size (300M, 1B, 3B, 7B; fairseq2 large_lv60k) "strides": [5, 2, 2, 2, 2, 2, 2],
+           # 16 heads in every size (300M, 1B, 3B, 7B: fairseq2's large_lv60k)
+           "heads": 16, "feature": 512, "strides": [5, 2, 2, 2, 2, 2, 2],
            "vocab": int(m["final_proj.bias"].shape[0]), "sample_rate": 16000, "subsampling": 320,
            "source": "facebook/omniASR-CTC official .pt"}       # v1 (HF facebook/omniASR-CTC-*) or v2 (*-v2.pt)
     return s, cfg

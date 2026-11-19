@@ -124,3 +124,4 @@ class OmniTorchASR:
         if not self._closed:
             self._closed = True
             self._q.put(None)
+            self._t.join(timeout=10)             # the worker owns CUDA work: let it finish before the process exits
