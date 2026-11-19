@@ -122,6 +122,47 @@ class SpeechSplitter:
         return s
 
 
+class CompletionFilter:
+    """The African base model's completion prompt ("Text: ... Question: ... Answer:"): what to speak of its streamed
+    deltas. Drops think tags and "Answer:", stops at the model's next "Question:" / "Text:", keeps the spaces between
+    deltas (only the answer's very start is stripped) and holds back a tail that may be the start of a marker."""
+    STOP = ("Question:", "Text:")
+    DROP = ("<think>", "</think>", "Answer:")
+
+    def __init__(self):
+        self.raw, self.sent, self.done = "", 0, False
+
+    def _clean(self, final: bool) -> str:
+        t = self.raw
+        for d in self.DROP:
+            t = t.replace(d, "")
+        cut = min((t.find(x) for x in self.STOP if x in t), default=-1)
+        if cut >= 0:
+            t, self.done = t[:cut], True
+        elif not final:                                  # a marker may be split across deltas
+            for x in self.STOP + self.DROP:
+                for k in range(len(x) - 1, 0, -1):
+                    if t.endswith(x[:k]):
+                        t = t[:-k]
+                        break
+        return t.strip()                                 # trailing space waits for the next word
+
+    def feed(self, delta: str) -> str:
+        if self.done:
+            return ""
+        self.raw += delta
+        t = self._clean(False)
+        out, self.sent = t[self.sent:], max(self.sent, len(t))
+        return out
+
+    def flush(self) -> str:
+        if self.done and self.sent:
+            return ""
+        t = self._clean(True)
+        out, self.sent = t[self.sent:], max(self.sent, len(t))
+        return out
+
+
 class QwenLLM:
     """Client plugin. ``proc`` speaks: {"op": "gen", "ss", "rid", "messages", "tools"} -> {"ev": "delta", "ss", "rid",
     "text"}* then {"ev": "end", "ss", "rid"}; {"op": "cancel", "ss", "rid"}.
@@ -284,8 +325,7 @@ class QwenLLM:
             if m["ev"] == "delta":
                 txt = m["text"]
                 if getattr(self, "strip_think", False):
-                    txt = txt.replace("</think>", "").replace("<think>", "").replace("Answer:", " ").lstrip()
-                    txt = txt.split("Question:", 1)[0].rstrip()
+                    txt = j.setdefault("cf", CompletionFilter()).feed(txt)
                 say, in_call = j["split"].feed(txt)
                 if say:
                     j["text"] += say
@@ -319,6 +359,11 @@ class QwenLLM:
                     self._start_tools(rid, j, calls, out)
                     self._check_tools(rid, j, out)      # fast backends: the round goes on in this same poll
                 else:
+                    if "cf" in j:                       # the completion filter's held-back tail
+                        say, _ = sp.feed(j["cf"].flush())
+                        if say:
+                            j["text"] += say
+                            out.append({"ev": "text", "rid": rid, "text": say})
                     rest = sp.flush()
                     if rest:
                         j["text"] += rest
