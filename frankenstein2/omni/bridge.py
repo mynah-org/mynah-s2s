@@ -15,7 +15,7 @@ from .chunking import transcribe_turn
 class OmniBridge:
     def __init__(self, asr, max_chunk_s=8.0, overlap_s=1.0, sample_rate=16000):
         self.asr, self.max_chunk_s, self.overlap_s, self.sr = asr, max_chunk_s, overlap_s, sample_rate
-        self.buf: list[np.ndarray] = []
+        self.buf: list = []                     # (step or None, pcm) since the last endpoint
         self.jobs: queue.Queue = queue.Queue()
         self.out = deque()
         self.lock = threading.Lock()
@@ -23,21 +23,26 @@ class OmniBridge:
         self.thread = threading.Thread(target=self._run, name="omni-asr", daemon=True)
         self.thread.start()
 
-    def push(self, pcm: np.ndarray) -> None:
+    def push(self, pcm: np.ndarray, step: int | None = None) -> None:
         if not self.closed and pcm.size:
-            self.buf.append(np.asarray(pcm, np.float32).copy())
+            self.buf.append((step, np.asarray(pcm, np.float32).copy()))
 
     def endpoint(self, frame: int, step: int) -> None:
         """Ears endpoint: freeze the current user turn and transcribe it off-thread."""
         if self.closed or not self.buf:
             return
-        audio = np.concatenate(self.buf); self.buf = []
+        audio = np.concatenate([x for _, x in self.buf]); self.buf = []
         if os.environ.get("F2_OMNI_DEBUG"):
             print(f"OMNI endpoint frame={frame} samples={audio.size} sec={audio.size/self.sr:.2f}", flush=True)
         self.jobs.put((audio, int(frame), int(step)))
 
-    def reset(self) -> None:
-        self.buf = []
+    def reset(self, keep_from: int | None = None) -> None:
+        """Forget the buffered audio; ``keep_from``: keep what was pushed at that step or later (a barge-in: the
+        user's words from its onset on are the next turn's start)."""
+        if keep_from is None:
+            self.buf = []
+        else:
+            self.buf = [(k, x) for k, x in self.buf if k is not None and k >= keep_from]
 
     def poll(self):
         with self.lock:

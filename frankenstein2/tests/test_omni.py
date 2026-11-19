@@ -81,3 +81,21 @@ def test_pipeline_waits_for_omni_final_text():
     assert llm.submitted and llm.submitted[0][1][-1]["content"] == "hello world from omni"
     bridge.close()
     p.close()
+
+
+def test_bridge_reset_keeps_audio_from_the_barge_onset():
+    from frankenstein2.omni.bridge import OmniBridge
+
+    class Echo:
+        def __call__(self, audio):
+            return str(len(audio))
+    b = OmniBridge(Echo())
+    try:
+        for k in range(10):
+            b.push(np.ones(1280, np.float32), k)
+        b.reset(keep_from=7)                    # steps 7, 8, 9 stay
+        assert len(b.buf) == 3
+        b.reset()
+        assert b.buf == []
+    finally:
+        b.close()

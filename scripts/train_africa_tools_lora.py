@@ -192,6 +192,10 @@ def main():
     ap.add_argument("--model", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=600); ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--rank", type=int, default=16); ap.add_argument("--heldout-out", default="")
+    ap.add_argument("--data", default="v5", choices=["v4", "v5"],
+                    help="v5 (frankenstein2/lab/africa_sft_data.py): multi-turn dialogues, the store backend's "
+                         "result formats, catalogue-term queries; v4: the single-turn set of the lora4 checkpoint")
+    ap.add_argument("--system-file", default="", help="v5: the store's system prompt, put on every other case")
     a = ap.parse_args()
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import LoraConfig, get_peft_model
@@ -203,8 +207,16 @@ def main():
                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     model = get_peft_model(model, cfg); model.train(); model.print_trainable_parameters()
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr)
-    data = examples(False); random.seed(1234); random.shuffle(data)
-    held = examples(True)
+    if a.data == "v5":
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from frankenstein2.lab import africa_sft_data as D
+        system = Path(a.system_file).read_text().strip() if a.system_file else ""
+        data = D.cases("train", system); random.seed(1234); random.shuffle(data)
+        held = D.cases("held")                      # the eval adds the system prompt itself (--system-file)
+    else:
+        data = examples(False); random.seed(1234); random.shuffle(data)
+        held = examples(True)
     if a.heldout_out:
         Path(a.heldout_out).write_text(json.dumps([
             {"lang": l, "messages": m, "target": t, "tool": tool, "args": args}
@@ -214,7 +226,8 @@ def main():
     while step < a.steps:
         random.shuffle(data)
         for lang, msgs, target, _, _ in data:
-            prefix = tok.apply_chat_template(msgs, tools=TOOLS, tokenize=False, add_generation_prompt=True)
+            prefix = tok.apply_chat_template(msgs, tools=TOOLS, tokenize=False, add_generation_prompt=True,
+                                             enable_thinking=False)          # as the server renders it
             full = prefix + target + tok.eos_token
             ids = tok(full, return_tensors="pt", truncation=True, max_length=2048).input_ids.to(model.device)
             pids = tok(prefix, return_tensors="pt", truncation=True, max_length=2048).input_ids

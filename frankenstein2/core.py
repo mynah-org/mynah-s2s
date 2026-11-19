@@ -152,7 +152,7 @@ class Pipeline:
         k = self.k
         user = np.asarray(user, np.float32)
         if self.omni is not None:
-            self.omni.push(user)
+            self.omni.push(user, k)
         asr_delta = []
         heard = self.ear.take()
         self.audio.push(k, user)
@@ -395,8 +395,10 @@ class Pipeline:
             old_epoch, turn = a.epoch, a.turn
             self.llm.cancel(d.get("cancelled_request"))
             self.talker.cancel(d["new_epoch"])
-            if self.omni is not None:
-                self.omni.reset()
+            if self.omni is not None:                       # a barge keeps the user's audio from its onset on
+                barge = a.reason == "barge_in" and not d.get("unheard")
+                self.omni.reset(int(d.get("barge_k", k)) - int(round(float(d.get("onset_s") or 0.0) / 0.08)) - 2
+                                if barge else None)
             heard, complete = self.playout.heard_text(old_epoch, turn)
             dropped = self.playout.flush(d["new_epoch"])
             self.stats["cancels"].append({"step": k, "reason": a.reason, "dropped": dropped, "heard": heard})
@@ -425,7 +427,7 @@ class Pipeline:
                 self.tr.emit("asr.drop", k, pieces_dropped=n, why="spoken_over_agent")
         elif a.kind == "EARS_RESET":
             self.ears.request_reset(keep_turn=a.reason == "user_continues")
-            if self.omni is not None:
+            if self.omni is not None and a.reason not in ("user_continues", "barge_in"):   # barge: CANCEL kept it
                 self.omni.reset()
             self.tr.emit("ears.reset", k, reason=a.reason)
 
