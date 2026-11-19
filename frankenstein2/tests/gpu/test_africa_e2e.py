@@ -36,8 +36,8 @@ def _url():
 async def _one(url: str, lang: str):
     import numpy as np
     import soundfile as sf
-    import torch
-    import torchaudio.functional as AF
+    from math import gcd
+    from scipy.signal import resample_poly
     import websockets
     from datasets import load_dataset, Audio
 
@@ -47,7 +47,7 @@ async def _one(url: str, lang: str):
     au = row["audio"]
     wav, sr = sf.read(io.BytesIO(au["bytes"]), dtype="float32")
     if sr != 16000:
-        wav = AF.resample(torch.from_numpy(wav)[None], sr, 16000)[0].numpy()
+        wav = resample_poly(wav, 16000 // gcd(16000, sr), sr // gcd(16000, sr)).astype("float32")
     pcm = (np.clip(wav, -1, 1) * 32767).astype("<i2")
     pcm = np.concatenate([pcm, np.zeros(6 * 16000, dtype="<i2")])  # trailing turn silence
 

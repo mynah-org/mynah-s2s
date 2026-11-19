@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Held-out evaluation of the merged African tool SFT (tool choice, args, final)."""
+from __future__ import annotations
+import argparse, json, re, string, sys
+from pathlib import Path
+
+LEX = {
+    "sw": set("na ya kwa ni langu lako wewe nzuri samahani tafadhali bei agizo bidhaa".split()),
+    "sn": set("ne ye kwa ndi wangu wako iwe unonzi ndapota mutengo odha zvinhu".split()),
+    "lg": set("ku mu nze yo yange gwe nnyo nkukusaba omuwendo oda ebintu".split()),
+}
+
+def norm_tokens(s):
+    s = s.lower().translate(str.maketrans("", "", string.punctuation))
+    return s.split()
+
+def f1(ref, hyp):
+    a, b = norm_tokens(ref), norm_tokens(hyp)
+    if not a or not b: return 0.0
+    ca, cb = {}, {}
+    for x in a: ca[x] = ca.get(x, 0) + 1
+    for x in b: cb[x] = cb.get(x, 0) + 1
+    hit = sum(min(ca.get(k,0), cb.get(k,0)) for k in ca)
+    p, r = hit / len(b), hit / len(a)
+    return 0.0 if p + r == 0 else 2 * p * r / (p + r)
+
+
+def parse(text):
+    m = re.search(r"<function=([A-Za-z0-9_]+)>", text)
+    if not m:
+        return None, {}
+    name = m.group(1)
+    args = {k: v.strip() for k, v in re.findall(r"<parameter=([A-Za-z0-9_]+)>\s*(.*?)\s*</parameter>", text, re.S)}
+    return name, args
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--model", required=True); ap.add_argument("--heldout", required=True)
+    ap.add_argument("--out", required=True); ap.add_argument("--max-new", type=int, default=160)
+    a = ap.parse_args()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from scripts.train_africa_tools_lora import TOOLS
+    from frankenstein2.llm.qwen_own import QwenOwn
+    rows = json.loads(Path(a.heldout).read_text())
+    eng = QwenOwn(a.model, device="cuda", mode="int8", slots=1, max_len=2048)
+    s = eng.open(); out = []
+    for i, r in enumerate(rows):
+        ids = eng.chat_ids(r["messages"], tools=TOOLS)
+        # A final sentence is one line; a tool call necessarily contains newlines.
+        stop = ("</tool_call>",) if r.get("tool") else ("\n", "</tool_call>")
+        text = "".join(e.get("text", "") for e in eng.generate(s, ids, max_new=a.max_new, stop=stop))
+        # The CPT model sometimes repeats the final sentence before max_new; collapse
+        # an exact two-copy repetition for the language/quality measurement.
+        for _ in range(3):
+            n = len(text)
+            if n >= 20 and text[:n//2] == text[n//2:]:
+                text = text[:n//2]
+        name, args = parse(text)
+        expected = r.get("tool")
+        if expected:
+            ok_tool = name == expected
+            ok_args = ok_tool and all(str(args.get(k, "")).strip() == str(v).strip() for k, v in (r.get("args") or {}).items())
+        else:
+            ok_tool = name is None and "<tool_call>" not in text
+            ok_args = ok_tool
+        nonempty = bool(text.strip())
+        toks = norm_tokens(text)
+        lang_hits = sum(1 for t in toks if t in LEX.get(r["lang"], set()))
+        lang_ratio = lang_hits / max(1, len(toks))
+        target = r.get("target") or ""
+        target_tokens = set(norm_tokens(target))
+        target_overlap = len(set(toks) & target_tokens) / max(1, len(target_tokens))
+        final_f1 = f1(target, text) if (not expected and target) else None
+        out.append({"i": i, "lang": r["lang"], "expected": expected, "got": name, "ok_tool": ok_tool,
+                    "ok_args": ok_args, "nonempty": nonempty, "final_f1": final_f1,
+                    "lang_hit": (lang_hits > 0) or (target_overlap > 0),
+                    "lang_ratio": round(lang_ratio, 3), "target_overlap": round(target_overlap, 3), "text": text[:300]})
+        if i % 5 == 0: print(i, out[-1]["expected"], out[-1]["got"], ok_tool, ok_args, flush=True)
+    eng.close(s)
+    n = len(out); tool_rows = [x for x in out if x["expected"]]; final_rows = [x for x in out if not x["expected"]]
+    summary = {"n": n, "tool_choice_acc": round(sum(x["ok_tool"] for x in tool_rows) / max(1, len(tool_rows)), 3),
+               "tool_args_acc": round(sum(x["ok_args"] for x in tool_rows) / max(1, len(tool_rows)), 3),
+               "no_tool_acc": round(sum(x["ok_tool"] for x in final_rows) / max(1, len(final_rows)), 3),
+               "final_nonempty": round(sum(x["nonempty"] for x in final_rows) / max(1, len(final_rows)), 3),
+               "final_f1": round(sum(x["final_f1"] or 0 for x in final_rows) / max(1, len(final_rows)), 3),
+               "final_lang_hit": round(sum(x["lang_hit"] for x in final_rows) / max(1, len(final_rows)), 3),
+               "tool_rows": len(tool_rows), "final_rows": len(final_rows),
+               "by_tool": {t: {"n": sum(x["expected"] == t for x in out),
+                               "choice": sum(x["ok_tool"] and x["expected"] == t for x in out),
+                               "args": sum(x["ok_args"] and x["expected"] == t for x in out)}
+                           for t in sorted({x["expected"] for x in tool_rows})}}
+    Path(a.out).write_text(json.dumps({"summary": summary, "rows": out}, ensure_ascii=False, indent=1))
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__": main()
