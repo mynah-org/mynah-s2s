@@ -71,6 +71,7 @@ def main():  # pragma: no cover - model process
             if op == "close": continue
             if op == "quit": jobs.put({"op": "quit"}); return
             jobs.put(c)
+        jobs.put({"op": "quit"})          # stdin closed (the server is gone): exit instead of waiting forever
     threading.Thread(target=reader, daemon=True).start()
     while True:
         c = jobs.get()
