@@ -168,3 +168,19 @@ class FlashTalker:  # pragma: no cover - needs the v1 talker process
 
     def close(self):
         self.p.reset()
+
+
+class AfricaTalker(PocketTalker):  # pragma: no cover - process
+    """Africa TTS through ``africa_server.py``.
+
+    It deliberately inherits the Pocket wire client: the process protocol is the same
+    (voice/say/cancel/audio/done).  One model serves all languages, so the session code
+    goes over the wire and the process maps it to its ISO-639-3 G2P/voice code.
+    """
+
+    sr = 24000
+
+    def __init__(self, proc: PocketProc, ss: str, lang: str, voice: str = "", chunking: str = "sentence",
+                 load_timeout: float = 600.0):
+        super().__init__(proc, ss, lang, voice, chunking=chunking, load_timeout=load_timeout)
+        self.chunking = chunking

@@ -215,3 +215,15 @@ def test_reply_reminder_names_the_session_language():
     from frankenstein2.llm.qwen import reply_reminder
     assert reply_reminder("ru") == "(Answer the caller in Russian.)"
     assert "Italian" in reply_reminder("it")
+
+
+def test_qwen_empty_tool_call_falls_back_to_out_of_scope_phrase():
+    # CPT African models sometimes open <tool_call> and emit no <function>.
+    proc = FakeQwenProc(["<tool_call>\n<tool_call>\n"])
+    q = QwenLLM(proc, "s", "sys", [], {}, "sw")
+    q.force_calls = False
+    q.submit(1, [{"role": "user", "content": "Nisaidie kupanga safari ya ndege."}])
+    evs = drain(q)
+    said = "".join(e["text"] for e in evs if e["ev"] == "text")
+    assert said == "Samahani, ninaweza kusaidia tu na samani, maagizo na kurudisha bidhaa."
+    assert evs[-1]["ev"] == "done"

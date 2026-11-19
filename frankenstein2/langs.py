@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PHRASES = ("holding", "reminder", "apology", "backchannel")
+OPTIONAL_PHRASES = ("out_of_scope",)        # English when a language has none (African profile redirect)
 
 
 @dataclass
@@ -86,7 +87,19 @@ BUILTIN = {x.code: x for x in (
        "Извините, не удалось вовремя получить информацию. Попробуйте, пожалуйста, ещё раз чуть позже.", "Угу."),
     _b("et", "Estonian", "et-EE", "", "Üks hetk, ma kontrollin.", "Peaaegu valmis, veel üks hetk.",
        "Vabandust, ma ei saanud teavet õigeks ajaks kätte. Kas proovite mõne aja pärast uuesti?", "Mhm."),
+    # African profile (AfricaTTS/Pocket-African); phrases fall back to English until reviewed.
+    _b("sw", "Swahili", "sw-KE", "", "One moment, let me check.", "Almost there, just a moment more.",
+       "I'm sorry, I couldn't retrieve that information in time. Please try again in a moment.", "Mm-hmm."),
+    _b("sn", "Shona", "sn-ZW", "", "One moment, let me check.", "Almost there, just a moment more.",
+       "I'm sorry, I couldn't retrieve that information in time. Please try again in a moment.", "Mm-hmm."),
+    _b("lg", "Luganda", "lg-UG", "", "One moment, let me check.", "Almost there, just a moment more.",
+       "I'm sorry, I couldn't retrieve that information in time. Please try again in a moment.", "Mm-hmm."),
 )}
+
+BUILTIN["en"].phrases["out_of_scope"] = ("Sorry, I can only help with furniture orders, products and returns.")
+BUILTIN["sw"].phrases["out_of_scope"] = "Samahani, ninaweza kusaidia tu na samani, maagizo na kurudisha bidhaa."
+BUILTIN["sn"].phrases["out_of_scope"] = "Ndine urombo, ndinogona kubatsira chete nemidziyo, odha uye kudzorera."
+BUILTIN["lg"].phrases["out_of_scope"] = "Nsonyiwa, nnyinza okuyamba ku bya nnyumba, oda ne okuzza bya nnyumba."
 
 _REG: dict = dict(BUILTIN)
 
@@ -146,7 +159,7 @@ def from_json(path) -> LangSpec:
     return LangSpec(code=code, name=d.get("name") or (base.name if base else code),
                     asr_locale=d.get("asr_locale") or (base.asr_locale if base else code),
                     pocket=d.get("pocket") or (base.pocket if base else ""),
-                    phrases={k: v for k, v in (d.get("phrases") or {}).items() if k in PHRASES},
+                    phrases={k: v for k, v in (d.get("phrases") or {}).items() if k in PHRASES + OPTIONAL_PHRASES},
                     remove_semicolons=bool(d.get("remove_semicolons", base.remove_semicolons if base else False)))
 
 

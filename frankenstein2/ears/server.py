@@ -26,6 +26,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 PROMPTS = {"auto": 101, "en": 0, "it": 15, "fr": 8, "de": 9, "es": 3}
+# Tyger has `sw-KE` but no Shona/Luganda ASR prompt.  The endpoint/ears model can use
+# `auto` for those; Omni CTC is the actual African transcript source.
+LANG_ALIASES = {"sw": "sw-KE", "sn": "auto", "lg": "auto"}
 
 
 def rss_gb(key: str = "VmRSS") -> float:
@@ -132,16 +135,21 @@ def main():  # pragma: no cover - model process
             if op == "open":
                 lang = c.get("lang", "it")
                 thr = Thresholds(**(c.get("thr") or {}))
-                if lang not in PROMPTS and lang not in pdict:
+                prompt_lang = LANG_ALIASES.get(lang, lang)
+                if prompt_lang not in PROMPTS and prompt_lang not in pdict:   # only the aliases fall back to auto
                     raise ValueError(f"no ASR prompt for language {lang!r}")
                 sid = c["sid"]
-                sessions[sid] = EarsSession(model, proc, tt, dev, int(pdict.get(lang, PROMPTS.get(lang))), thr,
+                sessions[sid] = EarsSession(model, proc, tt, dev,
+                                            int(pdict.get(prompt_lang, PROMPTS.get(prompt_lang, 101))), thr,
                                             k=a.lookahead, gru_features=c.get("gru_features", "window"))
                 stats[sid] = {"hops": 0, "ms": [], "enc_ms": [], "win_ms": []}
                 emit({"ev": "opened", "sid": sid, "lang": lang, "prompt_id": sessions[sid].rnnt.prompt_id,
                       "thr": thr.__dict__, **mem()})
             elif op == "hop":
                 sid = c["sid"]
+                if sid not in sessions:
+                    # a queued hop after close: ignore it instead of logging a traceback
+                    continue
                 with torch.inference_mode():
                     r = sessions[sid].hop(b64f32(c["u"]), b64f32(c["a"]), c["mode"], (c.get("reset") or False))
                 st = stats[sid]
@@ -152,9 +160,11 @@ def main():  # pragma: no cover - model process
             elif op == "transcribe":
                 t1 = time.monotonic()
                 lang = c.get("lang", "it")
+                prompt_lang = LANG_ALIASES.get(lang, lang)
                 with torch.inference_mode():
                     txt = transcribe_offline(model, proc, b64f32(c["pcm"]),
-                                             int(pdict.get(lang, PROMPTS.get(lang, 101))), dev, k=a.lookahead)
+                                             int(pdict.get(prompt_lang, PROMPTS.get(prompt_lang, 101))), dev,
+                                             k=a.lookahead)
                 emit({"ev": "transcript", "id": c.get("id"), "text": txt, "sid": c.get("sid"),
                       "ms": round((time.monotonic() - t1) * 1e3, 1)})
             elif op == "mem":

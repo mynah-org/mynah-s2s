@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -68,13 +69,27 @@ def main():  # pragma: no cover - GPU
                     help="V2's single-session VoiceServer instead of the multi-session server")
     B.add_args(ap)
     a = ap.parse_args()
+    # v3 African profile defaults: 1B Omni int4.  A standard v2 profile keeps its
+    # explicit model/path (and omni_factory remains off when none is given).
+    if a.talker == "africa" and not a.omni_safetensors and not a.omni_size:
+        a.omni_size = "1b"
+        if a.omni_precision == "bf16":
+            a.omni_precision = "int4"
+    if a.talker == "africa":
+        # Default the African profile to the merged tool LoRA, not the CPT base.
+        # An explicit non-base --qwen-model still wins; F2_QWEN_MODEL / F2_AFRIQUE_QWEN
+        # are treated as the base defaults.
+        lora = os.environ.get("F2_AFRIQUE_QWEN_LORA", "")
+        base = {os.environ.get("F2_QWEN_MODEL", ""), os.environ.get("F2_AFRIQUE_QWEN", "")}
+        if lora and (not a.qwen_model or a.qwen_model in base):
+            a.qwen_model = lora
     B.resolve_llm(a)
     td = Path(a.trace_dir)
     td.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()
     ears = B.start_ears(a, td)
     spec = B.tenant(a)
-    pocket = B.start_pocket(a, td)
+    pocket = B.start_africa(a, td) if a.talker == "africa" else B.start_pocket(a, td)
     qproc = None
     if a.llm_backend == "qwen":                  # Qwen3.5 on our own inference engine (default), in its process
         qproc = B.start_qwen(a, td)
@@ -86,10 +101,16 @@ def main():  # pragma: no cover - GPU
     from frankenstein2.server.engine import Frankenstein2Engine, Resources, make_pipeline, voice_for, voice_names
     sinks, store = observability(a, td)
     res = Resources(ears=ears, make_llm=make_llm, make_talker=B.talker_factory(a, pocket),
-                    voices=B.voices(a), voice_map=B.voice_map(a), second_pass=getattr(a, "asr_second_pass", "on") == "on", ears_thr=B.thresholds(a), trace_dir=str(td), sinks=sinks,
-                    store_text=not a.trace_no_text)
+                    voices=B.voices(a), voice_map=B.voice_map(a),
+                    second_pass=getattr(a, "asr_second_pass", "on") == "on", ears_thr=B.thresholds(a),
+                    trace_dir=str(td), sinks=sinks, store_text=not a.trace_no_text, omni_factory=B.omni_factory(a),
+                    africa_guard=bool(getattr(a, "africa_guard", False) and a.talker == "africa"
+                                      and (a.omni_size or (a.omni_safetensors and a.omni_tokens))))
     cat = getattr(getattr(pocket, "catalog", None), "languages", None)
-    if cat is not None:                          # packages: every language folder is served, found by scanning
+    if a.talker == "africa":
+        from frankenstein2.tts.africa_langs import session_codes
+        res.languages = session_codes(a.africa_langs)
+    elif cat is not None:                        # packages: every language folder is served, found by scanning
         res.languages = cat
     loads = {"load_s": round(time.monotonic() - t0, 1), "ears": ears.ready, "talker": pocket.ready,
              "llm": llm_info}

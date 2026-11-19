@@ -82,6 +82,14 @@ class BatchRunner:
         j["out"].append(t)
         j["t_first"] = j["t_first"] or time.perf_counter() - j["t0"]
         j["text"] = self.eng.tok.decode(j["out"], skip_special_tokens=False)
+        # Some CPT finals repeat the whole sentence before EOS. Stop as soon as the
+        # output is exactly two copies; the first copy has already been emitted.
+        n = len(j["text"])
+        if "<tool_call>" not in j["text"] and n >= 20 and j["text"][:n // 2] == j["text"][n // 2:]:
+            j["text"] = j["text"][:n // 2]
+            j["sent"] = len(j["text"])
+            j.pop("next", None)
+            return [self._done(key, "repeat")]
         ev = []
         if not j["text"].endswith("�") and len(j["text"]) > j["sent"]:
             ev.append({"key": key, "text": j["text"][j["sent"]:]})

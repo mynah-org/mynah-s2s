@@ -1,0 +1,42 @@
+import argparse
+import os
+
+from frankenstein2.server import build
+
+
+def _parse(monkeypatch, *argv, env=None):
+    for k, v in (env or {}).items():
+        monkeypatch.setenv(k, v)
+    ap = argparse.ArgumentParser()
+    build.add_args(ap)
+    return ap.parse_args(list(argv))
+
+
+def test_afrique_preset_uses_env_model(monkeypatch):
+    a = _parse(monkeypatch, "--llm-preset", "afrique", "--qwen-model", "", env={"F2_AFRIQUE_QWEN": "afr"})
+    build.resolve_llm(a)
+    assert a.llm_backend == "qwen"
+    assert a.qwen_mode == "int8"
+    assert a.qwen_model == "afr"
+
+
+def test_omni_size_env_paths(monkeypatch):
+    a = _parse(monkeypatch, "--omni-size", "300m",
+               env={"F2_OMNI_300_SAFETENSORS": "/s300", "F2_OMNI_TOKENS": "/tok"})
+    assert build.omni_paths(a) == ("/s300", "/tok")
+    a = _parse(monkeypatch, "--omni-size", "1b",
+               env={"F2_OMNI_1B_SAFETENSORS": "/s1b", "F2_OMNI_TOKENS": "/tok"})
+    assert build.omni_paths(a) == ("/s1b", "/tok")
+
+def test_africa_talker_defaults_and_codes(monkeypatch):
+    a = _parse(monkeypatch, "--talker", "africa")
+    assert a.talker == "africa"
+    assert a.africa_langs == "sw,sn,lg"
+    from frankenstein2.tts.africa_langs import session_codes
+    assert session_codes(a.africa_langs) == ("sw", "sn", "lg")
+
+
+def test_omni_full_segment(monkeypatch):
+    a = _parse(monkeypatch, "--omni-safetensors", "/m", "--omni-tokens", "/t", "--omni-chunk-s", "0")
+    assert a.omni_chunk_s == 0
+    assert a.omni_precision == "bf16"

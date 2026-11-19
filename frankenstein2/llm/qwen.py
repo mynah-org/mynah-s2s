@@ -159,8 +159,18 @@ class QwenLLM:
         self.ledger = None                     # the session's ToolLedger when bound (open calls cancelled on close)
         self.late = 0                          # results that arrived after their deadline or their request's cancel
         self.dropped = 0                       # calls whose request was cancelled while they ran
+        self.strip_think = False               # African base model: drop literal think tags before TTS
+        self.raw_prompt = None                 # African base model: completion prompt instead of chat template
+        self.stops = None                      # optional model-process stop strings (African completion prompt)
 
     def _gen(self, rid, msgs, assistant_prefix=None):
+        if self.raw_prompt is not None and not assistant_prefix:
+            m = {"op": "gen", "ss": self.ss, "rid": rid, "tools": [],
+                 "raw": self.raw_prompt([{"role": "system", "content": self.system}] + msgs)}
+            if self.stops:
+                m["stop"] = list(self.stops)
+            self.p.send(m)
+            return
         m = {"op": "gen", "ss": self.ss, "rid": rid, "tools": self.schemas,
              "messages": [{"role": "system", "content": self.system}] + msgs}
         if assistant_prefix:
@@ -272,7 +282,11 @@ class QwenLLM:
                 continue
             rid = m["rid"]
             if m["ev"] == "delta":
-                say, in_call = j["split"].feed(m["text"])
+                txt = m["text"]
+                if getattr(self, "strip_think", False):
+                    txt = txt.replace("</think>", "").replace("<think>", "").replace("Answer:", " ").lstrip()
+                    txt = txt.split("Question:", 1)[0].rstrip()
+                say, in_call = j["split"].feed(txt)
                 if say:
                     j["text"] += say
                     out.append({"ev": "text", "rid": rid, "text": say})
@@ -309,6 +323,13 @@ class QwenLLM:
                     if rest:
                         j["text"] += rest
                         out.append({"ev": "text", "rid": rid, "text": rest})
+                    if not calls and sp.in_call and not j["text"].strip():
+                        # The CPT model occasionally opens <tool_call> but emits no <function>.
+                        # Never leave the turn with an empty spoken answer: use the fixed
+                        # out-of-scope redirect for the session language.
+                        msg = _langs.phrase(self.lang, "out_of_scope")
+                        j["text"] = msg
+                        out.append({"ev": "text", "rid": rid, "text": msg})
                     out.append({"ev": "done", "rid": rid, "text": j["text"], "info": {"rounds": j["round"]}})
                     self.jobs.pop(rid, None)
         return out

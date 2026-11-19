@@ -46,6 +46,8 @@ class Resources:
     sinks: list = field(default_factory=list)            # extra trace listeners (obs.TraceStore.sink, LogSink.sink)
     store_text: bool = True                              # False: user / agent text never reaches a trace or sink
     second_pass: bool = True                             # uncertain turns heard again offline (control/second_pass)
+    omni_factory: object | None = None                  # optional (sid, lang) -> OmniBridge (African profile)
+    africa_guard: bool = False                           # energy/hangover guard for the African profile
 
 
 def _sp(res):
@@ -91,8 +93,12 @@ def make_pipeline(res: Resources, sid: str, language: str, voice: str = "", syst
     llm = res.make_llm(sid, language, system_prompt, **({"scenario": scenario} if scenario else {}))
     talker = res.make_talker(sid, language, voice_for(res, voice, language))
     ears = EarsLink(res.ears, sid, language, thr=res.ears_thr.get(language))
+    if res.africa_guard:
+        from frankenstein2.ears.guard import GuardedEarsLink
+        ears = GuardedEarsLink(ears)
+    omni = res.omni_factory(sid, language) if res.omni_factory else None
     p = Pipeline(sid, ears, llm, talker, PipelineConfig(lang=language, client_delay_steps=res.client_delay_steps,
-                                                      second_pass=_sp(res)), tr)
+                                                        second_pass=_sp(res), omni=omni), tr)
     p.open()
     orig = p.close
 
@@ -195,11 +201,15 @@ class Frankenstein2Engine:
         llm = self.res.make_llm(sid, opts.language, system_prompt)
         talker = self.res.make_talker(sid, opts.language, voice_for(self.res, opts.voice, opts.language))
         ears = EarsLink(self.res.ears, sid, opts.language, thr=self.res.ears_thr.get(opts.language))
+        if self.res.africa_guard:
+            from frankenstein2.ears.guard import GuardedEarsLink
+            ears = GuardedEarsLink(ears)
+        omni = self.res.omni_factory(sid, opts.language) if self.res.omni_factory else None
         from frankenstein2.audio.playout import Resampler
         self.rs = Resampler(talker.sr, OUT_SR)
         self.p = Pipeline(sid, ears, llm, talker, PipelineConfig(lang=opts.language,
                                                                  client_delay_steps=self.res.client_delay_steps,
-                                                                 second_pass=_sp(self.res)), tr)
+                                                                 second_pass=_sp(self.res), omni=omni), tr)
         self.tr, self.turn_open, self.frame = tr, False, 0
         self.p.open()
 

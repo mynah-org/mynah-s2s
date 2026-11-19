@@ -54,6 +54,11 @@ class QwenOwn:
             tokenizer = QwenTokenizer(self.path)
         self.tok = tokenizer
         W, info = load_weights(path, self.device, mtp=mtp)
+        # Some CPT snapshots keep an lm_head tensor even when config says tied embeddings;
+        # Model reuses the embedding matrix and would otherwise report it as unused.
+        if self.cfg.tie_embeddings:
+            W.pop("lm_head.weight", None)
+            W.pop("lm_head.bias", None)
         self.quant = info
         awq_group = info.get("group_size") if info.get("quant_method") == "awq" else None
         self.model = Model(self.cfg, W, self.device, mode=mode, group=group, awq_group=awq_group)

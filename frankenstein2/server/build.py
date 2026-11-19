@@ -12,6 +12,7 @@ footprint is measured, not assumed.
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
@@ -28,7 +29,7 @@ def add_args(ap) -> None:
     ap.add_argument("--tenant", default="tenant_furniture.json")
     ap.add_argument("--nano-dir", default=env("F2_NANO_DIR", ""))
     ap.add_argument("--llm-preset", dest="llm_choice", default=env("F2_LLM", "qwen4b"),
-                    choices=["qwen4b", "moe", "moe-awq", "nano"],
+                    choices=["qwen4b", "moe", "moe-awq", "nano", "afrique"],
                     help="the brain (env F2_LLM): qwen4b = Qwen3.5-4B int8 (recommended), moe = Qwen3.6-35B-A3B "
                          "(NVFP4 or AWQ checkpoint), nano = Nemotron Nano 9B v2 (legacy); sets --llm-backend and "
                          "--qwen-mode unless they are given")
@@ -58,8 +59,9 @@ def add_args(ap) -> None:
                     help="nineninesix/tyger snapshot dir (env F2_EARS_BUNDLE)")
     ap.add_argument("--ears-device", default="cuda")
     ap.add_argument("--ears-procs", type=int, default=1, help="ears processes; sessions are spread across them")
-    ap.add_argument("--talker", default="swap", choices=["pocket", "swap", "flash"],
-                    help="pocket = one Pocket model per language; swap = pocket_swap (shared base + language packages)")
+    ap.add_argument("--talker", default="swap", choices=["pocket", "swap", "flash", "africa"],
+                    help="pocket = one Pocket model per language; swap = pocket_swap (shared base + language packages); "
+                         "africa = AfriSpeech Africa TTS (one 110M model for many languages, separate process)")
     ap.add_argument("--swap-root", default=str(ROOT / "pocket_swap"))
     ap.add_argument("--swap-base", default="", help="pocket_swap base checkpoint (english_2026-09_24l)")
     ap.add_argument("--swap-packages", default="", help="pocket_swap language packages: w4 (default choice), w8, wfp8 or bf16")
@@ -81,6 +83,44 @@ def add_args(ap) -> None:
     ap.add_argument("--chunking", default="", help="talker chunking override: sentence | whole | progressive")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--ep-thr", action="append", default=[], help="LANG=threshold for the endpoint head")
+    ap.add_argument("--omni-safetensors", default="", help="Omni .safetensors (our Torch model)")
+    ap.add_argument("--omni-tokens", default="", help="Omni token table (official tokenizer-derived)")
+    ap.add_argument("--omni-size", default="", choices=["", "300m", "1b"],
+                    help="named Omni model; uses F2_OMNI_300_SAFETENSORS/F2_OMNI_1B_SAFETENSORS. "
+                         "For --talker africa the default is 1b + int4.")
+    ap.add_argument("--omni-device", default="cuda", choices=["cpu", "cuda"], help="Torch Omni device")
+    ap.add_argument("--omni-precision", default="bf16", choices=["bf16", "int8", "int4"],
+                    help="weight-only Omni precision (safetensors master weights are bf16)")
+    ap.add_argument("--omni-batch-size", type=int, default=8, help="cross-session Omni endpoint batch size")
+    ap.add_argument("--omni-batch-wait-ms", type=float, default=8.0, help="wait to collect concurrent endpoints")
+    ap.add_argument("--omni-chunk-s", type=float, default=8.0, help="0 = transcribe the whole endpoint segment")
+    ap.add_argument("--omni-overlap-s", type=float, default=1.0)
+    ap.add_argument("--omni-max-seconds", type=float, default=40.0)
+    ap.add_argument("--africa-python", default=env("F2_AFRICA_PYTHON", ""),
+                    help="interpreter with africa-tts + africa-g2p + pocket-tts (--talker africa)")
+    ap.add_argument("--africa-hf-home", default=env("F2_AFRICA_HF_HOME", ""),
+                    help="HF cache for the Africa TTS process (fallback: --pocket-hf-home)")
+    ap.add_argument("--africa-model", default=env("F2_AFRICA_MODEL", "africa-tts"),
+                    help="Africa TTS model repo id or local folder")
+    ap.add_argument("--africa-device", default=env("F2_AFRICA_DEVICE", "cpu"), choices=["cpu", "cuda"])
+    ap.add_argument("--africa-langs", default=env("F2_AFRICA_LANGS", "sw,sn,lg"),
+                    help="comma-separated session languages served by the African profile")
+    ap.add_argument("--africa-temperature", type=float, default=0.3)
+    ap.add_argument("--africa-emit-ms", type=float, default=160.0)
+    ap.add_argument("--africa-codeswitch", default="on", choices=["on", "off"])
+    ap.add_argument("--africa-guard", action=argparse.BooleanOptionalAction, default=True,
+                    help="wrap the ears with the energy/hangover guard (default on for the African profile)")
+    ap.add_argument("--africa-no-tools", action=argparse.BooleanOptionalAction, default=False,
+                    help="disable v2 tools for the African base LLM (default off: tools enabled)")
+    ap.add_argument("--africa-tool-router", action=argparse.BooleanOptionalAction, default=True,
+                    help="route obvious catalogue requests to the v2 tool registry before AfriqueQwen")
+    ap.add_argument("--africa-download", action="store_true", help="allow the first Africa TTS model download")
+    ap.add_argument("--africa-workers", type=int, default=2,
+                    help="Africa TTS model instances when tensor batching is disabled")
+    ap.add_argument("--africa-tensor-batch", action=argparse.BooleanOptionalAction, default=True,
+                    help="use AfricaBatchTTS true tensor batching (one model, multiple rows)")
+    ap.add_argument("--africa-batch-size", type=int, default=4)
+    ap.add_argument("--africa-batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--tool-timeout", type=float, default=10.0,
                     help="seconds a tool call may run (e.g. 10 or 30); then it is stopped: its later result is "
                          "recorded in the ledger as late and never used")
@@ -144,9 +184,11 @@ def resolve_llm(a) -> None:
     if not getattr(a, "llm_backend", ""):
         a.llm_backend = "nano" if ch == "nano" else "qwen"
     if not getattr(a, "qwen_mode", ""):
-        a.qwen_mode = "int8" if ch == "qwen4b" else "bf16"
-    if ch == "qwen4b":
+        a.qwen_mode = "int8" if ch in ("qwen4b", "afrique") else "bf16"
+    if ch in ("qwen4b", "afrique"):
         os.environ.setdefault("QWEN_OWN_LMHEAD", "int8")      # the measured default: int8 lm_head too
+    if ch == "afrique":
+        a.qwen_model = os.environ.get("F2_AFRIQUE_QWEN") or getattr(a, "qwen_model", "")
 
 
 def child_env(a, extra: dict | None = None) -> dict:
@@ -203,6 +245,36 @@ def start_pocket(a, log_dir: Path):  # pragma: no cover - process
     return p
 
 
+def start_africa(a, log_dir: Path):  # pragma: no cover - process
+    """Africa TTS in its own interpreter/process.  It needs africa-tts + africa-g2p and
+    pocket-tts>=4; keep it out of the main process so its torch version cannot collide."""
+    if a.runtime == "single":
+        raise SystemExit("--talker africa currently needs --runtime procs (it is a separate model/process; "
+                         "the single runtime owns Pocket's scheduler and CUDA graphs)")
+    if not a.africa_python:
+        raise SystemExit("--talker africa needs --africa-python (an interpreter with africa-tts + africa-g2p + pocket-tts)")
+    from frankenstein2.tts.procs import PocketProc
+    script = "africa_batch_server.py" if getattr(a, "africa_tensor_batch", True) else "africa_server.py"
+    argv = [a.africa_python, str(ROOT / "frankenstein2" / "tts" / script),
+            "--model", a.africa_model, "--device", a.africa_device, "--langs", a.africa_langs,
+            "--temperature", str(a.africa_temperature), "--emit-ms", str(a.africa_emit_ms),
+            "--codeswitch", a.africa_codeswitch]
+    if getattr(a, "africa_tensor_batch", True):
+        argv += ["--batch-size", str(a.africa_batch_size), "--batch-wait-ms", str(a.africa_batch_wait_ms)]
+    else:
+        argv += ["--workers", str(max(1, a.africa_workers))]
+    if a.africa_download:
+        argv.append("--download")
+    extra = {"HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0"}
+    hf_home = a.africa_hf_home or a.pocket_hf_home
+    if hf_home:
+        extra["HF_HOME"] = hf_home
+    p = PocketProc(argv, child_env(a, extra), str(log_dir / "africa_server.log"))
+    p.start()
+    p.wait_ready(900)
+    return p
+
+
 def start_qwen(a, log_dir: Path):  # pragma: no cover - process
     """The Qwen LLM process: our own inference engine (frankenstein2.llm.qwen_own.server under --qwen-src) or the HF
     generate stand-in (llm/qwen_server.py); both speak the same JSON lines."""
@@ -217,6 +289,9 @@ def start_qwen(a, log_dir: Path):  # pragma: no cover - process
         argv = [a.qwen_python, str(ROOT / "frankenstein2" / "llm" / "qwen_server.py"), "--model", a.qwen_model]
         env = child_env(a)
     p = PocketProc(argv, env, str(log_dir / "qwen_server.log"))
+    # QwenOwn's JSON-lines server owns one slot per `ss`; without this flag QwenLLM.close()
+    # never sends `{"op":"close"}` and a long run leaks all slots after qwen_slots sessions.
+    p.releases_slots = True
     p.start()
     p.wait_ready(900)
     return p
@@ -267,12 +342,36 @@ def qwen_factory(a, proc, spec):  # pragma: no cover - process
         led = ToolLedger(sid, None)
         tmo = getattr(a, "tool_timeout", 10.0)
         bound = reg.bind(led, lambda: 0, lambda: None, timeout_s=tmo)   # backend in its own thread, ledger timeout
-        rule = ("\n" + rules.get(lang, rules["en"])) if a.tool_rule else ""
-        system = (with_language(system_prompt or base_prompt, L) + "\n" + policy.get(lang, policy["en"])
-                  + "\n" + BRIEF.get(lang, BRIEF["en"]) + rule)
-        llm = QwenLLM(proc, sid, system, tool_schemas(reg), bound, lang, tool_timeout_s=tmo + 0.5,
-                      first_wait_s=getattr(a, "tool_first_wait_s", 1.5),
-                      timeout_reply=getattr(a, "tool_timeout_reply", "canned"))
+        no_tools = bool(getattr(a, "talker", "") == "africa" and getattr(a, "africa_no_tools", True))
+        router = bool(getattr(a, "talker", "") == "africa" and not no_tools and
+                      getattr(a, "africa_tool_router", True))
+        rule = ("\n" + rules.get(lang, rules["en"])) if (a.tool_rule and not no_tools and not router) else ""
+        if no_tools or router:
+            system = (f"You are a helpful multilingual assistant. The caller speaks {L.name}. "
+                      f"Answer in {L.name} with one short sentence, using only the caller's words and tool result.")
+        else:
+            system = (with_language(system_prompt or base_prompt, L) + "\n" + policy.get(lang, policy["en"])
+                      + "\n" + BRIEF.get(lang, BRIEF["en"]) + rule)
+        llm = QwenLLM(proc, sid, system, [] if (no_tools or router) else tool_schemas(reg), bound, lang,
+                      tool_timeout_s=tmo + 0.5, first_wait_s=getattr(a, "tool_first_wait_s", 1.5),
+                      timeout_reply=getattr(a, "tool_timeout_reply", "canned"),
+                      max_rounds=1 if (no_tools or router) else 3)
+        if no_tools or router:
+            llm.force_calls = False
+            llm.strip_think = True
+            llm.stops = ("Question:", "\nQuestion:", "\nAnswer:", "</think>")
+            # A base CPT checkpoint is not an instruction-tuned chat model. Use a
+            # completion prompt; the router appends a tool result as a message.
+            def raw_prompt(messages, L=L):
+                user = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), "")
+                tool = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "tool"), "")
+                extra = f"\nTool result: {tool}" if tool else ""
+                return (f"Text: {user}{extra}\nQuestion: What is the text about? "
+                        f"Answer in {L.name} with one short sentence.\nAnswer:")
+            llm.raw_prompt = raw_prompt
+        if router:
+            from frankenstein2.llm.africa import RoutedQwenLLM
+            llm = RoutedQwenLLM(llm, lang)
         llm.backend, llm.ledger = backend, led
         return llm
     return make
@@ -320,14 +419,46 @@ def llm_factory(a, shared, spec, on_ledger=None):  # pragma: no cover - GPU
 
 
 def talker_factory(a, proc):  # pragma: no cover - process
-    from frankenstein2.tts.procs import PocketTalker
+    from frankenstein2.tts.procs import AfricaTalker, PocketTalker
+    K = AfricaTalker if a.talker == "africa" else PocketTalker
 
     def make(sid, lang, voice):
-        t = PocketTalker(proc, sid, lang, voice)
+        t = K(proc, sid, lang, voice)
         if a.chunking:
             t.chunking = a.chunking
         return t
     return make
+
+
+def omni_paths(a) -> tuple[str, str]:
+    """Resolve the official-weights safetensors and token table (Torch only)."""
+    model = getattr(a, "omni_safetensors", "")
+    tokens = getattr(a, "omni_tokens", "")
+    size = (getattr(a, "omni_size", "") or "").lower()
+    env = os.environ.get
+    if size == "300m":
+        model = model or env("F2_OMNI_300_SAFETENSORS", "")
+    elif size == "1b":
+        model = model or env("F2_OMNI_1B_SAFETENSORS", "")
+    tokens = tokens or env("F2_OMNI_TOKENS", "")
+    if not model or not tokens:
+        raise SystemExit(f"--omni-size {size or '<empty>'} needs F2_OMNI_300_SAFETENSORS/"
+                         "F2_OMNI_1B_SAFETENSORS and F2_OMNI_TOKENS, or explicit --omni-safetensors/--omni-tokens")
+    return model, tokens
+
+
+def omni_factory(a):
+    """Optional (sid, lang) -> OmniBridge. No model path => None: v2 streaming text remains in use."""
+    if not (getattr(a, "omni_safetensors", "") or getattr(a, "omni_size", "")):
+        return None
+    model, tokens = omni_paths(a)
+    from frankenstein2.omni import OmniBridge
+    from frankenstein2.omni.torch_asr import OmniTorchASR
+    asr = OmniTorchASR(model, tokens, device=a.omni_device, precision=a.omni_precision,
+                       max_seconds=getattr(a, "omni_max_seconds", 40.0),
+                       batch_size=getattr(a, "omni_batch_size", 8),
+                       batch_wait_ms=getattr(a, "omni_batch_wait_ms", 8.0))
+    return lambda sid, lang: OmniBridge(asr, max_chunk_s=a.omni_chunk_s, overlap_s=a.omni_overlap_s)
 
 
 def thresholds(a) -> dict:

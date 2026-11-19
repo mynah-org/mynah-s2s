@@ -64,6 +64,8 @@ class PipelineConfig:
     second_pass: SecondPassConfig = field(default_factory=SecondPassConfig)   # uncertain turns re-heard offline
     continuation_hold_steps: int = 10      # an endpoint on a text that wants more (control/continuation.py) waits
                                            # this many steps for more words (0 = off)
+    omni: object | None = None             # optional OmniBridge: the turn's text comes from the Omni CTC (African
+                                           # profile); it replaces the second pass
 
 
 @dataclass
@@ -81,6 +83,7 @@ class TurnOut:
 class Pipeline:
     def __init__(self, sid: str, ears, llm, talker, cfg: PipelineConfig, tracer):
         self.sid, self.ears, self.llm, self.talker, self.cfg, self.tr = sid, ears, llm, talker, cfg, tracer
+        self.omni = cfg.omni
         self.lang = cfg.lang
         self.ctl = Controller(cfg.controller, tracer=tracer)
         self.conv = Conversation()
@@ -119,6 +122,8 @@ class Pipeline:
             self.talker.cancel(self.ctl.epoch + 1)
         finally:
             self.ears.close()
+            if self.omni is not None:
+                self.omni.close()
 
     # ------------------------------------------------------------------ helpers
     def _turn_out(self, epoch=None, turn=None) -> TurnOut:
@@ -146,6 +151,8 @@ class Pipeline:
     def step(self, user: np.ndarray) -> dict:
         k = self.k
         user = np.asarray(user, np.float32)
+        if self.omni is not None:
+            self.omni.push(user)
         asr_delta = []
         heard = self.ear.take()
         self.audio.push(k, user)
@@ -159,6 +166,10 @@ class Pipeline:
             self._hold_check(k)
         if self.sp_wait is not None:
             self._second_pass_check(k)
+        if self.omni is not None:
+            for o in self.omni.poll():
+                self.ctl.post(Intent("ENDPOINT", "ears", k,
+                                     payload={"text": o.get("text", ""), "frame": o.get("frame")}))
         if self.barge_cand is not None:
             on = self.barge_cand["onset"]
             to = self.turns.get((self.ctl.epoch, self.ctl.turn))
@@ -258,7 +269,11 @@ class Pipeline:
             self._endpoint_now(k, h["frame"])
 
     def _endpoint_now(self, k: int, frame: int) -> None:
-        """Post the endpoint, or first re-hear the turn offline when it looks uncertain (control/second_pass.py)."""
+        """Post the endpoint, or first re-hear the turn offline when it looks uncertain (control/second_pass.py).
+        With Omni the whole turn is transcribed offline anyway: the endpoint waits for its text (omni/bridge.py)."""
+        if self.omni is not None:
+            self.omni.endpoint(frame, k)
+            return
         text = self.user.pending()
         c = self.cfg.second_pass
         if self.sp_wait is not None:                       # already waiting: the later endpoint frame counts
@@ -380,6 +395,8 @@ class Pipeline:
             old_epoch, turn = a.epoch, a.turn
             self.llm.cancel(d.get("cancelled_request"))
             self.talker.cancel(d["new_epoch"])
+            if self.omni is not None:
+                self.omni.reset()
             heard, complete = self.playout.heard_text(old_epoch, turn)
             dropped = self.playout.flush(d["new_epoch"])
             self.stats["cancels"].append({"step": k, "reason": a.reason, "dropped": dropped, "heard": heard})
@@ -408,6 +425,8 @@ class Pipeline:
                 self.tr.emit("asr.drop", k, pieces_dropped=n, why="spoken_over_agent")
         elif a.kind == "EARS_RESET":
             self.ears.request_reset(keep_turn=a.reason == "user_continues")
+            if self.omni is not None:
+                self.omni.reset()
             self.tr.emit("ears.reset", k, reason=a.reason)
 
     def _check_played_out(self, k: int) -> None:
