@@ -23,27 +23,11 @@ The LoRA itself is trained by `scripts/train_africa_tools_lora.py`; the Omni wei
 
 ## Quality so far
 
-Nine real Waxal clips, three per language:
-
-| Omni CTC | sw WER / CER | sn WER / CER | lg WER / CER |
-|---|---|---|---|
-| 300M int4 | .287 / .141 | .368 / .083 | .699 / .226 |
-| 1B int4 (default) | .213 / .074 | .103 / .034 | .722 / .193 |
-
-1B int8 is no better than 1B int4. The 3B CTC model reads Luganda better (WER about .50) but is too slow for live
-turns: it stays an offline reference.
-
-AfriqueQwen 3.5 4B is a continued-pretraining checkpoint, not an instruction model: on the held-out tool set it picks
-the right tool 3 % of the time. The tool LoRA (five tools, 69 training and 60 held-out examples, disjoint surface
-forms) gets tool choice and exact arguments right on all held-out cases, answers no-tool turns correctly 90 % of the
-time, final F1 0.81.
-
-The semantic e2e (one session each in sw, sn, lg, with the 1B int4 + LoRA defaults) passes 3 of 3.
+See `docs/frankenstein2-african.md` (ASR v1 / v2 / 3B, LLM held-out A/B, served e2e).
 
 ## Open
 
-- Luganda ASR stays weak.
-- With 1B Omni, many concurrent sessions lose some finals to LLM waits; 300M holds up better under load. Keep the
-  tool router on.
+- Luganda ASR stays the weakest.
+- Multi-turn dialogue needs a tool SFT with multi-turn cases (on the Instruct v1 checkpoint).
 - No real recordings of catalogue requests yet (the real clips are read speech).
 - The LoRA knows five synthetic tools: a new tool needs new SFT data and a held-out check.

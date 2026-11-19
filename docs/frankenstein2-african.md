@@ -9,8 +9,8 @@ stays the default; the African profile is selected with `--talker africa`.
 | Piece | Standard profile | African profile |
 |---|---|---|
 | turn-taking | Tyger ears (streaming ASR + GRU endpoint) | the same Tyger GRU, wrapped by an energy / hangover guard (`ears/guard.py`) |
-| user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC** (`omni/`): the whole turn transcribed when the ears end it |
-| LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B** (+ tool LoRA), a deterministic catalogue router in front |
+| user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC v2** (`omni/`): the whole turn transcribed when the ears end it |
+| LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs + tool LoRA**, tools by native tool calls |
 | talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch |
 
 The ears have no Shona or Luganda prompt (`sw` maps to Tyger's `sw-KE`, `sn` / `lg` to `auto`): they only decide when
@@ -21,11 +21,12 @@ the controller (`omni/bridge.py`), which replaces the standard profile's second 
 
 | Model | Source | Licence |
 |---|---|---|
-| Omni CTC 300M / 1B | `facebook/omniASR-CTC-300M`, `facebook/omniASR-CTC-1B` (official `.pt`) | Apache-2.0 |
+| Omni CTC v2 300M / 1B / 3B | `https://dl.fbaipublicfiles.com/mms/omniASR-CTC-{300M,1B,3B}-v2.pt` + `omniASR_tokenizer_written_v2.model` (official `.pt`, December 2025) | Apache-2.0 |
 | AfriqueQwen3.5 4B 50 languages | `McGill-NLP/AfriqueQwen3.5-4B-50Langs` | see the model card |
 | AfricaTTS | `AfriSpeech/africa-tts` | **CC-BY-NC-4.0** weights (MIT code): non-commercial unless licensed separately |
 
-The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
+The Hugging Face repos `facebook/omniASR-CTC-300M` / `-1B` hold the older v1 checkpoints (9812-token tokenizer):
+use the v2 files above. The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
 no ONNX anywhere in the runtime or in the preparation) and optionally pre-quantised by
 `scripts/quantize_omni_safetensors.py`. The model is our own Torch implementation (`omni/torch_model.py`), bf16 /
 int8 / int4 weight-only linears, batched across sessions (`omni/torch_asr.py`).
@@ -36,8 +37,8 @@ requests, a held-out split with disjoint surface forms) and merged into a full s
 ## Environment and launch
 
 ```bash
-export F2_OMNI_1B_SAFETENSORS=/path/omni1b_int4.safetensors     # or F2_OMNI_300_SAFETENSORS for 300M
-export F2_OMNI_TOKENS=/path/omni1b_tokens.txt
+export F2_OMNI_3B_SAFETENSORS=/path/omni3b_v2.safetensors        # or F2_OMNI_1B_SAFETENSORS (int4) / _300_
+export F2_OMNI_TOKENS=/path/omni_v2_tokens.txt                   # the tokenizer of the same release
 export F2_AFRIQUE_QWEN=/path/AfriqueQwen3.5-4B-50Langs          # the base model
 export F2_AFRIQUE_QWEN_LORA=/path/afrique_tools_lora            # the merged tool LoRA (used when set)
 export F2_AFRICA_PYTHON=/path/to/python-with-africa-tts          # africa-tts, africa-g2p, pocket-tts>=4.0.1
@@ -47,8 +48,9 @@ python frankenstein2/server/serve.py --runtime procs --llm-preset afrique --talk
   --ears-bundle "$F2_EARS_BUNDLE" --qwen-src "$PWD" --trace-dir /path/traces --port 8891
 ```
 
-Defaults with `--talker africa`: Omni 1B int4 when no Omni model is given, the LoRA when `F2_AFRIQUE_QWEN_LORA` is set,
-the guard on (`--no-africa-guard`), the tool router on (`--no-africa-tool-router`), AfricaTTS true tensor batch on
+Defaults with `--talker africa`: Omni 3B bf16 when `F2_OMNI_3B_SAFETENSORS` is set, else 1B int4; the LoRA when
+`F2_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
+router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tensor batch on
 (`--no-africa-tensor-batch` falls back to `--africa-workers` model copies). AfricaTTS runs in its own interpreter so
 its `pocket_tts` never meets the standard profile's Pocket loader; the profile needs `--runtime procs`.
 
@@ -56,8 +58,10 @@ its `pocket_tts` never meets the standard profile's Pocket loader; the profile n
 
 - **Guard**: drops an ears endpoint while speech is still active or the trailing silence is under 500 ms, and ends the
   turn itself after real silence.
-- **Router** (`llm/africa.py`): a catalogue request (sofa, price, kununua, okugula...) runs `search_catalog` before the
-  LLM, which then answers from the tool result.
+- **Router** (`llm/africa.py`, opt-in): a catalogue request (sofa, price, kununua, okugula...) runs `search_catalog`
+  before the LLM, which then answers from the tool result through a completion prompt. A fallback for a model with no
+  tool training: with the LoRA it is worse than native tool calls (below). `CompletionFilter` (`llm/qwen.py`) keeps
+  that path's streamed text clean.
 - An empty `<tool_call>` (no function) becomes the fixed out-of-scope phrase of the session's language
   (`langs.py`, `out_of_scope`).
 - A final that repeats the same sentence twice is cut after the first copy (`llm/qwen_own/batch.py`).
@@ -65,28 +69,50 @@ its `pocket_tts` never meets the standard profile's Pocket loader; the profile n
 
 ## Quality
 
-Real Waxal clips, three per language (`frankenstein2/tests/gpu/test_africa_real_asr.py`):
+ASR, real Waxal clips (three per language, `labs/omni_duplex/real_asr_eval.py`), WER:
 
-| Omni CTC | sw WER / CER | sn WER / CER | lg WER / CER |
+| Omni CTC | sw | sn | lg |
 |---|---|---|---|
-| 300M int4 | .287 / .141 | .368 / .083 | .699 / .226 |
-| 1B int4 (default) | .213 / .074 | .103 / .034 | .722 / .193 |
+| v1 300M int4 | .293 | .346 | .706 |
+| v1 1B int4 (the previous default) | .213 | .103 | .722 |
+| v2 300M int4 | .242 | .273 | .705 |
+| v2 1B int4 | .173 | .114 | .682 |
+| v2 3B int4 | .052 | .104 | .548 |
+| **v2 3B bf16 (default)** | **.040** | **.067** | **.496** |
 
-LLM on the held-out tool set: the base AfriqueQwen picks the right tool in 3 % of the cases; the LoRA gets tool choice
-and exact arguments right on all of them, no-tool turns right in 90 %, final F1 0.81.
+The 3B model runs well inside real time on the GPU, a little slower than 1B; int4 saves memory but not time.
 
-Semantic e2e (`frankenstein2/tests/gpu/test_africa_semantic_e2e.py`, checker `labs/omni_duplex/africa_semantic_check.py`):
-one session per language, asserting the ASR kept the product, `search_catalog` with the product in the query, a final
-in the session's language with the price, no markup or echo, LLM and TTS done, agent audio. Passes 3 of 3 with the
-defaults.
+LLM, held-out tool set (60 cases; `labs/omni_duplex/africa_sft_eval.py`), with the store's system prompt:
+
+| Model | tool choice | exact args | no-tool turns | final F1 |
+|---|---|---|---|---|
+| AfriqueQwen 4B 50Langs (base) | 0 | 0 | .67 | .24 |
+| **+ tool LoRA** | **1.0** | **1.0** | **.97** | **.88** |
+| AfriqueQwen 4B 50Langs Instruct v1 | 0 | 0 | 1.0 | .39 |
+| AfriqueQwen 4B Instruct v2 | 0 | 0 | 1.0 | .27 |
+| Qwen3.5 4B instruct | .53 | .43 | .93 | .22 |
+
+The Instruct checkpoints see the tools (their chat template is Qwen3.5's, byte for byte) but answer that they cannot
+look prices up: their instruction tuning had no tool use. Their finals are in the right language far more often than
+the base model's, which makes the Instruct v1 the better base for the next tool SFT. As the standard profile's LLM they
+fail the store demo in all 15 languages (no tool calls).
+
+Served sessions (Omni v2, LoRA, native tool calls):
+
+- semantic e2e (`frankenstein2/tests/gpu/test_africa_semantic_e2e.py`: one catalogue request per language, checked for
+  the product kept by the ASR, `search_catalog` with it, the price in a final in the session's language, no markup,
+  audio): **3 of 3** with 3B and with 1B. The router path fails it (echoes, "Question:" leaks, a repetition loop).
+- the three-line store dialogue (`frankenstein2/lab/demo_dialogue_check.py --langs sw,sn,lg`, the caller spoken by
+  the server's AfricaTTS): the first, catalogue line is answered with the right price; the delivery question and the
+  goodbye are not, since the LoRA saw only single-turn catalogue and order cases. sw passes in some runs, sn not yet.
 
 ## Limits
 
-- Luganda ASR is weak (WER about .7 with 1B; the 3B CTC model reads it better but is too slow for live turns).
-- 1B Omni costs capacity: with many concurrent sessions some finals miss the LLM deadline; 300M int4 holds more
-  sessions. Keep the router on.
-- With the router on, the LLM gets no tool schemas and only answers from the router's result: the LoRA's own tool
-  calls are not what serves by default (open: see why the tool-call path fails under load and in chat format).
+- Luganda ASR stays the weakest (WER about .5 with v2 3B).
+- Multi-turn dialogue: the LoRA answers follow-up and small-talk turns with a wrong tool or the out-of-scope phrase.
+  Next: tool SFT on the Instruct v1 checkpoint with multi-turn cases (catalogue, then delivery, then goodbye).
+- The caller's later lines in sn / lg are often heard only in part (a guard or onset issue, not measured yet).
+- Capacity under load was measured with the previous 1B / router setup only; the 3B + native tools setup is not.
 - No real recordings of catalogue requests yet; the real clips are read speech.
 - The LoRA knows five synthetic tools: a new tool needs new SFT data and a held-out check.
 - The fixed phrases (holding, reminder, apology) are still English for sw / sn / lg.

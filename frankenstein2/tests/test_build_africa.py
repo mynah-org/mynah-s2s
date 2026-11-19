@@ -44,6 +44,7 @@ def test_africa_talker_defaults_and_codes(monkeypatch):
     assert a.africa_langs == "sw,sn,lg"
     from frankenstein2.tts.africa_langs import session_codes
     assert session_codes(a.africa_langs) == ("sw", "sn", "lg")
+    assert a.africa_tool_router is False          # native tool calls by default; the router is a fallback
 
 
 def test_omni_full_segment(monkeypatch):

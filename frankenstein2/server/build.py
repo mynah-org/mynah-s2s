@@ -113,8 +113,10 @@ def add_args(ap) -> None:
                     help="wrap the ears with the energy/hangover guard (default on for the African profile)")
     ap.add_argument("--africa-no-tools", action=argparse.BooleanOptionalAction, default=False,
                     help="disable v2 tools for the African base LLM (default off: tools enabled)")
-    ap.add_argument("--africa-tool-router", action=argparse.BooleanOptionalAction, default=True,
-                    help="route obvious catalogue requests to the v2 tool registry before AfriqueQwen")
+    ap.add_argument("--africa-tool-router", action=argparse.BooleanOptionalAction, default=False,
+                    help="route catalogue requests to search_catalog before the LLM and answer with a completion "
+                         "prompt (a fallback for a base model without tool training; off by default: the tool LoRA "
+                         "calls the tools itself)")
     ap.add_argument("--africa-download", action="store_true", help="allow the first Africa TTS model download")
     ap.add_argument("--africa-workers", type=int, default=2,
                     help="Africa TTS model instances when tensor batching is disabled")
