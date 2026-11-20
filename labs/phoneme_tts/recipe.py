@@ -142,6 +142,19 @@ def mix(sdir: Path, data_dirs: list) -> None:  # pragma: no cover - files
         print("MIXED", split, len(lines), flush=True)
 
 
+def output_of(what: str, argv: list) -> str | None:
+    """The file a data step writes, to skip it when it exists (pure): align -> *_aligned.jsonl, ipa -> *_ipa.jsonl,
+    prepare -> <out>/train.jsonl; None for the other steps (they always run)."""
+    kind = what.split()[0]
+    if kind == "align":
+        return next((a for a in argv if a.endswith("_aligned.jsonl")), None)
+    if kind == "ipa":
+        return next((a for a in argv if a.endswith("_ipa.jsonl")), None)
+    if kind == "prepare":
+        return str(Path(argv[argv.index("--out") + 1]) / "train.jsonl")
+    return None
+
+
 def selected(cmds: list, only: str) -> list:
     """The commands whose kind (the first word: prepare, align, ipa, mix, config, resume, train) is in ``only``
     (comma list; empty = all), e.g. only=prepare to download the data without the GPU (pure)."""
@@ -154,12 +167,9 @@ def run(cmds: list, trainer_repo: str, dry: bool) -> None:  # pragma: no cover -
     import shutil
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([trainer_repo, str(HERE), str(HERE.parents[1])]))
     for what, argv in cmds:
-        out_hint = next((a for a in argv if a.endswith(("_aligned.jsonl", "_ipa.jsonl"))), None)
-        if what.startswith(("align", "ipa")) and out_hint and Path(out_hint).exists():
-            print("SKIP", what, "(done)", flush=True)
-            continue
-        if what.startswith("prepare") and Path(argv[argv.index("--out") + 1], "train.jsonl").exists():
-            print("SKIP", what, "(done)", flush=True)
+        out = output_of(what, argv)
+        if out and Path(out).exists():
+            print("SKIP", what, "(done:", out, ")", flush=True)
             continue
         print("STEP", what, "|", " ".join(shlex.quote(a) for a in argv), flush=True)
         if dry:

@@ -109,3 +109,13 @@ def test_ctc_alignment_repeated_label_needs_a_blank():
     spans = A.ctc_align(logp, [1, 1])
     assert spans is not None and spans[0][1] < spans[1][0] - 0          # a blank between the two 1s
     assert spans[1][0] - spans[0][1] >= 2
+
+
+def test_recipe_skip_checks_the_step_output_not_its_input(tmp_path):
+    import recipe as R
+    eu = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/eu.json")
+    cmds = dict(R.plan(eu, tmp_path, "s4"))
+    assert R.output_of("ipa en train", cmds["ipa en train"]).endswith("data/en/train_ipa.jsonl")
+    assert R.output_of("align en train", cmds["align en train"]).endswith("data/en/train_aligned.jsonl")
+    assert R.output_of("prepare en", cmds["prepare en"]).endswith("data/en/train.jsonl")
+    assert R.output_of("train", cmds["train"]) is None
