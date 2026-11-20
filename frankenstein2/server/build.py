@@ -194,6 +194,26 @@ def resolve_llm(a) -> None:
         a.qwen_model = getattr(a, "qwen_model", "") or os.environ.get("F2_AFRIQUE_QWEN", "")   # explicit / LoRA first
 
 
+def stack(a) -> dict:
+    """What this server runs, for the web UI's header (sent with server.ready): the mode and one line per part."""
+    africa = getattr(a, "talker", "") == "africa"
+    omni = bool(getattr(a, "omni_safetensors", "") or getattr(a, "omni_size", ""))
+    size = (getattr(a, "omni_size", "") or "").upper() or "custom"
+    asr = f"Omni CTC v2 {size} {getattr(a, 'omni_precision', '') or ''} (whole turn)".replace("  ", " ") if omni \
+        else "Nemotron streaming ASR (Tyger ears)"
+    ch = getattr(a, "llm_choice", "qwen4b")
+    model = Path(getattr(a, "qwen_model", "") or "").name
+    llm = {"qwen4b": "Qwen3.5 4B", "moe": "Qwen3.6 35B-A3B", "moe-awq": "Qwen3.6 35B-A3B AWQ",
+           "nano": "Nemotron Nano 9B v2"}.get(ch, "AfriqueQwen3.5 4B 50Langs Instruct + tool LoRA")
+    if ch in ("qwen4b", "afrique"):
+        llm += f", {getattr(a, 'qwen_mode', '') or 'int8'}"
+    return {"mode": "Frankenstein v3 (African profile)" if africa else "Frankenstein v2",
+            "turns": "Tyger GRU" + (" + energy guard" if africa and getattr(a, "africa_guard", False) else ""),
+            "asr": asr, "llm": llm, **({"llm_model": model} if model else {}),
+            "talker": "AfricaTTS (one model, per-language phonemes)" if africa
+            else "Pocket TTS (English base + per-language delta)"}
+
+
 def child_env(a, extra: dict | None = None) -> dict:
     """The parent's environment minus PYTHONPATH and HF_HUB_CACHE (a child environment has its own cache, given
     as HF_HOME through --child-env / --pocket-hf-home), plus --child-env."""

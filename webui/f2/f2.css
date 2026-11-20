@@ -158,6 +158,7 @@ textarea { width: 100%; resize: vertical; color: var(--muted); }
   padding: 6px 12px; color: var(--muted); cursor: pointer; font-size: 12px; }
 .langs-btn b { color: var(--ink); } .langs-btn:hover { border-color: #3a4556; }
 .langs-btn + .engine { margin-left: 14px; }
+#stack { overflow-wrap: anywhere; }
 dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
   max-width: 720px; width: calc(100% - 32px); padding: 20px 22px; }
 dialog::backdrop { background: #0008; backdrop-filter: blur(2px); }

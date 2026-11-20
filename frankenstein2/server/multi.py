@@ -128,7 +128,7 @@ class CallerVoice(threading.Thread):
 
 class MultiServer:
     def __init__(self, make_pipeline, max_sessions: int = 4, idle_timeout_s: float = 60.0, profile: str = "f2",
-                 languages=None, voices=None, make_caller=None, scenarios=None):
+                 languages=None, voices=None, make_caller=None, scenarios=None, stack=None):
         """languages: callable -> [{"code", "name", "tested"}], the languages a session may ask for (sent with the
         health probe's server.ready, so the web UI lists them). voices: callable -> voice names (also in
         server.ready). make_caller(sid, lang, voice) -> a talker client for the demo dialogue's caller (None: no
@@ -136,6 +136,7 @@ class MultiServer:
         self.make_pipeline, self.max_sessions, self.idle = make_pipeline, max_sessions, idle_timeout_s
         self.languages, self.voices, self.make_caller = languages, voices, make_caller
         self.scenarios = scenarios           # callable -> scenarios.public() (the web UI's scenario picker)
+        self.stack = stack                   # dict: what the server runs (mode, ASR, LLM, talker), for the UI header
         self.profile = profile
         self.active: dict = {}
         self.lock = threading.Lock()
@@ -152,6 +153,8 @@ class MultiServer:
                     except Exception:  # noqa: BLE001 - the probe must answer anyway
                         pass
             msg["demo_dialogue"] = self.make_caller is not None
+            if self.stack:
+                msg["stack"] = dict(self.stack)
             await ws.send(json.dumps(msg, ensure_ascii=False))
             await ws.close(code=1000, reason="health probe")
             return

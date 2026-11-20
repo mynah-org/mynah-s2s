@@ -21,7 +21,7 @@ async function boot() {
   $("langsBtn").addEventListener("click", () => $("langsDlg").showModal());
   $("speakers").checked = recall("f2.speakers") !== "false";
   $("speakers").addEventListener("change", () => remember("f2.speakers", $("speakers").checked));
-  $("lang").addEventListener("change", () => { remember("f2.lang", $("lang").value); showScenario(); });
+  $("lang").addEventListener("change", () => { remember("f2.lang", $("lang").value); fillScenarios(); showScenario(true); });
   $("scenario").addEventListener("change", () => { remember("f2.scenario", $("scenario").value); showScenario(true); });
   $("voice").addEventListener("change", () => remember("f2.voice", $("voice").value));
   if (location.hash === "#traces") showTab("traces");
@@ -43,7 +43,12 @@ async function refreshConfig() {
     S.cfg = c;
     const ok = c.gpu_configured && c.v2_reachable;
     $("engine").className = "engine " + (ok ? "ok" : "bad");
-    $("engineLabel").textContent = ok ? "engine online" : (c.gpu_configured ? "engine offline" : "no engine configured");
+    const st = c.stack || {};
+    $("engineLabel").textContent = ok ? (st.mode ? `${st.mode} online` : "engine online") : (c.gpu_configured ? "engine offline" : "no engine configured");
+    $("engine").title = ok && st.mode ? ["asr", "llm", "talker", "turns"].filter((k) => st[k]).map((k) => `${k}: ${st[k]}`).join("\n") : "";
+    if (st.mode) { $("brandTitle").textContent = `Mynah S2S · ${st.mode}`; document.title = `Mynah S2S · ${st.mode}`; }
+    if (st.asr) $("langsHint").textContent = `Each language needs the ASR (${st.asr}), the LLM (${st.llm}) and a talker voice (${st.talker}). Pick one to start a session in it.`;
+    $("stack").textContent = st.mode ? [st.asr, st.llm, st.talker].filter(Boolean).join(" → ") : "full-duplex voice agent · open models";
     fill($("lang"), c.languages.slice().sort((a, b) => (b.tested - a.tested) || a.name.localeCompare(b.name))
       .map((l) => [l.code, `${FLAG[l.code] || ""} ${l.name}${l.tested ? "" : " · preview"}`.trim()]), recall("f2.lang") || "it");
     showLanguages(c.languages);
@@ -53,8 +58,7 @@ async function refreshConfig() {
     $("voice").closest("label").hidden = (c.voices || []).length < 2;
     S.scenarios = c.scenarios || [];
     try { S.samples = await fetch("/f2/samples/manifest.json").then((r) => (r.ok ? r.json() : null)); } catch (_) { S.samples = null; }
-    fill($("scenario"), S.scenarios.length ? S.scenarios.map((x) => [x.id, x.title.en || x.id]) : [["store", "Furniture store"]],
-      recall("f2.scenario") || "store");
+    fillScenarios();
     showScenario(true);
     $("demoBtn").disabled = !ok || !c.demo_dialogue; $("orb").disabled = !ok;
     if (!c.demo_dialogue) $("demoNote").textContent = "The demo dialogue needs an engine with a talker.";
@@ -110,6 +114,15 @@ function showLanguages(list) {
 
 // ------------------------------------------------------------------ scenarios
 function scenario() { return (S.scenarios || []).find((x) => x.id === $("scenario").value) || null; }
+// the scenarios offered for the selected language: the store always (the server's own tenant), the others when they
+// have demo lines or examples in that language (an African session cannot run the Italian / English / French lines)
+function fillScenarios() {
+  const lang = $("lang").value;
+  const ok = (x) => x.id === "store" || (x.languages || []).includes(lang);
+  const list = (S.scenarios || []).filter(ok);
+  fill($("scenario"), list.length ? list.map((x) => [x.id, x.title[lang] || x.title.en || x.id]) : [["store", "Furniture store"]],
+    recall("f2.scenario") || "store");
+}
 function loc(d, lang) { return d ? (d[lang] ?? d.en ?? Object.values(d)[0]) : undefined; }
 function showScenario(resetPrompt) {
   const sc = scenario(), lang = $("lang").value;

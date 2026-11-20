@@ -12,7 +12,7 @@
     <div class="brand">
       <img class="brand-logo" src="https://github.com/mynah-org.png?size=80" alt="" width="30" height="30"
            onerror="this.replaceWith(Object.assign(document.createElement('span'), {className: 'brand-mark'}))">
-      <div><b>Mynah S2S · Frankenstein v2</b><small>full-duplex voice agent · open models</small></div>
+      <div><b id="brandTitle">Mynah S2S · Frankenstein</b><small id="stack">full-duplex voice agent · open models</small></div>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab active" data-tab="talk" role="tab" aria-selected="true">Talk</button>
@@ -25,7 +25,7 @@
   <dialog id="langsDlg">
     <form method="dialog">
       <h3>Languages this engine serves</h3>
-      <p class="hint">Each language needs the ASR (Nemotron), the LLM (Qwen3.5) and a talker voice (Pocket TTS). Pick
+      <p class="hint" id="langsHint">Each language needs the ASR, the LLM and a talker voice of the running engine. Pick
         one to start a session in it.</p>
       <div class="lang-grid" id="langGrid"></div>
       <p class="legend"><span class="st e2e">tested end to end</span> a spoken dialogue with tool calls passed on the

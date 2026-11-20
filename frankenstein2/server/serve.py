@@ -130,7 +130,7 @@ def main():  # pragma: no cover - GPU
                           profile=f"frankenstein2-{a.llm_backend}", languages=lambda: language_list(res),
                           voices=lambda: voice_names(res),
                           make_caller=lambda sid, lang, voice: res.make_talker(sid, lang, voice_for(res, voice, lang)),
-                          scenarios=SC.public)
+                          scenarios=SC.public, stack=B.stack(a))
         try:
             asyncio.run(srv.serve(a.host, a.port, ready=lambda: print(
                 f"READY port={a.port} " + json.dumps(loads, default=str), flush=True)))
