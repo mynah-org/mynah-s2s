@@ -9,6 +9,8 @@ at frame granularity yet).
 from __future__ import annotations
 import argparse, base64, json, os, queue, sys, threading, time
 import numpy as np
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[2]))   # run by path in its own Python: find the repo
 from frankenstein2.tts.africa_langs import lang3, session_codes
 
 
