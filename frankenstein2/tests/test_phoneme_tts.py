@@ -23,3 +23,11 @@ def test_mls_helpers():
     import prepare_mls as P
     assert P.spread(list(range(10)), 3) == [0, 3, 6] and P.spread([1, 2], 5) == [1, 2]
     assert P.transcripts("a_1\tciao mondo\nbad line\nb_2\t buongiorno ") == {"a_1": "ciao mondo", "b_2": "buongiorno"}
+
+
+def test_round_robin_puts_every_speakers_first_book_first():
+    import prepare_mls as P
+    tars = ["a/audio/7_1_000.tar.gz", "a/audio/7_2_000.tar.gz", "a/audio/7_3_000.tar.gz", "a/audio/9_5_000.tar.gz",
+            "a/audio/12_4_000.tar.gz"]
+    out = P.round_robin(tars)
+    assert [t.rsplit("/", 1)[-1].split("_")[0] for t in out[:3]] == ["12", "7", "9"] and len(out) == 5
