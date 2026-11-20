@@ -38,7 +38,7 @@ def main():  # pragma: no cover - model run
     a = ap.parse_args()
     tok = AutoTokenizer.from_pretrained(a.model)
     tok.padding_side = "left"
-    model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16, device_map={"": 0})
+    model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16).to("cuda")   # no accelerate needed
     model.eval()
 
     def gen(prompts, sample):
