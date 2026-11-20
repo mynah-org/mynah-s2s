@@ -131,6 +131,8 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                                                                 "streaming": d.get("streaming"),
                                                                 "offline": d.get("offline"),
                                                                 "wait_ms": d.get("wait_ms")})
+                    elif ev == "ctl.action" and d.get("kind") == "CLOSE_TURN":
+                        state["t_close"] = time.monotonic()      # the agent's reply was played out
                     elif ev == "tts.segment" and not d.get("holding"):
                         r.setdefault("said", []).append(d.get("text"))
 
@@ -183,8 +185,12 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                 await asyncio.sleep(0.2)
                 heard = len(state["asr"]) > before
                 spoke = state["loud"] > max(t_send, state["t_tool_done"])
+                quiet = time.monotonic() - state["loud"]
+                closed = state.get("t_close", 0.0) > max(t_send, state["t_tool_done"])
+                # the reply is over when the engine closed the turn (played out); a talker that pauses between
+                # sentences (AfricaTTS under load) would otherwise let the caller start in the middle of the reply
                 if heard and state["done"] >= len(state["asr"]) and state["pending_tools"] == 0 and spoke \
-                        and time.monotonic() - state["loud"] > 1.4:
+                        and ((closed and quiet > 0.6) or quiet > 4.0):
                     answered = True
                     break
             got = " ".join(t for _, t in state["asr"][before:])
