@@ -53,8 +53,9 @@ def tts_main(a) -> None:  # pragma: no cover - model run
     rows = []
     for lang, sc, i, text in plan([x for x in a.langs.split(",") if x]):
         code = lang3(lang)
-        if code not in states:
-            states[code] = tts.engine._state(a.voice)
+        if code not in states:                  # "default": the language's own voice (most intelligible, see
+            v = str(tts.default_voice(code)) if a.voice in ("", "default") else a.voice   # africa_tts_intelligibility)
+            states[code] = tts.engine._state(v)
         pcm = np.concatenate([x.detach().float().cpu().numpy().reshape(-1) for x in
                               tts.engine.model.generate_audio_stream(states[code], to_ipa(text, code, codeswitch=True),
                                                                      stop=threading.Event())])
@@ -65,7 +66,8 @@ def tts_main(a) -> None:  # pragma: no cover - model run
         sf.write(f, pcm.astype(np.float32), sr, format="OGG", subtype="OPUS", compression_level=0.95)
         rows.append({"lang": lang, "scenario": sc, "i": i, "text": text, "file": str(f.relative_to(out)),
                      "seconds": round(len(pcm) / sr, 2)})
-    (out / "tts.json").write_text(json.dumps({"voice": Path(a.voice).name, "sr": sr, "rows": rows},
+    (out / "tts.json").write_text(json.dumps({"voice": Path(a.voice).name if a.voice not in ("", "default")
+                                              else "default (per language)", "sr": sr, "rows": rows},
                                              ensure_ascii=False, indent=1))
     print("TTS_LINES", len(rows), flush=True)
 
@@ -109,7 +111,8 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--out", required=True)
     ap.add_argument("--langs", default="sw,sn,lg,zu,xh,ha,ig,yo,rw,am")
     ap.add_argument("--model", default="AfriSpeech/africa-tts")
-    ap.add_argument("--voice", default="", help="the caller's voice file (the e2e tests' caller: voices/kin.wav)")
+    ap.add_argument("--voice", default="default", help="'default': each language's own AfricaTTS voice (the most "
+                    "intelligible, africa_tts_intelligibility.py); or one voice file for every language")
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")
     ap.add_argument("--min-ratio", type=float, default=0.6)
     a = ap.parse_args()
