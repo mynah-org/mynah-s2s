@@ -214,6 +214,16 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
     return r
 
 
+def job_keys(jobs) -> list:
+    """One result key per job: "<scenario|store>:<lang>", with "#2", "#3"... for repeats of the same pair (pure)."""
+    seen, keys = {}, []
+    for lang, _, sc in jobs:
+        base = f"{sc or 'store'}:{lang}"
+        seen[base] = seen.get(base, 0) + 1
+        keys.append(base if seen[base] == 1 else f"{base}#{seen[base]}")
+    return keys
+
+
 async def run_many(url, jobs, out, parallel=1, recorded=None, on_result=None):
     """jobs: [(lang, lines, scenario)] -> {"<scenario|store>:<lang>": result}. Up to ``parallel`` sessions at once
     (the engine batches them: cross-language talker steps, one LLM batch); a session starts as soon as a slot frees.
@@ -221,7 +231,7 @@ async def run_many(url, jobs, out, parallel=1, recorded=None, on_result=None):
     sem = asyncio.Semaphore(max(1, int(parallel)))
     res = {}
 
-    async def one(lang, lines, sc):
+    async def one(key, lang, lines, sc):
         async with sem:
             t0 = time.monotonic()
             try:
@@ -231,11 +241,12 @@ async def run_many(url, jobs, out, parallel=1, recorded=None, on_result=None):
                      "pass": False}
             r["scenario"] = sc or "store"
             r["wall_s"] = round(time.monotonic() - t0, 1)
-            res[f"{sc or 'store'}:{lang}"] = r
+            res[key] = r
             if on_result:
                 on_result(r)
-    await asyncio.gather(*(one(*j) for j in jobs))
-    return {f"{sc or 'store'}:{lang}": res[f"{sc or 'store'}:{lang}"] for lang, _, sc in jobs}
+    keys = job_keys(jobs)
+    await asyncio.gather(*(one(k, *j) for k, j in zip(keys, jobs)))
+    return {k: res[k] for k in keys}
 
 
 def main():  # pragma: no cover - needs a running engine
