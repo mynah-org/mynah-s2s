@@ -35,3 +35,9 @@ def test_round_robin_puts_every_speakers_first_book_first():
 
 def test_head_keeps_the_sentence_length():
     assert E.head("il treno parte", "il treno parte alle otto alle otto") == "il treno parte"
+
+
+def test_say_voice_picks_the_chosen_languages():
+    import say_voice as V
+    meta = {"text": ["a", "b", "c"], "ipa": ["A", "B", "C"], "langs": ["it", "es", "it"]}
+    assert V.pick(meta, ["it"]) == [("it", 0, "a", "A"), ("it", 1, "c", "C")]
