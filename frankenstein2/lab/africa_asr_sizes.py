@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Omni CTC v2 sizes / precisions on the recorded African caller lines (the e2e samples dataset's African part):
 which lines each one hears wrong, per scenario, and the transcripts of the lines that carry names and numbers (the
-return flow's name and postcode, the travel amount, the weather's second city).
+travel amount, the weather's second city, the restaurant's name and time).
 
     python frankenstein2/lab/africa_asr_sizes.py --samples DIR/frankenstein-v3-african --tokens omni_v2_tokens.txt \
         --model 1b_int4=omni1b_v2_int4.safetensors:int4 --model 3b_bf16=omni3b_v2.safetensors:bf16 [...] --out x.json
