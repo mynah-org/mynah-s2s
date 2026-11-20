@@ -46,7 +46,8 @@ v3         mic ─► ears: Tyger GRU + energy guard ─► Omni CTC v2 (whole t
 - **Tool LoRA** (v3): no published AfriqueQwen calls tools (their instruction tuning had none). A small LoRA (84
   synthetic store dialogues in three languages, 600 steps) fixes that, and not only for the store: on tools it never
   saw (weather, currency, reminders, bookings) it picks the right tool and arguments in all ten African languages and
-  in English, better than Qwen3.5 4B. Moving Qwen's own post-training onto AfriqueQwen by weight arithmetic instead
+  in English, better than Qwen3.5 4B; in served calls single tool requests work, while a multi-step booking flow it
+  never saw does not yet. Moving Qwen's own post-training onto AfriqueQwen by weight arithmetic instead
   did not work (tool calls in English only). Details: [`docs/frankenstein3.md`](docs/frankenstein3.md).
 - **VoiceChat**: NVIDIA's reference step, unchanged, on our engine: batched perception, Thinker, EarTTS and codec
   across sessions, int8 / int4 kernels, a tool controller ([`docs/architecture.md`](docs/architecture.md)).

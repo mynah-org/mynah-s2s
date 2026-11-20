@@ -162,6 +162,22 @@ without the tool) and Hausa once. The semantic
 e2e (`test_africa_semantic_e2e.py`: a catalogue request per language, checked for the product kept by the ASR,
 `search_catalog` with it, the price in a final in the session's language, no markup, audio): **3 of 3**.
 
+**Scenarios with tools the LoRA never saw** (`test_africa_scenarios_e2e.py`, the web UI's demo scenarios with their
+caller lines translated into the ten languages, two runs each):
+
+| scenario | flow | pass (2 runs x 10 languages) |
+|---|---|---|
+| travel | convert an amount, then the weather at the destination (live APIs) | **14 of 20** |
+| weather | the forecast in two cities, the second asked in two words ("And London?") | **11 of 20** |
+| restaurant | availability, the caller's name, a confirmation, then the booking and its code | **0 of 20** |
+
+Single requests that map to one tool work in every language: the tools are called with the right arguments and the
+answers read the live results in the session's language. The failures there are the turn-taking (a two-word line is
+not ended as a turn and merges with the next) and a few arguments ("five hundred dollars" sent as 5). The
+restaurant's multi-step flow does not work: the model rarely checks availability, never books, and sometimes repeats
+the caller's words. The store's return flow, which has the same shape, was in the training data; the restaurant was
+not. A LoRA trained on such flows across domains is the next step.
+
 A late ASR piece of the ears over silence used to cancel the reply as if the caller had gone on; the turn then
 waited for the next caller line (8 of 23 sessions in one run). The engine now counts a piece as a continuation only
 when the microphone had voice around it (`core.py`, `_voiced_near`).
@@ -180,6 +196,8 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 
 - Luganda, Igbo, Yoruba and Amharic ASR are the weakest (FLEURS WER .33 to .46 with 3B); Yoruba loses many tone marks.
 - Shona sometimes answers the first turn without the catalogue tool (two of four runs).
+- Multi-step flows of a domain the LoRA did not see (the restaurant booking) fail; single tool requests work.
+- Very short caller lines (two words) are sometimes not ended as a turn in the African languages.
 - The LoRA's data are synthetic and small (84 training cases in sw / sn / lg); translations into the other languages
   were checked by back-translation, not by native speakers. Some finals are odd (a delivery answer that asks for a
   phone number).
