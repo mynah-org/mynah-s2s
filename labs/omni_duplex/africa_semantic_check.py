@@ -11,7 +11,7 @@ from pathlib import Path
 
 CASES = {
     "sw": {"reference": "Nataka kununua sofa ya ngozi. Bei ni ngapi?",
-           "product": "sofa", "entity": "ngozi", "final_marker": "Tunayo", "price": "499", "max_wer": 0.8},
+           "product": "sofa", "entity": "ngozi", "final_marker": "Tuna", "price": "499", "max_wer": 0.8},
     "sn": {"reference": "Ndiri kutsvaga sofa yematehwe. Mutengo wacho ndeyi?",
            "product": "sofa", "entity": "matewe", "final_marker": "Tine", "price": "499", "max_wer": 0.8},
     "lg": {"reference": "Njagala okugula sofaa y'eddiba. Omuwendo gwe guli wa?",

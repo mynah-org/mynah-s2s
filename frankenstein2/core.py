@@ -45,6 +45,7 @@ HOLDING = {c: x.phrases["holding"] for c, x in _langs.BUILTIN.items()}
 HOLD_REMINDER = {c: x.phrases["reminder"] for c, x in _langs.BUILTIN.items()}
 BACKCHANNEL = {c: x.phrases["backchannel"] for c, x in _langs.BUILTIN.items()}
 STEP = 1280
+_VOICED_DB = -50.0          # an ears frame louder than this has voice (the ears' VAD level, ears/rules.py)
 
 
 def _tag(p: str) -> bool:
@@ -101,6 +102,7 @@ class Pipeline:
         self.barge_cand = None
         self.last_ep_frame = None
         self.continues_posted = False
+        self.frame_db = {}                     # ears frame -> mic level: a late ASR piece over silence is not speech
         self.sp = Suspicion(cfg.second_pass)
         self.audio = TurnAudio(cfg.second_pass.keep_s)
         self.sp_wait = None                    # an endpoint held for its second ASR pass
@@ -211,6 +213,11 @@ class Pipeline:
                      lag_steps=k - (4 * r.get("n", 0) + 3))
         for f in r.get("frames", []):
             self.sp.frame(f.get("k", 0), f.get("db"), f.get("mode", "listen"))
+            if f.get("db") is not None:
+                self.frame_db[f.get("k", 0)] = f["db"]
+        if len(self.frame_db) > 400:
+            top = max(self.frame_db)
+            self.frame_db = {f: d for f, d in self.frame_db.items() if f > top - 200}
         if self.cfg.trace_frames:
             for f in r.get("frames", []):
                 self.tr.emit("ears.frame", f.get("k"), **{x: f[x] for x in ("mode", "state", "p_end", "yield_prob",
@@ -224,7 +231,7 @@ class Pipeline:
             c = self.ctl
             if c.state is not St.LISTENING and self.last_ep_frame is not None and not self.continues_posted and \
                     any(p["f"] > self.last_ep_frame + 2 and any(ch.isalnum() for ch in p["p"]) and
-                        not _tag(p["p"]) for p in r["pieces"]):
+                        not _tag(p["p"]) and self._voiced_near(p["f"]) for p in r["pieces"]):
                 self.continues_posted = True
                 self.stats["continues"].append({"step": k})
                 heard = self.playout.turn_first_step(c.epoch, c.turn, holding=False) is not None
@@ -243,6 +250,14 @@ class Pipeline:
             elif e["kind"] == "BACKCHANNEL":
                 self.stats["backchannels"].append({"frame": e["k"], "step": k})
                 self.ctl.post(Intent("BACKCHANNEL", "ears", k, payload={"frame": e["k"]}))
+
+    def _voiced_near(self, frame: int) -> bool:
+        """Whether the microphone had voice around an ASR piece's frame. The ears' decoder can stamp a lagging piece
+        on frames after the endpoint that are silent (seen with Igbo and Zulu: a piece at -120 dB): that is not the
+        user going on, and cancelling the reply on it leaves the turn waiting for an endpoint that never comes.
+        Frames the ears did not report a level for count as voiced (the old behaviour)."""
+        dbs = [self.frame_db[f] for f in range(frame - 3, frame + 1) if f in self.frame_db]
+        return not dbs or max(dbs) > _VOICED_DB
 
     def _endpoint(self, k: int, frame: int) -> None:
         """The ears ended the user's turn. A text that wants a continuation ("...e", "...und", a final comma) waits a

@@ -37,6 +37,13 @@ multi-turn store dialogues in sw / sn / lg over the five store tools, the store 
 catalogue queries in the catalogue's terms, the store prompt on half of the cases, and a held-out split with other
 products and phrasings. No published AfriqueQwen checkpoint calls tools without it.
 
+**Merged, not a separate adapter.** The script trains a rank-16 LoRA on every attention and MLP projection
+(`q/k/v/o/gate/up/down_proj`), then calls `merge_and_unload()` and saves the whole model
+(`scripts/train_africa_tools_lora.py`, end of `main`). So the published repo holds a full 4B snapshot in bf16
+(about 8 GB), not a small adapter (which would be some tens of MB): our int8 engine loads a complete model and does
+not apply adapters at run time, and a merged snapshot needs no `peft` to use. A separate adapter next to it is
+planned.
+
 ## Setup and launch
 
 ```bash

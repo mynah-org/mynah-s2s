@@ -157,6 +157,20 @@ def test_punctuation_or_tag_after_endpoint_is_not_a_continuation():
     assert [s["text"] for s in talker.said] == ["Certo."]
 
 
+def test_a_late_piece_over_silence_is_not_a_continuation_but_one_over_voice_is():
+    """The ears' decoder can stamp a lagging piece on silent frames after the endpoint (Igbo, Zulu: -120 dB). That
+    must not cancel the reply; the same piece over a voiced frame still does."""
+    def script(db):
+        frames = [{"k": f, "db": db if f >= 10 else -20.0} for f in range(8, 16)]
+        return {"s": {2: {"pieces": pieces(4, "cerco un divano a tre posti"), "events": [ev("ENDPOINT", 9)]},
+                      3: {"frames": frames, "pieces": [{"f": 14, "p": "bu", "id": 0}]}}}
+    for db, cancels in ((-120.0, []), (-25.0, ["user_continues"])):
+        replies = iter([[("decided",), ("wait", 20), ("text", "Abbiamo il modello Alba.")], [("text", "x")]])
+        p, be, llm, talker, tr = make("s", "it", script(db), lambda m: next(replies))
+        run(p, 60)
+        assert [a["reason"] for a in tr.of("ctl.action") if a["kind"] == "CANCEL"] == cancels, db
+
+
 def test_barge_assist_stops_audible_audio_on_the_first_user_word():
     long = "Il suo ordine è stato spedito ieri dal magazzino centrale e arriverà entro tre giorni lavorativi."
     ears = {"s": {2: {"pieces": pieces(4, "dov'è il mio ordine"), "events": [ev("ENDPOINT", 11)]},
