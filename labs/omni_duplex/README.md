@@ -1,6 +1,6 @@
 # African profile lab (Frankenstein v3)
 
-Tools used to build and check the African profile (`--talker africa`, see `docs/frankenstein2-african.md`): Omni CTC
+Tools used to build and check the African profile (`--talker africa`, see `docs/frankenstein3.md`): Omni CTC
 ASR, AfriqueQwen with its tool LoRA, AfricaTTS. They run on a GPU machine with the models in place; nothing here is
 imported by the engine, except `africa_semantic_check.py`, which the semantic tests reuse.
 
@@ -23,7 +23,7 @@ The LoRA itself is trained by `scripts/train_africa_tools_lora.py`; the Omni wei
 
 ## Quality so far
 
-See `docs/frankenstein2-african.md` (ASR v1 / v2 / 3B, LLM held-out A/B, served e2e).
+See `docs/frankenstein3.md` (ASR v1 / v2 / 3B, LLM held-out A/B, served e2e).
 
 ## Open
 

@@ -1,4 +1,4 @@
-# Frankenstein v3 — the African profile (opt-in)
+# Frankenstein v3: the African profile (opt-in)
 
 A second mode of the Frankenstein engine for Swahili (`sw`), Shona (`sn`) and Luganda (`lg`). The standard profile
 (the 15 languages of `docs/frankenstein2-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and

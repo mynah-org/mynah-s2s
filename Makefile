@@ -14,8 +14,9 @@ GROUP ?=
 
 help: ## show this list
 	@echo "mynah-s2s (work in progress)"
-	@echo "  Frankenstein v2 (recommended): make f2-setup -> source the env file -> make f2-serve / make f2-webui"
-	@echo "  VoiceChat engine core runtime: make setup -> make doctor -> make serve (your own audio / client)"
+	@echo "  Frankenstein v2 (15 languages, recommended): make f2-setup -> make f2"
+	@echo "  Frankenstein v3 (African profile): make f3-omni + F3_ENV (docs/frankenstein3.md) -> make f3"
+	@echo "  VoiceChat (English, 11B): make setup -> make doctor -> make voicechat"
 	@echo "  test suites:       make setup-all -> make doctor -> make corpus -> make demo -> e2e-fc / multi / custom"
 	@grep -E '^[a-z][a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
@@ -60,6 +61,33 @@ f2-webui: ## Frankenstein v2 server + web UI (http://127.0.0.1:8787): talk, demo
 	set -a; . "$(F2_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=frankenstein2 WEBUI_PYTHON="$(F2_PYTHON)" \
 		FRANK2_SERVE_ARGS="--pocket-preload $$F2_LANGS $(F2_ARGS)" \
 		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
+f2: f2-webui ## Frankenstein v2 (15 languages): server + web UI, same as f2-webui
+# ---- Frankenstein v3: the African profile (sw, sn, lg; opt-in) -----------------------------------------------------
+# F3_ENV: the African models' paths (template: frankenstein2/scripts/f3.env.example; docs/frankenstein3.md).
+F3_ENV ?= $(F2_HF_HOME)/f3.env
+F3_HOME ?= $(HOME)/mynah-s2s/f3
+F3_OMNI ?= 3b
+F3_ARGS ?=
+F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(F2_PYTHON) \
+	--ears-python "$$F3_EARS_PYTHON" --africa-python "$$F2_AFRICA_PYTHON" --africa-device cuda --omni-device cuda \
+	--voice caller="$$F3_CALLER_VOICE" $(F3_ARGS)
+f3-omni: ## Frankenstein v3: download Omni CTC v2 (F3_OMNI=3b|1b|300m) from Meta and prepare it into F3_HOME
+	mkdir -p "$(F3_HOME)" && cd "$(F3_HOME)" && size=$$(echo $(F3_OMNI) | sed 's/m$$/M/; s/b$$/B/') && \
+	wget -c https://dl.fbaipublicfiles.com/mms/omniASR_tokenizer_written_v2.model \
+		https://dl.fbaipublicfiles.com/mms/omniASR-CTC-$$size-v2.pt && cd "$(CURDIR)" && \
+	$(F2_PYTHON) scripts/prepare_omni_safetensors.py --checkpoint "$(F3_HOME)/omniASR-CTC-$$size-v2.pt" \
+		--tokenizer "$(F3_HOME)/omniASR_tokenizer_written_v2.model" --out "$(F3_HOME)/omni$(F3_OMNI)_v2.safetensors" \
+		--tokens-out "$(F3_HOME)/omni_v2_tokens.txt"
+f3-serve: ## Frankenstein v3 WebSocket server on :8773 (paths from F3_ENV, extra flags in F3_ARGS)
+	set -a; . "$(F3_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" $(F2_PYTHON) frankenstein2/server/serve.py \
+		--port 8773 --trace-dir "$(F2_TRACE_DIR)" $(F3_SERVE_ARGS)
+f3: ## Frankenstein v3 (African profile): server + web UI on http://127.0.0.1:8787
+	set -a; . "$(F3_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=frankenstein2 WEBUI_PYTHON="$(F2_PYTHON)" \
+		FRANK2_SERVE_ARGS="$(F3_SERVE_ARGS)" \
+		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
+test-f3-e2e: ## Frankenstein v3 store dialogue sw/sn/lg against a running f3-serve (F2_AFRICA_E2E_URL)
+	F2_AFRICA_E2E_URL=$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session} $(F2_PYTHON) -m pytest -q -s \
+		frankenstein2/tests/gpu/test_africa_dialogue_e2e.py --gpu
 f2-traces: ## Frankenstein v2 trace store: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations
 	$(F2_PYTHON) -m frankenstein2.obs "$(F2_TRACE_DIR)/f2_traces.sqlite" $(if $(SESSION),--session $(SESSION)) \
 		$(if $(SPANS),--spans)
@@ -144,6 +172,7 @@ webui-gpu: ## start the V2 GPU server and the web UI together; stop both with Ct
 		sleep 2; \
 	done; \
 	if command -v uv >/dev/null 2>&1; then uv run --project webui --extra gpu python webui/server.py --v2-ws $(WEBUI_V2_WS) --engine $(ENGINE) --profile $(WEBUI_GPU_PROFILE) --audio-root "$(WEBUI_AUDIO_ROOT)" $(WEBUI_ARGS); else $(WEBUI_PYTHON) webui/server.py --v2-ws $(WEBUI_V2_WS) --engine $(ENGINE) --profile $(WEBUI_GPU_PROFILE) --audio-root "$(WEBUI_AUDIO_ROOT)" $(WEBUI_ARGS); fi
+voicechat: webui-gpu ## VoiceChat 11B (English): GPU server + web UI, same as webui-gpu
 client: ## stream a WAV to the server at real-time pace: make client WAV=path/to.wav
 	$(M) client $(WAV)
 ws-check: ## non-interactive server + client round trip on one corpus item (WS_ITEM=q03 by default); fails on dropped audio / no answer

@@ -1,6 +1,6 @@
 """Opt-in end-to-end store dialogue for the African profile, the counterpart of test_e2e_samples.py for sw / sn / lg.
 
-Start an African server (docs/frankenstein2-african.md) with a caller voice (--voice caller=WAV), then:
+Start an African server (docs/frankenstein3.md) with a caller voice (--voice caller=WAV), then:
 
     F2_AFRICA_E2E_URL=ws://127.0.0.1:8891/v1/session python -m pytest -q frankenstein2/tests/gpu/test_africa_dialogue_e2e.py --gpu
 
