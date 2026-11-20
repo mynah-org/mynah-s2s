@@ -192,12 +192,15 @@ def main():
     ap.add_argument("--model", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=600); ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--rank", type=int, default=16); ap.add_argument("--heldout-out", default="")
-    ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6", "v7"],
+    ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6", "v7", "v8"],
                     help="v7: v6 + the translated dialogues with the caller's sentences as Omni heard AfricaTTS say them "
                          "(--asr-file, africa_asr_augment.py); v6: v5 + the translated dialogues of ten languages (frankenstein2/lab/data/africa_texts_v6.json); "
                          "v5 (frankenstein2/lab/africa_sft_data.py): multi-turn dialogues, the store backend's "
                          "result formats, catalogue-term queries; v4: the single-turn set of the lora4 checkpoint")
     ap.add_argument("--system-file", default="", help="v5: the store's system prompt, put on every other case")
+    ap.add_argument("--flows-texts", default="", help="v8: africa_translate.py output for africa_flows.MASTER "
+                    "(the multi-step booking flows in the African languages; English comes from the master)")
+    ap.add_argument("--flows-copies", type=int, default=1, help="v8: how many times the flow cases appear")
     ap.add_argument("--asr-file", default="", help="v7: the ASR variants (africa_asr_augment.py asr.json); lab-only "
                     "data, made from AfricaTTS output, so not in the repository")
     a = ap.parse_args()
@@ -211,7 +214,17 @@ def main():
                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     model = get_peft_model(model, cfg); model.train(); model.print_trainable_parameters()
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr)
-    if a.data in ("v5", "v6", "v7"):
+    if a.data == "v8":
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from frankenstein2.lab import africa_sft_data as D, africa_flows as FL
+        system = Path(a.system_file).read_text().strip() if a.system_file else ""
+        texts = json.loads(Path(a.flows_texts).read_text()) if a.flows_texts else {}
+        flows = FL.cases(texts, ["en"] + sorted(texts), FL.served_system)
+        data = D.cases("train", system) + flows * a.flows_copies; random.seed(1234); random.shuffle(data)
+        held = D.cases("held")
+        print("v8 store", len(D.cases("train", system)), "flows", len(flows), "langs", ["en"] + sorted(texts), flush=True)
+    elif a.data in ("v5", "v6", "v7"):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from frankenstein2.lab import africa_sft_data as D
@@ -228,13 +241,15 @@ def main():
     if a.heldout_out:
         Path(a.heldout_out).write_text(json.dumps([
             {"lang": l, "messages": m, "target": t, "tool": tool, "args": args}
-            for l, m, t, tool, args in held], ensure_ascii=False, indent=1))
+            for l, m, t, tool, args, *_ in held], ensure_ascii=False, indent=1))
     print("train_examples", len(data), "heldout", len(held), flush=True)
     step = 0; t0 = torch.cuda.Event(enable_timing=True); t1 = torch.cuda.Event(enable_timing=True); t0.record()
     while step < a.steps:
         random.shuffle(data)
-        for lang, msgs, target, _, _ in data:
-            prefix = tok.apply_chat_template(msgs, tools=TOOLS, tokenize=False, add_generation_prompt=True,
+        for case in data:
+            msgs, target = case[1], case[2]
+            tools = case[5] if len(case) > 5 else TOOLS      # v8 flows carry their own tools
+            prefix = tok.apply_chat_template(msgs, tools=tools, tokenize=False, add_generation_prompt=True,
                                              enable_thinking=False)          # as the server renders it
             full = prefix + target + tok.eos_token
             ids = tok(full, return_tensors="pt", truncation=True, max_length=2048).input_ids.to(model.device)
