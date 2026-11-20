@@ -17,3 +17,9 @@ def test_tie_bars_and_stress():
 def test_step_of_sample_paths():
     assert E.step_of("/r/run/samples/step_00000400/sample_1.wav") == 400
     assert E.step_of("/r/run/samples/x.wav") == -1
+
+
+def test_mls_helpers():
+    import prepare_mls as P
+    assert P.spread(list(range(10)), 3) == [0, 3, 6] and P.spread([1, 2], 5) == [1, 2]
+    assert P.transcripts("a_1\tciao mondo\nbad line\nb_2\t buongiorno ") == {"a_1": "ciao mondo", "b_2": "buongiorno"}
