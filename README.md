@@ -64,7 +64,10 @@ v3         mic ─► ears: Tyger GRU + energy guard ─► Omni CTC v2 (whole t
 | talker (v3) | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) (non-commercial) | |
 | VoiceChat | [nvidia/NVIDIA-NemotronLabs-VoiceChat-11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B) | |
 
-`make f2-setup`, `make f3-setup` and `make setup` download what their mode needs.
+`make f2-setup`, `make f3-setup` and `make setup` download what their mode needs. The end-to-end tests' recorded
+caller lines are a dataset, [gabrione/mynah-s2s-e2e-samples](https://huggingface.co/datasets/gabrione/mynah-s2s-e2e-samples)
+(15 languages for v2, ten African languages for v3, with a WER check per language): `make e2e-samples`, or
+`E2E_SAMPLES=1` on a setup, then `make test-f2-e2e` / `make test-f3-e2e` use them.
 
 ## Quick start (Frankenstein v2)
 

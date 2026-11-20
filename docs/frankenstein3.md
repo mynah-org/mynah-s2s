@@ -238,5 +238,10 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 python -m pytest -q frankenstein2/tests                    # includes the African unit tests (no models)
 python -m pytest -q frankenstein2/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
 python -m pytest -q frankenstein2/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
-make test-f3-e2e                                                                 # the store dialogue, served languages
+make e2e-samples PART=v3                                                         # the recorded African caller lines (HF dataset)
+make test-f3-e2e                                                                 # store dialogue + scenarios, served languages
 ```
+
+`make test-f3-e2e` streams the recorded caller lines of
+[gabrione/mynah-s2s-e2e-samples](https://huggingface.co/datasets/gabrione/mynah-s2s-e2e-samples) when they were
+downloaded (each language in its own AfricaTTS voice, CC-BY-NC-4.0), else the server's talker speaks them.
