@@ -1,7 +1,7 @@
 """Translate the African profile's English master (africa_text_master.py) into each target language with an African
 instruction model, translate every result back to English, and keep what passes africa_text_master.accept().
 
-    python frankenstein2/lab/africa_translate.py --model DIR [--langs sw,zu,...] [--samples 2] --out texts.json
+    python frankenstein2/lab/africa_translate.py --model DIR [--langs sw,zu,...] [--samples 2] [--master m.json] --out texts.json
 
 --samples N draws N translations per string (the first greedy, the others sampled) and keeps the accepted one whose
 back translation is closest to the master. Output: {lang: {key: {"text", "back", "ok", "why", "chrf"}}}; a summary
@@ -35,7 +35,10 @@ def main():  # pragma: no cover - model run
     ap.add_argument("--batch", type=int, default=24)
     ap.add_argument("--max-new", type=int, default=96)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--master", default="", help="a JSON {key: English text} to translate instead of the profile's "
+                    "master (e.g. africa_unseen_tools.py --write-master)")
     a = ap.parse_args()
+    master = json.loads(Path(a.master).read_text()) if a.master else M.MASTER
     tok = AutoTokenizer.from_pretrained(a.model)
     tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16).to("cuda")   # no accelerate needed
@@ -56,18 +59,18 @@ def main():  # pragma: no cover - model run
                 out.append(t.split("\n")[0].strip().strip('"'))
         return out
 
-    keys = list(M.MASTER)
+    keys = list(master)
     result = {}
     t0 = time.monotonic()
     for lang in [x for x in a.langs.split(",") if x]:
         name = M.LANGS[lang][0]
         cands = {k: [] for k in keys}
         for s in range(a.samples):
-            fwd = gen([TO.format(lang=name, text=M.MASTER[k]) for k in keys], sample=s > 0)
+            fwd = gen([TO.format(lang=name, text=master[k]) for k in keys], sample=s > 0)
             back = gen([BACK.format(lang=name, text=t) for t in fwd], sample=False)
             for k, t, b in zip(keys, fwd, back):
-                ok, why = M.accept(M.MASTER[k], t, b)
-                cands[k].append({"text": t, "back": b, "ok": ok, "why": why, "chrf": M.chrf(M.MASTER[k], b)})
+                ok, why = M.accept(master[k], t, b)
+                cands[k].append({"text": t, "back": b, "ok": ok, "why": why, "chrf": M.chrf(master[k], b)})
         result[lang] = {}
         for k in keys:
             good = [c for c in cands[k] if c["ok"]]

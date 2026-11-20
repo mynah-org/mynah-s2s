@@ -25,6 +25,17 @@ def f1(ref, hyp):
     return 0.0 if p + r == 0 else 2 * p * r / (p + r)
 
 
+def same_arg(got, want) -> bool:
+    """An argument matches as text, or as a number when both are numbers ("100" == "100.0")."""
+    g, w = str(got).strip(), str(want).strip()
+    if g == w:
+        return True
+    try:
+        return float(g) == float(w)
+    except ValueError:
+        return False
+
+
 def parse(text):
     m = re.search(r"<function=([A-Za-z0-9_]+)>", text)
     if not m:
@@ -39,10 +50,14 @@ def main():
     ap.add_argument("--out", required=True); ap.add_argument("--max-new", type=int, default=160)
     ap.add_argument("--system-file", default="", help="a system prompt put before every case (default none, as in "
                     "the LoRA training); the server's store prompt measures the served condition")
+    ap.add_argument("--tools-file", default="", help="a JSON list of tool schemas offered instead of the store's "
+                    "(e.g. frankenstein2/lab/africa_unseen_tools.py: tools the LoRA never saw)")
     a = ap.parse_args()
     system = Path(a.system_file).read_text().strip() if a.system_file else ""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from scripts.train_africa_tools_lora import TOOLS
+    if a.tools_file:
+        TOOLS = json.loads(Path(a.tools_file).read_text())
     from frankenstein2.llm.qwen_own import QwenOwn
     rows = json.loads(Path(a.heldout).read_text())
     eng = QwenOwn(a.model, device="cuda", mode="int8", slots=1, max_len=4096)
@@ -63,7 +78,7 @@ def main():
         expected = r.get("tool")
         if expected:
             ok_tool = name == expected
-            ok_args = ok_tool and all(str(args.get(k, "")).strip() == str(v).strip() for k, v in (r.get("args") or {}).items())
+            ok_args = ok_tool and all(same_arg(args.get(k, ""), v) for k, v in (r.get("args") or {}).items())
         else:
             ok_tool = name is None and "<tool_call>" not in text
             ok_args = ok_tool
