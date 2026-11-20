@@ -199,6 +199,26 @@ rarely checks availability, never books, and sometimes repeats the caller's word
 the same shape, was in the training data; the restaurant was not. A LoRA trained on such flows across domains is the
 next step.
 
+**The store's return flow** (`test_africa_return_e2e.py`: the caller asks for an order giving a name and a postcode
+said digit by digit in English, asks to return the sofa, confirms): **0 of 10**. Omni hears the postcode short ("10
+11" for "one zero one two one") and the name loosely ("mario rusi"), so `find_customer` finds nobody; the LLM then
+does what the policy says (the return is denied, nothing is changed). In Igbo and Yoruba Omni writes the English name
+line in other scripts. English names and digit strings inside an African sentence are an ASR limit, not a LoRA one.
+
+**Where each failure comes from** (`lab/africa_flow_diag.py`: the same caller lines replayed offline through the
+LLM, as written, as Omni heard the recorded callers, in English, and for the weather with local cities instead of
+New York and London):
+
+| scenario | LoRA v5: clean / ASR / English | Qwen3.5-4B: clean / ASR / English | what fails |
+|---|---|---|---|
+| weather | 10/10 · 8/10 · 1/1 (local cities 10/10) | 9/10 · 6/10 · 1/1 (local 7/10) | ASR: "And London?" heard as "neloo ntoni", so one forecast |
+| travel | 10/10 · 6/9 · 1/1 | 3/10 · 3/9 · 1/1 | ASR: "five hundred dollars" heard as "dola 5"; LoRA v5 is much better than the base model |
+| restaurant | 0/10 · 0/7 · 1/1 | 0/10 · 0/7 · 0/1 | LLM: in African languages it books without checking, or asks again for what was said |
+
+Foreign city names are not the problem on clean text (local and foreign cities score the same); the same names lost
+by the ASR are. Two places to act: the ASR on numbers, names and foreign words (Omni), and multi-step flows in the
+LoRA's data (it follows the restaurant flow in English but not in the African languages).
+
 The simulated caller used to take 1.4 s of silence as the end of a reply; AfricaTTS under load pauses longer between
 sentences, so the caller cut into replies (52 barge-in cancels in 60 sessions) and earlier runs scored lower (weather
 11 of 20, travel 14 of 20). It now waits for the engine's `CLOSE_TURN` (20 cancels in 80 sessions).
@@ -221,7 +241,10 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 
 - Luganda, Igbo, Yoruba and Amharic ASR are the weakest (FLEURS WER .33 to .46 with 3B); Yoruba loses many tone marks.
 - Shona sometimes answers the first turn without the catalogue tool (two of four runs).
-- Multi-step flows of a domain the LoRA did not see (the restaurant booking) fail; single tool requests work.
+- Multi-step flows of a domain the LoRA did not see (the restaurant booking) fail in the African languages (the same
+  flow works in English); single tool requests work.
+- Names, digit strings and amounts said inside an African sentence are often heard wrong (the return flow's postcode,
+  "five hundred" as 5); flows that depend on them fail.
 - The talker is weakest in Luganda and Yoruba (WER +.11 / +.12 over real speech on the same sentences).
 - The LoRA's data are synthetic and small (84 training cases in sw / sn / lg); translations into the other languages
   were checked by back-translation, not by native speakers. Some finals are odd (a delivery answer that asks for a
