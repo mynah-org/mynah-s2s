@@ -95,9 +95,11 @@ f2-lang-suite: ## Frankenstein v2 language suite (opt-in, GPU): talker, LLM and 
 	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) frankenstein2/lab/lang_suite.py \
 		--langs "$(F2_LANGS)" --out "$(F2_TRACE_DIR)/lang-suite-$$(date +%Y%m%d-%H%M%S)" $(F2_ARGS)
 test-f2-gpu: ## Frankenstein v2 unit tests + GPU smoke tests on the real models (after f2-setup)
-	set -a; . "$(F2_ENV)"; set +a; $(F2_PYTHON) -m pytest -q frankenstein2/tests --gpu
+	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) -m pytest -q \
+		frankenstein2/tests --gpu
 test-f2-e2e: ## Frankenstein v2 end-to-end per downloaded language (F2_LANGS; F2_E2E_LANGS=it,de to pick) from the recorded demo samples
-	set -a; . "$(F2_ENV)"; set +a; F2_E2E_LANGS="$${F2_E2E_LANGS:-$$F2_LANGS}" F2_E2E=1 $(F2_PYTHON) -m pytest -q -s \
+	set -a; . "$(F2_ENV)"; set +a; F2_E2E_LANGS="$${F2_E2E_LANGS:-$$F2_LANGS}" F2_E2E=1 PYTHONPATH="$(CURDIR)/v2/src" \
+		HF_HUB_OFFLINE=1 $(F2_PYTHON) -m pytest -q -s \
 		frankenstein2/tests/gpu/test_e2e_samples.py --gpu
 
 demo: ## one session, one item (ITEM=t02 order lookup; try q03, t13, s05): agent text, tool calls, ASR, combined.wav
