@@ -18,6 +18,7 @@ import json
 import re
 import sys
 
+ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it": "it", "de": "de"}   # code -> voice
 TIES = [("tʃ", "t͡ʃ"), ("dʒ", "d͡ʒ"), ("ts", "t͡s"), ("dz", "d͡z")]
 STRESS = re.compile("[ˈˌ]")
 
@@ -39,7 +40,7 @@ def clean(ipa: str, keep_stress: bool = False) -> str:
 
 def backend(lang: str):  # pragma: no cover - espeak
     from phonemizer.backend import EspeakBackend
-    return EspeakBackend(lang, preserve_punctuation=False, with_stress=True)
+    return EspeakBackend(ESPEAK.get(lang, lang), preserve_punctuation=False, with_stress=True)
 
 
 def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # pragma: no cover - espeak
