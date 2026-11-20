@@ -373,6 +373,52 @@ SCENARIOS = {
                 "Au nom de Martin.", "Oui, je confirme, merci !"]}),
 }
 
+
+# The demo dialogues in the African profile's languages (--talker africa): machine translations of the English lines
+# by AfriqueQwen3.5 9B 50Langs Instruct, kept when the back translation matched (frankenstein2/lab/africa_translate.py
+# --master); a few fixed by hand (the Swahili time "saa mbili na nusu usiku" is 20:30) or replaced by the validated
+# goodbye of the store dialogue. Not reviewed by native speakers.
+AFRICAN_DEMO = {
+    "restaurant": {
+        "sw": ["Jioni njema, ningependa meza kwa watu wanne kesho saa mbili na nusu usiku.", "Jina ni Smith.", "Ndiyo, tafadhali thibitisha, asante!"],
+        "sn": ["Manheru akanaka, ndinoda tafura yevanhu vana mangwana na8:30.", "Zita ndiSmith.", "Ehe, ndapota simbisa, ndatenda!"],
+        "lg": ["Muganda, nandyagala emmeeza y’abantu bane enkya ku ssaawa omunaana n’ekitundu.", "Erinnya ye Smith.", "Yee, ndabikukakasa, urakoze!"],
+        "zu": ["Sawubona kusihlwa, ngithanda itafula labantu abane kusasa ngo-8:30.", "Igama nguSmith.", "Yebo, sicela uqinisekise, ngiyabonga!"],
+        "xh": ["Molweni ngokuhlwa, ndingathanda itafile yabantu abane ngomso ngo-8:30.", "Igama nguSmith.", "Ewe, nceda uqinisekise, enkosi!"],
+        "ha": ["Barka da yamma, ina so a tanada tebur ga mutane hudu gobe da karfe takwas da rabi.", "Suna shine Smith.", "Eh, don Allah tabbatar, na gode!"],
+        "ig": ["Ndewo mgbede, achọrọ m tebụl maka mmadụ anọ echi n’elekere asatọ na ọkara.", "Aha bụ Smith.", "Ee, biko kwado, daalụ!"],
+        "yo": ["Ẹ káalẹ́, mo fẹ́ tábìlì fún ènìyàn mẹ́rin lọ́la ní ago mẹjọ àti ìdámẹ́ta.", "Orukọ naa ni Smith.", "Bẹẹni, jọwọ jẹrisi, e dupe!"],
+        "rw": ["Mugoroba mwiza, nifuza ameza y’abantu bane ejo saa mbiri n’igice z’ijoro.", "Izina ni Smith.", "Yego, nyamuneka wemeze, urakoze!"],
+        "am": ["ሰላም ማታ፣ ነገ በስምንት ሰዓት ሰላሳ ለአራት ሰዎች ጠረጴዛ እፈልጋለሁ።", "የስሙ ስሞች Smith ነው።", "አዎን፣ እባክዎ ያረጋግጡ፣ አመሰግናለሁ!"],
+    },
+    "weather": {
+        "sw": ["Habari, hali ya hewa itakuwaje New York kesho?", "Na vipi kuhusu London?", "Asante, kwaheri!"],
+        "sn": ["Mhoro, mamiriro ekunze achange akaita sei muNew York mangwana?", "Ko zvakadini neLondon?", "Ndatenda, chisarai!"],
+        "lg": ["Bulijjo, obudde bunaaba butya e New York enkya?", "Kati London bwo?", "Webale nnyo, weeraba!"],
+        "zu": ["Sawubona, kuzoba njani isimo sezulu eNew York kusasa?", "Kuthiwani ngeLondon?", "Ngiyabonga, hamba kahle!"],
+        "xh": ["Molo, injani imozulu eNew York ngomso?", "Kuthekani ngeLondon?", "Enkosi, hamba kakuhle!"],
+        "ha": ["Sannu, me yanayi zai kasance a New York gobe?", "Kuma yaya game da London?", "Na gode ƙwarai, sai anjima!"],
+        "ig": ["Ndewo, kedu ka ihu igwe dị na New York echi?", "Kedu maka London?", "Daalụ nke ukwuu, nọrọ nke ọma!"],
+        "yo": ["Bawo, bawo ni oju ojo ṣe ri ni New York lọla?", "Báwo nípa London?", "Ẹ ṣé púpọ̀, ẹ ṣéun!"],
+        "rw": ["Muraho, ikirere kizaba kimeze gute i New York ejo?", "Kandi se London bite?", "Urakoze, urabeho!"],
+        "am": ["ሰላም፣ ነገ በኒውዮርክ የአየር ንብረቱ እንዴት ነው?", "እና ለንደንስ እንዴት ነው?", "አመሰግናለሁ፣ ደህና ሁን!"],
+    },
+    "travel": {
+        "sw": ["Habari, nina mpango wa kusafiri kwenda Roma, dola mia tano ni kiasi gani kwa euro?", "Na hali ya hewa itakuwaje kesho huko?", "Asante sana, kwaheri!"],
+        "sn": ["Mhoro, ndiri kuronga rwendo kuenda kuRome, marii mazana mashanu emadhora ekuAmerica mu euro?", "Uye mamiriro ekunze achange akaita sei ikoko mangwana?", "Zvakanaka, ndatenda!"],
+        "lg": ["Mwakoze, ndi kugenda njya e Roma, euro zingahe zingana na madolari amagana atanu?", "Era embeera y'obudde ebeera etya eyo enkya?", "Kirungi, webale nnyo!"],
+        "zu": ["Sawubona, ngihlela uhambo oluya eRoma, kungakanani amakhulu amahlanu amadola ngama-euro?", "Futhi kuzoba njani isimo sezulu lapho kusasa?", "Kuhle, ngiyabonga!"],
+        "xh": ["Molo, ndicwangcisa uhambo oluya eRoma, zingaphi iidola ezihlanu amakhulu kwi-euro?", "Kwaye imozulu iza kuba njani apho ngomso?", "Enkosi kakhulu, sala kakuhle!"],
+        "ha": ["Sannu, ina shirin yin tafiya zuwa Rome, nawa ne darajar dala dari biyar a cikin euro?", "Kuma yaya yanayi zai kasance a can gobe?", "Madalla, na gode!"],
+        "ig": ["Ndewo, ana m atụ atụ njem gaa Rome, ego ole ka narị ise dollar bụ na euro?", "Gịnịkwa ka ihu igwe ga-adị ebe ahụ echi?", "Daalụ nke ukwuu, nọrọ nke ọma!"],
+        "yo": ["Bawo, mo n gbero irin-ajo si Rome, melo ni ẹẹdẹgbẹta dọla jẹ ninu awọn owo ilẹ yuroopu?", "Kí ni oju-ọjọ yóò rí bẹ́ẹ̀ níbẹ̀ lọ́la?", "Dáadáa, ẹ ṣéun!"],
+        "rw": ["Muraho, ndateganya urugendo i Roma, amadolari magana atanu angana iki mu ma euro?", "Kandi ikirere kizaba kimeze gute ejo aho?", "Ni byiza, urakoze!"],
+        "am": ["ሰላም፣ ወደ ሮም ጉዞ እየዘጋጀሁ ነው፣ አምስት መቶ ዶላር በዩሮ ስንት ነው?", "እና ነገ በዚያ የአየር ንብረቱ እንዴት ይሆናል?", "ጥሩ ነው፣ አመሰግናለሁ!"],
+    },
+}
+for _sid, _per in AFRICAN_DEMO.items():
+    SCENARIOS[_sid].demo.update(_per)
+
 TOOL_RULE = {
     "it": ("Quando la risposta richiede dati che non hai (meteo, orari, cambi, fatti, disponibilità), chiama prima lo "
            "strumento adatto. Non dire mai che stai cercando o controllando senza chiamare uno strumento."),
