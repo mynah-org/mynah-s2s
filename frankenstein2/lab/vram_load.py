@@ -79,17 +79,19 @@ def main() -> None:  # pragma: no cover - needs a running server and a GPU
     res = {"idle_mib": sum(idle.values()), "idle_per_process": idle, "loads": []}
     out_dir = Path(tempfile.mkdtemp(prefix="vram-load-"))
     for c in [int(x) for x in a.cs.split(",") if x]:
+        (out_dir / f"c{c}").mkdir(parents=True, exist_ok=True)   # run_lang saves each dialogue's audio there
         s = Sampler(); s.start()
         t0 = time.monotonic()
         r = asyncio.run(run_many(a.url, jobs_for(c, [x for x in a.langs.split(",") if x], DEMO_SCRIPT),
                                  out_dir / f"c{c}", parallel=c))
         s.stop.set(); s.join()
         ok = sum(1 for v in r.values() if not v.get("errors") and all(x.get("answered") for x in v.get("lines", [])))
-        row = {"c": c, "peak_mib": s.peak_total, "peak_per_process": s.peak_pid, "answered": ok, "of": c,
+        errs = sorted({str(e)[:120] for v in r.values() for e in v.get("errors", [])})
+        row = {"c": c, "peak_mib": s.peak_total, "peak_per_process": s.peak_pid, "answered": ok, "of": c, "errors": errs,
                "wall_s": round(time.monotonic() - t0, 1)}
         res["loads"].append(row)
         print("VRAM_LOAD c", c, "peak_mib", s.peak_total, "answered", f"{ok}/{c}", "per_process",
-              json.dumps(s.peak_pid), flush=True)
+              json.dumps(s.peak_pid), "errors", json.dumps(errs), flush=True)
     Path(a.out).write_text(json.dumps(res, indent=1))
 
 
