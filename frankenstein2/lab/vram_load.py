@@ -85,13 +85,14 @@ def main() -> None:  # pragma: no cover - needs a running server and a GPU
         r = asyncio.run(run_many(a.url, jobs_for(c, [x for x in a.langs.split(",") if x], DEMO_SCRIPT),
                                  out_dir / f"c{c}", parallel=c))
         s.stop.set(); s.join()
-        ok = sum(1 for v in r.values() if not v.get("errors") and all(x.get("answered") for x in v.get("lines", [])))
+        good = {k for k, v in r.items() if not v.get("errors") and all(x.get("answered") for x in v.get("lines", []))}
+        ok, missed = len(good), sorted(str(k) for k in r if k not in good)
         errs = sorted({str(e)[:120] for v in r.values() for e in v.get("errors", [])})
-        row = {"c": c, "peak_mib": s.peak_total, "peak_per_process": s.peak_pid, "answered": ok, "of": c, "errors": errs,
+        row = {"c": c, "peak_mib": s.peak_total, "peak_per_process": s.peak_pid, "answered": ok, "of": c, "missed": missed, "errors": errs,
                "wall_s": round(time.monotonic() - t0, 1)}
         res["loads"].append(row)
         print("VRAM_LOAD c", c, "peak_mib", s.peak_total, "answered", f"{ok}/{c}", "per_process",
-              json.dumps(s.peak_pid), "errors", json.dumps(errs), flush=True)
+              json.dumps(s.peak_pid), "errors", json.dumps(errs), "missed", json.dumps(missed), flush=True)
     Path(a.out).write_text(json.dumps(res, indent=1))
 
 

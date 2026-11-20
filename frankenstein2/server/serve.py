@@ -20,6 +20,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "frankenstein"))
 
+# Expandable CUDA segments for this process and every model process it starts (they inherit the environment):
+# with the default allocator the per-session ears grew about 1.3 GiB per concurrent session (cached, fragmented
+# blocks); with it the v3 stack at 8 concurrent dialogues peaked at 16.9 GiB instead of 30.4. Set before torch loads.
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
+
 
 def language_list(res) -> list:
     """The served languages with their names, for the web UI's selector."""

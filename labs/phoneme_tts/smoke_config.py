@@ -41,6 +41,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--tokenizer", required=True); ap.add_argument("--n-bins", type=int, default=4000)
     ap.add_argument("--lang", default="it"); ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--every", type=int, default=0, help="valid / checkpoint / sample period (default steps / 2)")
     a = ap.parse_args()
     out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
     base = Path(pocket_tts.__file__).parent / "config" / "english_2026-09_24l.yaml"
@@ -53,9 +54,10 @@ def main() -> None:  # pragma: no cover - files
     c["model_overrides"]["flow_lm.lookup_table.tokenizer_path"] = a.tokenizer
     c["model_overrides"]["flow_lm.lookup_table.n_bins"] = a.n_bins
     c["data"].update(train_jsonl=a.train, valid_jsonl=a.valid, loader_procs=2, num_bucket_batches=2)
+    every = a.every or max(50, a.steps // 2)
     c.update(run_dir=str(out / "run"), batch_size=a.batch, grad_accum_steps=1, max_steps=a.steps,
-             valid_freq=max(50, a.steps // 2), num_valid_batches=5, ckpt_freq=max(50, a.steps // 2),
-             sample_freq=max(50, a.steps // 2), early_stop_patience=0, compile=False)
+             valid_freq=every, num_valid_batches=5, ckpt_freq=every, sample_freq=every, early_stop_patience=0,
+             compile=False)
     sents = SAMPLES[a.lang]
     ipa = [to_ipa(s, a.lang) for s in sents]
     c["sample_sentences"] = ipa
