@@ -73,7 +73,8 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     home = Path(os.environ.get("MYNAH_HOME", Path.home() / "mynah-s2s"))
     ap.add_argument("--hf-home", default=os.environ.get("HF_HOME") or str(home / "hf"))
-    ap.add_argument("--omni", default="3b", choices=list(OMNI_FILE), help="Omni CTC v2 size (3b: best WER)")
+    ap.add_argument("--omni", default="1b", choices=list(OMNI_FILE),
+                    help="Omni CTC v2 size (1b int4: the default; 3b: best WER, 6 GB in bf16)")
     ap.add_argument("--omni-precision", default="", choices=["", "bf16", "int4"],
                     help="default: bf16 for 3b, int4 for 1b / 300m")
     ap.add_argument("--langs", default="sw,sn,lg,zu,xh,ha,ig,yo,rw,am")

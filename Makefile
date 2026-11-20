@@ -69,7 +69,7 @@ f2: f2-webui ## Frankenstein v2 (15 languages): server + web UI, same as f2-webu
 # ---- Frankenstein v3: the African profile (ten African languages; opt-in) -----------------------------------------------
 # F3_ENV: the African models' paths, written by f3-setup (by hand: frankenstein2/scripts/f3.env.example).
 F3_ENV ?= $(F2_HF_HOME)/f3.env
-F3_OMNI ?= 3b
+F3_OMNI ?= 1b
 F3_ARGS ?=
 F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(F2_PYTHON) \
 	--ears-python "$$F3_EARS_PYTHON" --africa-python "$$F2_AFRICA_PYTHON" --africa-device cuda --omni-device cuda \

@@ -50,7 +50,7 @@ planned.
 ## Setup and launch
 
 ```bash
-make f3-plan          # what will be downloaded: about 17 GB with Omni 3B (F3_OMNI=1b: about 12 GB)
+make f3-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (F3_OMNI=3b: about 17 GB)
 make f3-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
 make f3               # server + web UI on http://127.0.0.1:8787 (make f3-serve: the server alone, on :8773)
 make test-f3-e2e      # the store dialogue in the served languages against a running f3-serve
@@ -69,7 +69,8 @@ AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the stand
 makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
 need it too, in their own process). It writes the paths to `f3.env` (by hand: `frankenstein2/scripts/f3.env.example`).
 
-Defaults with `--talker africa`: Omni 3B bf16 when `F2_OMNI_3B_SAFETENSORS` is set, else 1B int4; the LoRA when
+Defaults with `--talker africa`: Omni 1B int4 (3B bf16 only when it is the one set up, `F3_OMNI=3b`, or asked
+for with `--omni-size 3b`); the LoRA when
 `F2_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
 router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tensor batch on
 (`--no-africa-tensor-batch` falls back to `--africa-workers` model copies). The profile needs `--runtime procs`.
@@ -102,8 +103,8 @@ precision and the 15 languages of the standard profile, is on
 
 | | sw | sn | lg | zu | xh | ha | ig | yo | am |
 |---|---|---|---|---|---|---|---|---|---|
-| FLEURS, 1B int4 | .140 | .104 | .406 | .346 | .311 | .224 | .432 | .487 | .519 |
-| **FLEURS, 3B bf16 (default)** | **.116** | **.074** | **.444** | **.307** | **.295** | **.157** | **.333** | **.459** | **.363** |
+| **FLEURS, 1B int4 (default)** | .140 | .104 | .406 | .346 | .311 | .224 | .432 | .487 | .519 |
+| **FLEURS, 3B bf16** | **.116** | **.074** | **.444** | **.307** | **.295** | **.157** | **.333** | **.459** | **.363** |
 | Waxal, 3B bf16 | .104 | .063 | .499 | | | | | | |
 
 FLEURS has no Kinyarwanda. Omni's input is normalised per utterance (zero mean, unit variance) as in Meta's pipeline;
@@ -173,6 +174,8 @@ Kinyarwanda voice), so the recorded e2e callers speak each language in its own v
 its row is translated store sentences, synthetic only.
 
 ### Served sessions
+
+The runs below used Omni 3B bf16 (the default before 1B int4); they are not yet repeated with 1B int4.
 
 The store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
 delivery, goodbye) spoken by the server's AfricaTTS, heard by the ears and Omni v2 3B, answered by the LLM with
