@@ -32,7 +32,7 @@ def tie(ipa: str) -> str:
 
 def clean(ipa: str, keep_stress: bool = False) -> str:
     """espeak's IPA for one word -> the form the tokenizer reads (pure)."""
-    ipa = ipa.strip().replace(" ", "")
+    ipa = ipa.strip().replace(" ", "").replace("-", "")       # espeak marks French liaison with a hyphen
     if not keep_stress:
         ipa = STRESS.sub("", ipa)
     return tie(ipa)
