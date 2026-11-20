@@ -5,7 +5,7 @@ fresh IPA text table) pointed at our local English checkpoint, our IPA manifests
 
     python labs/phoneme_tts/smoke_config.py --repo AFRICA_TTS_REPO --weights ENGLISH_24L.safetensors \
         --train train_ipa.jsonl --valid valid_ipa.jsonl --tokenizer ipa_sp4000.json --n-bins 4000 \
-        --lang it --out-dir DIR [--steps 400] [--batch 16]
+        --lang it[,es] --out-dir DIR [--steps 400] [--batch 16] [--every N]
 
 Writes <out-dir>/model.yaml (pocket-tts's english_2026-09_24l config with a local weights path) and
 <out-dir>/smoke.yaml; also <out-dir>/samples.json with the sample sentences in the language and in IPA, for the
@@ -39,7 +39,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--repo", required=True); ap.add_argument("--weights", required=True)
     ap.add_argument("--train", required=True); ap.add_argument("--valid", required=True)
     ap.add_argument("--tokenizer", required=True); ap.add_argument("--n-bins", type=int, default=4000)
-    ap.add_argument("--lang", default="it"); ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--lang", default="it", help="sample language(s): it, or it,es"); ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--every", type=int, default=0, help="valid / checkpoint / sample period (default steps / 2)")
     a = ap.parse_args()
@@ -58,11 +58,13 @@ def main() -> None:  # pragma: no cover - files
     c.update(run_dir=str(out / "run"), batch_size=a.batch, grad_accum_steps=1, max_steps=a.steps,
              valid_freq=every, num_valid_batches=5, ckpt_freq=every, sample_freq=every, early_stop_patience=0,
              compile=False)
-    sents = SAMPLES[a.lang]
-    ipa = [to_ipa(s, a.lang) for s in sents]
+    langs = [x for x in a.lang.split(",") if x]          # several: the samples of each language, in turn
+    pairs = [(s, lang) for lang in langs for s in SAMPLES[lang]]
+    sents = [s for s, _ in pairs]
+    ipa = [to_ipa(s, lang) for s, lang in pairs]
     c["sample_sentences"] = ipa
     (out / "smoke.yaml").write_text(yaml.safe_dump(c, sort_keys=False, allow_unicode=True))
-    (out / "samples.json").write_text(json.dumps({"lang": a.lang, "text": sents, "ipa": ipa}, ensure_ascii=False,
+    (out / "samples.json").write_text(json.dumps({"lang": a.lang, "langs": [lg for _, lg in pairs], "text": sents, "ipa": ipa}, ensure_ascii=False,
                                                  indent=1))
     print("SMOKE_CONFIG", out / "smoke.yaml", ipa, flush=True)
 

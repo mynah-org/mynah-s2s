@@ -38,7 +38,9 @@ def main() -> None:  # pragma: no cover - model run
     ap.add_argument("--run", required=True); ap.add_argument("--samples", required=True)
     ap.add_argument("--omni", required=True); ap.add_argument("--omni-tokens", required=True)
     a = ap.parse_args()
-    refs = json.loads(Path(a.samples).read_text())["text"]
+    meta = json.loads(Path(a.samples).read_text())
+    refs = meta["text"]
+    lang_of = dict(zip(refs, meta.get("langs") or [meta.get("lang", "")] * len(refs)))
     asr = OmniTorchASR(a.omni, a.omni_tokens, device="cuda", precision="bf16")
     per: dict = {}
     for f in sorted(glob.glob(f"{a.run}/samples/**/*.wav", recursive=True)):
@@ -48,11 +50,11 @@ def main() -> None:  # pragma: no cover - model run
         h = asr(resample_poly(x, 16000 // g, sr // g).astype(np.float32)).strip()
         best = min(refs, key=lambda r: wer(r, h))
         w, c = wer(best, h), cer(best, h)
-        per.setdefault(step_of(f), []).append((w, c))
-        print("SAMPLE", step_of(f), round(w, 3), round(c, 3), "|", h[:100], flush=True)
+        per.setdefault((step_of(f), lang_of[best]), []).append((w, c))
+        print("SAMPLE", step_of(f), lang_of[best], round(w, 3), round(c, 3), "|", h[:100], flush=True)
     asr.close()
-    for s, v in sorted(per.items()):
-        print("STEP", s, "WER", round(sum(x[0] for x in v) / len(v), 3), "CER", round(sum(x[1] for x in v) / len(v), 3),
+    for (s, lg), v in sorted(per.items()):
+        print("STEP", s, lg, "WER", round(sum(x[0] for x in v) / len(v), 3), "CER", round(sum(x[1] for x in v) / len(v), 3),
               "n", len(v), flush=True)
 
 
