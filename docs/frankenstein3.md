@@ -175,7 +175,10 @@ its row is translated store sentences, synthetic only.
 
 ### Served sessions
 
-The runs below used Omni 3B bf16 (the default before 1B int4); they are not yet repeated with 1B int4.
+The runs below used Omni 3B bf16 (the default before 1B int4). Repeated with the default Omni 1B int4 (eight
+sessions, the caller spoken by the server's talker / streamed from the recorded samples): store dialogue 8 / 7 of 10,
+weather 7 / 8, travel 8 / 7, restaurant 0 / 2, return flow 0 of 10; about the same as 3B, the weather two languages
+lower with the spoken caller.
 
 The store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
 delivery, goodbye) spoken by the server's AfricaTTS, heard by the ears and Omni v2 3B, answered by the LLM with
