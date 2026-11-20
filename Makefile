@@ -10,7 +10,7 @@ GROUP ?=
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-all setup-tts setup-asr doctor ws-check corpus test-cpu test-gpu demo e2e-fc e2e-corpus multi multi-notools \
         multi-mixed custom serve int4-pack w8-pack client webui webui-gpu asr score reproduce \
-        f2-setup f2-plan f2-serve f2-webui f2-traces f2-lang-suite test-f2 test-f2-torch test-f2-gpu test-f2-e2e
+        f2-setup f2-plan f2-serve f2-webui f2-traces f2-lang-suite test-f2 test-f2-torch test-f2-gpu test-f2-e2e e2e-samples
 
 help: ## show this list
 	@echo "mynah-s2s (work in progress)"
@@ -47,11 +47,15 @@ F2_PYTHON ?= python3
 F2_LLM ?= qwen4b
 F2_LANGS ?= it,en,fr
 F2_HF_HOME ?= $(HOME)/mynah-s2s/hf
+# recorded e2e caller lines (HF dataset gabrione/mynah-s2s-e2e-samples): make e2e-samples, or E2E_SAMPLES=1 on a setup
+E2E_DIR ?= $(HOME)/mynah-s2s/e2e-samples
+E2E_SAMPLES ?= 0
 F2_ENV ?= $(F2_HF_HOME)/f2.env
 F2_TRACE_DIR ?= $(CURDIR)/.f2-traces
 F2_ARGS ?=
 f2-setup: ## Frankenstein v2: download ears + the F2_LLM brain + Pocket TTS packages for F2_LANGS (it,en,fr)
 	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME)
+	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part v2 --out "$(E2E_DIR)"; fi
 f2-plan: ## Frankenstein v2: what f2-setup would download for F2_LLM / F2_LANGS, with sizes (nothing downloaded)
 	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) --dry-run
 f2-serve: ## Frankenstein v2 WebSocket server on :8772 (paths from F2_ENV, extra flags in F2_ARGS)
@@ -72,6 +76,7 @@ F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src 
 	--voice caller="$$F3_CALLER_VOICE" $(F3_ARGS)
 f3-setup: ## Frankenstein v3: download ears, Omni CTC v2 (F3_OMNI=3b|1b|300m), the AfriqueQwen tool model, AfricaTTS
 	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --env-file $(F3_ENV)
+	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part v3 --out "$(E2E_DIR)"; fi
 f3-plan: ## Frankenstein v3: what f3-setup would download, with sizes (nothing downloaded)
 	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --dry-run
 f3-serve: ## Frankenstein v3 WebSocket server on :8773 (paths from F3_ENV, extra flags in F3_ARGS)
@@ -81,9 +86,13 @@ f3: ## Frankenstein v3 (African profile): server + web UI on http://127.0.0.1:87
 	set -a; . "$(F3_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=frankenstein2 WEBUI_PYTHON="$(F2_PYTHON)" \
 		FRANK2_SERVE_ARGS="$(F3_SERVE_ARGS)" \
 		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
-test-f3-e2e: ## Frankenstein v3 store dialogue in the served African languages against a running f3-serve
-	F2_AFRICA_E2E_URL=$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session} $(F2_PYTHON) -m pytest -q -s \
-		frankenstein2/tests/gpu/test_africa_dialogue_e2e.py --gpu
+test-f3-e2e: ## Frankenstein v3 store dialogue + restaurant / weather / travel scenarios against a running f3-serve (recorded callers from E2E_DIR when downloaded)
+	A="$${F2_AFRICA_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v3-african/manifest.json" && echo "$(E2E_DIR)/frankenstein-v3-african")}"; \
+	U="$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session}"; \
+	F2_AFRICA_SAMPLES="$$A" F2_AFRICA_E2E_URL="$$U" F2_AFRICA_SCEN_URL="$$U" $(F2_PYTHON) -m pytest -q -s \
+		frankenstein2/tests/gpu/test_africa_dialogue_e2e.py frankenstein2/tests/gpu/test_africa_scenarios_e2e.py --gpu
+e2e-samples: ## download the recorded e2e caller lines (PART=v2|v3|all) to E2E_DIR: same audio on every machine
+	$(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part $${PART:-all} --out "$(E2E_DIR)"
 f2-traces: ## Frankenstein v2 trace store: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations
 	$(F2_PYTHON) -m frankenstein2.obs "$(F2_TRACE_DIR)/f2_traces.sqlite" $(if $(SESSION),--session $(SESSION)) \
 		$(if $(SPANS),--spans)
@@ -97,8 +106,9 @@ f2-lang-suite: ## Frankenstein v2 language suite (opt-in, GPU): talker, LLM and 
 test-f2-gpu: ## Frankenstein v2 unit tests + GPU smoke tests on the real models (after f2-setup)
 	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) -m pytest -q \
 		frankenstein2/tests --gpu
-test-f2-e2e: ## Frankenstein v2 end-to-end per downloaded language (F2_LANGS; F2_E2E_LANGS=it,de to pick) from the recorded demo samples
+test-f2-e2e: ## Frankenstein v2 end-to-end per downloaded language (F2_LANGS; F2_E2E_LANGS=it,de to pick) from the recorded samples (E2E_DIR, else webui/f2/samples)
 	set -a; . "$(F2_ENV)"; set +a; F2_E2E_LANGS="$${F2_E2E_LANGS:-$$F2_LANGS}" F2_E2E=1 PYTHONPATH="$(CURDIR)/v2/src" \
+		F2_SAMPLES="$${F2_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v2/manifest.json" && echo "$(E2E_DIR)/frankenstein-v2")}" \
 		HF_HUB_OFFLINE=1 $(F2_PYTHON) -m pytest -q -s \
 		frankenstein2/tests/gpu/test_e2e_samples.py --gpu
 

@@ -38,7 +38,11 @@ def results():
         out = Path(os.environ.get("F2_AFRICA_E2E_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-e2e-"))
         out.mkdir(parents=True, exist_ok=True)
         jobs = [(lang, DEMO_SCRIPT[lang], None) for lang in LANGS]
-        _RESULTS.update(asyncio.run(run_many(URL, jobs, out, PARALLEL,
+        from frankenstein2.lab.demo_dialogue_check import load_recorded
+        smp = os.environ.get("F2_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
+        rec = load_recorded(smp) if smp else None
+        print("AFRICA_CALLER", f"recorded from {smp}" if smp else "spoken by the server's talker", flush=True)
+        _RESULTS.update(asyncio.run(run_many(URL, jobs, out, PARALLEL, recorded=rec,
                                              on_result=lambda r: print("AFRICA_E2E", r.get("lang"), r.get("pass"),
                                                                        r.get("tools"), r.get("said"), flush=True))))
     return _RESULTS

@@ -24,7 +24,7 @@ if os.environ.get("F2_E2E", "0") != "1":
     pytest.skip("opt-in: F2_E2E=1 (make test-f2-e2e)", allow_module_level=True)
 
 ROOT = Path(__file__).resolve().parents[3]
-SAMPLES = Path(os.environ.get("F2_SAMPLES", ROOT / "webui" / "f2" / "samples"))
+SAMPLES = Path(os.environ.get("F2_SAMPLES") or ROOT / "webui" / "f2" / "samples")
 MAN = json.loads((SAMPLES / "manifest.json").read_text()) if (SAMPLES / "manifest.json").exists() else None
 if MAN is None:
     pytest.skip(f"no samples manifest in {SAMPLES}", allow_module_level=True)

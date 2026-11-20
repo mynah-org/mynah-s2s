@@ -41,6 +41,34 @@ def save_samples(out, tag, sent, agent, lines):  # pragma: no cover - needs a ru
         sf.write(out / f"{tag}_dialogue.ogg", st, 16000, format="OGG", subtype="OPUS")
 
 
+def recorded_files(manifest: dict) -> dict:
+    """{lang: {line text: file}} from a samples manifest ({"lines": {text: "lines/<lang>/<scenario>_<i>.ogg"}}; pure)."""
+    out: dict = {}
+    for text, f in (manifest.get("lines") or {}).items():
+        parts = Path(f).parts
+        if len(parts) >= 3 and parts[0] == "lines":
+            out.setdefault(parts[1], {})[text] = f
+    return out
+
+
+def load_recorded(samples_dir) -> dict:  # pragma: no cover - audio files
+    """{lang: {line text: 24 kHz float32 audio}} for run_many(recorded=...): the e2e samples (webui/f2/samples, or
+    the African part of the e2e samples dataset) streamed instead of asking the engine to speak the caller."""
+    from math import gcd
+    import numpy as np
+    import soundfile as sf
+    from scipy.signal import resample_poly
+    d = Path(samples_dir)
+    out: dict = {}
+    for lang, lines in recorded_files(json.loads((d / "manifest.json").read_text())).items():
+        for text, f in lines.items():
+            x, sr = sf.read(d / f, dtype="float32")
+            x = x if x.ndim == 1 else x.mean(1)
+            g = gcd(24000, sr)
+            out.setdefault(lang, {})[text] = resample_poly(x, 24000 // g, sr // g).astype(np.float32)
+    return out
+
+
 def ratio(a: str, b: str) -> float:
     a, b = "".join(re.findall(r"\w", a.lower())), "".join(re.findall(r"\w", b.lower()))
     return round(difflib.SequenceMatcher(None, a, b).ratio(), 3)
