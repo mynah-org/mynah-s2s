@@ -7,6 +7,9 @@ and the real WER is what the talker loses (a voice that is hard to understand, a
                                 frankenstein2/lab/data/africa_texts_v6.json (no real audio) -> <out>/texts.json
     tts   (AfricaTTS's Python): every sentence in the language's default voice and in a fixed second voice (the e2e
                                 caller's) -> <out>/wav/<lang>/<i>.<voice>.wav
+    say   (engine Python)     : the same, but spoken by a running Frankenstein server's own talker (demo.say: the
+                                session's caller voice), so any engine is measured the same way, e.g. Pocket TTS with
+                                its per-language delta packages on v2 -> <out>/wav/<lang>/<i>.server.wav
     asr   (engine Python)     : Omni on the real and the synthetic audio -> <out>/report.json, <out>/report.md
 
 Read the numbers as a comparison between languages and between real and synthetic speech of the same sentences: small
@@ -97,6 +100,65 @@ def tts_main(a) -> None:  # pragma: no cover - model run
     print("TTS_DONE", len(rows), flush=True)
 
 
+def say_main(a) -> None:  # pragma: no cover - needs a running server
+    import asyncio
+    import base64
+    import numpy as np
+    import soundfile as sf
+    import websockets
+    out = Path(a.out)
+    rows = json.loads((out / "texts.json").read_text())
+    by_lang: dict = {}
+    for r in rows:
+        by_lang.setdefault(r["lang"], []).append(r)
+
+    async def one(lang, items):
+        async with websockets.connect(a.url, max_size=2 ** 24) as ws:
+            await ws.send(json.dumps({"type": "session.start", "language": lang, "input_rate": 16000}))
+            got: dict = {}
+            done: set = set()
+
+            async def reader():
+                async for m in ws:
+                    if isinstance(m, bytes):
+                        continue
+                    d = json.loads(m)
+                    if d.get("type") == "demo.audio":
+                        got.setdefault(d["id"], []).append(np.frombuffer(base64.b64decode(d["pcm"]), "<i2"))
+                    elif d.get("type") == "demo.done":
+                        done.add(d["id"])
+                    elif d.get("type") in ("error", "session.closed"):
+                        print("SAY_EVENT", lang, d.get("type"), str(d.get("error", ""))[:120], flush=True)
+
+            async def pump():                     # the engine steps on input audio: send silence meanwhile
+                z = bytes(2560)
+                while True:
+                    await ws.send(z)
+                    await asyncio.sleep(0.08)
+
+            rd, pm = asyncio.create_task(reader()), asyncio.create_task(pump())
+            await asyncio.sleep(1.0)
+            for r in items:
+                await ws.send(json.dumps({"type": "demo.say", "id": r["i"], "text": r["text"]}))
+                t_end = asyncio.get_event_loop().time() + 60
+                while r["i"] not in done and asyncio.get_event_loop().time() < t_end:
+                    await asyncio.sleep(0.05)
+                pcm = np.concatenate(got.get(r["i"]) or [np.zeros(1, "<i2")]).astype(np.float32) / 32768
+                f = out / "wav" / lang / f"{r['i']}.server.wav"
+                f.parent.mkdir(parents=True, exist_ok=True)
+                sf.write(f, pcm, 24000)
+            await ws.send(json.dumps({"type": "session.end"}))
+            pm.cancel()
+            try:
+                await asyncio.wait_for(rd, 10)
+            except asyncio.TimeoutError:
+                rd.cancel()
+        print("SAID", lang, len(items), flush=True)
+
+    for lang, items in by_lang.items():
+        asyncio.run(one(lang, items))
+
+
 def asr_main(a) -> None:  # pragma: no cover - model run
     from math import gcd
     import numpy as np
@@ -107,7 +169,7 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     out = Path(a.out)
     rows = json.loads((out / "texts.json").read_text())
     asr = OmniTorchASR(a.omni, a.omni_tokens, device="cuda", precision=a.omni_precision)
-    voice = Path(a.voice).stem
+    voice = Path(a.voice).stem if a.voice else "kin"
 
     def hear(path):
         x, sr = sf.read(path, dtype="float32")
@@ -118,7 +180,7 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     res = []
     for r in rows:
         srcs = ([("real", r["real"])] if r["real"] else []) + \
-               [(v, out / "wav" / r["lang"] / f"{r['i']}.{v}.wav") for v in ("default", voice)]
+               [(v, out / "wav" / r["lang"] / f"{r['i']}.{v}.wav") for v in ("default", voice, "server")]
         for src, path in srcs:
             if not Path(path).exists():
                 continue
@@ -128,18 +190,18 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     asr.close()
     summ = gap_rows(res)
     (out / "report.json").write_text(json.dumps({"summary": summ, "rows": res}, ensure_ascii=False, indent=1))
-    md = table(summ, ["default", voice])
+    md = table(summ, [v for v in ("default", voice, "server") if any(v in x for x in summ.values())])
     (out / "report.md").write_text(md)
     print(md, flush=True)
     for lang, s in summ.items():
         if "real" in s:
-            print("GAP", lang, "default", round(s["default"]["wer"] - s["real"]["wer"], 3),
-                  voice, round(s[voice]["wer"] - s["real"]["wer"], 3), flush=True)
+            print("GAP", lang, *[f"{v} {round(s[v]['wer'] - s['real']['wer'], 3)}" for v in s if v != "real"], flush=True)
 
 
 def main() -> None:  # pragma: no cover - CLI
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["texts", "tts", "asr"])
+    ap.add_argument("step", choices=["texts", "tts", "say", "asr"])
+    ap.add_argument("--url", default="", help="say: a running server's session URL (ws://HOST:PORT/v1/session)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--langs", default=LANGS)
     ap.add_argument("--n", type=int, default=20)
@@ -149,7 +211,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")
     ap.add_argument("--omni-precision", default="bf16")
     a = ap.parse_args()
-    {"texts": texts_main, "tts": tts_main, "asr": asr_main}[a.step](a)
+    {"texts": texts_main, "tts": tts_main, "say": say_main, "asr": asr_main}[a.step](a)
 
 
 if __name__ == "__main__":
