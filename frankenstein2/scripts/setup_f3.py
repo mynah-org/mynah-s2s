@@ -16,6 +16,7 @@ engine's packages (torch) and adds africa-tts and librosa; the ears use it too (
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import os
 import subprocess
 import sys
@@ -28,6 +29,7 @@ TTS = "AfriSpeech/africa-tts"
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
 ENV_KEY = {"3b": "F2_OMNI_3B_SAFETENSORS", "1b": "F2_OMNI_1B_SAFETENSORS", "300m": "F2_OMNI_300_SAFETENSORS"}
 TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
+TTS_FILES = ["config.yaml", "model.safetensors", "tokenizer.json", "voices/*", "README.md"]   # not the mobile G2P
 CALLER = "kin.wav"                     # a voice of another language as the demo caller, so it differs from the agent's
 
 
@@ -39,7 +41,7 @@ def omni_files(size: str, precision: str) -> list:
 def plan(size: str, precision: str) -> list:
     """(repo, allow_patterns or None, role) in download order."""
     return [(EARS, None, "ears"), (OMNI, omni_files(size, precision), f"ASR Omni CTC v2 {size} {precision}"),
-            (LLM, None, "LLM with the store tools"), (TTS, None, "talker AfricaTTS")]
+            (LLM, None, "LLM with the store tools"), (TTS, TTS_FILES, "talker AfricaTTS")]
 
 
 def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home: str, langs: str) -> dict:
@@ -52,9 +54,16 @@ def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home:
 
 
 def make_venv(venv: Path, base_python: str) -> str:  # pragma: no cover - installs packages
+    """A venv whose own packages come first and that also sees the engine's (torch, transformers): a .pth file with
+    the engine's site-packages (``--system-site-packages`` would only give the base interpreter's, not a venv's)."""
     py = venv / "bin" / "python"
     if not py.exists():
-        subprocess.run([base_python, "-m", "venv", "--system-site-packages", str(venv)], check=True)
+        subprocess.run([base_python, "-m", "venv", str(venv)], check=True)
+    engine = subprocess.run([base_python, "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    own = subprocess.run([str(py), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
+                         check=True, capture_output=True, text=True).stdout.strip()
+    Path(own, "zz_engine_packages.pth").write_text(engine + "\n")
     subprocess.run([str(py), "-m", "pip", "install", "-q", *TALKER_PIP], check=True)
     subprocess.run([str(py), "-c", "import africa_tts, librosa, torch"], check=True)
     return str(py)
@@ -81,7 +90,8 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
         api, total = HfApi(), 0
         for repo, pats, role in steps:
             info = api.model_info(repo, files_metadata=True, token=token)
-            n = sum((s.size or 0) for s in info.siblings if pats is None or s.rfilename in pats)
+            n = sum((s.size or 0) for s in info.siblings
+                    if pats is None or any(fnmatch.fnmatch(s.rfilename, p) for p in pats))
             total += n
             print(f"{role:<32} {repo:<52} {n / 2 ** 30:6.2f} GiB")
         print(f"total {total / 2 ** 30:.2f} GiB -> {cache}; plus the talker venv ({' '.join(TALKER_PIP)})")

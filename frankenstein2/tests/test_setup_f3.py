@@ -21,3 +21,10 @@ def test_env_points_the_server_at_the_tool_model_and_the_chosen_omni():
     assert env["F2_AFRIQUE_QWEN_LORA"] == "/l"
     assert env["F2_AFRICA_PYTHON"] == env["F3_EARS_PYTHON"] == "/v/bin/python"
     assert env["F3_CALLER_VOICE"].startswith("/t/voices/")
+
+
+def test_talker_download_skips_the_mobile_g2p_files():
+    pats = dict((r, p) for r, p, _ in S.plan("3b", "bf16"))[S.TTS]
+    import fnmatch
+    assert any(fnmatch.fnmatch("voices/kin.wav", p) for p in pats)
+    assert not any(fnmatch.fnmatch("sherpa-onnx/g2p/kec.afg2p", p) for p in pats)
