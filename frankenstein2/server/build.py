@@ -198,7 +198,11 @@ def stack(a) -> dict:
     """What this server runs, for the web UI's header (sent with server.ready): the mode and one line per part."""
     africa = getattr(a, "talker", "") == "africa"
     omni = bool(getattr(a, "omni_safetensors", "") or getattr(a, "omni_size", ""))
-    size = (getattr(a, "omni_size", "") or "").upper() or "custom"
+    size = (getattr(a, "omni_size", "") or "").upper()
+    if not size:                                       # an explicit file: omni3b_v2.safetensors -> 3B
+        import re
+        m = re.search(r"omni[-_]?(300m|1b|3b)", Path(getattr(a, "omni_safetensors", "") or "").name, re.I)
+        size = m.group(1).upper() if m else "custom"
     asr = f"Omni CTC v2 {size} {getattr(a, 'omni_precision', '') or ''} (whole turn)".replace("  ", " ") if omni \
         else "Nemotron streaming ASR (Tyger ears)"
     ch = getattr(a, "llm_choice", "qwen4b")

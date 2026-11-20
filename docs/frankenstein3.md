@@ -137,6 +137,21 @@ So the LoRA does not just memorise the store's five tools: it makes the model re
 measured. The requests are simple, single-turn and explicit; ambiguous requests, several tools in one dialogue and
 nested arguments are not measured.
 
+**Why a LoRA, not weight arithmetic** (`frankenstein2/lab/chat_vector.py`). AfriqueQwen 4B 50Langs is
+Qwen3.5-4B-Base plus African continued pre-training, so Qwen's own post-training, Qwen3.5-4B minus the Base, could in
+principle be added to it (a "chat vector"). The delta is spread over every module (about 5-7% of each weight tensor;
+no single place holds the tool calls), while the African pre-training moved the weights about four times more, in a
+nearly orthogonal direction (cosine about 0). Measured on the same two held-out sets:
+
+| | unseen tools: tool choice | store tools: tool choice |
+|---|---|---|
+| 50Langs + 0.5 x delta | .48 (English 9 of 9; Luganda 0 of 9) | .23 |
+| 50Langs + 1.0 x delta | .39 | .17 |
+| Instruct v1 + 0.5 or 1.0 x delta | 0 (still refuses) | 0 |
+| **LoRA v5** | **1.0** | **1.0** |
+
+The LoRA is both cheaper (84 cases, 600 steps) and far better in every language.
+
 ### Served sessions
 
 The store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
