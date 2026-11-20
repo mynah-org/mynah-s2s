@@ -89,7 +89,9 @@ router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tenso
 
 ## Quality
 
-All numbers below are small samples measured in this repository: read them as comparisons, not benchmark scores.
+Each of the three models is measured on its own (ASR on real speech, LLM on text, talker against real speech), then
+the whole chain in served sessions. All numbers are small samples measured in this repository: read them as
+comparisons, not benchmark scores.
 
 ### ASR (Omni CTC v2)
 
@@ -152,6 +154,24 @@ nearly orthogonal direction (cosine about 0). Measured on the same two held-out 
 
 The LoRA is both cheaper (84 cases, 600 steps) and far better in every language.
 
+### Talker (AfricaTTS)
+
+How intelligible the talker is, per language (`frankenstein2/lab/africa_tts_intelligibility.py`): the same 20 FLEURS
+test sentences per language as real recordings and as AfricaTTS speech, all transcribed by Omni v2 3B. The real WER is
+the ASR's own difficulty; the difference is what the talker loses.
+
+| | sw | sn | lg | zu | xh | ha | ig | yo | rw | am |
+|---|---|---|---|---|---|---|---|---|---|---|
+| real speech | .131 | .132 | .476 | .247 | .294 | .187 | .339 | .503 | | .305 |
+| AfricaTTS, the language's voice | .077 | .164 | .586 | .272 | .304 | .204 | .343 | .622 | .318 | .204 |
+| AfricaTTS, the Kinyarwanda voice | .099 | .177 | .698 | .366 | .316 | .219 | .327 | .635 | .349 | .220 |
+
+In its own voice the talker is about as intelligible as real speech in seven of nine languages (within +.03 WER;
+Swahili and Amharic even lower, synthetic speech being cleaner). Luganda (+.11) and Yoruba (+.12; its CER .35 against
+.19, the tones) are its weak languages. A voice of another language costs more (Luganda +.22, Zulu +.12 with the
+Kinyarwanda voice), so the recorded e2e callers speak each language in its own voice. Kinyarwanda is not in FLEURS:
+its row is translated store sentences, synthetic only.
+
 ### Served sessions
 
 The store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
@@ -163,20 +183,25 @@ e2e (`test_africa_semantic_e2e.py`: a catalogue request per language, checked fo
 `search_catalog` with it, the price in a final in the session's language, no markup, audio): **3 of 3**.
 
 **Scenarios with tools the LoRA never saw** (`test_africa_scenarios_e2e.py`, the web UI's demo scenarios with their
-caller lines translated into the ten languages, two runs each):
+caller lines translated into the ten languages; one run of the ten languages, the caller spoken by the server's
+talker):
 
-| scenario | flow | pass (2 runs x 10 languages) |
+| scenario | flow | pass |
 |---|---|---|
-| travel | convert an amount, then the weather at the destination (live APIs) | **14 of 20** |
-| weather | the forecast in two cities, the second asked in two words ("And London?") | **11 of 20** |
-| restaurant | availability, the caller's name, a confirmation, then the booking and its code | **0 of 20** |
+| weather | the forecast in two cities, the second asked in two words ("And London?") | **9 of 10** |
+| travel | convert an amount, then the weather at the destination (live APIs) | **8 of 10** |
+| restaurant | availability, the caller's name, a confirmation, then the booking and its code | **0 of 10** |
 
-Single requests that map to one tool work in every language: the tools are called with the right arguments and the
-answers read the live results in the session's language. The failures there are the turn-taking (a two-word line is
-not ended as a turn and merges with the next) and a few arguments ("five hundred dollars" sent as 5). The
-restaurant's multi-step flow does not work: the model rarely checks availability, never books, and sometimes repeats
-the caller's words. The store's return flow, which has the same shape, was in the training data; the restaurant was
-not. A LoRA trained on such flows across domains is the next step.
+In the same run the store dialogue passed 8 of 10. Single requests that map to one tool work in every language: the
+tools are called with the right arguments and the answers read the live results in the session's language. A few
+arguments are wrong ("five hundred dollars" sent as 5). The restaurant's multi-step flow does not work: the model
+rarely checks availability, never books, and sometimes repeats the caller's words. The store's return flow, which has
+the same shape, was in the training data; the restaurant was not. A LoRA trained on such flows across domains is the
+next step.
+
+The simulated caller used to take 1.4 s of silence as the end of a reply; AfricaTTS under load pauses longer between
+sentences, so the caller cut into replies (52 barge-in cancels in 60 sessions) and earlier runs scored lower (weather
+11 of 20, travel 14 of 20). It now waits for the engine's `CLOSE_TURN` (20 cancels in 80 sessions).
 
 A late ASR piece of the ears over silence used to cancel the reply as if the caller had gone on; the turn then
 waited for the next caller line (8 of 23 sessions in one run). The engine now counts a piece as a continuation only
@@ -197,13 +222,13 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 - Luganda, Igbo, Yoruba and Amharic ASR are the weakest (FLEURS WER .33 to .46 with 3B); Yoruba loses many tone marks.
 - Shona sometimes answers the first turn without the catalogue tool (two of four runs).
 - Multi-step flows of a domain the LoRA did not see (the restaurant booking) fail; single tool requests work.
-- Very short caller lines (two words) are sometimes not ended as a turn in the African languages.
+- The talker is weakest in Luganda and Yoruba (WER +.11 / +.12 over real speech on the same sentences).
 - The LoRA's data are synthetic and small (84 training cases in sw / sn / lg); translations into the other languages
   were checked by back-translation, not by native speakers. Some finals are odd (a delivery answer that asks for a
   phone number).
 - The fixed phrases of the seven translated languages (holding, reminder, apology, out of scope) are machine
   translations; the backchannel is "Mhm" ("Eh-hmm" in Hausa).
-- Capacity under load was measured with the previous 1B / router setup only; the 3B + native tools setup is not.
+- Under load the separate ears process grows by about 1.1 GiB per session ([modes.md](modes.md)).
 - No real recordings of store calls; the real clips are read speech, and the dialogue's caller is AfricaTTS.
 - No barge-in or backchannel validation on African conversational audio.
 
