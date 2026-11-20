@@ -285,6 +285,38 @@ def dialogues_v6(split: str, texts: dict) -> list:
     return out
 
 
+def asr_texts(texts: dict, asr: dict, i: int, min_chrf: float = 0.4) -> dict:
+    """``texts`` with every user-side sentence that has an ASR variant replaced by the i-th one (africa_asr_augment.py:
+    what Omni heard of AfricaTTS speaking it). Assistant sentences stay as they are. A variant too far from its
+    sentence (character F-score under ``min_chrf``: the TTS or the ASR failed) is dropped, and a language without
+    variants is left out, so the variant dialogues add only what is really transcribed."""
+    from .africa_text_master import chrf
+    out = {}
+    for lang, t in texts.items():
+        v = {k: h[i] for k, h in asr.get(lang, {}).items()
+             if k in t and len(h) > i and h[i].strip() and chrf(t[k], h[i]) >= min_chrf}
+        if v:
+            out[lang] = {**t, **v}
+    return out
+
+
+def cases_v7(split: str, system: str = "", texts: dict | None = None, asr: dict | None = None) -> list:
+    """v7 = v6 + the v6 translated dialogues again with the caller's sentences as Omni transcribed them (one copy per
+    ASR variant): the served LLM reads ASR text, not clean text. ``asr`` is africa_asr_augment.py's asr.json (lab
+    data made from AfricaTTS output, kept out of the repository)."""
+    texts = texts if texts is not None else load_texts_v6()
+    asr = asr or {}
+    out = cases_v6(split, "", texts)
+    n = max((len(h) for keys in asr.values() for h in keys.values()), default=0)
+    for i in range(n):
+        for d in dialogues_v6(split, asr_texts(texts, asr, i)):
+            out += d.cases
+    if system:
+        out = [(l, ([{"role": "system", "content": system}] + m) if i % 2 == 0 else m, t, tool, a)
+               for i, (l, m, t, tool, a) in enumerate(out)]
+    return out
+
+
 def cases_v6(split: str, system: str = "", texts: dict | None = None, with_v5: bool = True) -> list:
     """v6 = the v5 hand-written sw / sn / lg dialogues (with_v5) + the translated dialogues of every language."""
     out = []

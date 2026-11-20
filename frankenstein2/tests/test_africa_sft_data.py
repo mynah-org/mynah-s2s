@@ -62,3 +62,26 @@ def test_v6_skips_a_dialogue_whose_sentences_were_rejected():
     t = {"xx": {"catalog.q.sofa3.0": "q", "price.a.sofa3": "a"}}          # no delivery / bye: just the price turn
     ds = D.dialogues_v6("train", t)
     assert len(ds) == 1 and [c[3] for c in ds[0].cases] == ["search_catalog", None]
+
+
+def test_v7_adds_asr_variants_of_user_sentences_only():
+    texts = D.load_texts_v6()
+    sw = texts["sw"]
+    q = "catalog.q.sofa3.0"
+    asr = {"sw": {q: ["habari mna sofa ya viti vitatu na bei yake ni ngapi".replace("sofa", "sofo"), "zzzz"]}}
+    t0 = D.asr_texts(texts, asr, 0)
+    assert set(t0) == {"sw"} and t0["sw"][q] != sw[q] and t0["sw"]["price.a.sofa3"] == sw["price.a.sofa3"]
+    assert D.asr_texts(texts, asr, 1) == {}                     # "zzzz" is too far from the sentence: dropped
+    v6, v7 = D.cases_v6("train", texts=texts), D.cases_v7("train", texts=texts, asr=asr)
+    extra = v7[len(v6):]
+    assert v7[:len(v6)] == v6 and extra and {c[0] for c in extra} == {"sw"}
+    assert any(m["content"] == t0["sw"][q] for c in extra for m in c[1] if m["role"] == "user")
+    assert not any(m["content"] == t0["sw"][q] for c in v6 for m in c[1])
+
+
+def test_asr_augment_skips_sentences_with_protected_tokens():
+    from frankenstein2.lab import africa_asr_augment as A
+    keys = A.user_keys(D.load_texts_v6()["sw"])
+    assert any(k.startswith("catalog.q.") for k in keys) and any(k.startswith("bye.q.") for k in keys)
+    assert not any(k.startswith(("order.q.", "return.q.")) for k in keys)   # names, postcodes, product names
+    assert not any(k.startswith(("price.a.", "delivery.a")) for k in keys)  # never the agent's sentences

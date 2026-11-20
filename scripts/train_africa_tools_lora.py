@@ -192,11 +192,14 @@ def main():
     ap.add_argument("--model", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=600); ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--rank", type=int, default=16); ap.add_argument("--heldout-out", default="")
-    ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6"],
-                    help="v6: v5 + the translated dialogues of ten languages (frankenstein2/lab/data/africa_texts_v6.json); "
+    ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6", "v7"],
+                    help="v7: v6 + the translated dialogues with the caller's sentences as Omni heard AfricaTTS say them "
+                         "(--asr-file, africa_asr_augment.py); v6: v5 + the translated dialogues of ten languages (frankenstein2/lab/data/africa_texts_v6.json); "
                          "v5 (frankenstein2/lab/africa_sft_data.py): multi-turn dialogues, the store backend's "
                          "result formats, catalogue-term queries; v4: the single-turn set of the lora4 checkpoint")
     ap.add_argument("--system-file", default="", help="v5: the store's system prompt, put on every other case")
+    ap.add_argument("--asr-file", default="", help="v7: the ASR variants (africa_asr_augment.py asr.json); lab-only "
+                    "data, made from AfricaTTS output, so not in the repository")
     a = ap.parse_args()
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import LoraConfig, get_peft_model
@@ -208,12 +211,15 @@ def main():
                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     model = get_peft_model(model, cfg); model.train(); model.print_trainable_parameters()
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr)
-    if a.data in ("v5", "v6"):
+    if a.data in ("v5", "v6", "v7"):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from frankenstein2.lab import africa_sft_data as D
         system = Path(a.system_file).read_text().strip() if a.system_file else ""
-        build = D.cases_v6 if a.data == "v6" else D.cases
+        build = {"v7": D.cases_v7, "v6": D.cases_v6}.get(a.data, D.cases)
+        if a.data == "v7":
+            asr = json.loads(Path(a.asr_file).read_text())
+            build = lambda split, system="": D.cases_v7(split, system, asr=asr)   # noqa: E731
         data = build("train", system); random.seed(1234); random.shuffle(data)
         held = build("held")                        # the eval adds the system prompt itself (--system-file)
     else:
