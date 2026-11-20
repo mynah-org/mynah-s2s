@@ -39,3 +39,26 @@ def test_targets_follow_from_their_messages():
             assert target == D.call(tool, args)
     with_sys = [c for c in D.cases("train", system="SYS") if c[1][0]["role"] == "system"]
     assert 0 < len(with_sys) < len(D.cases("train"))
+
+
+def test_v6_covers_every_translated_language_with_disjoint_held_out():
+    texts = D.load_texts_v6()
+    assert {"sw", "sn", "lg", "zu", "xh", "ha", "ig", "yo", "rw", "am"} <= set(texts)
+    train, held = D.cases_v6("train"), D.cases_v6("held")
+    langs = {c[0] for c in train}
+    assert set(texts) <= langs
+    for lang in texts:                       # each language has tool calls and no-tool finals
+        tools = {c[3] for c in train if c[0] == lang}
+        assert "search_catalog" in tools and None in tools, lang
+    tr = json.dumps([c[1] for c in train], ensure_ascii=False)
+    for lang, t in texts.items():
+        for k in ("catalog.q.sofa2.3", "catalog.q.lamp.3"):
+            if k in t:
+                assert t[k] not in tr, (lang, k)
+    assert len(train) > 400 and len(held) > 200
+
+
+def test_v6_skips_a_dialogue_whose_sentences_were_rejected():
+    t = {"xx": {"catalog.q.sofa3.0": "q", "price.a.sofa3": "a"}}          # no delivery / bye: just the price turn
+    ds = D.dialogues_v6("train", t)
+    assert len(ds) == 1 and [c[3] for c in ds[0].cases] == ["search_catalog", None]

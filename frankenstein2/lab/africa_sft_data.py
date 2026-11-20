@@ -207,3 +207,90 @@ def cases(split: str, system: str = "") -> list:
         out = [(l, ([{"role": "system", "content": system}] + m) if i % 2 == 0 else m, t, tool, a)
                for i, (l, m, t, tool, a) in enumerate(out)]
     return out
+
+
+# ---- v6: every target language, from the translated master (africa_text_master.py, data/africa_texts_v6.json) ------
+
+TEXTS_V6 = __import__("pathlib").Path(__file__).with_name("data") / "africa_texts_v6.json"
+SPLIT_V6 = {   # which master keys feed training and which the held-out split (products, phrasings, customers disjoint)
+    "train": {"products": ["sofa3", "bookcase", "wardrobe"], "missing": "table", "q": [0, 1, 2], "alt": 0, "cust": 0},
+    "held": {"products": ["sofa2", "lamp"], "missing": "kidbed", "q": [3], "alt": 1, "cust": 1},
+}
+QUERY_V6 = {"sofa3": "three-seat sofa", "sofa2": "two-seat sofa", "bookcase": "bookcase", "wardrobe": "wardrobe",
+            "lamp": "floor lamp", "table": "dining table", "kidbed": "children's bed"}
+ITEM_V6 = {"sofa3": ("Fjordby three-seat sofa", 499), "sofa2": ("Fjordby two-seat sofa", 399),
+           "bookcase": ("Lysa bookcase", 129), "wardrobe": ("Holm wardrobe", 349), "lamp": ("Brisk floor lamp", 59)}
+CUST_V6 = [("Mario Rossi", "10121", "C1001", "Fjordby three-seat sofa", "2026-11-14"),
+           ("Giulia Bianchi", "10125", "C1005", "Holm wardrobe", "2026-11-26")]
+
+
+def load_texts_v6(path=None) -> dict:
+    return json.loads(open(path or TEXTS_V6, encoding="utf-8").read())["texts"]
+
+
+def dialogues_v6(split: str, texts: dict) -> list:
+    """The v5 dialogue shapes in every language of ``texts`` ({lang: {master key: accepted translation}}); a dialogue
+    whose sentences were not all accepted for a language is skipped for that language."""
+    sp = SPLIT_V6[split]
+    out = []
+    for lang, t in texts.items():
+        def have(*keys):
+            return all(k in t for k in keys)
+        alt = sp["alt"]
+        for j, p in enumerate(sp["products"]):
+            for n, qi in enumerate(sp["q"]):              # every phrasing of the split: more cases, no invented text
+                qk = f"catalog.q.{p}.{qi}"
+                if not have(qk, f"price.a.{p}"):
+                    continue
+                item, price = ITEM_V6[p]
+                d = Dialogue(lang).user(t[qk]).call("search_catalog", {"query": QUERY_V6[p]}, search_result(item, price))
+                d.say(t[f"price.a.{p}"])
+                if (j + n) % 2 == 0 and have(f"delivery.q.{alt}", "delivery.a"):
+                    d.user(t[f"delivery.q.{alt}"]).say(t["delivery.a"])
+                if have(f"bye.q.{alt}", "bye.a"):
+                    d.user(t[f"bye.q.{alt}"]).say(t["bye.a"])
+                out.append(d)
+        m = sp["missing"]
+        qk = f"catalog.q.{m}.{sp['q'][0]}"
+        if have(qk, f"missing.a.{m}"):
+            out.append(Dialogue(lang).user(t[qk]).call("search_catalog", {"query": QUERY_V6[m]}, search_result(None, None))
+                       .say(t[f"missing.a.{m}"]))
+        p = sp["products"][-1]
+        qk = f"catalog.q.{p}.{sp['q'][-1]}"
+        if have(f"hello.q.{alt}", "hello.a", qk, f"price.a.{p}"):
+            item, price = ITEM_V6[p]
+            out.append(Dialogue(lang).user(t[f"hello.q.{alt}"]).say(t["hello.a"]).user(t[qk])
+                       .call("search_catalog", {"query": QUERY_V6[p]}, search_result(item, price)).say(t[f"price.a.{p}"]))
+        c = sp["cust"]
+        name, pc, cid, item, date = CUST_V6[c]
+        args = {"full_name": name, "postcode": pc}
+        if have(f"order.q.{c}", f"order.a.{c}"):
+            d = Dialogue(lang).user(t[f"order.q.{c}"]).call("find_customer", args, customer_result(cid, name, item, date))
+            d.say(t[f"order.a.{c}"])
+            if have(f"return.q.{c}", f"prepare.a.{c}", f"yes.q.{alt}", "commit.a"):
+                d.user(t[f"return.q.{c}"]).call(
+                    "prepare_return", {"customer_id": cid, "item": item},
+                    json.dumps({"status": "pending_confirmation", "pending_id": "P001", "item": item,
+                                "next_step": "Read the item to the caller and ask them to confirm with yes or no."}))
+                d.say(t[f"prepare.a.{c}"]).user(t[f"yes.q.{alt}"]).call(
+                    "commit_return", {"pending_id": "P001"},
+                    json.dumps({"status": "submitted", "return_id": "R" + cid[1:], "pickup": "within five working days"}))
+                d.say(t["commit.a"])
+            out.append(d)
+        if have(f"esc.q.{alt}", "esc.a"):
+            out.append(Dialogue(lang).user(t[f"esc.q.{alt}"]).call("escalate_to_human", {"reason": "caller requested"},
+                                                                    json.dumps({"status": "transferring"})).say(t["esc.a"]))
+        if have(f"out.q.{alt}", "out.a"):
+            out.append(Dialogue(lang).user(t[f"out.q.{alt}"]).say(t["out.a"]))
+    return out
+
+
+def cases_v6(split: str, system: str = "", texts: dict | None = None, with_v5: bool = True) -> list:
+    """v6 = the v5 hand-written sw / sn / lg dialogues (with_v5) + the translated dialogues of every language."""
+    out = []
+    for d in (dialogues(split) if with_v5 else []) + dialogues_v6(split, texts if texts is not None else load_texts_v6()):
+        out += d.cases
+    if system:
+        out = [(l, ([{"role": "system", "content": system}] + m) if i % 2 == 0 else m, t, tool, a)
+               for i, (l, m, t, tool, a) in enumerate(out)]
+    return out

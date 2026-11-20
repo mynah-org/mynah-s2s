@@ -92,7 +92,14 @@ def main():
                "by_tool": {t: {"n": sum(x["expected"] == t for x in out),
                                "choice": sum(x["ok_tool"] and x["expected"] == t for x in out),
                                "args": sum(x["ok_args"] and x["expected"] == t for x in out)}
-                           for t in sorted({x["expected"] for x in tool_rows})}}
+                           for t in sorted({x["expected"] for x in tool_rows})},
+               "by_lang": {l: {"tool_choice": round(sum(x["ok_tool"] for x in tool_rows if x["lang"] == l)
+                                                 / max(1, sum(1 for x in tool_rows if x["lang"] == l)), 3),
+                               "no_tool": round(sum(x["ok_tool"] for x in final_rows if x["lang"] == l)
+                                                / max(1, sum(1 for x in final_rows if x["lang"] == l)), 3),
+                               "final_f1": round(sum(x["final_f1"] or 0 for x in final_rows if x["lang"] == l)
+                                                 / max(1, sum(1 for x in final_rows if x["lang"] == l)), 3)}
+                           for l in sorted({x["lang"] for x in out})}}
     Path(a.out).write_text(json.dumps({"summary": summary, "rows": out}, ensure_ascii=False, indent=1))
     print(json.dumps(summary, indent=1))
 
