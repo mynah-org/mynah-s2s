@@ -31,3 +31,7 @@ def test_round_robin_puts_every_speakers_first_book_first():
             "a/audio/12_4_000.tar.gz"]
     out = P.round_robin(tars)
     assert [t.rsplit("/", 1)[-1].split("_")[0] for t in out[:3]] == ["12", "7", "9"] and len(out) == 5
+
+
+def test_head_keeps_the_sentence_length():
+    assert E.head("il treno parte", "il treno parte alle otto alle otto") == "il treno parte"

@@ -21,6 +21,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 
+def head(ref: str, hyp: str) -> str:
+    """The first len(ref) words of a transcript: the sentence itself, without what a model that does not stop says
+    after it (pure)."""
+    return " ".join(hyp.split()[:len(ref.split())])
+
+
 def step_of(path: str) -> int:
     """The training step in a sample's path (the largest number in it; pure)."""
     nums = [int(x) for x in re.findall(r"\d+", Path(path).as_posix().split("samples")[-1])]
@@ -49,13 +55,14 @@ def main() -> None:  # pragma: no cover - model run
         g = gcd(16000, sr)
         h = asr(resample_poly(x, 16000 // g, sr // g).astype(np.float32)).strip()
         best = min(refs, key=lambda r: wer(r, h))
-        w, c = wer(best, h), cer(best, h)
-        per.setdefault((step_of(f), lang_of[best]), []).append((w, c))
-        print("SAMPLE", step_of(f), lang_of[best], round(w, 3), round(c, 3), "|", h[:100], flush=True)
+        w, c, wh = wer(best, h), cer(best, h), wer(best, head(best, h))
+        per.setdefault((step_of(f), lang_of[best]), []).append((w, c, wh))
+        print("SAMPLE", step_of(f), lang_of[best], round(w, 3), round(c, 3), "head", round(wh, 3), "|", h[:100],
+              flush=True)
     asr.close()
     for (s, lg), v in sorted(per.items()):
         print("STEP", s, lg, "WER", round(sum(x[0] for x in v) / len(v), 3), "CER", round(sum(x[1] for x in v) / len(v), 3),
-              "n", len(v), flush=True)
+              "head_WER", round(sum(x[2] for x in v) / len(v), 3), "n", len(v), flush=True)
 
 
 if __name__ == "__main__":
