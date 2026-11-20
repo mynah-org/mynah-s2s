@@ -54,5 +54,23 @@ Frankenstein v3 (Omni 3B bf16, 8 LLM slots), one row per process:
 Omni 3B in int8 is as accurate at half the weights (3.1 GB instead of 6.2 GB); 1B in int4 takes 0.55 GB. Fewer LLM
 slots (`--qwen-slots`) shrink the LLM's share.
 
+### Under load
+
+The peak of every process together while C store dialogues run at once (`frankenstein2/lab/vram_load.py`, the server
+started with `make f2-serve` / `make f3-serve` and `--max-sessions` = the LLM slots), in GiB as `nvidia-smi` reports:
+
+| setup | idle | 1 session | 4 sessions | 8 sessions |
+|---|---|---|---|---|
+| v2, 8 LLM slots | 17.5 | 17.9 | 18.2 | **18.5** |
+| v2, 4 LLM slots | 14.4 | 15.0 | **17.1** | |
+| v3, Omni 3B bf16, 8 LLM slots | 24.9 | 26.3 | 30.0 | **34.1** |
+| v3, Omni 1B int4, 8 LLM slots | 19.3 | 20.4 | 24.5 | **28.7** |
+| v3, Omni 1B int4, 4 LLM slots | 19.3 | 20.4 | **21.3** | |
+
+So v2 fits a 24 GB GPU with eight sessions; v3 with Omni 3B needs a 48 GB class GPU, and with Omni 1B int4 and four
+slots it fits 24 GB for up to four sessions. Most of v3's growth is the ears process (5.1 GiB idle, 13.6 GiB with
+eight sessions), where v2's whole process grows by 1 GiB: memory held by the ears' own process, to be reduced.
+Measured on one machine with unified memory; check the numbers on your GPU with the same script.
+
 VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / int8 packs lower it
 ([q8-quantization.md](q8-quantization.md)).
