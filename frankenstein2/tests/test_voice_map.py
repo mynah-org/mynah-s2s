@@ -60,7 +60,7 @@ def test_audition_rank_and_picks():
 
 def test_demo_script_one_sentence_per_line():
     from server import DEMO_SCRIPT
-    assert len(DEMO_SCRIPT) == 18                              # 15 standard languages + sw, sn, lg (African profile)
+    assert len(DEMO_SCRIPT) == 25                              # 15 standard languages + 10 African (v3 profile)
     for lang, lines in DEMO_SCRIPT.items():
         assert len(lines) == 3, lang
         for x in lines:

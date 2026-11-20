@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 PROMPTS = {"auto": 101, "en": 0, "it": 15, "fr": 8, "de": 9, "es": 3}
 # Tyger has `sw-KE` but no Shona/Luganda ASR prompt.  The endpoint/ears model can use
 # `auto` for those; Omni CTC is the actual African transcript source.
-LANG_ALIASES = {"sw": "sw-KE", "sn": "auto", "lg": "auto"}
+LANG_ALIASES = {"sw": "sw-KE", **{c: "auto" for c in ("sn", "lg", "zu", "xh", "ha", "ig", "yo", "rw", "am")}}
 
 
 def rss_gb(key: str = "VmRSS") -> float:

@@ -87,19 +87,42 @@ BUILTIN = {x.code: x for x in (
        "Извините, не удалось вовремя получить информацию. Попробуйте, пожалуйста, ещё раз чуть позже.", "Угу."),
     _b("et", "Estonian", "et-EE", "", "Üks hetk, ma kontrollin.", "Peaaegu valmis, veel üks hetk.",
        "Vabandust, ma ei saanud teavet õigeks ajaks kätte. Kas proovite mõne aja pärast uuesti?", "Mhm."),
-    # African profile (AfricaTTS/Pocket-African); phrases fall back to English until reviewed.
-    _b("sw", "Swahili", "sw-KE", "", "One moment, let me check.", "Almost there, just a moment more.",
-       "I'm sorry, I couldn't retrieve that information in time. Please try again in a moment.", "Mm-hmm."),
-    _b("sn", "Shona", "sn-ZW", "", "One moment, let me check.", "Almost there, just a moment more.",
-       "I'm sorry, I couldn't retrieve that information in time. Please try again in a moment.", "Mm-hmm."),
-    _b("lg", "Luganda", "lg-UG", "", "One moment, let me check.", "Almost there, just a moment more.",
-       "I'm sorry, I couldn't retrieve that information in time. Please try again in a moment.", "Mm-hmm."),
+    # African profile (--talker africa): machine translations (frankenstein2/lab/data/africa_texts_v6.json), not
+    # reviewed by native speakers; English where a translation was rejected
+    _b('sw', 'Swahili', 'sw-KE', "", 'Subiri kidogo, niruhusu nikague.', 'Karibu tayari, subiri kidogo tu.',
+       'Samahani, sikuweza kupata taarifa hiyo kwa wakati. Unaweza kujaribu tena baada ya muda kidogo?', 'Mhm.'),
+    _b('sn', 'Shona', 'sn-ZW', "", 'Kamwe chete, regai nditarise.', 'Almost there, just a moment more.',
+       'Ndine urombo, handina kukwanisa kuwana ruzivo irworwo nenguva. Ungayedza zvakare munguva pfupi here?', 'Mhm.'),
+    _b('lg', 'Luganda', 'lg-UG', "", 'Kiki, ntegereze, ndeka ndebe.', 'Tuli kumpi kugera, tonyamira akanya gato.',
+       'Mbabarira, sinasobodde kufuna oyo amawulire mu kaseera. Oyinza okugeza nate mu kaseera?', 'Mhm.'),
+    _b('zu', 'Zulu', 'zu-ZA', "", 'Linda kancane, ake ngihlole.', 'Sekuseduze, kusele umzuzwana nje.',
+       'Ngiyaxolisa, angikwazanga ukuthola leyo mininingwane ngesikhathi. Ungazama futhi ngomzuzu?', 'Mhm.'),
+    _b('xh', 'Xhosa', 'xh-ZA', "", 'Thatha umzuzwana, mandijonge.', 'Phantse ukufika, kusele umzuzwana omnye kuphela.',
+       'Uxolo, andikwazanga ukufumana olo lwazi ngexesha. Ungazama kwakhona kancinci?', 'Mhm.'),
+    _b('ha', 'Hausa', 'ha-NG', "", 'Jira ɗan lokaci, bari in duba.', 'Kusan an gama, ɗan ƙaramin lokaci kaɗan.',
+       'Yi hakuri, ban samu wannan bayanin a kan lokaci ba. Za ka iya sake gwadawa nan gaba kadan?', 'Eh-hmm.'),
+    _b('ig', 'Igbo', 'ig-NG', "", 'Otu ntabi anya, ka m lelee.', 'Fọrọ nke nta ka ọ gwụ, naanị otu oge ọzọ.',
+       "Ndo, enweghị m ike inweta ozi ahụ n'oge. Ị nwere ike nwalee ọzọ n'oge na-adịghị anya?", 'Mhm.'),
+    _b('yo', 'Yoruba', 'yo-NG', "", 'Dákẹ́ díẹ̀, jẹ́ kí n ṣàyẹ̀wò.', 'Fere de, akoko die si.',
+       'Mo banujẹ, mi o le gba alaye naa ni akoko. Ṣe o le gbiyanju lẹẹkansi ni iṣẹju diẹ?', 'Mhm.'),
+    _b('rw', 'Kinyarwanda', 'rw-RW', "", 'Akanya gato, reka mbigenzure.', 'Hafi yo kurangiza, akanya gato gusa.',
+       "Mbabarira, sinabashije kubona ayo makuru ku gihe. Waba wongera kugerageza nyuma y'akanya gato?", 'Mhm.'),
+    _b('am', 'Amharic', 'am-ET', "", 'አንድ ጊዜ ይቆዩ፣ እኔ እመርመራለሁ።', 'በጣም ቀርቷል፣ ትንሽ ብቻ ተጨማሪ።',
+       'ይቅርታ፣ ያንን መረጃ በጊዜው ማግኘት አልቻልኩም። በአንድ ጊዜ ውስጥ እንደገና ሞክሩት?', 'Mhm.'),
 )}
 
+# out of scope: sw / sn / lg are the tool LoRA's own training sentences; the others are machine translations
 BUILTIN["en"].phrases["out_of_scope"] = ("Sorry, I can only help with furniture orders, products and returns.")
-BUILTIN["sw"].phrases["out_of_scope"] = "Samahani, ninaweza kusaidia tu na samani, maagizo na kurudisha bidhaa."
-BUILTIN["sn"].phrases["out_of_scope"] = "Ndine urombo, ndinogona kubatsira chete nemidziyo, odha uye kudzorera."
-BUILTIN["lg"].phrases["out_of_scope"] = "Nsonyiwa, nnyinza okuyamba ku bya nnyumba, oda ne okuzza bya nnyumba."
+BUILTIN['sw'].phrases["out_of_scope"] = 'Samahani, ninaweza kusaidia tu na samani, maagizo na kurudisha bidhaa.'
+BUILTIN['sn'].phrases["out_of_scope"] = 'Ndine urombo, ndinogona kubatsira chete nemidziyo, odha uye kudzorera.'
+BUILTIN['lg'].phrases["out_of_scope"] = 'Nsonyiwa, nnyinza okuyamba ku bya nnyumba, oda ne okuzza bya nnyumba.'
+BUILTIN['zu'].phrases["out_of_scope"] = 'Ngiyaxolisa, ngingakusiza kuphela ngezinto zefenisha, ama-oda kanye nokubuyiselwa kwezimpahla.'
+BUILTIN['xh'].phrases["out_of_scope"] = 'Uxolo, ndinganceda kuphela ngezinto zefanitshala, ii-odolo kunye nokubuyisa.'
+BUILTIN['ha'].phrases["out_of_scope"] = 'Yi hakuri, zan iya taimakawa ne kawai da kayan daki, oda da dawo da kaya.'
+BUILTIN['ig'].phrases["out_of_scope"] = 'Ndo, enwere m ike inye aka naanị na arịa ụlọ, iwu na nloghachi.'
+BUILTIN['yo'].phrases["out_of_scope"] = 'Ma binu, mo le ran lọwọ pẹlu aga, awọn aṣẹ ati ipadabọ nikan.'
+BUILTIN['rw'].phrases["out_of_scope"] = "Mbabarira, nshobora kugufasha gusa ku bijyanye n'ibikoresho byo mu nzu, amabwiriza yo gutumiza n'ibisubizwa."
+BUILTIN['am'].phrases["out_of_scope"] = 'ይቅርታ፣ በቤት ዕቃ፣ ትዕዛዞች እና መመለሻዎች ላይ ብቻ ልረዳችሁ እችላለሁ።'
 
 _REG: dict = dict(BUILTIN)
 

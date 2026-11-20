@@ -16,6 +16,13 @@ MAP: dict[str, str] = {
     "sw": "swh",   # Swahili
     "sn": "sna",   # Shona
     "lg": "lug",   # Luganda
+    "zu": "zul",   # Zulu
+    "xh": "xho",   # Xhosa
+    "ha": "hau",   # Hausa
+    "ig": "ibo",   # Igbo
+    "yo": "yor",   # Yoruba
+    "rw": "kin",   # Kinyarwanda
+    "am": "amh",   # Amharic
     "en": "eng",   # English (bundled voice)
 }
 

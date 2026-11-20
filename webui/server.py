@@ -111,6 +111,21 @@ DEMO_SCRIPT = {
            "Ndatenda zvikuru, chisarai zvakanaka!"],
     "lg": ["Gyebale ko, mulina sofa ey'abantu basatu, era omuwendo gwayo guli wa?", "Kirungi, musobola okugireeta ewaka wange?",
            "Webale nnyo, weeraba!"],
+    # machine translations (frankenstein2/lab/data/africa_texts_v6.json), not reviewed by native speakers
+    "zu": ['Sawubona, unesofa esinezihlalo ezintathu futhi kubiza malini?', 'Kuhle, ungakwazi ukuyiletha ekhaya lami?',
+           'Ngiyabonga kakhulu, hamba kahle!'],
+    "xh": ['Molo, unesofa enezihlalo ezintathu kwaye ixabisa malini?', 'Kulungile, ungayisa ekhaya lam?',
+           'Enkosi kakhulu, hamba kakuhle!'],
+    "ha": ['Sannu, kuna da kujerar zama mai kujeru uku kuma nawa ne farashinta?', 'Madalla, za ka iya kawo min gida?',
+           'Na gode ƙwarai, sai anjima!'],
+    "ig": ['Ndewo, inwere sofa nwere oche atọ na ego ole ka ọ bụ?', "Ọ dị mma, ị nwere ike ibuga ya n'ụlọ m?",
+           'Daalụ nke ukwuu, nọrọ nke ọma!'],
+    "yo": ['Bawo, ṣe o ni aga ijoko fun eniyan mẹta ati melo ni owo rẹ?', 'Dáadáa, ṣe o le fi ranṣẹ si ile mi?',
+           'Ẹ ṣé púpọ̀, ọ̀rẹ́ mi!'],
+    "rw": ["Muraho, mufite intebe y'abantu batatu kandi igura angahe?", 'Ni byiza, ushobora kuyizana mu rugo rwanjye?',
+           'Urakoze cyane, urabeho!'],
+    "am": ['ሰላም፣ ሶስት መቀመጫ ያለው ሶፋ አለዎት፣ ስንት ዋጋ አለው?', 'በጣም ጥሩ ነው፣ ወደ ቤቴ ማድረስ ትችላለህ?',
+           'ብዙ አመሰግናለሁ፣ ደህና ሁን!'],
 }
 
 
