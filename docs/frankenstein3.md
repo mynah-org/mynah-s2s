@@ -1,6 +1,8 @@
 # Frankenstein v3: the African profile (opt-in)
 
-A second mode of the Frankenstein engine for Swahili (`sw`), Shona (`sn`) and Luganda (`lg`). The standard profile
+A second mode of the Frankenstein engine for African languages: Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
+(`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
+(`F2_AFRICA_LANGS` picks a subset). The standard profile
 (the 15 languages of `docs/frankenstein2-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
 stays the default; the African profile is selected with `--talker africa`.
 
@@ -13,8 +15,8 @@ stays the default; the African profile is selected with `--talker africa`.
 | LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v5)**, native tool calls |
 | talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch |
 
-The ears have no Shona or Luganda prompt (`sw` maps to Tyger's `sw-KE`, `sn` / `lg` to `auto`): they only decide when
-the turn ends; Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
+The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
+(`ears/server.py`, `LANG_ALIASES`): the ears only decide when the turn ends, and Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
 the controller (`omni/bridge.py`), which replaces the standard profile's second ASR pass.
 
 ## Models
@@ -31,11 +33,12 @@ no ONNX anywhere in the runtime or in the preparation) and optionally pre-quanti
 `scripts/quantize_omni_safetensors.py`. The model is our own Torch implementation (`omni/torch_model.py`), bf16 /
 int8 / int4 weight-only linears, batched across sessions (`omni/torch_asr.py`).
 
-The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The current one (v5)
+The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The published one (v5)
 starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `frankenstein2/lab/africa_sft_data.py`:
 multi-turn store dialogues in sw / sn / lg over the five store tools, the store backend's own result formats,
 catalogue queries in the catalogue's terms, the store prompt on half of the cases, and a held-out split with other
-products and phrasings. No published AfriqueQwen checkpoint calls tools without it.
+products and phrasings. No published AfriqueQwen checkpoint calls tools without it. Trained on three languages, it
+calls tools in all ten measured ones and with tool schemas it never saw (below).
 
 **Merged, not a separate adapter.** The script trains a rank-16 LoRA on every attention and MLP projection
 (`q/k/v/o/gate/up/down_proj`), then calls `merge_and_unload()` and saves the whole model
@@ -50,7 +53,7 @@ planned.
 make f3-plan          # what will be downloaded: about 17 GB with Omni 3B (F3_OMNI=1b: about 12 GB)
 make f3-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
 make f3               # server + web UI on http://127.0.0.1:8787 (make f3-serve: the server alone, on :8773)
-make test-f3-e2e      # the store dialogue in sw, sn, lg against a running f3-serve
+make test-f3-e2e      # the store dialogue in the served languages against a running f3-serve
 ```
 
 `make f3-setup` (`frankenstein2/scripts/setup_f3.py`) downloads:
@@ -86,64 +89,89 @@ router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tenso
 
 ## Quality
 
-ASR, real Waxal clips (three per language, `labs/omni_duplex/real_asr_eval.py`), WER:
+All numbers below are small samples measured in this repository: read them as comparisons, not benchmark scores.
 
-| Omni CTC | sw | sn | lg |
-|---|---|---|---|
-| v1 300M int4 | .293 | .346 | .706 |
-| v1 1B int4 (the previous default) | .213 | .103 | .722 |
-| v2 300M int4 | .242 | .273 | .705 |
-| v2 1B int4 | .173 | .114 | .682 |
-| v2 3B int4 | .052 | .104 | .548 |
-| **v2 3B bf16 (default)** | **.040** | **.067** | **.496** |
+### ASR (Omni CTC v2)
 
-The 3B model runs well inside real time on the GPU, a little slower than 1B; int4 saves memory but not time.
+WER, greedy CTC, punctuation and case ignored (`frankenstein2/lab/asr_bench.py`). FLEURS: the first 10 test
+utterances per language (read speech); Waxal: three real recordings per language. The full table, with every size and
+precision and the 15 languages of the standard profile, is on
+[gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors).
 
-LLM, held-out tool set (60 cases; `labs/omni_duplex/africa_sft_eval.py`), with the store's system prompt:
+| | sw | sn | lg | zu | xh | ha | ig | yo | am |
+|---|---|---|---|---|---|---|---|---|---|
+| FLEURS, 1B int4 | .140 | .104 | .406 | .346 | .311 | .224 | .432 | .487 | .519 |
+| **FLEURS, 3B bf16 (default)** | **.116** | **.074** | **.444** | **.307** | **.295** | **.157** | **.333** | **.459** | **.363** |
+| Waxal, 3B bf16 | .104 | .063 | .499 | | | | | | |
 
-| Model | tool choice | exact args | no-tool turns | final F1 |
-|---|---|---|---|---|
-| AfriqueQwen 4B 50Langs (base) | 0 | 0 | .67 | .24 |
-| **+ tool LoRA** | **1.0** | **1.0** | **.97** | **.88** |
-| AfriqueQwen 4B 50Langs Instruct v1 | 0 | 0 | 1.0 | .39 |
-| AfriqueQwen 4B Instruct v2 | 0 | 0 | 1.0 | .27 |
-| Qwen3.5 4B instruct | .53 | .43 | .93 | .22 |
+FLEURS has no Kinyarwanda. Omni's input is normalised per utterance (zero mean, unit variance) as in Meta's pipeline;
+without it quiet audio was transcribed as noise (English FLEURS WER .72 instead of .10).
+
+### LLM: tools
+
+**Store tools, held out** (`labs/omni_duplex/africa_sft_eval.py`; v6 held-out split: other products, phrasings and
+customers, in the ten languages, translated from an English master with back-translation checks, 230 cases; the
+store's system prompt):
+
+| | tool choice | exact args | no-tool turns | final F1 | final in the session's language |
+|---|---|---|---|---|---|
+| AfriqueQwen 4B 50Langs Instruct v1 (no LoRA) | 0 | 0 | 1.0 | | |
+| **LoRA v5 (published)** | **1.0** | **.81** | .97 | .58 | .92 |
 
 The Instruct checkpoints see the tools (their chat template is Qwen3.5's, byte for byte) but answer that they cannot
-look prices up: their instruction tuning had no tool use. Their finals are in the right language far more often than
-the base model's, which makes the Instruct v1 the better base for the next tool SFT. As the standard profile's LLM they
-fail the store demo in all 15 languages (no tool calls).
+look prices up: their instruction tuning had no tool use. AfriqueQwen 4B Instruct v2 and the 50Langs base model call
+no tool either.
 
-LoRA v5 against v4 on the v5 held-out split (72 cases, multi-turn, store prompt):
+**Tools the LoRA never saw** (`frankenstein2/lab/africa_unseen_tools.py`): weather, currency conversion, reminders and
+table booking, with the store's `search_catalog` as a distractor and requests that need no tool; 12 English requests
+translated into the ten languages, 129 cases; only arguments that are explicit in the request are checked (city,
+amount and currency codes, time, number of people):
 
-| LoRA | tool choice | exact args | no-tool turns | final F1 | final in the session's language |
-|---|---|---|---|---|---|
-| v4 (base model, single-turn data) | 1.0 | .56 | .73 | .35 | .73 |
-| **v5 (Instruct v1, dialogues)** | **1.0** | **.67** | **.98** | **.89** | **.98** |
+| | tool choice | exact args | no tool when none is needed |
+|---|---|---|---|
+| AfriqueQwen 4B 50Langs Instruct v1 (no LoRA) | 0 | 0 | 1.0 |
+| Qwen3.5 4B | .92 | .91 | 1.0 |
+| **LoRA v5 (published)** | **1.0** | **1.0** | .97 |
 
-The arguments that differ are catalogue queries worded differently from the reference; the catalogue still finds the
-product.
+So the LoRA does not just memorise the store's five tools: it makes the model read tool schemas, in every language
+measured. The requests are simple, single-turn and explicit; ambiguous requests, several tools in one dialogue and
+nested arguments are not measured.
 
-Served sessions (Omni v2 3B, LoRA v5, native tool calls):
+### Served sessions
 
-- the store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`: the web UI's three lines, price, delivery,
-  goodbye, the caller spoken by the server's AfricaTTS; the 15 languages' assertions plus the price): **sw, sn, lg pass,
-  twice**. LoRA v4 in the same setup passes one of three.
-- the semantic e2e (`frankenstein2/tests/gpu/test_africa_semantic_e2e.py`: a catalogue request per language, checked for
-  the product kept by the ASR, `search_catalog` with it, the price in a final in the session's language, no markup,
-  audio): **3 of 3**. The router path fails it (echoes, "Question:" leaks, a repetition loop).
+The store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
+delivery, goodbye) spoken by the server's AfricaTTS, heard by the ears and Omni v2 3B, answered by the LLM with
+native tool calls; every line answered, the first line heard, the catalogue tool called and the price said. Four runs
+of the ten languages with LoRA v5 (two server starts): **37 of 40 pass**; Shona failed twice (the first turn answered
+without the tool) and Hausa once. The semantic
+e2e (`test_africa_semantic_e2e.py`: a catalogue request per language, checked for the product kept by the ASR,
+`search_catalog` with it, the price in a final in the session's language, no markup, audio): **3 of 3**.
+
+A late ASR piece of the ears over silence used to cancel the reply as if the caller had gone on; the turn then
+waited for the next caller line (8 of 23 sessions in one run). The engine now counts a piece as a continuation only
+when the microphone had voice around it (`core.py`, `_voiced_near`).
+
+### Later LoRAs, not published
+
+- **v6** (the v5 dialogues translated into the ten languages, 508 cases, 1500 steps): better finals offline (F1 .71
+  against .58) but worse served (13 of 20 with the same code). It reached loss 0 and became brittle on transcripts: on Omni's lower-case,
+  unpunctuated text of a training sentence it greeted back, skipped the tool and invented a price in a local currency.
+- **v7** (v6 + the caller's sentences as Omni transcribed AfricaTTS speaking them, `lab/africa_asr_augment.py`; 800
+  steps): one run 10 of 10, the next 7 of 10, and the semantic e2e 0 of 3. With three training products and fixed
+  English queries it learned to pick one of them ("leather sofa" became `wardrobe`) instead of translating the
+  request. v5's data had more varied products. The next data need many products with held-out ones.
 
 ## Limits
 
-- Luganda ASR stays the weakest (WER about .5 with v2 3B).
-- The LoRA's data are synthetic and small (84 training cases); some finals are odd (a delivery answer that asks for a
-  phone number). Real recordings of store calls in these languages would be the next data.
-- The lab store backend accepts a return's "yes" only in English, Italian and French: a "Ndiyo" is refused at commit.
-- The backchannel is still the English "Mm-hmm" (the fixed phrases of sw / sn / lg fall back to English).
+- Luganda, Igbo, Yoruba and Amharic ASR are the weakest (FLEURS WER .33 to .46 with 3B); Yoruba loses many tone marks.
+- Shona sometimes answers the first turn without the catalogue tool (two of four runs).
+- The LoRA's data are synthetic and small (84 training cases in sw / sn / lg); translations into the other languages
+  were checked by back-translation, not by native speakers. Some finals are odd (a delivery answer that asks for a
+  phone number).
+- The fixed phrases of the seven translated languages (holding, reminder, apology, out of scope) are machine
+  translations; the backchannel is "Mhm" ("Eh-hmm" in Hausa).
 - Capacity under load was measured with the previous 1B / router setup only; the 3B + native tools setup is not.
-- No real recordings of catalogue requests yet; the real clips are read speech.
-- The LoRA knows five synthetic tools: a new tool needs new SFT data and a held-out check.
-- The fixed phrases (holding, reminder, apology) are still English for sw / sn / lg.
+- No real recordings of store calls; the real clips are read speech, and the dialogue's caller is AfricaTTS.
 - No barge-in or backchannel validation on African conversational audio.
 
 ## Tests
@@ -152,5 +180,5 @@ Served sessions (Omni v2 3B, LoRA v5, native tool calls):
 python -m pytest -q frankenstein2/tests                    # includes the African unit tests (no models)
 python -m pytest -q frankenstein2/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
 python -m pytest -q frankenstein2/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
-make test-f3-e2e                                                                 # the store dialogue, sw / sn / lg
+make test-f3-e2e                                                                 # the store dialogue, served languages
 ```

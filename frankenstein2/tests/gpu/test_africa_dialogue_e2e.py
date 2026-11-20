@@ -23,7 +23,7 @@ import pytest
 pytestmark = pytest.mark.gpu
 ROOT = Path(__file__).resolve().parents[3]
 URL = os.environ.get("F2_AFRICA_E2E_URL", "")
-LANGS = [x for x in os.environ.get("F2_AFRICA_E2E_LANGS", "sw,sn,lg").split(",") if x]
+LANGS = [x for x in os.environ.get("F2_AFRICA_E2E_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
 FIRST_LINE_RATIO = {"sw": 0.7}           # 0.6 elsewhere: Omni reads most of these languages less well than Swahili
 PARALLEL = int(os.environ.get("F2_AFRICA_E2E_PARALLEL", "3"))
 _RESULTS: dict = {}

@@ -41,9 +41,9 @@ def test_omni_size_env_paths(monkeypatch):
 def test_africa_talker_defaults_and_codes(monkeypatch):
     a = _parse(monkeypatch, "--talker", "africa")
     assert a.talker == "africa"
-    assert a.africa_langs == "sw,sn,lg"
+    assert a.africa_langs == "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"
     from frankenstein2.tts.africa_langs import session_codes
-    assert session_codes(a.africa_langs) == ("sw", "sn", "lg")
+    assert session_codes(a.africa_langs) == ("sw", "sn", "lg", "zu", "xh", "ha", "ig", "yo", "rw", "am")
     assert a.africa_tool_router is False          # native tool calls by default; the router is a fallback
 
 

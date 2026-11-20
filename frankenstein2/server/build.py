@@ -104,7 +104,7 @@ def add_args(ap) -> None:
     ap.add_argument("--africa-model", default=env("F2_AFRICA_MODEL", "africa-tts"),
                     help="Africa TTS model repo id or local folder")
     ap.add_argument("--africa-device", default=env("F2_AFRICA_DEVICE", "cpu"), choices=["cpu", "cuda"])
-    ap.add_argument("--africa-langs", default=env("F2_AFRICA_LANGS", "sw,sn,lg"),
+    ap.add_argument("--africa-langs", default=env("F2_AFRICA_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"),
                     help="comma-separated session languages served by the African profile")
     ap.add_argument("--africa-temperature", type=float, default=0.3)
     ap.add_argument("--africa-emit-ms", type=float, default=160.0)

@@ -6,7 +6,7 @@ in three ways. Two are assembled from separate open models (the Frankenstein eng
 | | **Frankenstein v2** | **Frankenstein v3** (African profile) | **VoiceChat** (V2 engine) |
 |---|---|---|---|
 | start | `make f2` | `make f3` | `make voicechat` |
-| languages | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | sw, sn, lg (more being added) | English |
+| languages | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | English |
 | turn-taking | Tyger GRU | Tyger GRU + energy / hangover guard | the model itself |
 | user text | Nemotron 3.5 ASR Streaming (+ an offline second pass on uncertain turns) | Omni CTC v2 3B (or 1B) on the whole turn | the model itself |
 | LLM (tools) | Qwen3.5 4B, int8, native tool calls | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA | the model itself |

@@ -62,7 +62,7 @@ f2-webui: ## Frankenstein v2 server + web UI (http://127.0.0.1:8787): talk, demo
 		FRANK2_SERVE_ARGS="--pocket-preload $$F2_LANGS $(F2_ARGS)" \
 		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
 f2: f2-webui ## Frankenstein v2 (15 languages): server + web UI, same as f2-webui
-# ---- Frankenstein v3: the African profile (sw, sn, lg; opt-in) -----------------------------------------------------
+# ---- Frankenstein v3: the African profile (ten African languages; opt-in) -----------------------------------------------
 # F3_ENV: the African models' paths, written by f3-setup (by hand: frankenstein2/scripts/f3.env.example).
 F3_ENV ?= $(F2_HF_HOME)/f3.env
 F3_OMNI ?= 3b
@@ -81,7 +81,7 @@ f3: ## Frankenstein v3 (African profile): server + web UI on http://127.0.0.1:87
 	set -a; . "$(F3_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=frankenstein2 WEBUI_PYTHON="$(F2_PYTHON)" \
 		FRANK2_SERVE_ARGS="$(F3_SERVE_ARGS)" \
 		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
-test-f3-e2e: ## Frankenstein v3 store dialogue sw/sn/lg against a running f3-serve (F2_AFRICA_E2E_URL)
+test-f3-e2e: ## Frankenstein v3 store dialogue in the served African languages against a running f3-serve
 	F2_AFRICA_E2E_URL=$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session} $(F2_PYTHON) -m pytest -q -s \
 		frankenstein2/tests/gpu/test_africa_dialogue_e2e.py --gpu
 f2-traces: ## Frankenstein v2 trace store: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations

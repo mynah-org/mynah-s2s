@@ -8,7 +8,7 @@ the middle of a conversation. The repository runs one in three modes:
 | mode | start | languages | built from | GPU memory |
 |---|---|---|---|---|
 | **Frankenstein v2** (recommended) | `make f2` | 15 (it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et) | Tyger ears + Nemotron streaming ASR, Qwen3.5 4B, Pocket TTS | ~18 GB |
-| **Frankenstein v3** (African profile, experimental) | `make f3` | Swahili, Shona, Luganda | Tyger ears + Omni CTC v2, AfriqueQwen 4B + tool LoRA, AfricaTTS | ~26 GB (Omni 3B) |
+| **Frankenstein v3** (African profile, experimental) | `make f3` | 10 African (sw, sn, lg, zu, xh, ha, ig, yo, rw, am) | Tyger ears + Omni CTC v2, AfriqueQwen 4B + tool LoRA, AfricaTTS | ~26 GB (Omni 3B) |
 | **VoiceChat** (NVIDIA 11B duplex model) | `make voicechat` | English | one model | 46 GB+ |
 
 The two Frankenstein modes share one engine (`frankenstein2/`): the same controller, async tools, tracing and web
@@ -65,9 +65,10 @@ Setup, tools, tracing, tests and limits: [`docs/frankenstein2.md`](docs/frankens
 
 ## Frankenstein v3 (African profile)
 
-`make f3` serves Swahili, Shona and Luganda with an African LLM and voice (`--talker africa`). Its models and setup,
-what is measured and what is still open: [`docs/frankenstein3.md`](docs/frankenstein3.md). The AfricaTTS weights are
-non-commercial (CC-BY-NC-4.0).
+`make f3` serves ten African languages with an African LLM and voice (`--talker africa`): in four runs of the store
+dialogue 37 of 40 pass, and the tool LoRA calls tools it never saw (weather, currency, reminders, bookings) in all ten.
+Models, setup, measurements and what is still open: [`docs/frankenstein3.md`](docs/frankenstein3.md). The AfricaTTS
+weights are non-commercial (CC-BY-NC-4.0).
 
 ## VoiceChat
 
