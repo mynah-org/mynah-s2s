@@ -5,6 +5,7 @@ in three ways. Two are assembled from separate open models (the Frankenstein eng
 
 | | **Frankenstein v2** | **Frankenstein v3** (African profile) | **VoiceChat** (V2 engine) |
 |---|---|---|---|
+| what it is | a light streaming cascade (recommended) | the same engine with another model mix, for languages outside the 15 | one heavy speech-to-speech model, English only |
 | start | `make f2` | `make f3` | `make voicechat` |
 | languages | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | English |
 | turn-taking | Tyger GRU | Tyger GRU + energy / hangover guard | the model itself |
@@ -14,6 +15,7 @@ in three ways. Two are assembled from separate open models (the Frankenstein eng
 | processes | one (`--runtime single`) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
 | GPU memory (measured, all processes) | 17.5 GB | 25.5 GB with Omni 3B bf16 | 46 GB or more |
 | licence of the weights | open (Kyutai voices CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
+| web UI | http://127.0.0.1:8787 | the same page | the same page |
 | details | [frankenstein2.md](frankenstein2.md), [languages](frankenstein2-languages.md) | [frankenstein3.md](frankenstein3.md) | [voicechat.md](voicechat.md) |
 
 ## How a turn flows

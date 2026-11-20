@@ -1,6 +1,16 @@
 # Mynah S2S web UI
 
-Minimal HTML5 client and Python bridge for the V2 realtime server.
+Minimal HTML5 client and Python bridge (no Node.js, no build step). One page serves the demos of the
+repository's three modes; start the mode you want and open <http://127.0.0.1:8787>:
+
+| mode | start | what the page offers |
+|---|---|---|
+| Frankenstein v2 (recommended, 15 languages) | `make f2` | talk, demo dialogue (simulated caller), Traces tab; language and voice selectors from the server |
+| Frankenstein v3 (African profile, ten languages) | `make f3` | the same page as v2, with the African languages and voices |
+| VoiceChat 11B (English) | `make voicechat` (= `make webui-gpu`) | talk, guided samples, tool-call events |
+
+The page adapts to the running server: it lists the languages and voices that server reports. The
+Frankenstein page is described in [`docs/frankenstein2.md`](../docs/frankenstein2.md) ("The web UI").
 
 ## Local demo
 
@@ -39,12 +49,13 @@ One start serves one engine; loading takes minutes, so the choice is made with
 
 | Engine | Start | Languages | Browser |
 |---|---|---|---|
-| Official VoiceChat (default) | `make webui-gpu` | English only | no language or voice selector |
-| Frankenstein v2 (recommended, `frankenstein2/`) | `make f2-webui` | the served languages (15 with the standard setup) | its own page: tap to talk, demo dialogue, Traces tab (see `docs/frankenstein2.md`, "The web UI"); the lab page stays at `/lab` |
-| Frankenstein (experimental, `frankenstein/`) | `make webui-gpu ENGINE=frankenstein FRANK_SERVE_ARGS="…"` | the text-to-speech languages (Italian, English, French, German, Spanish, Portuguese, Russian, Chinese, Japanese, Korean) | LANGUAGE and VOICE selectors |
+| Official VoiceChat (default) | `make voicechat` (= `make webui-gpu`) | English only | no language or voice selector |
+| Frankenstein v2 (recommended, `frankenstein2/`) | `make f2` (= `make f2-webui`) | the served languages (15 with the standard setup) | its own page: tap to talk, demo dialogue, Traces tab (see `docs/frankenstein2.md`, "The web UI"); the lab page stays at `/lab` |
+| Frankenstein v3 (African profile, `frankenstein2/ --talker africa`) | `make f3` | the served African languages (ten by default) | the same page as Frankenstein v2 (see `docs/frankenstein3.md`) |
+| Frankenstein v1 (experimental, `frankenstein/`) | `make webui-gpu ENGINE=frankenstein FRANK_SERVE_ARGS="…"` | the text-to-speech languages (Italian, English, French, German, Spanish, Portuguese, Russian, Chinese, Japanese, Korean) | LANGUAGE and VOICE selectors |
 
 The bridge reports the engine in `/api/config`, and the page shows the LANGUAGE
-and VOICE selectors only for Frankenstein. Frankenstein's server needs the
+and VOICE selectors only for the Frankenstein engines. Frankenstein v1's server needs the
 paths of its components, for example:
 
 ```bash

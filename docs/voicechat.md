@@ -1,8 +1,8 @@
 # VoiceChat engine (V2)
 
 The engine for [NVIDIA NemotronLabs VoiceChat 11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B):
-one full-duplex 11B model, English only. It stays in the repository unchanged; this page holds its details (moved
-from the README).
+one full-duplex 11B model, English only. It is one of the repository's three modes (comparison in
+[`modes.md`](modes.md)); start it with `make voicechat` (the same as `make webui-gpu`).
 
 ## What V2 is
 
@@ -18,13 +18,13 @@ V2 splits the problem in two, on purpose:
   perception and codec, capture-safety logic, per-session state isolation, and a tool controller (call ledger,
   timeouts, cancellation, grounding audit).
 
-See [`docs/research-summary.md`](docs/research-summary.md) (findings and ideas),
-[`docs/architecture.md`](docs/architecture.md), [`docs/benchmarks.md`](docs/benchmarks.md) and
-[`docs/limitations.md`](docs/limitations.md).
+See [`docs/research-summary.md`](research-summary.md) (findings and ideas),
+[`docs/architecture.md`](architecture.md), [`docs/benchmarks.md`](benchmarks.md) and
+[`docs/limitations.md`](limitations.md).
 
 ## Current status and limits (read this first)
 
-**Work in progress.** What is measured today (details in `docs/benchmarks.md`):
+**Work in progress.** What is measured today (details in [`benchmarks.md`](benchmarks.md)):
 
 - **One session has a measured realtime profile** in BF16, including a tool call. Results vary by GPU and software
   stack, so use the benchmark commands below for your target machine.
@@ -38,7 +38,7 @@ See [`docs/research-summary.md`](docs/research-summary.md) (findings and ideas),
   a time, grounded arguments), a resume contract chosen from each call's outcome (keeps dependent chains such as
   find → prepare, stops the re-call loops after "not found"), and a fast phase 2 (the tool response is fed to the
   model in one pass instead of one step per token). Nothing to enable; `--no-call-guard` turns the guard off.
-  Details in `docs/architecture.md` ("Function calls").
+  Details in [`architecture.md`](architecture.md) ("Function calls").
 - **Model limits** (NVIDIA's card and our tests): English only; spelled IDs and numbers are often misheard; no
   barge-in while a tool runs; about two minutes of trained context.
 - **All numbers come from synthetic English test speech**; expect different results on other hardware and data.
@@ -78,11 +78,11 @@ make webui
 ```
 
 Open <http://127.0.0.1:8787>. To start the V2 runtime and connect the UI in one
-command, use. This target starts the measured INT4 + cuDNN benchmark
+command, use the target below. It starts the measured INT4 + cuDNN benchmark
 configuration by default:
 
 ```bash
-make webui-gpu
+make voicechat      # the same as make webui-gpu
 ```
 
 For BF16, override the Make variable explicitly, for example
@@ -95,7 +95,7 @@ make webui-gpu V2_SERVE_ARGS="--int4 --cudnn-benchmark"
 ```
 
 For quantization profiles, fusion coverage, offline bundles, and validation
-results, see [`docs/q8-quantization.md`](docs/q8-quantization.md).
+results, see [`docs/q8-quantization.md`](q8-quantization.md).
 The short operational commands are:
 
 ```bash
@@ -106,7 +106,7 @@ make webui-gpu V2_SERVE_ARGS="--int8-pack /path/to/voicechat-w8.safetensors"
 
 The UI is in English and shows the User/Agent conversation, microphone and
 speaker controls, model activity, tool calls, and an optional editable system
-prompt. More details are in [`webui/README.md`](webui/README.md).
+prompt. More details are in [`webui/README.md`](../webui/README.md).
 
 If the UI is opened from another machine and the browser does not offer a
 microphone permission, use an SSH port-forward and open the local URL instead:
@@ -147,7 +147,7 @@ demos and the server continue without it and print a WARNING plus the active lis
 (`make multi`, a regression benchmark) stops with an error unless you pass `ARGS="--no-strict"`.
 `ARGS="--preset reference"` runs NVIDIA's plain reference step instead. Each run writes to `$MYNAH_HOME/results/<suite>-<timestamp>/`; `combined.wav` has the
 caller on the left channel and the agent on the right. How to write scenarios, what each suite checks and what to
-expect: [`docs/running.md`](docs/running.md).
+expect: [`docs/running.md`](running.md).
 
 ## Evaluation conventions
 

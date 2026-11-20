@@ -1,8 +1,10 @@
 # Frankenstein v2: the recommended engine
 
 **Status: experimental, work in progress.** Frankenstein v2 is the engine we recommend for working with this
-repository today. It is multilingual and light: with Qwen3.5-4B and three languages, about 12 GB of open weights
-and 15–17 GB of GPU memory, in one GPU process.
+repository today (`make f2`). It is multilingual (15 languages) and light: with Qwen3.5-4B and three languages,
+about 12 GB of open weights and 17.5 GB of GPU memory measured by `nvidia-smi`, in one GPU process. It is one of
+the repository's three modes ([`modes.md`](modes.md)); the African profile, Frankenstein v3, runs on the same
+engine with other models ([`frankenstein3.md`](frankenstein3.md)).
 
 It is a full-duplex voice agent assembled from separate open models, with no training:
 
@@ -19,8 +21,8 @@ the repository unchanged. Frankenstein v2 lives in `frankenstein2/`. Its design 
 ## Why it is the default
 
 - **Languages.** 15 languages have a voice (Kyutai's seven plus eight community models), and adding one is
-  copying a folder. Italian, English and French are tested end to end: see
-  [`frankenstein2-languages.md`](frankenstein2-languages.md).
+  copying a folder. All 15 pass an end-to-end test from recorded caller lines; Italian, English and French also
+  have tool-call suites and multi-session gates: see [`frankenstein2-languages.md`](frankenstein2-languages.md).
 - **Light.** One process holds the three models (`--runtime single`), several sessions share them, and each session
   has its own language and voice.
 - **Tools are first-class.** Calls are parsed from the LLM's own format and run asynchronously. Arguments are checked
@@ -86,7 +88,7 @@ export HF_TOKEN=...            # a Hugging Face read token
 make f2-setup                  # = python frankenstein2/scripts/setup_models.py --langs it,en,fr
 #    other languages: make f2-setup F2_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
 # 3. run
-make f2-webui                  # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk
+make f2                        # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk (= make f2-webui)
 make f2-serve                  # or only the WebSocket server on :8772
 ```
 
@@ -168,7 +170,9 @@ The per-session JSONL trace (`TRACE_DIR/<session>.f2.jsonl`, every event) is sti
 
 ## The web UI
 
-`make f2-webui` starts the engine and the page (http://127.0.0.1:8787). The page is the engine's demo:
+`make f2` (or `make f2-webui`) starts the engine and the page (http://127.0.0.1:8787). The same page serves
+Frankenstein v3 (`make f3`) and VoiceChat (`make voicechat`); it shows the languages and voices of the running
+server. The page is the engine's demo:
 
 - **Talk.** Pick a language (and a voice when the server has several), tap the button and speak. The agent answers
   with audio; you can interrupt it. The conversation shows what the ASR heard, what the agent said (holding phrases
@@ -195,8 +199,8 @@ A plain `pytest frankenstein2/tests` runs the first tier on any machine. The GPU
 
 ## Limits (read before relying on it)
 
-- Languages beyond it / en / fr have their voice checked (the talker speaks, the ears understand it) but no
-  conversation gate yet. Their numbers are read as digits (no normaliser), and their fixed phrases were not
+- Languages beyond it / en / fr pass the end-to-end test from recorded samples (three store lines per language) but
+  have no tool-call suite or multi-session gate yet. Their numbers are read as digits (no normaliser), and their fixed phrases were not
   reviewed by native speakers.
 - The turn-taking GRU was trained on English. Italian and French work in our tests with per-language end-of-turn
   thresholds (`--ep-thr it=0.85`).
