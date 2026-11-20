@@ -110,7 +110,7 @@ def replay(eng, lang, sc_id, lines, max_rounds=3):  # pragma: no cover - model r
     return calls, replies
 
 
-def asr_texts(samples: Path, omni: str, tokens: str) -> dict:  # pragma: no cover - model run
+def asr_texts(samples: Path, omni: str, tokens: str, precision: str = "bf16") -> dict:  # pragma: no cover - model run
     """{caller line text: what Omni heard} for the recorded African caller lines."""
     from math import gcd
     import numpy as np
@@ -118,7 +118,7 @@ def asr_texts(samples: Path, omni: str, tokens: str) -> dict:  # pragma: no cove
     from scipy.signal import resample_poly
     from frankenstein2.omni.torch_asr import OmniTorchASR
     man = json.loads((samples / "manifest.json").read_text())
-    asr = OmniTorchASR(omni, tokens, device="cuda", precision="bf16")
+    asr = OmniTorchASR(omni, tokens, device="cuda", precision=precision)
     out = {}
     for text, f in man["lines"].items():
         x, sr = sf.read(samples / f, dtype="float32")
