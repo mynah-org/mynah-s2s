@@ -1,13 +1,42 @@
 {
  "name": "africa",
- "_note": "African pilot: languages espeak-ng covers (sw, later am); the others need africa-g2p (Apache-2.0 code, rule tables for research and language-technology use: check each language file's source before a release). Data: FLEURS (CC-BY-4.0). The aligner is MMS (romanized; MMS weights are CC-BY-NC-4.0: used for word timestamps of the training data only). A1 resumes from the European model, a1base starts from the English base: does a European phoneme model transfer?",
- "trainer": {"batch": 32, "every": 500, "n_bins": 4000, "tokenizer": "recipes/africa/tokenizer/ipa_sp4000.json"},
+ "_note": "African pilot, our own pipeline: FLEURS data (CC-BY-4.0), word timestamps with our Omni CTC forced aligner (omni_align.py, Apache-2.0 weights, any language), espeak-ng IPA for the languages it covers (sw, am); the others need africa-g2p (Apache-2.0 code; its rule tables are for research and language-technology use: check each language file's source before a release). a1 resumes from the European model, a1base starts from the English base: does a European phoneme model transfer?",
+ "trainer": {
+  "batch": 32,
+  "every": 500,
+  "n_bins": 4000,
+  "tokenizer": "recipes/africa/tokenizer/ipa_sp4000.json"
+ },
  "languages": {
-  "sw": {"source": "fleurs", "hours": 10, "aligner": "MahmoudAshraf/mms-300m-1130-forced-aligner", "romanize": true, "g2p": "espeak"},
-  "am": {"source": "fleurs", "hours": 10, "aligner": "MahmoudAshraf/mms-300m-1130-forced-aligner", "romanize": true, "g2p": "espeak"}
+  "sw": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  },
+  "am": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  }
  },
  "stages": [
-  {"name": "a1", "add": ["sw"], "to_step": 7000, "from": "eu:s3@5000"},
-  {"name": "a1base", "add": ["sw"], "to_step": 2000, "from": "base"}
+  {
+   "name": "a1",
+   "add": [
+    "sw"
+   ],
+   "to_step": 7000,
+   "from": "eu:s3@5000"
+  },
+  {
+   "name": "a1base",
+   "add": [
+    "sw"
+   ],
+   "to_step": 2000,
+   "from": "base"
+  }
  ]
 }

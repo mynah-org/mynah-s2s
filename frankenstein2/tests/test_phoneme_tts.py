@@ -70,7 +70,7 @@ def test_recipe_profiles_plan_and_resume(tmp_path):
     af = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/africa.json")
     a = R.plan(af, tmp_path / "africa", "a1", resume="/x/checkpoint_00005000.pt")
     assert ("resume from /x/checkpoint_00005000.pt" in [c[0] for c in a])
-    assert "--romanize" in next(c[1] for c in a if c[0] == "align sw train")
+    assert "omni_align.py" in " ".join(next(c[1] for c in a if c[0] == "align sw train"))
 
 
 def test_fleurs_rows_skip_digits():
@@ -85,3 +85,27 @@ def test_recipe_only_selects_step_kinds(tmp_path):
     cmds = R.plan(eu, tmp_path, "s4")
     assert {c[0].split()[0] for c in R.selected(cmds, "prepare")} == {"prepare"}
     assert R.selected(cmds, "") == cmds
+
+
+def test_ctc_forced_alignment_places_tokens_in_order():
+    import numpy as np
+    import omni_align as A
+    T, V = 12, 4
+    logp = np.full((T, V), -9.0)
+    want = [0, 0, 1, 1, 0, 2, 2, 2, 0, 3, 0, 0]          # blank=0; labels 1, 2, 3
+    for t, k in enumerate(want):
+        logp[t, k] = -0.01
+    spans = A.ctc_align(logp, [1, 2, 3])
+    assert spans == [(2, 3), (5, 7), (9, 9)]
+    w = A.word_times(["ab", "c"], [2, 1], spans)
+    assert w == [{"word": "ab", "start": 0.04, "end": 0.16}, {"word": "c", "start": 0.18, "end": 0.2}]
+    assert A.ctc_align(logp[:2], [1, 2, 3]) is None              # 3 labels do not fit in 2 frames
+
+
+def test_ctc_alignment_repeated_label_needs_a_blank():
+    import numpy as np
+    import omni_align as A
+    logp = np.log(np.full((5, 3), 1 / 3))
+    spans = A.ctc_align(logp, [1, 1])
+    assert spans is not None and spans[0][1] < spans[1][0] - 0          # a blank between the two 1s
+    assert spans[1][0] - spans[0][1] >= 2

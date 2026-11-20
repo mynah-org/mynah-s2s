@@ -19,7 +19,8 @@ voice prompt for the evaluation), the trainer settings and the stages:
 A stage trains on every language added so far (its own and the earlier stages'), so the earlier languages are kept.
 "from" is "base" (the English model, a fresh IPA text table), "<stage>@<step>" of this profile, or "<path to a
 checkpoint_*.pt>" (another profile's stage: e.g. the African profile from the European model). Steps per stage:
-for each language: prepare (mls | fleurs) -> align (the africa-tts trainer's align_data.py) -> ipa (ipa_words.py),
+for each language: prepare (mls | fleurs) -> align (our omni_align.py with Omni CTC, or a wav2vec2 CTC model of the
+language through the trainer's align_data.py) -> ipa (ipa_words.py),
 then config (smoke_config.py) -> train (the trainer, resuming from the copied checkpoint) -> samples in native voices
 (say_voice.py) and Omni WER (eval_samples.py); fleurs_eval.py measures a chosen checkpoint on varied text.
 
@@ -76,7 +77,7 @@ def checkpoint_of(source: str, work: Path) -> Path | None:
 
 
 def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", base_weights: str = "BASE",
-         python: str = "python", resume: str = "") -> list:
+         python: str = "python", resume: str = "", omni: str = "OMNI", omni_tokenizer: str = "OMNI_SPM") -> list:
     """The commands of one stage, in order: [(what, argv)] (pure). Data steps are skipped at run time when their
     output exists, so a stage can be run again after a failure."""
     st = next(s for s in profile["stages"] if s["name"] == stage)
@@ -97,9 +98,12 @@ def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", b
         else:
             raise ValueError(f"{lang}: unknown source {L['source']}")
         for split in ("train", "valid"):
-            cmds.append((f"align {lang} {split}", [python, "-m", "training.scripts.align_data", str(d / f"{split}.jsonl"),
-                                                   str(d / f"{split}_aligned.jsonl"), "--model", L["aligner"],
-                                                   "--device", "cuda"] + (["--romanize"] if L.get("romanize") else [])))
+            src, dst = str(d / f"{split}.jsonl"), str(d / f"{split}_aligned.jsonl")
+            if L["aligner"] == "omni":            # ours: Omni CTC forced alignment, any language (omni_align.py)
+                argv = [python, str(HERE / "omni_align.py"), src, dst, "--omni", omni, "--tokenizer", omni_tokenizer]
+            else:                                  # a wav2vec2 CTC model of the language (the trainer's align_data)
+                argv = [python, "-m", "training.scripts.align_data", src, dst, "--model", L["aligner"], "--device", "cuda"]
+            cmds.append((f"align {lang} {split}", argv))
             cmds.append((f"ipa {lang} {split}", [python, str(HERE / "ipa_words.py"), str(d / f"{split}_aligned.jsonl"),
                                                  str(d / f"{split}_ipa.jsonl"), "--lang", lang,
                                                  "--g2p", L.get("g2p", "espeak")]))
@@ -175,6 +179,8 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--profile", required=True); ap.add_argument("--work", required=True)
     ap.add_argument("--stage", default="", help="run: the stage to run; plan: all stages when empty")
     ap.add_argument("--trainer-repo", default="TRAINER"); ap.add_argument("--base-weights", default="BASE")
+    ap.add_argument("--omni", default="OMNI", help="Omni CTC v2 .safetensors, for languages with \"aligner\": \"omni\"")
+    ap.add_argument("--omni-tokenizer", default="OMNI_SPM", help="omniASR_tokenizer_written_v2.model")
     ap.add_argument("--from", dest="resume", default="", help="override the stage's \"from\" (a checkpoint path, "
                     "<stage>@<step> or <profile>:<stage>@<step>)")
     ap.add_argument("--only", default="", help="run only these step kinds (comma list: prepare, align, ipa, mix, "
@@ -184,7 +190,7 @@ def main() -> None:  # pragma: no cover - CLI
     p, work = load_profile(a.profile), Path(a.work)
     stages = [a.stage] if a.stage else [s["name"] for s in p["stages"]]
     for st in stages:
-        cmds = plan(p, work, st, a.trainer_repo, a.base_weights, sys.executable, a.resume)
+        cmds = plan(p, work, st, a.trainer_repo, a.base_weights, sys.executable, a.resume, a.omni, a.omni_tokenizer)
         if a.cmd == "plan":
             print(f"== {st}: languages {languages_until(p, st)}")
             for what, argv in cmds:

@@ -57,7 +57,7 @@ python labs/phoneme_tts/recipe.py run --profile labs/phoneme_tts/profiles/eu.jso
 ```
 
 Each stage: for each new language `prepare_mls.py` / `prepare_fleurs.py` (audio + `{path, duration, transcript}`) ->
-the trainer's `align_data.py` (word timestamps with a CTC model of the language; `"romanize": true` for MMS) ->
+word timestamps: our `omni_align.py` (Omni CTC forced alignment, any language, `"aligner": "omni"`) or the trainer's `align_data.py` with a wav2vec2 CTC model of the language ->
 `ipa_words.py` (every word to IPA: tie-bar affricates, no stress marks, French liaison hyphens dropped); then the
 manifests of every language so far are mixed, `smoke_config.py` writes the trainer config and the sample sentences,
 the resume checkpoint is copied into the run, and `python -m training.train` continues from it. Data steps are
