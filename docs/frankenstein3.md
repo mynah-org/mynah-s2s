@@ -22,11 +22,11 @@ the controller (`omni/bridge.py`), which replaces the standard profile's second 
 | Model | Source | Licence |
 |---|---|---|
 | Omni CTC v2 300M / 1B / 3B | `https://dl.fbaipublicfiles.com/mms/omniASR-CTC-{300M,1B,3B}-v2.pt` + `omniASR_tokenizer_written_v2.model` (official `.pt`, December 2025) | Apache-2.0 |
-| AfriqueQwen3.5 4B 50 languages | `McGill-NLP/AfriqueQwen3.5-4B-50Langs` | see the model card |
+| AfriqueQwen3.5 4B 50Langs Instruct v1 | `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` (+ our tool LoRA: `gabrione/afriqueqwen3.5-4b-50langs-instruct-tools`) | CC-BY-4.0 |
 | AfricaTTS | `AfriSpeech/africa-tts` | **CC-BY-NC-4.0** weights (MIT code): non-commercial unless licensed separately |
 
 The Hugging Face repos `facebook/omniASR-CTC-300M` / `-1B` hold the older v1 checkpoints (9812-token tokenizer):
-use the v2 files above. The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
+use the v2 files above (`gabrione/omniasr-ctc-v2-safetensors` holds them converted). The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
 no ONNX anywhere in the runtime or in the preparation) and optionally pre-quantised by
 `scripts/quantize_omni_safetensors.py`. The model is our own Torch implementation (`omni/torch_model.py`), bf16 /
 int8 / int4 weight-only linears, batched across sessions (`omni/torch_asr.py`).
@@ -37,25 +37,32 @@ multi-turn store dialogues in sw / sn / lg over the five store tools, the store 
 catalogue queries in the catalogue's terms, the store prompt on half of the cases, and a held-out split with other
 products and phrasings. No published AfriqueQwen checkpoint calls tools without it.
 
-## Environment and launch
+## Setup and launch
 
 ```bash
-export F2_OMNI_3B_SAFETENSORS=/path/omni3b_v2.safetensors        # or F2_OMNI_1B_SAFETENSORS (int4) / _300_
-export F2_OMNI_TOKENS=/path/omni_v2_tokens.txt                   # the tokenizer of the same release
-export F2_AFRIQUE_QWEN=/path/AfriqueQwen3.5-4B-50Langs          # the base model
-export F2_AFRIQUE_QWEN_LORA=/path/afrique_tools_lora5            # the merged tool LoRA (used when set)
-export F2_AFRICA_PYTHON=/path/to/python-with-africa-tts          # africa-tts, africa-g2p, pocket-tts>=4.0.1
-
-python frankenstein2/server/serve.py --runtime procs --llm-preset afrique --talker africa \
-  --africa-device cuda --africa-langs sw,sn,lg --omni-device cuda \
-  --ears-bundle "$F2_EARS_BUNDLE" --qwen-src "$PWD" --trace-dir /path/traces --port 8891
+make f3-plan          # what will be downloaded: about 17 GB with Omni 3B (F3_OMNI=1b: about 12 GB)
+make f3-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
+make f3               # server + web UI on http://127.0.0.1:8787 (make f3-serve: the server alone, on :8773)
+make test-f3-e2e      # the store dialogue in sw, sn, lg against a running f3-serve
 ```
+
+`make f3-setup` (`frankenstein2/scripts/setup_f3.py`) downloads:
+
+| part | repository |
+|---|---|
+| ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as Frankenstein v2) |
+| ASR | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): Meta's v2 checkpoints as safetensors, one size |
+| LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v5`); without it the model never calls the store's tools |
+| talker | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) |
+
+AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the standard profile's Pocket loader: setup
+makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
+need it too, in their own process). It writes the paths to `f3.env` (by hand: `frankenstein2/scripts/f3.env.example`).
 
 Defaults with `--talker africa`: Omni 3B bf16 when `F2_OMNI_3B_SAFETENSORS` is set, else 1B int4; the LoRA when
 `F2_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
 router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tensor batch on
-(`--no-africa-tensor-batch` falls back to `--africa-workers` model copies). AfricaTTS runs in its own interpreter so
-its `pocket_tts` never meets the standard profile's Pocket loader; the profile needs `--runtime procs`.
+(`--no-africa-tensor-batch` falls back to `--africa-workers` model copies). The profile needs `--runtime procs`.
 
 ## Runtime guards specific to the profile
 
@@ -138,4 +145,5 @@ Served sessions (Omni v2 3B, LoRA v5, native tool calls):
 python -m pytest -q frankenstein2/tests                    # includes the African unit tests (no models)
 python -m pytest -q frankenstein2/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
 python -m pytest -q frankenstein2/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
+make test-f3-e2e                                                                 # the store dialogue, sw / sn / lg
 ```

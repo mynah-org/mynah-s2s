@@ -15,7 +15,7 @@ GROUP ?=
 help: ## show this list
 	@echo "mynah-s2s (work in progress)"
 	@echo "  Frankenstein v2 (15 languages, recommended): make f2-setup -> make f2"
-	@echo "  Frankenstein v3 (African profile): make f3-omni + F3_ENV (docs/frankenstein3.md) -> make f3"
+	@echo "  Frankenstein v3 (African profile): make f3-setup -> make f3"
 	@echo "  VoiceChat (English, 11B): make setup -> make doctor -> make voicechat"
 	@echo "  test suites:       make setup-all -> make doctor -> make corpus -> make demo -> e2e-fc / multi / custom"
 	@grep -E '^[a-z][a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -63,21 +63,17 @@ f2-webui: ## Frankenstein v2 server + web UI (http://127.0.0.1:8787): talk, demo
 		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
 f2: f2-webui ## Frankenstein v2 (15 languages): server + web UI, same as f2-webui
 # ---- Frankenstein v3: the African profile (sw, sn, lg; opt-in) -----------------------------------------------------
-# F3_ENV: the African models' paths (template: frankenstein2/scripts/f3.env.example; docs/frankenstein3.md).
+# F3_ENV: the African models' paths, written by f3-setup (by hand: frankenstein2/scripts/f3.env.example).
 F3_ENV ?= $(F2_HF_HOME)/f3.env
-F3_HOME ?= $(HOME)/mynah-s2s/f3
 F3_OMNI ?= 3b
 F3_ARGS ?=
 F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(F2_PYTHON) \
 	--ears-python "$$F3_EARS_PYTHON" --africa-python "$$F2_AFRICA_PYTHON" --africa-device cuda --omni-device cuda \
 	--voice caller="$$F3_CALLER_VOICE" $(F3_ARGS)
-f3-omni: ## Frankenstein v3: download Omni CTC v2 (F3_OMNI=3b|1b|300m) from Meta and prepare it into F3_HOME
-	mkdir -p "$(F3_HOME)" && cd "$(F3_HOME)" && size=$$(echo $(F3_OMNI) | sed 's/m$$/M/; s/b$$/B/') && \
-	wget -c https://dl.fbaipublicfiles.com/mms/omniASR_tokenizer_written_v2.model \
-		https://dl.fbaipublicfiles.com/mms/omniASR-CTC-$$size-v2.pt && cd "$(CURDIR)" && \
-	$(F2_PYTHON) scripts/prepare_omni_safetensors.py --checkpoint "$(F3_HOME)/omniASR-CTC-$$size-v2.pt" \
-		--tokenizer "$(F3_HOME)/omniASR_tokenizer_written_v2.model" --out "$(F3_HOME)/omni$(F3_OMNI)_v2.safetensors" \
-		--tokens-out "$(F3_HOME)/omni_v2_tokens.txt"
+f3-setup: ## Frankenstein v3: download ears, Omni CTC v2 (F3_OMNI=3b|1b|300m), the AfriqueQwen tool model, AfricaTTS
+	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --env-file $(F3_ENV)
+f3-plan: ## Frankenstein v3: what f3-setup would download, with sizes (nothing downloaded)
+	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --dry-run
 f3-serve: ## Frankenstein v3 WebSocket server on :8773 (paths from F3_ENV, extra flags in F3_ARGS)
 	set -a; . "$(F3_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" $(F2_PYTHON) frankenstein2/server/serve.py \
 		--port 8773 --trace-dir "$(F2_TRACE_DIR)" $(F3_SERVE_ARGS)
