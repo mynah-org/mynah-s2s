@@ -5,7 +5,7 @@ Start an African server (docs/frankenstein3.md) with a caller voice (--voice cal
     F2_AFRICA_E2E_URL=ws://127.0.0.1:8891/v1/session python -m pytest -q frankenstein2/tests/gpu/test_africa_dialogue_e2e.py --gpu
 
 The web UI's three store lines (webui/server.py DEMO_SCRIPT) are spoken by the server's own talker as the caller and
-streamed in as a microphone would (frankenstein2/lab/demo_dialogue_check.py), the three languages at once. Per
+streamed in as a microphone would (frankenstein2/lab/demo_dialogue_check.py), F2_AFRICA_E2E_PARALLEL at once. Per
 language: no errors, the first line heard (ASR ratio), every line answered with audio, a catalogue search, and the
 price of the catalogue's three-seat sofa (499) in the first answer.
 """
@@ -24,7 +24,8 @@ pytestmark = pytest.mark.gpu
 ROOT = Path(__file__).resolve().parents[3]
 URL = os.environ.get("F2_AFRICA_E2E_URL", "")
 LANGS = [x for x in os.environ.get("F2_AFRICA_E2E_LANGS", "sw,sn,lg").split(",") if x]
-FIRST_LINE_RATIO = {"sw": 0.7, "sn": 0.6, "lg": 0.6}       # Omni reads Shona / Luganda less well than Swahili
+FIRST_LINE_RATIO = {"sw": 0.7}           # 0.6 elsewhere: Omni reads most of these languages less well than Swahili
+PARALLEL = int(os.environ.get("F2_AFRICA_E2E_PARALLEL", "3"))
 _RESULTS: dict = {}
 
 
@@ -37,7 +38,7 @@ def results():
         out = Path(os.environ.get("F2_AFRICA_E2E_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-e2e-"))
         out.mkdir(parents=True, exist_ok=True)
         jobs = [(lang, DEMO_SCRIPT[lang], None) for lang in LANGS]
-        _RESULTS.update(asyncio.run(run_many(URL, jobs, out, len(jobs),
+        _RESULTS.update(asyncio.run(run_many(URL, jobs, out, PARALLEL,
                                              on_result=lambda r: print("AFRICA_E2E", r.get("lang"), r.get("pass"),
                                                                        r.get("tools"), r.get("said"), flush=True))))
     return _RESULTS
