@@ -200,7 +200,7 @@ def main():
     ap.add_argument("--system-file", default="", help="v5: the store's system prompt, put on every other case")
     ap.add_argument("--flows-texts", default="", help="v8: africa_translate.py output for africa_flows.MASTER "
                     "(the multi-step booking flows in the African languages; English comes from the master)")
-    ap.add_argument("--flows-copies", type=int, default=1, help="v8: how many times the flow cases appear")
+    ap.add_argument("--flows-copies", type=int, default=1, help="v8: copies of every flow with other caller names and codes")
     ap.add_argument("--asr-file", default="", help="v7: the ASR variants (africa_asr_augment.py asr.json); lab-only "
                     "data, made from AfricaTTS output, so not in the repository")
     a = ap.parse_args()
@@ -220,8 +220,8 @@ def main():
         from frankenstein2.lab import africa_sft_data as D, africa_flows as FL
         system = Path(a.system_file).read_text().strip() if a.system_file else ""
         texts = json.loads(Path(a.flows_texts).read_text()) if a.flows_texts else {}
-        flows = FL.cases(texts, ["en"] + sorted(texts), FL.served_system)
-        data = D.cases("train", system) + flows * a.flows_copies; random.seed(1234); random.shuffle(data)
+        flows = FL.cases(texts, ["en"] + sorted(texts), FL.served_system, copies=a.flows_copies)
+        data = D.cases("train", system) + flows; random.seed(1234); random.shuffle(data)
         held = D.cases("held")
         print("v8 store", len(D.cases("train", system)), "flows", len(flows), "langs", ["en"] + sorted(texts), flush=True)
     elif a.data in ("v5", "v6", "v7"):

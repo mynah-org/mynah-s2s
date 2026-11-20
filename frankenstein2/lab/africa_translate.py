@@ -35,6 +35,8 @@ def main():  # pragma: no cover - model run
     ap.add_argument("--batch", type=int, default=24)
     ap.add_argument("--max-new", type=int, default=96)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--keep", default="", help="a previous output: its accepted translations are kept, only the rest "
+                    "is translated again (e.g. with more --samples)")
     ap.add_argument("--master", default="", help="a JSON {key: English text} to translate instead of the profile's "
                     "master (e.g. africa_unseen_tools.py --write-master)")
     a = ap.parse_args()
@@ -59,11 +61,13 @@ def main():  # pragma: no cover - model run
                 out.append(t.split("\n")[0].strip().strip('"'))
         return out
 
-    keys = list(master)
+    prev = json.loads(Path(a.keep).read_text()) if a.keep else {}
     result = {}
     t0 = time.monotonic()
     for lang in [x for x in a.langs.split(",") if x]:
         name = M.LANGS[lang][0]
+        done = {k: v for k, v in (prev.get(lang) or {}).items() if v.get("ok") and k in master}
+        keys = [k for k in master if k not in done]
         cands = {k: [] for k in keys}
         for s in range(a.samples):
             fwd = gen([TO.format(lang=name, text=master[k]) for k in keys], sample=s > 0)
@@ -71,12 +75,12 @@ def main():  # pragma: no cover - model run
             for k, t, b in zip(keys, fwd, back):
                 ok, why = M.accept(master[k], t, b)
                 cands[k].append({"text": t, "back": b, "ok": ok, "why": why, "chrf": M.chrf(master[k], b)})
-        result[lang] = {}
+        result[lang] = dict(done)
         for k in keys:
             good = [c for c in cands[k] if c["ok"]]
             result[lang][k] = max(good or cands[k], key=lambda c: c["chrf"])
         n = sum(1 for v in result[lang].values() if v["ok"])
-        print("ACCEPTED", lang, f"{n}/{len(keys)}", f"{time.monotonic() - t0:.0f}s", flush=True)
+        print("ACCEPTED", lang, f"{n}/{len(master)}", f"(kept {len(done)})", f"{time.monotonic() - t0:.0f}s", flush=True)
         Path(a.out).write_text(json.dumps(result, ensure_ascii=False, indent=1))
     print("TRANSLATE_DONE", flush=True)
 

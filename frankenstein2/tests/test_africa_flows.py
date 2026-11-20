@@ -11,16 +11,27 @@ def test_cases_check_first_then_book_once():
     cs = F.cases({}, ["en"], lambda p, lang: "SYS " + p)
     assert len(cs) == sum(1 for _, _, s in F.FLOWS for x in s if x[0] in ("a", "call"))
     first = cs[0]
-    assert first[0] == "en" and first[1][0]["role"] == "system" and first[3] == "check_slots"
-    assert first[5] == F.DOMAINS["clinic"]["tools"]
+    assert first[0] == "en" and first[1][0]["role"] == "system" and first[3] == "check_rooms"
+    assert first[5] == F.DOMAINS["hotel"]["tools"]
     hotel_c = [c for c in cs if c[1][1]["content"].startswith("Hello, do you have a room")]
+    assert len({c[4]["time"] for c in cs if c[3] == "book_trip"}) == 3          # one per variant, as HH:MM
     assert hotel_c[0][3] is None and hotel_c[1][3] == "check_rooms" and hotel_c[1][4]["nights"] == 2
-    books = [c for c in cs if c[3] and c[3].startswith(("book", "reserve"))]
+    books = [c for c in cs if c[3] and c[3].startswith(("book", "reserve", "buy"))]
     assert len(books) == len(F.FLOWS) and all(c[4]["date"] in (F.TODAY, F.TOMORROW) for c in books)
 
 
 def test_a_language_needs_every_sentence_accepted():
     texts = {"sw": {k: {"text": "x " + k, "ok": True} for k in F.MASTER}}
-    texts["sw"]["salon.a.u2"]["ok"] = False
-    doms = [d for _, d, _ in F.dialogues(texts, ["sw"])]
-    assert "salon" not in doms and len(doms) == len(F.FLOWS) - 1
+    texts["sw"]["salon.a.u1"]["ok"] = False
+    texts["sw"]["salon.b.u3"]["ok"] = False                     # a name-only line: taken as written anyway
+    got = F.dialogues(texts, ["sw"])
+    assert len(got) == len(F.FLOWS) - 1
+
+
+def test_renamed_copies_change_name_and_code_everywhere():
+    seq = F.dialogues({}, ["en"])[0][2]
+    two = F.renamed(seq, 1)
+    old = next(s[2]["name"] for s in seq if s[0] == "call" and "name" in s[2])
+    new = next(s[2]["name"] for s in two if s[0] == "call" and "name" in s[2])
+    assert old != new and new in F.NAMES and not any(old in str(s) for s in two)
+    assert F.renamed(seq, 0) is seq
