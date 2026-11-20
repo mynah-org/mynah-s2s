@@ -1,0 +1,21 @@
+{
+ "name": "eu",
+ "_note": "One phoneme-input Pocket TTS for European languages and English, grown in stages from the English 24-layer Pocket. The steps of s1-s3 are where the first runs had their best checkpoints (validated on FLEURS with native and cloned voices). Data: MLS (CC-BY-4.0); English from FLEURS (CC-BY-4.0), MLS has no English. G2P: espeak-ng.",
+ "trainer": {"batch": 32, "every": 500, "n_bins": 4000, "tokenizer": "recipes/africa/tokenizer/ipa_sp4000.json"},
+ "languages": {
+  "it": {"source": "mls", "mls": "italian", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-italian", "g2p": "espeak"},
+  "es": {"source": "mls", "mls": "spanish", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-spanish", "g2p": "espeak"},
+  "fr": {"source": "mls", "mls": "french", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-french", "g2p": "espeak"},
+  "de": {"source": "mls", "mls": "german", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-german", "g2p": "espeak"},
+  "en": {"source": "fleurs", "hours": 10, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-english", "g2p": "espeak"},
+  "nl": {"source": "mls", "mls": "dutch", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-dutch", "g2p": "espeak"},
+  "pt": {"source": "mls", "mls": "portuguese", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese", "g2p": "espeak"},
+  "pl": {"source": "mls", "mls": "polish", "hours": 20, "per_speaker_min": 15, "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-polish", "g2p": "espeak"}
+ },
+ "stages": [
+  {"name": "s1", "add": ["it"], "to_step": 2000, "from": "base"},
+  {"name": "s2", "add": ["es"], "to_step": 4000, "from": "s1@2000"},
+  {"name": "s3", "add": ["fr", "de"], "to_step": 5000, "from": "s2@4000"},
+  {"name": "s4", "add": ["en", "nl", "pt", "pl"], "to_step": 8000, "from": "s3@5000"}
+ ]
+}

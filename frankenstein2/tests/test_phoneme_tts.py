@@ -50,3 +50,30 @@ def test_fleurs_eval_distinct_and_summary():
     s = F.summary([{"tag": "a", "lang": "it", "voice": "clone", "wer": 0.2, "cer": 0.1},
                    {"tag": "a", "lang": "it", "voice": "clone", "wer": 0.4, "cer": 0.1}])
     assert s == {"a": {"it": {"clone": {"wer": 0.3, "cer": 0.1, "n": 2}}}}
+
+
+def test_recipe_profiles_plan_and_resume(tmp_path):
+    import recipe as R
+    eu = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/eu.json")
+    assert R.languages_until(eu, "s3") == ["it", "es", "fr", "de"]
+    w = tmp_path / "eu"
+    assert R.checkpoint_of("base", w) is None
+    assert R.checkpoint_of("s2@4000", w) == w / "s2" / "run" / "checkpoint_00004000.pt"
+    assert R.checkpoint_of("eu:s3@5000", tmp_path / "africa") == tmp_path / "eu" / "s3" / "run" / "checkpoint_00005000.pt"
+    cmds = R.plan(eu, w, "s4")
+    whats = [c[0] for c in cmds]
+    assert whats[0] == "prepare en" and "resume from s3@5000" in whats and whats[-1] == "train"
+    mix = next(c[1] for c in cmds if c[0] == "mix")
+    assert [Path(x).name for x in mix[2:]] == ["it", "es", "fr", "de", "en", "nl", "pt", "pl"]
+    cfg = next(c[1] for c in cmds if c[0] == "config")
+    assert cfg[cfg.index("--steps") + 1] == "8000" and "en" in cfg[cfg.index("--lang") + 1].split(",")
+    af = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/africa.json")
+    a = R.plan(af, tmp_path / "africa", "a1", resume="/x/checkpoint_00005000.pt")
+    assert ("resume from /x/checkpoint_00005000.pt" in [c[0] for c in a])
+    assert "--romanize" in next(c[1] for c in a if c[0] == "align sw train")
+
+
+def test_fleurs_rows_skip_digits():
+    import prepare_fleurs as PF
+    tsv = "1\ta.wav\tCiao a tutti\tciao\n2\tb.wav\tNel 2010\tnel\n3\tnot-audio\tx\tx\n"
+    assert PF.rows_of(tsv) == [("a.wav", "Ciao a tutti")]

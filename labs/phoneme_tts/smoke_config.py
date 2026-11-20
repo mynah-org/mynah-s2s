@@ -28,6 +28,21 @@ SAMPLES = {
     "fr": ["Bonjour, je voudrais réserver une table pour quatre personnes.",
            "Le train pour Paris part à huit heures et demie.",
            "Merci beaucoup, au revoir et bonne journée."],
+    "en": ["Good morning, I would like to book a table for four people.",
+           "The train to London leaves at half past eight.",
+           "Thank you very much, goodbye and have a nice day."],
+    "nl": ["Goedemorgen, ik wil graag een tafel voor vier personen reserveren.",
+           "De trein naar Amsterdam vertrekt om half negen.",
+           "Hartelijk dank, tot ziens en een fijne dag."],
+    "pt": ["Bom dia, gostaria de reservar uma mesa para quatro pessoas.",
+           "O comboio para Lisboa parte às oito e meia.",
+           "Muito obrigado, adeus e bom dia."],
+    "pl": ["Dzień dobry, chciałbym zarezerwować stolik dla czterech osób.",
+           "Pociąg do Warszawy odjeżdża o wpół do dziewiątej.",
+           "Dziękuję bardzo, do widzenia i miłego dnia."],
+    "sw": ["Habari za asubuhi, ningependa kuweka meza kwa watu wanne.",
+           "Treni ya kwenda Nairobi inaondoka saa mbili na nusu.",
+           "Asante sana, kwaheri na siku njema."],
     "de": ["Guten Tag, ich möchte einen Tisch für vier Personen reservieren.",
            "Der Zug nach Berlin fährt um halb neun.",
            "Vielen Dank, auf Wiedersehen und einen schönen Tag."],
@@ -44,6 +59,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--tokenizer", required=True); ap.add_argument("--n-bins", type=int, default=4000)
     ap.add_argument("--lang", default="it", help="sample language(s): it, or it,es"); ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p"])
     ap.add_argument("--every", type=int, default=0, help="valid / checkpoint / sample period (default steps / 2)")
     a = ap.parse_args()
     out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
@@ -64,7 +80,7 @@ def main() -> None:  # pragma: no cover - files
     langs = [x for x in a.lang.split(",") if x]          # several: the samples of each language, in turn
     pairs = [(s, lang) for lang in langs for s in SAMPLES[lang]]
     sents = [s for s, _ in pairs]
-    ipa = [to_ipa(s, lang) for s, lang in pairs]
+    ipa = [to_ipa(s, lang, g2p=a.g2p) for s, lang in pairs]
     c["sample_sentences"] = ipa
     (out / "smoke.yaml").write_text(yaml.safe_dump(c, sort_keys=False, allow_unicode=True))
     (out / "samples.json").write_text(json.dumps({"lang": a.lang, "langs": [lg for _, lg in pairs], "text": sents, "ipa": ipa}, ensure_ascii=False,

@@ -19,6 +19,10 @@ import re
 import sys
 
 ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it": "it", "de": "de"}   # code -> voice
+# africa-g2p (Apache-2.0 code; its rule tables are "for research and language-technology use", check each language
+# file's source before a commercial release) takes ISO 639-3 codes.
+AFRICA_G2P = {"sw": "swh", "zu": "zul", "xh": "xho", "yo": "yor", "ha": "hau", "ig": "ibo", "rw": "kin", "lg": "lug",
+              "sn": "sna", "am": "amh"}
 TIES = [("tʃ", "t͡ʃ"), ("dʒ", "d͡ʒ"), ("ts", "t͡s"), ("dz", "d͡z")]
 STRESS = re.compile("[ˈˌ]")
 
@@ -38,20 +42,35 @@ def clean(ipa: str, keep_stress: bool = False) -> str:
     return tie(ipa)
 
 
-def backend(lang: str):  # pragma: no cover - espeak
+class AfricaG2P:  # pragma: no cover - optional package
+    """africa-g2p as a word phonemizer with the espeak backend's interface."""
+
+    def __init__(self, lang: str):
+        from africa_g2p import AfricaPipeline
+        self.pipe = AfricaPipeline(lang=AFRICA_G2P.get(lang, lang), output="ipa")
+
+    def phonemize(self, words, separator=None, strip=True):
+        return [self.pipe.run(w, sep="") for w in words]
+
+
+def backend(lang: str, g2p: str = "espeak"):  # pragma: no cover - espeak / africa-g2p
+    if g2p == "africa-g2p":
+        return AfricaG2P(lang)
     from phonemizer.backend import EspeakBackend
     return EspeakBackend(ESPEAK.get(lang, lang), preserve_punctuation=False, with_stress=True)
 
 
 def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # pragma: no cover - espeak
+    if isinstance(be, AfricaG2P):
+        return [clean(x, keep_stress) for x in be.phonemize(words)]
     from phonemizer.separator import Separator
     out = be.phonemize(words, separator=Separator(phone="", word=" ", syllable=""), strip=True)
     return [clean(x, keep_stress) for x in out]
 
 
-def to_ipa(text: str, lang: str, keep_stress: bool = False) -> str:  # pragma: no cover - espeak
+def to_ipa(text: str, lang: str, keep_stress: bool = False, g2p: str = "espeak") -> str:  # pragma: no cover
     words = [w for w in re.findall(r"[\w'’-]+", text) if w]
-    return " ".join(x for x in phonemize_words(backend(lang), words, keep_stress) if x)
+    return " ".join(x for x in phonemize_words(backend(lang, g2p), words, keep_stress) if x)
 
 
 def main() -> None:  # pragma: no cover - espeak
@@ -59,8 +78,9 @@ def main() -> None:  # pragma: no cover - espeak
     ap.add_argument("inp"); ap.add_argument("out")
     ap.add_argument("--lang", required=True, help="espeak-ng voice: it, es, de, ...")
     ap.add_argument("--keep-stress", action="store_true")
+    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p"])
     a = ap.parse_args()
-    be = backend(a.lang)
+    be = backend(a.lang, a.g2p)
     kept = dropped = 0
     with open(a.inp) as fi, open(a.out, "w") as fo:
         for line in fi:
