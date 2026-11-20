@@ -77,3 +77,11 @@ def test_fleurs_rows_skip_digits():
     import prepare_fleurs as PF
     tsv = "1\ta.wav\tCiao a tutti\tciao\n2\tb.wav\tNel 2010\tnel\n3\tnot-audio\tx\tx\n"
     assert PF.rows_of(tsv) == [("a.wav", "Ciao a tutti")]
+
+
+def test_recipe_only_selects_step_kinds(tmp_path):
+    import recipe as R
+    eu = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/eu.json")
+    cmds = R.plan(eu, tmp_path, "s4")
+    assert {c[0].split()[0] for c in R.selected(cmds, "prepare")} == {"prepare"}
+    assert R.selected(cmds, "") == cmds

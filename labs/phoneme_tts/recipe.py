@@ -138,6 +138,13 @@ def mix(sdir: Path, data_dirs: list) -> None:  # pragma: no cover - files
         print("MIXED", split, len(lines), flush=True)
 
 
+def selected(cmds: list, only: str) -> list:
+    """The commands whose kind (the first word: prepare, align, ipa, mix, config, resume, train) is in ``only``
+    (comma list; empty = all), e.g. only=prepare to download the data without the GPU (pure)."""
+    kinds = {x for x in only.split(",") if x}
+    return [c for c in cmds if not kinds or c[0].split()[0] in kinds]
+
+
 def run(cmds: list, trainer_repo: str, dry: bool) -> None:  # pragma: no cover - GPU machine
     import os
     import shutil
@@ -170,6 +177,8 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--trainer-repo", default="TRAINER"); ap.add_argument("--base-weights", default="BASE")
     ap.add_argument("--from", dest="resume", default="", help="override the stage's \"from\" (a checkpoint path, "
                     "<stage>@<step> or <profile>:<stage>@<step>)")
+    ap.add_argument("--only", default="", help="run only these step kinds (comma list: prepare, align, ipa, mix, "
+                    "config, resume, train); prepare needs no GPU")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     p, work = load_profile(a.profile), Path(a.work)
@@ -181,7 +190,7 @@ def main() -> None:  # pragma: no cover - CLI
             for what, argv in cmds:
                 print(f"  {what}: {' '.join(argv[:3])} ...")
         else:
-            run(cmds, a.trainer_repo, a.dry_run)
+            run(selected(cmds, a.only), a.trainer_repo, a.dry_run)
 
 
 if __name__ == "__main__":
