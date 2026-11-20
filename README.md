@@ -9,8 +9,8 @@ they use and in the languages they cover:
 | mode | what it is | start | languages | GPU memory |
 |---|---|---|---|---|
 | **VoiceChat** | one heavy speech-to-speech model (NVIDIA NemotronLabs VoiceChat 11B) does everything: hearing, turn-taking, tool calls, speaking | `make voicechat` | English only | 46 GB or more |
-| **Frankenstein v2** (recommended) | a light streaming cascade: Tyger ears (Nemotron streaming ASR + GRU turn-taking) → Qwen3.5 4B with async tool calls → Pocket TTS | `make f2` | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | about 18 GB, 18.5 with 8 sessions |
-| **Frankenstein v3** (African profile, experimental) | the same engine with another model mix, for languages outside the 15: ears for turn-taking only → Omni CTC v2 3B → AfriqueQwen3.5 4B + our tool LoRA → AfricaTTS | `make f3` | 10 by default: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | about 26 GB; 21 with Omni 1B int4 and 4 sessions |
+| **Frankenstein v2** (recommended) | a light streaming cascade: Tyger ears (Nemotron streaming ASR + GRU turn-taking) → Qwen3.5 4B with async tool calls → Pocket TTS | `make f2` | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | 17.7 GiB peak with 8 sessions |
+| **Frankenstein v3** (African profile, experimental) | the same engine with another model mix, for languages outside the 15: ears for turn-taking only → Omni CTC v2 1B int4 (or 3B) → AfriqueQwen3.5 4B + our tool LoRA → AfricaTTS | `make f3` | 10 by default: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | 19.1 GiB peak with 8 sessions (24.4 with Omni 3B) |
 
 - **VoiceChat** runs NVIDIA's model unchanged on our multi-session engine (CUDA graphs, int8 / int4 packs).
 - **Frankenstein v2** is the one to start with: multilingual, light, several sessions in one GPU process.

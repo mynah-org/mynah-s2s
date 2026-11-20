@@ -254,7 +254,6 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
   phone number).
 - The fixed phrases of the seven translated languages (holding, reminder, apology, out of scope) are machine
   translations; the backchannel is "Mhm" ("Eh-hmm" in Hausa).
-- Under load the separate ears process grows by about 1.1 GiB per session ([modes.md](modes.md)).
 - No real recordings of store calls; the real clips are read speech, and the dialogue's caller is AfricaTTS.
 - No barge-in or backchannel validation on African conversational audio.
 
