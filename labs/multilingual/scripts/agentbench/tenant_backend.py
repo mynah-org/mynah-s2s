@@ -31,8 +31,12 @@ MAX_CALLS_PER_USER_TURN = 2   # max UNPRODUCTIVE calls (not_found / verification
 FAILED = {"not_found", "verification_required", "no_results", "denied_unverified", "denied_unknown_pending",
           "denied_no_confirmation", "denied_not_explicit"}
 FIND_FORMATS = ("nested", "flat", "nested_short")
-YES = re.compile(r"\b(yes|yeah|yep|confirm|confirmed|correct|si|sì|certo|confermo|oui|d'accord|je confirme)\b")
-NO = re.compile(r"\b(no|not|don't|non|nope|annulla|cancel|pas)\b")
+YES = re.compile(r"\b(yes|yeah|yep|confirm|confirmed|correct|si|sì|certo|confermo|oui|d'accord|je confirme"
+                 # African profile (not reviewed by native speakers): sw, sn, lg, zu, xh, ha, ig, yo, rw, am
+                 r"|ndiyo|ndio|thibitisha|hongu|simbisa|yee|kakasa|kkiriza|yebo|ewe|tabbatar|ee|bẹẹni|beeni|yego"
+                 r"|emeza|አዎ)\b")
+NO = re.compile(r"\b(no|not|don't|non|nope|annulla|cancel|pas"
+                r"|hapana|siyo|kwete|aiwa|nedda|cha|hhayi|hayi|a'a|mba|rara|oya|አይ)\b")
 
 
 def norm_name(s: str) -> str:
