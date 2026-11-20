@@ -16,3 +16,9 @@ def test_scenario_ok_per_flow():
     cv = {"name": "convert_currency", "args": {"amount": 500.0}, "result": '{"result": 1}'}
     assert D.scenario_ok("travel", [cv, w])[0]
     assert not D.scenario_ok("travel", [dict(cv, args={"amount": 5}), w])[0]
+
+
+def test_gen_text_takes_the_final_text_once():
+    ev = [{"text": "Hel"}, {"text": "lo"}, {"done": True, "text": "Hello"}]
+    assert D.gen_text(ev) == "Hello"
+    assert D.gen_text([{"text": "a"}, {"text": "b"}]) == "ab"

@@ -73,6 +73,16 @@ def system_and_tools(sc_id: str, lang: str) -> tuple:  # pragma: no cover - lab 
     return system, tools, {t.name: SC.timed(t.handler) for t in sc.tools}
 
 
+def gen_text(events) -> str:
+    """The text of one engine generation: the final event's full text, else the joined deltas (pure)."""
+    deltas = []
+    for e in events:
+        if e.get("done"):
+            return e.get("text", "".join(deltas))
+        deltas.append(e.get("text", ""))
+    return "".join(deltas)
+
+
 def replay(eng, lang, sc_id, lines, max_rounds=3):  # pragma: no cover - model run
     from frankenstein2.llm.qwen import parse_calls, reply_reminder
     system, tools, handlers = system_and_tools(sc_id, lang)
@@ -83,7 +93,7 @@ def replay(eng, lang, sc_id, lines, max_rounds=3):  # pragma: no cover - model r
         for line in lines:
             msgs.append({"role": "user", "content": line})
             for _ in range(max_rounds):
-                text = "".join(e.get("text", "") for e in eng.generate(s, eng.chat_ids(msgs, tools=tools), max_new=256))
+                text = gen_text(eng.generate(s, eng.chat_ids(msgs, tools=tools), max_new=256))
                 found = parse_calls(text)
                 if not found:
                     msgs.append({"role": "assistant", "content": text.strip()})
