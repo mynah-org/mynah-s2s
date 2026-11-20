@@ -323,7 +323,7 @@ def cases(texts: dict, langs, system_for, copies: int = 1) -> list:
     return out
 
 
-def served_system(prompt: str, lang: str) -> str:  # pragma: no cover - lab imports (DGX)
+def served_system(prompt: str, lang: str) -> str:  # pragma: no cover - lab imports (GPU machine)
     """The system prompt as build.qwen_factory composes it for a scenario session (see africa_flow_diag)."""
     import sys
     root = Path(__file__).resolve().parents[2]
