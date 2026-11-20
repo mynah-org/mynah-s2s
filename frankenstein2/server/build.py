@@ -207,6 +207,9 @@ def stack(a) -> dict:
         else "Nemotron streaming ASR (Tyger ears)"
     ch = getattr(a, "llm_choice", "qwen4b")
     model = Path(getattr(a, "qwen_model", "") or "").name
+    for part in Path(getattr(a, "qwen_model", "") or "").parts:   # an HF cache snapshot: name the repository
+        if part.startswith("models--"):
+            model = part[len("models--"):].replace("--", "/", 1)
     llm = {"qwen4b": "Qwen3.5 4B", "moe": "Qwen3.6 35B-A3B", "moe-awq": "Qwen3.6 35B-A3B AWQ",
            "nano": "Nemotron Nano 9B v2"}.get(ch, "AfriqueQwen3.5 4B 50Langs Instruct + tool LoRA")
     if ch in ("qwen4b", "afrique"):

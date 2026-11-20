@@ -61,6 +61,9 @@ def test_stack_tells_the_web_ui_what_runs(monkeypatch):
     assert s["mode"] == "Frankenstein v3 (African profile)"
     assert s["asr"].startswith("Omni CTC v2 3B bf16") and "AfriqueQwen" in s["llm"] and "AfricaTTS" in s["talker"]
     assert s["llm_model"] == "tools-v5"
+    h = _parse(monkeypatch, "--talker", "africa", "--llm-preset", "afrique",
+               "--qwen-model", "/hf/hub/models--gabrione--afriqueqwen-tools/snapshots/6075dd9b")
+    assert build.stack(h)["llm_model"] == "gabrione/afriqueqwen-tools"
     f = _parse(monkeypatch, "--talker", "africa", "--omni-safetensors", "/x/omni1b_v2_int4.safetensors",
                "--omni-precision", "int4")
     assert build.stack(f)["asr"].startswith("Omni CTC v2 1B int4")
