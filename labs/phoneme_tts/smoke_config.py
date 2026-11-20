@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Write the smoke-run config of a phoneme-input Pocket TTS for the trainer of the africa-tts repository (MIT code):
+AfricaTTS's finetune_africa_ipa.yaml (Kyutai's new-language recipe: warm start from the English 24-layer model, a
+fresh IPA text table) pointed at our local English checkpoint, our IPA manifests, small batches and few steps.
+
+    python labs/phoneme_tts/smoke_config.py --repo AFRICA_TTS_REPO --weights ENGLISH_24L.safetensors \
+        --train train_ipa.jsonl --valid valid_ipa.jsonl --tokenizer ipa_sp4000.json --n-bins 4000 \
+        --lang it --out-dir DIR [--steps 400] [--batch 16]
+
+Writes <out-dir>/model.yaml (pocket-tts's english_2026-09_24l config with a local weights path) and
+<out-dir>/smoke.yaml; also <out-dir>/samples.json with the sample sentences in the language and in IPA, for the
+evaluation (eval_samples.py).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+SAMPLES = {
+    "it": ["Buongiorno, vorrei prenotare un tavolo per quattro persone.",
+           "Il treno per Milano parte alle otto e mezza.",
+           "Grazie mille, arrivederci e buona giornata."],
+    "es": ["Buenos días, quisiera reservar una mesa para cuatro personas.",
+           "El tren para Madrid sale a las ocho y media.",
+           "Muchas gracias, adiós y buen día."],
+    "de": ["Guten Tag, ich möchte einen Tisch für vier Personen reservieren.",
+           "Der Zug nach Berlin fährt um halb neun.",
+           "Vielen Dank, auf Wiedersehen und einen schönen Tag."],
+}
+
+
+def main() -> None:  # pragma: no cover - files
+    import yaml
+    import pocket_tts
+    from ipa_words import to_ipa
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True); ap.add_argument("--weights", required=True)
+    ap.add_argument("--train", required=True); ap.add_argument("--valid", required=True)
+    ap.add_argument("--tokenizer", required=True); ap.add_argument("--n-bins", type=int, default=4000)
+    ap.add_argument("--lang", default="it"); ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
+    a = ap.parse_args()
+    out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
+    base = Path(pocket_tts.__file__).parent / "config" / "english_2026-09_24l.yaml"
+    m = yaml.safe_load(base.read_text())
+    m["weights_path"] = a.weights
+    m["capitalize_first_letter"] = False
+    (out / "model.yaml").write_text(yaml.safe_dump(m, sort_keys=False))
+    c = yaml.safe_load((Path(a.repo) / "training/configs/finetune_africa_ipa.yaml").read_text())
+    c["model_config"] = str(out / "model.yaml")
+    c["model_overrides"]["flow_lm.lookup_table.tokenizer_path"] = a.tokenizer
+    c["model_overrides"]["flow_lm.lookup_table.n_bins"] = a.n_bins
+    c["data"].update(train_jsonl=a.train, valid_jsonl=a.valid, loader_procs=2, num_bucket_batches=2)
+    c.update(run_dir=str(out / "run"), batch_size=a.batch, grad_accum_steps=1, max_steps=a.steps,
+             valid_freq=max(50, a.steps // 2), num_valid_batches=5, ckpt_freq=max(50, a.steps // 2),
+             sample_freq=max(50, a.steps // 2), early_stop_patience=0, compile=False)
+    sents = SAMPLES[a.lang]
+    ipa = [to_ipa(s, a.lang) for s in sents]
+    c["sample_sentences"] = ipa
+    (out / "smoke.yaml").write_text(yaml.safe_dump(c, sort_keys=False, allow_unicode=True))
+    (out / "samples.json").write_text(json.dumps({"lang": a.lang, "text": sents, "ipa": ipa}, ensure_ascii=False,
+                                                 indent=1))
+    print("SMOKE_CONFIG", out / "smoke.yaml", ipa, flush=True)
+
+
+if __name__ == "__main__":
+    main()
