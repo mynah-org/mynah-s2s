@@ -41,3 +41,12 @@ def test_say_voice_picks_the_chosen_languages():
     import say_voice as V
     meta = {"text": ["a", "b", "c"], "ipa": ["A", "B", "C"], "langs": ["it", "es", "it"]}
     assert V.pick(meta, ["it"]) == [("it", 0, "a", "A"), ("it", 1, "c", "C")]
+
+
+def test_fleurs_eval_distinct_and_summary():
+    import fleurs_eval as F
+    rows = [{"ref": "Uno due."}, {"ref": "uno due."}, {"ref": "Nel 2010 era."}, {"ref": "Tre quattro."}]
+    assert [r["ref"] for r in F.distinct(rows, 5)] == ["Uno due.", "Tre quattro."]
+    s = F.summary([{"tag": "a", "lang": "it", "voice": "clone", "wer": 0.2, "cer": 0.1},
+                   {"tag": "a", "lang": "it", "voice": "clone", "wer": 0.4, "cer": 0.1}])
+    assert s == {"a": {"it": {"clone": {"wer": 0.3, "cer": 0.1, "n": 2}}}}
