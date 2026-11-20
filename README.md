@@ -7,8 +7,8 @@ the middle of a conversation. The repository runs one in three modes:
 
 | mode | start | languages | built from | GPU memory |
 |---|---|---|---|---|
-| **Frankenstein v2** (recommended) | `make f2` | 15 (it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et) | Tyger ears + Nemotron streaming ASR, Qwen3.5 4B, Pocket TTS | ~16 GB |
-| **Frankenstein v3** (African profile, experimental) | `make f3` | Swahili, Shona, Luganda | Tyger ears + Omni CTC v2, AfriqueQwen 4B + tool LoRA, AfricaTTS | ~14 to 20 GB |
+| **Frankenstein v2** (recommended) | `make f2` | 15 (it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et) | Tyger ears + Nemotron streaming ASR, Qwen3.5 4B, Pocket TTS | ~18 GB |
+| **Frankenstein v3** (African profile, experimental) | `make f3` | Swahili, Shona, Luganda | Tyger ears + Omni CTC v2, AfriqueQwen 4B + tool LoRA, AfricaTTS | ~26 GB (Omni 3B) |
 | **VoiceChat** (NVIDIA 11B duplex model) | `make voicechat` | English | one model | 46 GB+ |
 
 The two Frankenstein modes share one engine (`frankenstein2/`): the same controller, async tools, tracing and web
