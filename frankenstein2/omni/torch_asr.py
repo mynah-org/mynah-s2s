@@ -16,6 +16,14 @@ from pathlib import Path
 import numpy as np
 
 
+def normalize(a: np.ndarray, eps: float = 1e-5) -> np.ndarray:
+    """Zero mean, unit variance over the whole utterance: what Meta's inference pipeline does before the model
+    (omnilingual_asr apply_audio_normalization = layer_norm over the waveform). Without it a quiet microphone
+    (-60 dBFS) gives empty or garbled text."""
+    a = np.asarray(a, np.float32)
+    return ((a - a.mean()) / np.sqrt(a.var() + eps)).astype(np.float32)
+
+
 class OmniTorchASR:
     def __init__(self, weights: str, tokens: str, device: str = "cuda", precision: str = "bf16",
                  max_seconds: float = 40.0, batch_size: int = 8, batch_wait_ms: float = 8.0):
@@ -65,6 +73,7 @@ class OmniTorchASR:
             if a.size == 0:
                 fut.set_result("")
                 continue
+            a = normalize(a)
             audios.append(a); lengths.append(len(a)); futures.append(fut)
         if not audios:
             return

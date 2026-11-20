@@ -99,3 +99,13 @@ def test_bridge_reset_keeps_audio_from_the_barge_onset():
         assert b.buf == []
     finally:
         b.close()
+
+
+def test_omni_input_is_normalized_like_meta_pipeline():
+    from frankenstein2.omni.torch_asr import normalize
+    rng = np.random.default_rng(0)
+    x = (rng.standard_normal(16000) * 0.01 + 0.002).astype(np.float32)             # about -40 dBFS, a DC offset
+    np.testing.assert_allclose(normalize(x), (x - x.mean()) / np.sqrt(x.var() + 1e-5), rtol=1e-5, atol=1e-6)
+    y = normalize(x)
+    assert abs(float(y.mean())) < 1e-4 and abs(float(y.std()) - 1.0) < 0.06      # layer_norm's eps = 1e-5
+    assert float(normalize(x * 30).std()) > 0.99                                   # louder: the same scale
