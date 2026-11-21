@@ -5,7 +5,7 @@ real FLEURS recording of ANOTHER sentence: another speaker), then the real and t
 Omni CTC. The gap to the real recordings' WER is what the talker loses; the same measure as the Pocket + delta
 baseline (frankenstein2/lab/africa_tts_intelligibility.py on v2).
 
-    texts : python labs/phoneme_tts/fleurs_eval.py texts --langs it,es,fr,de --n 30 --cache CACHE --out DIR
+    texts : python labs/phoneme_tts/fleurs_eval.py texts --langs it,es,fr,de --n 30 --cache CACHE --out DIR [--cv rw]
     say   : PYTHONPATH=AFRICA_TTS_REPO:labs/phoneme_tts PHONEMIZER_ESPEAK_LIBRARY=... python labs/phoneme_tts/fleurs_eval.py \
             say --out DIR --ckpt TAG=RUN_DIR:CHECKPOINT [--ckpt ...] --native it=it.wav --native es=es.wav ...
     asr   : python labs/phoneme_tts/fleurs_eval.py asr --out DIR --omni W --omni-tokens T
@@ -54,8 +54,15 @@ def summary(rows: list) -> dict:
 def texts_main(a) -> None:  # pragma: no cover - download
     from frankenstein2.lab.asr_bench import fleurs_clips
     out = []
+    cv = set(a.cv.split(",")) if a.cv else set()
     for lang in a.langs.split(","):
-        rows = distinct(fleurs_clips(lang, 400, Path(a.cache)), a.n)
+        if lang in cv:                         # a language FLEURS lacks: Common Voice test clips (prepare_cv.py)
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from prepare_cv import test_clips
+            clips = test_clips(lang, 400, Path(a.cache))
+        else:
+            clips = fleurs_clips(lang, 400, Path(a.cache))
+        rows = distinct(clips, a.n)
         out += [{"lang": lang, "i": i, "text": r["ref"], "real": r["path"]} for i, r in enumerate(rows)]
         print("TEXTS", lang, len(rows), flush=True)
     Path(a.out).mkdir(parents=True, exist_ok=True)
@@ -154,6 +161,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--voice-sec", type=float, default=5.0); ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--temp", type=float, default=0.3); ap.add_argument("--cfg", type=float, default=2.0)
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")
+    ap.add_argument("--cv", default="", help="texts: languages taken from Common Voice test instead of FLEURS (rw)")
     a = ap.parse_args()
     {"texts": texts_main, "say": say_main, "asr": asr_main}[a.step](a)
 

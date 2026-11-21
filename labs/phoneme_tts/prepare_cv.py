@@ -106,6 +106,31 @@ def take(lang: str, split: str, out: Path, cache, budget_s: float, per_speaker_s
     return got, total, len(rows), len({r["speaker"] for r in pick.values()})
 
 
+def test_clips(lang: str, n: int, cache: Path, per_speaker_s: float = 20.0,
+               max_sec: float = 15.0) -> list:  # pragma: no cover - network, audio
+    """Up to n Common Voice test clips of many speakers as asr_bench clips [{"lang", "source", "path", "ref"}], for
+    a language FLEURS lacks (Kinyarwanda); the audio is decoded once into <cache>/cv/<lang>/."""
+    import soundfile as sf
+    from huggingface_hub import HfApi, hf_hub_download
+    get = lambda f: Path(hf_hub_download(REPO, f, repo_type="dataset", cache_dir=str(cache)))  # noqa: E731
+    dur = durations(get(f"transcript/{lang}/clip_durations.tsv").read_text(encoding="utf-8"))
+    rows = choose(rows_of(get(f"transcript/{lang}/test.tsv").read_text(encoding="utf-8"), dur, max_sec), 10 ** 9,
+                  per_speaker_s, n)
+    d = Path(cache) / "cv" / lang
+    d.mkdir(parents=True, exist_ok=True)
+    wav = {r["clip"]: d / (Path(r["clip"]).stem + ".wav") for r in rows}
+    if not all(p.exists() for p in wav.values()):
+        for shard in sorted(f.path for f in HfApi().list_repo_tree(REPO, f"audio/{lang}/test", repo_type="dataset")):
+            with tarfile.open(get(shard)) as t:
+                for m in t:
+                    p = wav.get(Path(m.name).name)
+                    if p is not None and not p.exists():
+                        x, sr = sf.read(io.BytesIO(t.extractfile(m).read()), dtype="float32")
+                        sf.write(str(p), x if x.ndim == 1 else x.mean(1), sr)
+    return [{"lang": lang, "source": "cv", "path": str(wav[r["clip"]]), "ref": r["text"]} for r in rows
+            if wav[r["clip"]].exists()]
+
+
 def main() -> None:  # pragma: no cover - network
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", required=True, help="Common Voice locale (sw, lg, rw, ...)")
