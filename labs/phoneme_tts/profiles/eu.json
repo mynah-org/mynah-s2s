@@ -228,6 +228,14 @@
    "lr": 5e-05,
    "keep_stress": true,
    "_note": "word stress: espeak-ng marks it (ˈ ˌ), s1-s7 dropped it, so the model guessed Italian stress (owner listening: nemico, predominano); every language's IPA again with stress kept (the IPA tokenizer reads ˈ ˌ through its byte fallback, no new vocabulary), polish from s7@12000"
+  },
+  {
+   "name": "s9",
+   "add": [],
+   "to_step": 15000,
+   "from": "s8@13500",
+   "lr": 5e-05,
+   "_note": "s8 continued (stress kept, inherited): at 13500 the stress is right (owner listening) but FLEURS WER is still a little above s7 (native mean .058 vs .054, nl .077 vs .043) and was still improving from 13000; 1500 more steps"
   }
  ]
 }
