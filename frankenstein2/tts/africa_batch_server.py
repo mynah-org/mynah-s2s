@@ -12,6 +12,7 @@ import numpy as np
 from pathlib import Path as _P
 sys.path.insert(0, str(_P(__file__).resolve().parents[2]))   # run by path in its own Python: find the repo
 from frankenstein2.tts.africa_langs import lang3, session_codes
+from frankenstein2.tts.phoneme_batch import collect_batch
 
 
 def rss_gb(key="VmRSS"):
@@ -75,8 +76,9 @@ def main():  # pragma: no cover - model process
             jobs.put(c)
         jobs.put({"op": "quit"})          # stdin closed (the server is gone): exit instead of waiting forever
     threading.Thread(target=reader, daemon=True).start()
+    pushback = None                       # a control op that ended a batch: handled next, in order
     while True:
-        c = jobs.get()
+        c, pushback = (pushback, None) if pushback is not None else (jobs.get(), None)
         if c.get("op") == "quit": break
         op = c.get("op")
         if op == "mem": emit({"ev": "mem", "id": c.get("id"), **mem()}); continue
@@ -90,20 +92,11 @@ def main():  # pragma: no cover - model process
             continue
         if op != "say":
             emit({"ev": "error", "op": op, "error": f"unknown op {op!r}"}); continue
-        batch = [c]; deadline = time.monotonic() + a.batch_wait_ms / 1000.0
-        while len(batch) < a.batch_size:
-            rem = deadline - time.monotonic()
-            if rem <= 0: break
-            try: nxt = jobs.get(timeout=rem)
-            except queue.Empty: break
-            if nxt.get("op") in ("quit", "voice", "mem", "cancel", "close"):
-                # control ops are handled in order on the next iteration; do not put
-                # them in a TTS batch
-                jobs.put(nxt); break
-            batch.append(nxt)
-        try:
-            items, meta = [], []
-            for x in batch:
+        batch, pushback = collect_batch(c, lambda t: jobs.get(timeout=t), a.batch_size, a.batch_wait_ms / 1000.0,
+                                        time.monotonic)
+        items, meta = [], []
+        for x in batch:                   # one bad row (language, G2P) fails only its own session
+            try:
                 ss = x["ss"]
                 if int(x["epoch"]) < floor.get(ss, 0):
                     emit({"ev": "cancelled", "ss": ss, "sid": x["sid"]}); continue
@@ -111,9 +104,14 @@ def main():  # pragma: no cover - model process
                 if code not in allowed3: raise ValueError(f"language {x['lang']!r} not enabled")
                 ipa = to_ipa(x.get("text", ""), code, codeswitch=(a.codeswitch == "on"))
                 items.append((ipa, code, x.get("voice", ""))); meta.append(x)
-            if not items: continue
+            except Exception as e:  # noqa: BLE001
+                emit({"ev": "error", "op": "say", "ss": x.get("ss"), "sid": x.get("sid"), "error": f"{type(e).__name__}: {str(e)[:300]}"})
+        if not items: continue
+        try:
             t0 = time.monotonic(); audios = model.generate(items); dt = time.monotonic() - t0
             for x, au in zip(meta, audios):
+                if int(x["epoch"]) < floor.get(x["ss"], 0):        # cancelled (barge-in) while it was generated
+                    emit({"ev": "cancelled", "ss": x["ss"], "sid": x["sid"]}); continue
                 pcm = (np.clip(au, -1, 1) * 32767).astype("<i2").tobytes()
                 emit({"ev": "audio", "ss": x["ss"], "sid": x["sid"], "sr": sr,
                       "pcm16": base64.b64encode(pcm).decode()})
@@ -121,7 +119,7 @@ def main():  # pragma: no cover - model process
                       "audio_s": round(len(au)/sr,3), "gen_s": round(dt,3), "batch_n": len(items)})
         except Exception as e:  # noqa: BLE001
             import traceback; traceback.print_exc()
-            for x in batch: emit({"ev": "error", "op": "say", "ss": x.get("ss"), "sid": x.get("sid"), "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            for x in meta: emit({"ev": "error", "op": "say", "ss": x.get("ss"), "sid": x.get("sid"), "error": f"{type(e).__name__}: {str(e)[:300]}"})
     try: emit({"ev": "bye", **mem()})
     except BrokenPipeError: pass
 
