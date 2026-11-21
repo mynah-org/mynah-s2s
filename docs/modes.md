@@ -14,7 +14,7 @@ model mixes; the third is a single duplex model.
 | LLM (tools) | Qwen3.5 4B, int8, native tool calls | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA | the model itself |
 | talker | Pocket TTS, a 4-bit delta per language on one English base; opt-in: one phoneme-input Pocket model (14 languages) | AfricaTTS: one 110M model, per-language phonemes; opt-in: one phoneme-input Pocket model (7 languages) | the model itself (EarTTS) |
 | processes | one (`--runtime single`; `procs` with the phoneme talker) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
-| GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB | 19.1 GiB (24.4 with Omni 3B bf16) | 46 GB or more |
+| GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB (delta), 19.7 (phonemes) | 19.1 GiB (AfricaTTS), 20.5 (phonemes), 24.4 with Omni 3B bf16 | 46 GB or more |
 | licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
 | web UI | http://127.0.0.1:8787 | the same page | the same page |
 | details | [hybrid-multi.md](hybrid-multi.md), [languages](hybrid-multi-languages.md) | [hybrid-african.md](hybrid-african.md) | [voicechat.md](voicechat.md) |
@@ -61,13 +61,21 @@ The peak of every process together while C store dialogues run at once (`hybrid/
 started with `make hybrid-multi-serve` / `make hybrid-african-serve` and `--max-sessions` = the LLM slots), in GiB as `nvidia-smi` reports;
 every dialogue was answered unless noted:
 
-| setup | idle | 1 session | 4 sessions | 8 sessions |
-|---|---|---|---|---|
-| multilingual, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
-| multilingual, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
-| African, Omni 1B int4, 8 LLM slots (default) | **19.1** | 19.6 | 16.4 | 16.8 |
-| African, Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
-| African, Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
+| profile, talker | setup | idle | 1 session | 4 sessions | 8 sessions |
+|---|---|---|---|---|---|
+| hybrid-multi, delta (default) | it, en, fr in VRAM, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
+| hybrid-multi, delta | it, en, fr, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
+| hybrid-multi, delta | all 15 languages in VRAM, 8 LLM slots | 16.3 | 17.2 | 18.0 | **18.8** |
+| hybrid-multi, phonemes | 14 languages (one model), 8 LLM slots, 3 processes | **19.3** | 19.7 | 17.6 | 18.1 (4 of 8 answered: fixed batches, see below) |
+| hybrid-african, AfricaTTS (default) | Omni 1B int4, 8 LLM slots | **19.1** | 19.6 | 16.4 | 16.8 |
+| hybrid-african, AfricaTTS | Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
+| hybrid-african, AfricaTTS | Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
+| hybrid-african, phonemes | Omni 1B int4, 8 LLM slots | **20.0** | 20.5 | 17.6 (3 of 4 answered) | 18.9 |
+
+Per process, idle, with the phoneme talker: ears 5.1 GiB, LLM 12.8 GiB (it drops to about 9 GiB under load after its
+warm-up), phoneme talker 1.5 GiB (3.9 GiB with 8 sessions), and for hybrid-african Omni + controller 0.7 GiB.
+The phoneme rows were measured with the talker's earlier fixed batches, whose head-of-line wait put it behind real
+time at 8 sessions; continuous batching (below) replaces them.
 
 So both profiles (the African one with its default Omni 1B int4) fit a 24 GB GPU with eight sessions; Omni 3B bf16
 needs more than 24 GB. In the hybrid-african profile the peak is at start: the LLM process holds about 4 GiB more after its warm-up than under load.
@@ -142,6 +150,12 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_se
   and espeak-ng are GPL-3.0: they are optional dependencies, installed by the user, imported only inside the phoneme
   talker's process and never bundled or copied here. The African languages espeak-ng does not read use our own
   rule tables (MIT), which give the IPA the model was trained on.
+
+**Delta packages or phonemes?** The same 20 FLEURS test sentences per language, spoken by the running server's talker
+(make hybrid-multi-serve, the demo caller's voice) and transcribed by Omni CTC v2 3B; the gap is the WER of the
+synthetic speech minus the WER of the real recordings: mean over 14 languages **delta .037**, **phonemes .096** (the
+phoneme model is better in tr, pl, es, its CER often lower; the deltas are better in the other eleven). So the deltas
+stay the hybrid-multi default; the phoneme model is one load for 14 languages, opt-in (`TALKER=phonemes`).
 
 The GPU check `scripts/test_phoneme_batch.py` verifies the IPA against the training conversion, that a batch gives the
 same latents as each row alone (at temperature 0), optionally the same as the trainer's sampler, writes WAVs (batch,

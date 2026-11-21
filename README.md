@@ -9,10 +9,10 @@ of open models (ears, LLM with tools, talker), with a model mix for 15 languages
 
 ## Try it
 
-| | languages | set up (once) | run | GPU memory, 8 sessions |
+| | languages | set up (once) | run | GPU memory (peak, all processes, 8 sessions) |
 |---|---|---|---|---|
-| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 17.7 GiB |
-| **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 19.1 GiB |
+| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 17.7 GiB (delta, 3 languages in VRAM; 18.8 with all 15); 19.7 GiB with `TALKER=phonemes` |
+| **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 19.1 GiB (AfricaTTS, Omni 1B int4); 20.5 GiB with `TALKER=phonemes` |
 | **voicechat** (NVIDIA 11B) | English | `make setup-all` | `make voicechat` | 46 GB or more |
 
 ```bash
@@ -31,6 +31,7 @@ make hybrid-multi-setup TALKER=phonemes   && make hybrid-multi TALKER=phonemes  
 make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes   # one model, 7 African languages
 ```
 
+The memory per profile, talker and number of sessions, measured on one machine: [`docs/modes.md`](docs/modes.md#gpu-memory).
 `make help` lists every target; `make hybrid-multi-plan` / `make hybrid-african-plan` show what a setup would
 download, with sizes.
 
