@@ -216,3 +216,12 @@ def test_rule_g2p_longest_match_rewrites_and_agreement():
     assert pairs == [("Nathi", "natʰi"), ("hla", "ɬa,")]
     r = G.agreement(pairs + [("na", "ne")], rules)
     assert r["words"] == 3 and r["same"] == 2 and r["top"] == [(("ne", "na"), 1)]
+
+
+def test_espeak_ipa_parse_and_trained_form():
+    import espeak_ipa as EI
+    assert EI.parse(" bʊondʒˈɔrno\n\ntʃˈao\n", 2) == ["bʊondʒˈɔrno", "tʃˈao"]
+    assert EI.parse("a\n", 2) is None
+    assert EI.to_trained("bʊondʒˈɔrno") == "bʊond͡ʒɔrno"
+    assert EI.to_trained("(en)hˈaʊs(it)", flags="drop") == "haʊs"
+    assert EI.to_trained("t_ʃa") == "t͡ʃa"
