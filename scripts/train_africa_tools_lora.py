@@ -201,6 +201,8 @@ def main():
     ap.add_argument("--flows-texts", default="", help="v8: africa_translate.py output for africa_flows.MASTER "
                     "(the multi-step booking flows in the African languages; English comes from the master)")
     ap.add_argument("--flows-copies", type=int, default=1, help="v8: copies of every flow with other caller names and codes")
+    ap.add_argument("--store-copies", type=int, default=1,
+                    help="v8: the store dialogues repeated, so the flows do not drown them (8b: 84 store vs 2091 flows)")
     ap.add_argument("--asr-file", default="", help="v7: the ASR variants (africa_asr_augment.py asr.json); lab-only "
                     "data, made from AfricaTTS output, so not in the repository")
     a = ap.parse_args()
@@ -221,9 +223,11 @@ def main():
         system = Path(a.system_file).read_text().strip() if a.system_file else ""
         texts = json.loads(Path(a.flows_texts).read_text()) if a.flows_texts else {}
         flows = FL.cases(texts, ["en"] + sorted(texts), FL.served_system, copies=a.flows_copies)
-        data = D.cases("train", system) + flows; random.seed(1234); random.shuffle(data)
+        data = D.cases("train", system) * a.store_copies + flows; random.seed(1234); random.shuffle(data)
         held = D.cases("held")
-        print("v8 store", len(D.cases("train", system)), "flows", len(flows), "langs", ["en"] + sorted(texts), flush=True)
+        print("v8 store", len(D.cases("train", system)), "x", a.store_copies, "flows", len(flows),
+              "of which city", sum(1 for c in flows if c[5] is FL.DOMAINS["city"]["tools"]), "langs", ["en"] + sorted(texts),
+              flush=True)
     elif a.data in ("v5", "v6", "v7"):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

@@ -243,6 +243,74 @@ _tm, _tf = timed_flows()
 MASTER.update(_tm)
 FLOWS += _tf
 
+# v9: the behaviours LoRA 8 lacked in the served scenarios (f3e-013): a place heard the way the ASR writes it is
+# passed to the tools by its standard English name; a tool that does not know a place is called once more with the
+# standard spelling, else the caller is asked to repeat it; one tool chosen among several close ones. African cities
+# and currencies, what a caller of these languages asks about (owner); other tools than
+# the evaluation's (weather, local time, currency are the unseen-tools test), so that test stays unseen.
+DOMAINS["city"] = {
+    "prompt": "You are the voice assistant of Mynah City Info. You answer questions about museums, pharmacies, trains "
+              "and exchange rates with the tools. Use the standard English name of a city in the tools, even when the "
+              "caller says it another way. If a tool does not know a place, call it once more with the standard "
+              "spelling; if it still fails, ask the caller to repeat the name. Use only the tool the question needs. "
+              "Dates for the tools: YYYY-MM-DD, or today / tomorrow; currencies as ISO codes (USD, EUR, KES, NGN).",
+    "tools": [tool("museum_hours", "Opening hours of a city's main museum on a date.", {"city": S, "date": S}),
+              tool("pharmacy_hours", "Until when a pharmacy is open in a city on a date.", {"city": S, "date": S}),
+              tool("train_times", "Train departures between two cities on a date.",
+                   {"from_city": S, "to_city": S, "date": S}),
+              tool("exchange_rate", "The exchange rate between two currencies today.", {"base": S, "quote": S})],
+}
+
+
+def _nowhere(place: str) -> str:
+    return json.dumps({"error": f"no place called '{place}'"})
+
+
+MASTER.update({
+    "city.a.u1": "When does the main museum in Mombaza open tomorrow?",
+    "city.a.a1": "Tomorrow the main museum in Mombasa opens at ten in the morning and closes at six in the evening.",
+    "city.b.u1": "Is there a pharmacy open in Kigari tonight?",
+    "city.b.a1": "Yes, in Kigali a pharmacy is open tonight until ten.",
+    "city.c.u1": "What time are the trains from Nairobi to Kizu tomorrow?",
+    "city.c.a1": "Sorry, I did not catch the city you are going to. Could you say it again?",
+    "city.c.u2": "Kisumu.",
+    "city.c.a2": "Tomorrow the trains from Nairobi to Kisumu leave at seven in the morning and at two in the afternoon.",
+    "city.d.u1": "What is the exchange rate from dollars to shillings today?",
+    "city.d.a1": "Today one US dollar is worth one hundred and twenty-nine Kenyan shillings.",
+    "city.e.u1": "Is the museum in Lagoz open tomorrow?",
+    "city.e.a1": "Yes, tomorrow the main museum in Lagos is open from ten in the morning to five in the afternoon.",
+    "city.f.u1": "Until when is a pharmacy open in Kampla today?",
+    "city.f.a1": "Today a pharmacy in Kampala is open until eight in the evening.",
+    "city.g.u1": "Are there trains from Adis Abeba to Djibouti tomorrow?",
+    "city.g.a1": "Yes, tomorrow a train leaves Addis Ababa for Djibouti at eight in the morning.",
+    "city.h.u1": "How many naira is one euro today?",
+    "city.h.a1": "Today one euro is worth one thousand six hundred naira.",
+})
+FLOWS += [
+    ("city", "a", [("u", 1), ("call", "museum_hours", {"city": "Mombasa", "date": "tomorrow"},
+                                json.dumps({"city": "Mombasa", "date": TOMORROW, "opens": "10:00", "closes": "18:00"})),
+                   ("a", 1)]),
+    ("city", "b", [("u", 1), ("call", "pharmacy_hours", {"city": "Kigari", "date": "today"}, _nowhere("Kigari")),
+                   ("call", "pharmacy_hours", {"city": "Kigali", "date": "today"},
+                    json.dumps({"city": "Kigali", "date": TODAY, "open_until": "22:00"})), ("a", 1)]),
+    ("city", "c", [("u", 1), ("call", "train_times", {"from_city": "Nairobi", "to_city": "Kizu", "date": "tomorrow"},
+                               _nowhere("Kizu")), ("a", 1), ("u", 2),
+                   ("call", "train_times", {"from_city": "Nairobi", "to_city": "Kisumu", "date": "tomorrow"},
+                    json.dumps({"date": TOMORROW, "departures": ["07:00", "14:00"]})), ("a", 2)]),
+    ("city", "d", [("u", 1), ("call", "exchange_rate", {"base": "USD", "quote": "KES"},
+                               json.dumps({"base": "USD", "quote": "KES", "rate": 129.0})), ("a", 1)]),
+    ("city", "e", [("u", 1), ("call", "museum_hours", {"city": "Lagos", "date": "tomorrow"},
+                               json.dumps({"city": "Lagos", "date": TOMORROW, "opens": "10:00", "closes": "17:00"})),
+                   ("a", 1)]),
+    ("city", "f", [("u", 1), ("call", "pharmacy_hours", {"city": "Kampala", "date": "today"},
+                               json.dumps({"city": "Kampala", "date": TODAY, "open_until": "20:00"})), ("a", 1)]),
+    ("city", "g", [("u", 1), ("call", "train_times", {"from_city": "Addis Ababa", "to_city": "Djibouti",
+                                                       "date": "tomorrow"},
+                               json.dumps({"date": TOMORROW, "departures": ["08:00"]})), ("a", 1)]),
+    ("city", "h", [("u", 1), ("call", "exchange_rate", {"base": "EUR", "quote": "NGN"},
+                               json.dumps({"base": "EUR", "quote": "NGN", "rate": 1600.0})), ("a", 1)]),
+]
+
 
 def keys_of(domain: str, variant: str, steps: list) -> list:
     """The MASTER keys a flow needs (pure)."""
@@ -266,7 +334,9 @@ def renamed(seq: list, i: int) -> list:
     every translation, so one translated flow gives several cases (pure)."""
     if i == 0:
         return seq
-    old = next(s[2]["name"] for s in seq if s[0] == "call" and "name" in s[2])
+    old = next((s[2]["name"] for s in seq if s[0] == "call" and "name" in s[2]), None)
+    if old is None:                            # no caller name (city questions): one copy only
+        return None
     new = NAMES[(NAMES.index(old) + 5 * i) % len(NAMES)] if old in NAMES else old
     codes = [json.loads(s[3]).get("code") for s in seq if s[0] == "call" and '"code"' in s[3]]
     rep = [(old, new)] + [(c, f"{c.split('-')[0]}-{(int(c.split('-')[1]) + 911 * i) % 9000 + 1000}") for c in codes if c]
@@ -298,7 +368,9 @@ def dialogues(texts: dict, langs, copies: int = 1) -> list:
                 else:
                     seq.append(("user" if s[0] == "u" else "say", t[f"{dom}.{var}.{s[0]}{s[1]}"]))
             for i in range(copies):
-                out.append((lang, dom, renamed(seq, i)))
+                r = renamed(seq, i)
+                if r is not None:
+                    out.append((lang, dom, r))
     return out
 
 

@@ -17,7 +17,8 @@ def test_cases_check_first_then_book_once():
     assert len({c[4]["time"] for c in cs if c[3] == "book_trip"}) == 3          # one per variant, as HH:MM
     assert hotel_c[0][3] is None and hotel_c[1][3] == "check_rooms" and hotel_c[1][4]["nights"] == 2
     books = [c for c in cs if c[3] and c[3].startswith(("book", "reserve", "buy"))]
-    assert len(books) == len(F.FLOWS) and all(c[4]["date"] in (F.TODAY, F.TOMORROW) for c in books)
+    booking = [f for f in F.FLOWS if f[0] != "city"]                    # v9 city questions book nothing
+    assert len(books) == len(booking) and all(c[4]["date"] in (F.TODAY, F.TOMORROW) for c in books)
 
 
 def test_a_language_needs_every_sentence_accepted():
@@ -35,3 +36,16 @@ def test_renamed_copies_change_name_and_code_everywhere():
     new = next(s[2]["name"] for s in two if s[0] == "call" and "name" in s[2])
     assert old != new and new in F.NAMES and not any(old in str(s) for s in two)
     assert F.renamed(seq, 0) is seq
+
+
+def test_city_flows_standard_names_retry_and_ask_again():
+    import json
+    from frankenstein2.lab import africa_flows as F
+    cs = [c for c in F.cases({}, ["en"], lambda p, l: p, copies=3) if c[5] is F.DOMAINS["city"]["tools"]]
+    calls = [(c[3], c[4]) for c in cs if c[3]]
+    assert ("museum_hours", {"city": "Mombasa", "date": "tomorrow"}) in calls         # heard "Mombaza"
+    b = [c for c in cs if c[3] == "pharmacy_hours" and c[4]["city"] == "Kigali"][0]
+    assert json.loads(b[1][-1]["content"])["error"].startswith("no place")            # retried after the error
+    ask = [c for c in cs if c[3] is None and "say it again" in c[2]]
+    assert ask and ask[0][1][-1]["role"] == "tool"                                   # asks after the second failure
+    assert len([c for c in cs if c[3] == "exchange_rate"]) == 2                       # one copy each (no name)
