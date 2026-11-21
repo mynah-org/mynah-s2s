@@ -100,6 +100,8 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--batching", default="continuous", choices=["continuous", "batch"])
     ap.add_argument("--kv-capacity", type=int, default=768, help="continuous: FlowLM positions held (rebased when full)")
     ap.add_argument("--graphs", default="on", choices=["on", "off"], help="continuous: the decode step as a CUDA graph")
+    ap.add_argument("--precision", default="fp32", choices=["fp32", "bf16", "w4"],
+                    help="continuous: transformer linears + KV in fp32, bf16, or int4 weights with bf16 (w4)")
     ap.add_argument("--batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--emit-ms", type=float, default=160.0)
     ap.add_argument("--espeak-require", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old command lines
@@ -293,7 +295,8 @@ def serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, m
     import collections
     import numpy as np
     from hybrid.tts.phonemes.batch import ContinuousPhonemeTTS
-    ct = ContinuousPhonemeTTS(tts, slots=a.batch_size, capacity=a.kv_capacity, graphs=a.graphs == "on")
+    ct = ContinuousPhonemeTTS(tts, slots=a.batch_size, capacity=a.kv_capacity, graphs=a.graphs == "on",
+                              precision=a.precision)
     waiting: collections.deque = collections.deque()      # (meta, ipa, voice latents), first come first served
     live: dict = {}                                       # (ss, sid) -> {"m", "t0", "first", "n", "acc"}
     emit_n = max(1, int(sr * a.emit_ms / 1000))
@@ -403,7 +406,8 @@ def serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, m
                 emit({"ev": "error", "op": "say", "ss": r["m"]["ss"], "sid": r["m"]["sid"],
                       "error": f"{type(e).__name__}: {str(e)[:300]}"})
             live.clear()
-            ct = ContinuousPhonemeTTS(tts, slots=a.batch_size, capacity=a.kv_capacity, graphs=a.graphs == "on")
+            ct = ContinuousPhonemeTTS(tts, slots=a.batch_size, capacity=a.kv_capacity, graphs=a.graphs == "on",
+                              precision=a.precision)
 
 
 def flush_done(r, emit, sr):  # pragma: no cover - model

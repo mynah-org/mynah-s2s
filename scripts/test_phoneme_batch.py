@@ -233,10 +233,11 @@ def main() -> None:  # pragma: no cover - GPU
         thr = tts.eos_threshold
         tts.eos_threshold = 1e9                                   # nobody stops: 8 rows speak for the whole run
         try:
-            for graphs in (False, True):
-                ct = ContinuousPhonemeTTS(tts, slots=8, capacity=768, graphs=graphs)
+            for graphs, prec in ((False, "fp32"), (True, "fp32"), (True, "bf16"), (True, "w4"), (True, "w4_16")):
+                slots = 16 if prec == "w4_16" else 8
+                ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=768, graphs=graphs, precision="w4" if prec.startswith("w4") else prec)
                 i = 0
-                while i < 8:
+                while i < slots:
                     if ct.can_admit():
                         ct.admit(("bench", i), *items[i % len(items)])
                         i += 1
@@ -249,8 +250,8 @@ def main() -> None:  # pragma: no cover - GPU
                     ct.step()
                 torch.cuda.synchronize()
                 ms = (time.perf_counter() - t0) * 10
-                check(report, f"step_ms_{'graph' if graphs else 'eager'}", ms < 80, ms_per_step=round(ms, 2),
-                      slots=8, cfg=a.cfg, realtime_x=round(80 / ms, 1))
+                check(report, f"step_ms_{'graph' if graphs else 'eager'}_{prec}", ms < 80, ms_per_step=round(ms, 2),
+                      slots=slots, cfg=a.cfg, realtime_x=round(80 / ms, 1), precision=prec)
         finally:
             tts.eos_threshold = thr
 
@@ -282,8 +283,8 @@ def main() -> None:  # pragma: no cover - GPU
     #     row spoken alone, sample for sample within float noise
     import numpy as np
 
-    def continuous_audio(slots: int = 4, graphs: bool = True) -> list:
-        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=768, graphs=graphs)
+    def continuous_audio(slots: int = 4, graphs: bool = True, precision: str = "fp32") -> list:
+        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=768, graphs=graphs, precision=precision)
         pcm = {i: [] for i in range(len(items))}
         todo = list(range(len(items)))
         while todo or ct.busy():
@@ -310,11 +311,12 @@ def main() -> None:  # pragma: no cover - GPU
     audio_b = tts.generate(items, seed=a.seed)
     tb = time.monotonic() - t0
     audio_s = [tts.generate([it], seed=a.seed + k)[0] for k, it in enumerate(items)]
-    audio_c = continuous_audio()
-    for (lang, i, _, _), xb, xs, xc in zip(rows, audio_b, audio_s, audio_c):
-        write_wav(out / "wav" / "batch" / lang / f"{i}.wav", xb, tts.sr)
-        write_wav(out / "wav" / "single" / lang / f"{i}.wav", xs, tts.sr)
-        write_wav(out / "wav" / "continuous" / lang / f"{i}.wav", xc, tts.sr)
+    audio_c = {p: continuous_audio(precision=p) for p in ("fp32", "bf16", "w4")}
+    for k, (lang, i, _, _) in enumerate(rows):
+        write_wav(out / "wav" / "batch" / lang / f"{i}.wav", audio_b[k], tts.sr)
+        write_wav(out / "wav" / "single" / lang / f"{i}.wav", audio_s[k], tts.sr)
+        for p, xs in audio_c.items():
+            write_wav(out / "wav" / ("continuous" if p == "fp32" else f"continuous_{p}") / lang / f"{i}.wav", xs[k], tts.sr)
     empty = [r[:2] for r, x in zip(rows, audio_b) if len(x) == 0]
     check(report, "audio", not empty, rows=len(rows), empty=empty, batch_gen_s=round(tb, 2),
           audio_s=[round(len(x) / tts.sr, 2) for x in audio_b])
@@ -338,7 +340,7 @@ def main() -> None:  # pragma: no cover - GPU
         from hybrid.asr.omni.torch_asr import OmniTorchASR
         asr = OmniTorchASR(a.omni, a.omni_tokens, device=a.device, precision="bf16")
         res = []
-        for mode in ("batch", "single", "continuous", "server"):
+        for mode in ("batch", "single", "continuous", "continuous_bf16", "continuous_w4", "server"):
             for lang, i, text, _ in rows:
                 p = out / "wav" / mode / lang / f"{i}.wav"
                 if not p.exists():
@@ -349,7 +351,7 @@ def main() -> None:  # pragma: no cover - GPU
                 res.append({"mode": mode, "lang": lang, "i": i, "ref": text, "hyp": h, "wer": wer(text, h),
                             "cer": cer(text, h)})
         report["asr"] = res
-        for mode in ("batch", "single", "continuous", "server"):
+        for mode in ("batch", "single", "continuous", "continuous_bf16", "continuous_w4", "server"):
             for lang in a.langs_list:
                 r = [x for x in res if x["mode"] == mode and x["lang"] == lang]
                 if r:

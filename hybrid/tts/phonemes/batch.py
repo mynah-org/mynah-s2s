@@ -441,10 +441,13 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
 
     The decode step has fixed shapes (attention over the whole cache with a mask from each row's pad and the shared
     position, the new key written with index_copy, RoPE from a position tensor), so on CUDA it is captured once as a
-    CUDA graph and replayed every frame (``graphs=False``: the same step, eager). Each slot keeps its own session,
-    language, IPA and voice; ``stop(key)`` ends one row."""
+    CUDA graph and replayed every frame (``graphs=False``: the same step, eager). ``precision``: the transformer's
+    linears and KV cache in fp32 (as trained), bf16, or w4 = int4 weights (group 128, pocket_swap's fused kernel, as
+    the delta talker) with bf16 activations and KV; norms, the flow head and the EOS head stay fp32. Each slot keeps
+    its own session, language, IPA and voice; ``stop(key)`` ends one row."""
 
-    def __init__(self, tts, slots: int = 8, capacity: int = 768, reserve: int = 256, graphs: bool = True):
+    def __init__(self, tts, slots: int = 8, capacity: int = 768, reserve: int = 256, graphs: bool = True,
+                 precision: str = "fp32"):
         import numpy as np
         import torch
         from pocket_tts.modules.stateful_module import init_states
@@ -463,8 +466,29 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
                 if "cache" in s:
                     s["cache"].zero_()                 # masked slots must be finite (0 x NaN = NaN in attention)
         self.mctx = self._mimi_context()
-        self.layers = [(ly, self.state[ly.self_attn._module_absolute_name]["cache"])
-                       for ly in self.fl.transformer.layers]
+        if precision not in ("fp32", "bf16", "w4"):
+            raise ValueError(f"precision {precision!r}: fp32 | bf16 | w4")
+        self.precision = precision
+        self.adt = torch.float32 if precision == "fp32" else torch.bfloat16      # activations into linears, KV
+        self.layers = []
+        for ly in self.fl.transformer.layers:
+            c = self.state[ly.self_attn._module_absolute_name]["cache"]
+            if self.adt != c.dtype:                    # our own cache in the activation dtype (pocket's stays unused)
+                c = torch.zeros(c.shape, device=c.device, dtype=self.adt)
+                self.state[ly.self_attn._module_absolute_name]["cache"] = c
+            self.layers.append((ly, c))
+        self.lin = {}                                  # module -> prepared weight
+        if precision != "fp32":
+            fused, quant = self._pocket_swap()
+            for ly, _ in self.layers:
+                for m in (ly.self_attn.in_proj, ly.self_attn.out_proj, ly.linear1, ly.linear2):
+                    w = m.weight.detach()
+                    if precision == "w4" and fused.available(w, ("int4",)):
+                        q, sc = quant.quantize_any(w.float(), "int4", 128)
+                        self.lin[m] = ("int4", q, sc, w.shape[0])
+                    else:
+                        self.lin[m] = ("bf16", w.to(torch.bfloat16), None, w.shape[0])
+            self.fused = fused
         self.off_t = torch.full((), self.reserve, dtype=torch.long, device=dev)   # the shared FlowLM position
         self.pad_t = torch.zeros(self.R, dtype=torch.long, device=dev)            # each row's first position
         self.pos = torch.arange(self.cap, device=dev, dtype=torch.long)
@@ -483,6 +507,34 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
         if graphs and str(dev).startswith("cuda"):
             self._capture()
 
+    @staticmethod
+    def _pocket_swap():
+        from hybrid.tts.pocket.own import _pocket_swap
+        return _pocket_swap()
+
+    def _linear(self, m, x):
+        """A transformer linear in the chosen precision (fp32: the module itself)."""
+        import torch.nn.functional as Fn
+        t = self.lin.get(m)
+        if t is None:
+            return m(x)
+        prec, q, sc, n_out = t
+        xb = x.to(self.adt)
+        if prec == "bf16":
+            return Fn.linear(xb, q)
+        lead = xb.shape[:-1]
+        x2 = xb.reshape(-1, xb.shape[-1])
+        outs = [self.fused.fused_linear2(x2[i:i + 16], n_out, (prec, q, sc), None, 128)   # the kernel takes <= 16 rows
+                for i in range(0, x2.shape[0], 16)]
+        import torch
+        return torch.cat(outs, 0).reshape(*lead, n_out)
+
+    def _ff(self, ly, x):
+        """The layer's feed-forward block (pocket-tts _ff_block) with our linears."""
+        import torch.nn.functional as Fn
+        u = self._linear(ly.linear2, Fn.gelu(self._linear(ly.linear1, ly.norm2(x)), approximate="tanh"))
+        return x + ly.layer_scale_2(u.float())
+
     # -- the fixed-shape decode step
     def _fixed_step(self):
         import torch
@@ -496,7 +548,7 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
         for ly, cache in self.layers:
             at = ly.self_attn
             h = ly.norm1(x)
-            pr = at.in_proj(h)
+            pr = self._linear(at.in_proj, h)
             b, t, _ = pr.shape
             d = at.dim_per_head
             q = pr[..., :at.attn_dim].view(b, t, at.num_heads, d)
@@ -509,9 +561,9 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
                 ka = ka.repeat_interleave(at.num_heads // at.num_kv_heads, dim=1)
                 va = va.repeat_interleave(at.num_heads // at.num_kv_heads, dim=1)
             o = Fn.scaled_dot_product_attention(q.transpose(1, 2), ka, va, mask, dropout_p=0.0)
-            o = at.out_proj(o.transpose(1, 2).reshape(b, t, -1))
-            x = x.to(o) + ly.layer_scale_1(o)
-            x = ly._ff_block(x)
+            o = self._linear(at.out_proj, o.transpose(1, 2).reshape(b, t, -1))
+            x = x + ly.layer_scale_1(o.float())
+            x = self._ff(ly, x)
         o = fl.out_norm(x)
         if fl.z_proj is not None:
             o = fl.z_proj(o)

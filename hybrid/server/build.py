@@ -166,6 +166,8 @@ def add_args(ap) -> None:
                     help="phoneme talker: rows join a running batch (continuous) or wait for fixed batches")
     ap.add_argument("--phoneme-kv-capacity", type=int, default=768,
                     help="phoneme talker (continuous): FlowLM positions per slot (rebased when full; >= prefix + max frames)")
+    ap.add_argument("--phoneme-precision", default="fp32", choices=["fp32", "bf16", "w4"],
+                    help="phoneme talker (continuous): transformer weights / KV in fp32, bf16, or int4 (w4) with bf16")
     ap.add_argument("--phoneme-graphs", default="on", choices=["on", "off"],
                     help="phoneme talker (continuous): the decode step captured as a CUDA graph")
     ap.add_argument("--phoneme-batch-wait-ms", type=float, default=12.0)
@@ -409,6 +411,7 @@ def phoneme_argv(a, mode: str) -> list:
             "--eos-threshold", str(a.phoneme_eos_threshold), "--batch-size", str(a.phoneme_batch_size),
             "--batching", getattr(a, "phoneme_batching", "continuous"), "--graphs", getattr(a, "phoneme_graphs", "on"),
             "--kv-capacity", str(getattr(a, "phoneme_kv_capacity", 768)),
+            "--precision", getattr(a, "phoneme_precision", "fp32"),
             "--batch-wait-ms", str(a.phoneme_batch_wait_ms), "--emit-ms", str(a.phoneme_emit_ms)]
     for flag, v in (("--tokenizer", a.phoneme_tokenizer), ("--langs", a.phoneme_langs), ("--g2p", a.phoneme_g2p)):
         if v:
