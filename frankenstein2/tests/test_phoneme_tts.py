@@ -64,7 +64,7 @@ def test_recipe_profiles_plan_and_resume(tmp_path):
     whats = [c[0] for c in cmds]
     assert whats[0] == "prepare en" and "resume from s3@5000" in whats and whats[-1] == "train"
     mix = next(c[1] for c in cmds if c[0] == "mix")
-    assert [Path(x).name for x in mix[2:]] == ["it", "es", "fr", "de", "en", "nl", "pt", "pl"]
+    assert [Path(x.rpartition("=")[0]).name for x in mix[2:]] == ["it", "es", "fr", "de", "en", "nl", "pt", "pl"]
     cfg = next(c[1] for c in cmds if c[0] == "config")
     assert cfg[cfg.index("--steps") + 1] == "8000" and "en" in cfg[cfg.index("--lang") + 1].split(",")
     af = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/africa.json")
@@ -119,3 +119,20 @@ def test_recipe_skip_checks_the_step_output_not_its_input(tmp_path):
     assert R.output_of("align en train", cmds["align en train"]).endswith("data/en/train_aligned.jsonl")
     assert R.output_of("prepare en", cmds["prepare en"]).endswith("data/en/train.jsonl")
     assert R.output_of("train", cmds["train"]) is None
+
+
+
+def test_recipe_polish_stage_weights_extra_data_and_lr(tmp_path):
+    import random
+    import recipe as R
+    eu = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/eu.json")
+    cmds = R.plan(eu, tmp_path, "s5")
+    whats = [c[0] for c in cmds]
+    assert "prepare it" in whats and "resume from s4@7000" in whats        # extra FLEURS data for it, pl, nl
+    mix = dict(x.rpartition("=")[::2] for x in next(c[1] for c in cmds if c[0] == "mix")[2:])
+    assert mix[str(tmp_path / "data" / "it")] == "2.0" and mix[str(tmp_path / "data" / "it.fleurs")] == "2.0"
+    assert mix[str(tmp_path / "data" / "es")] == "1.0" and str(tmp_path / "data" / "pl.fleurs") in mix
+    cfg = next(c[1] for c in cmds if c[0] == "config")
+    assert cfg[cfg.index("--lr") + 1] == "5e-05"
+    assert len(R.weighted(["a", "b"], 2.0, random.Random(0))) == 4
+    assert len(R.weighted(["a"] * 1000, 0.5, random.Random(0))) in range(400, 600)

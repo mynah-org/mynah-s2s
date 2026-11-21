@@ -60,6 +60,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--lang", default="it", help="sample language(s): it, or it,es"); ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p"])
+    ap.add_argument("--lr", type=float, default=0.0, help="override the recipe's learning rate (e.g. 5e-5 to polish)")
     ap.add_argument("--every", type=int, default=0, help="valid / checkpoint / sample period (default steps / 2)")
     a = ap.parse_args()
     out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
@@ -74,6 +75,8 @@ def main() -> None:  # pragma: no cover - files
     c["model_overrides"]["flow_lm.lookup_table.n_bins"] = a.n_bins
     c["data"].update(train_jsonl=a.train, valid_jsonl=a.valid, loader_procs=2, num_bucket_batches=2)
     every = a.every or max(50, a.steps // 2)
+    if a.lr:
+        c["optim"]["lr"] = a.lr
     c.update(run_dir=str(out / "run"), batch_size=a.batch, grad_accum_steps=1, max_steps=a.steps,
              valid_freq=every, num_valid_batches=5, ckpt_freq=every, sample_freq=every, early_stop_patience=0,
              compile=False)

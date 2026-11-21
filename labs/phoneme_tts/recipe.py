@@ -86,41 +86,65 @@ def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", b
     sdir = work / stage
     cmds = []
     for lang in st["add"]:
-        L = profile["languages"][lang]
-        d = work / "data" / lang
-        if L["source"] == "mls":
-            cmds.append(("prepare " + lang, [python, str(HERE / "prepare_mls.py"), "--lang", L["mls"], "--out", str(d),
-                                             "--hours", str(L.get("hours", 20)), "--per-speaker-min",
-                                             str(L.get("per_speaker_min", 15)), "--valid", "100"]))
-        elif L["source"] == "fleurs":
-            cmds.append(("prepare " + lang, [python, str(HERE / "prepare_fleurs.py"), "--lang", lang, "--out", str(d),
-                                             "--hours", str(L.get("hours", 10)), "--valid", "100"]))
-        else:
-            raise ValueError(f"{lang}: unknown source {L['source']}")
-        for split in ("train", "valid"):
-            src, dst = str(d / f"{split}.jsonl"), str(d / f"{split}_aligned.jsonl")
-            if L["aligner"] == "omni":            # ours: Omni CTC forced alignment, any language (omni_align.py)
-                argv = [python, str(HERE / "omni_align.py"), src, dst, "--omni", omni, "--tokenizer", omni_tokenizer]
-            else:                                  # a wav2vec2 CTC model of the language (the trainer's align_data)
-                argv = [python, "-m", "training.scripts.align_data", src, dst, "--model", L["aligner"], "--device", "cuda"]
-            cmds.append((f"align {lang} {split}", argv))
-            cmds.append((f"ipa {lang} {split}", [python, str(HERE / "ipa_words.py"), str(d / f"{split}_aligned.jsonl"),
-                                                 str(d / f"{split}_ipa.jsonl"), "--lang", lang,
-                                                 "--g2p", L.get("g2p", "espeak")]))
-    cmds.append(("mix", ["mix", str(sdir)] + [str(work / "data" / x) for x in langs]))
+        cmds += data_cmds(lang, profile["languages"][lang], work / "data" / lang, python, omni, omni_tokenizer)
+    for lang, spec in (st.get("extra") or {}).items():          # a second data source for a language already in
+        base = profile["languages"][lang]
+        cmds += data_cmds(lang, {**base, **spec}, work / "data" / f"{lang}.{spec['source']}", python, omni,
+                          omni_tokenizer)
+    weights = {**{k: v for s in profile["stages"][:stage_index(profile, stage) + 1] for k, v in
+                  (s.get("weights") or {}).items()}}
+    dirs = [(work / "data" / x, x) for x in langs] + [(work / "data" / f"{x}.{sp['source']}", x)
+                                                      for x, sp in extras_until(profile, stage)]
+    cmds.append(("mix", ["mix", str(sdir)] + [f"{d}={weights.get(x, 1.0)}" for d, x in dirs]))
     cmds.append(("config", [python, str(HERE / "smoke_config.py"), "--repo", trainer_repo, "--weights", base_weights,
                             "--train", str(sdir / "train_ipa.jsonl"), "--valid", str(sdir / "valid_ipa.jsonl"),
                             "--tokenizer", str(Path(trainer_repo) / t.get("tokenizer", "recipes/africa/tokenizer/ipa_sp4000.json")),
                             "--n-bins", str(t.get("n_bins", 4000)), "--lang", ",".join(x for x in langs if x in sample_langs()),
-                            "--g2p", profile["languages"][st["add"][0]].get("g2p", "espeak"),
+                            "--g2p", profile["languages"][(st["add"] or langs)[0]].get("g2p", "espeak"),
                             "--out-dir", str(sdir), "--steps", str(st["to_step"]), "--batch", str(t.get("batch", 32)),
-                            "--every", str(t.get("every", 500))]))
+                            "--every", str(t.get("every", 500))] + (["--lr", str(st["lr"])] if "lr" in st else [])))
     src = resume or st.get("from", "base")
     ck = checkpoint_of(src, work)
     if ck is not None:
         cmds.append(("resume from " + src, ["copy", str(ck), str(sdir / "run" / ck.name)]))
     cmds.append(("train", [python, "-m", "training.train", str(sdir / "smoke.yaml")]))
     return cmds
+
+
+def data_cmds(lang: str, L: dict, d: Path, python: str, omni: str, omni_tokenizer: str) -> list:
+    """prepare -> align -> ipa for one language's data source into directory d (pure)."""
+    cmds = []
+    if L["source"] == "mls":
+        cmds.append(("prepare " + lang, [python, str(HERE / "prepare_mls.py"), "--lang", L["mls"], "--out", str(d),
+                                         "--hours", str(L.get("hours", 20)), "--per-speaker-min",
+                                         str(L.get("per_speaker_min", 15)), "--valid", "100"]))
+    elif L["source"] == "fleurs":
+        cmds.append(("prepare " + lang, [python, str(HERE / "prepare_fleurs.py"), "--lang", lang, "--out", str(d),
+                                         "--hours", str(L.get("hours", 10)), "--valid", "100"]))
+    else:
+        raise ValueError(f"{lang}: unknown source {L['source']}")
+    for split in ("train", "valid"):
+        src, dst = str(d / f"{split}.jsonl"), str(d / f"{split}_aligned.jsonl")
+        if L["aligner"] == "omni":            # ours: Omni CTC forced alignment, any language (omni_align.py)
+            argv = [python, str(HERE / "omni_align.py"), src, dst, "--omni", omni, "--tokenizer", omni_tokenizer]
+        else:                                  # a wav2vec2 CTC model of the language (the trainer's align_data)
+            argv = [python, "-m", "training.scripts.align_data", src, dst, "--model", L["aligner"], "--device", "cuda"]
+        cmds.append((f"align {lang} {split}", argv))
+        cmds.append((f"ipa {lang} {split}", [python, str(HERE / "ipa_words.py"), dst, str(d / f"{split}_ipa.jsonl"),
+                                             "--lang", lang, "--g2p", L.get("g2p", "espeak")]))
+    return cmds
+
+
+def stage_index(profile: dict, stage: str) -> int:
+    return [s["name"] for s in profile["stages"]].index(stage)
+
+
+def extras_until(profile: dict, stage: str) -> list:
+    """[(lang, extra source spec)] of a stage and the earlier ones (pure): extra data stay in later stages' mix."""
+    out = []
+    for s in profile["stages"][:stage_index(profile, stage) + 1]:
+        out += list((s.get("extra") or {}).items())
+    return out
 
 
 def sample_langs() -> tuple:
@@ -130,14 +154,24 @@ def sample_langs() -> tuple:
     return tuple(SAMPLES)
 
 
+def weighted(lines: list, weight: float, rng) -> list:
+    """A language's training lines repeated by its weight (2.0 = every line twice, 0.5 = half of them; pure but for
+    the random draw of the fractional part)."""
+    whole, frac = int(weight), weight - int(weight)
+    return lines * whole + [x for x in lines if rng.random() < frac]
+
+
 def mix(sdir: Path, data_dirs: list) -> None:  # pragma: no cover - files
     import random
     sdir.mkdir(parents=True, exist_ok=True)
+    rng = random.Random(0)
     for split in ("train", "valid"):
         lines = []
-        for d in data_dirs:
-            lines += Path(d, f"{split}_ipa.jsonl").read_text().splitlines(keepends=True)
-        random.Random(0).shuffle(lines)
+        for spec in data_dirs:
+            d, _, w = spec.rpartition("=") if "=" in spec else (spec, "", "1")
+            got = Path(d, f"{split}_ipa.jsonl").read_text().splitlines(keepends=True)
+            lines += weighted(got, float(w), rng) if split == "train" else got    # validation stays unweighted
+        rng.shuffle(lines)
         (sdir / f"{split}_ipa.jsonl").write_text("".join(lines))
         print("MIXED", split, len(lines), flush=True)
 
