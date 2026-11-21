@@ -142,6 +142,8 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                         state["t_close"] = time.monotonic()      # the agent's reply was played out
                     elif ev == "tts.segment" and not d.get("holding"):
                         r.setdefault("said", []).append(d.get("text"))
+                        if d.get("lane", "agent") == "agent":
+                            state["t_seg"] = time.monotonic()      # a reply segment (not a backchannel "mm-hmm")
 
         async def pump():
             t0 = time.monotonic()
@@ -191,7 +193,9 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
             while time.monotonic() < t_end:
                 await asyncio.sleep(0.2)
                 heard = len(state["asr"]) > before
-                spoke = state["loud"] > max(t_send, state["t_tool_done"])
+                # the reply's own audio: a backchannel said while the LLM thinks is loud too, and 4 s of quiet
+                # after it would let the caller start in the middle of the late reply (a barge-in)
+                spoke = state["loud"] > max(t_send, state["t_tool_done"]) and state.get("t_seg", 0.0) > t_send
                 quiet = time.monotonic() - state["loud"]
                 closed = state.get("t_close", 0.0) > max(t_send, state["t_tool_done"])
                 # the reply is over when the engine closed the turn (played out); a talker that pauses between
