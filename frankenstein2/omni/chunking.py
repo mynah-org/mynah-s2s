@@ -1,16 +1,24 @@
 """Chunking + word-overlap dedup for a non-streaming CTC (Omni)."""
 from __future__ import annotations
-import re
+import unicodedata
 
 import numpy as np
 
 
+def _key(tok: str) -> str:
+    """A whitespace token as compared across chunks: NFC, lower case, punctuation and symbols stripped, combining
+    marks kept (Yoruba tones, Ge'ez script and any other writing system count as letters)."""
+    t = unicodedata.normalize("NFC", tok).lower()
+    return "".join(c for c in t if c == "'" or unicodedata.category(c)[0] not in "PSZ")
+
+
 def words(s: str) -> list[str]:
-    return re.findall(r"[A-Za-zÀ-ÿ0-9']+", s.lower())
+    return [k for k in (_key(t) for t in s.split()) if k]
 
 
 def merge_overlap(prev: str, new: str, max_words: int = 12) -> str:
-    """Append the non-overlapping tail of `new`, removing a suffix/prefix overlap."""
+    """Append the non-overlapping tail of `new`, removing a suffix/prefix overlap (compared word by word on
+    whitespace tokens, so the words counted are the words cut)."""
     pw, nw = words(prev), words(new)
     if not pw or not nw:
         return (prev + " " + new).strip() if prev else new
@@ -20,15 +28,11 @@ def merge_overlap(prev: str, new: str, max_words: int = 12) -> str:
             best = k
     if not best:
         return (prev + " " + new).strip()
-    raw = re.split(r"(\s+)", new)
-    count, out = 0, []
-    for tok in raw:
-        if re.match(r"[A-Za-zÀ-ÿ0-9']+", tok):
-            count += 1
-            if count <= best:
-                continue
-        out.append(tok)
-    tail = "".join(out).strip()
+    toks, count, i = new.split(), 0, 0
+    while i < len(toks) and count < best:
+        count += bool(_key(toks[i]))
+        i += 1
+    tail = " ".join(toks[i:]).strip()
     return (prev + " " + tail).strip() if tail else prev
 
 

@@ -109,3 +109,9 @@ def test_omni_input_is_normalized_like_meta_pipeline():
     y = normalize(x)
     assert abs(float(y.mean())) < 1e-4 and abs(float(y.std()) - 1.0) < 0.06      # layer_norm's eps = 1e-5
     assert float(normalize(x * 30).std()) > 0.99                                   # louder: the same scale
+
+
+def test_merge_overlap_any_script_and_tone_marks():
+    assert merge_overlap("ሰላም እንዴት ነህ", "እንዴት ነህ ዛሬ") == "ሰላም እንዴት ነህ ዛሬ"
+    assert merge_overlap("mo fẹ́ ra ọjà", "ra ọjà lónìí ní ọjà") == "mo fẹ́ ra ọjà lónìí ní ọjà"
+    assert merge_overlap("Habari yako,", "yako. Nzuri sana") == "Habari yako, Nzuri sana"
