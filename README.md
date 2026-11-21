@@ -11,8 +11,8 @@ of open models (ears, LLM with tools, talker), with a model mix for 15 languages
 
 | | languages | set up (once) | run | GPU memory (peak, all processes, 8 sessions) |
 |---|---|---|---|---|
-| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 17.7 GiB (delta, 3 languages in VRAM; 18.8 with all 15); 19.7 GiB with `TALKER=phonemes` |
-| **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 19.1 GiB (AfricaTTS, Omni 1B int4); 20.5 GiB with `TALKER=phonemes` |
+| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 17.7 GiB (delta, 3 languages in VRAM; 18.8 with all 15); 21.6 GiB with `TALKER=phonemes` |
+| **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 19.1 GiB (AfricaTTS, Omni 1B int4); 23.5 GiB with `TALKER=phonemes` |
 | **voicechat** (NVIDIA 11B) | English | `make setup-all` | `make voicechat` | 46 GB or more |
 
 ```bash
@@ -60,7 +60,7 @@ sentence. Many sessions share the models and are batched together, each session 
 | LLM | Qwen3.5 4B, int8, on our own batched engine with CUDA graphs | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA, same engine |
 | talker (default) | Pocket TTS: an English base + a 4-bit delta per language | AfricaTTS: one 110M model, phonemes per language (non-commercial weights) |
 | talker (opt-in) | one phoneme-input Pocket model, 14 languages | one phoneme-input Pocket model, 7 languages |
-| processes | one (`--runtime single`); separate processes with the phoneme talker | ears, LLM, ASR + controller, talker in their own processes |
+| processes | one (`--runtime single`), also with the phoneme talker | ears, LLM, ASR + controller, AfricaTTS in their own processes; one process with the phoneme talker |
 | tests | 15 languages end to end from recorded callers; tool suites and multi-session gates in it, en, fr | store dialogue 37 of 40 runs over the ten languages (Omni 3B); tools never seen in training work in all ten |
 
 **Tool LoRA** (hybrid-african profile). No published AfriqueQwen calls tools: their instruction tuning had none. A small
@@ -79,7 +79,7 @@ flowchart LR
         lru[("deltas in VRAM<br/>LRU, swapped while<br/>sessions talk")] -.-> p1
     end
     subgraph phon["phoneme model (opt-in)"]
-        t2[text] --> n2[normaliser] --> g2p["G2P<br/>espeak-ng 1.51, or our<br/>rule tables (African)"] --> ipa[IPA] --> p2["one phoneme-input<br/>Pocket TTS model<br/>for every language"] --> a2([audio])
+        t2[text] --> n2[normaliser] --> g2p["word tables<br/>(the training G2P's output,<br/>our rule tables for the rest)"] --> ipa[IPA] --> p2["one phoneme-input<br/>Pocket TTS model<br/>for every language"] --> a2([audio])
     end
 ```
 
@@ -87,8 +87,9 @@ flowchart LR
 |---|---|---|
 | what loads | one English Pocket base; each language a small delta, swapped in and out of VRAM | one model for all its languages: no swapping, sessions of different languages in one batch |
 | languages | the 15 with a Pocket model (Kyutai's seven, eight community models) | 14 European / Asian ([`pocket-tts-phonemes-multilang`](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang), word stress included); 7 African ([`pocket-tts-phonemes-africa`](https://huggingface.co/gabrione/pocket-tts-phonemes-africa)) |
-| a new language | a language's Pocket model, turned into a delta | a G2P (espeak-ng or a rule table) and a short training stage |
-| extra dependencies | none | phonemizer + libespeak-ng 1.51 (GPL-3.0, installed by the setup into the talker's own environment, never bundled) |
+| a new language | a language's Pocket model, turned into a delta | a G2P (espeak-ng or a rule table), a short training stage, its word table |
+| extra dependencies | none | pocket-tts (MIT) in the engine's environment; no G2P program at serving time (the model repos ship word tables; espeak-ng only to build new ones) |
+| voices | the agent's reference voice | a native voice per language (Kyutai's CC0 voice donations): the model takes the voice's accent |
 | switch | default (`TALKER` empty) | `TALKER=phonemes`, on the setup and on the run |
 
 Both stay: the deltas are the official Pocket models' quality, the phoneme model is one load for every language.

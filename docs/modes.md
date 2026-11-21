@@ -66,16 +66,17 @@ every dialogue was answered unless noted:
 | hybrid-multi, delta (default) | it, en, fr in VRAM, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
 | hybrid-multi, delta | it, en, fr, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
 | hybrid-multi, delta | all 15 languages in VRAM, 8 LLM slots | 16.3 | 17.2 | 18.0 | **18.8** |
-| hybrid-multi, phonemes | 14 languages (one model), 8 LLM slots, 3 processes | **19.3** | 19.7 | 17.6 | 18.1 (4 of 8 answered: fixed batches, see below) |
+| hybrid-multi, phonemes | 14 languages (one model, int4, 16 slots), 8 LLM slots, one process | **19.8** | 20.2 | 20.8 | **21.6** |
 | hybrid-african, AfricaTTS (default) | Omni 1B int4, 8 LLM slots | **19.1** | 19.6 | 16.4 | 16.8 |
 | hybrid-african, AfricaTTS | Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
 | hybrid-african, AfricaTTS | Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
-| hybrid-african, phonemes | Omni 1B int4, 8 LLM slots | **20.0** | 20.5 | 17.6 (3 of 4 answered) | 18.9 |
+| hybrid-african, phonemes | 7 languages (one model, int4, 16 slots), Omni 1B int4, 8 LLM slots, one process | **20.1** | 22.7 | 22.8 | **23.5** (idle 22.7 after the e2e run) |
 
-Per process, idle, with the phoneme talker: ears 5.1 GiB, LLM 12.8 GiB (it drops to about 9 GiB under load after its
-warm-up), phoneme talker 1.5 GiB (3.9 GiB with 8 sessions), and for hybrid-african Omni + controller 0.7 GiB.
-The phoneme rows were measured with the talker's earlier fixed batches, whose head-of-line wait put it behind real
-time at 8 sessions; continuous batching (below) replaces them.
+The phoneme rows run everything in one process (the single runtime: ears, LLM and the phoneme model under one
+scheduler, Omni in the same process for hybrid-african); every dialogue was answered at 8 sessions, with the ears
+2 to 3 steps (160 to 240 ms) behind real time at the median. The first version ran the phoneme talker and the ears as
+separate processes: they could not share the GPU's scheduler, the ears fell up to 24 s behind at 8 sessions and most
+dialogues were lost.
 
 So both profiles (the African one with its default Omni 1B int4) fit a 24 GB GPU with eight sessions; Omni 3B bf16
 needs more than 24 GB. In the hybrid-african profile the peak is at start: the LLM process holds about 4 GiB more after its warm-up than under load.
@@ -102,32 +103,37 @@ languages.
 | `phonemes-africa` | hybrid-african (`--profile hybrid-african`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
 
 ```bash
-make hybrid-multi-setup TALKER=phonemes         # + the model and a Python for the talker (and the ears' process)
-make hybrid-multi TALKER=phonemes               # or f2-serve; the server runs with --runtime procs
+make hybrid-multi-setup TALKER=phonemes         # + the model, its word tables, a native voice per language
+make hybrid-multi TALKER=phonemes               # one process: ears, LLM and the phoneme model on the GPU
 make hybrid-african-setup TALKER=phonemes     # + the model; the agent's voices come from AfricaTTS's voice folder
 make hybrid-african TALKER=phonemes
-# or directly: serve.py ... --runtime procs --talker-mode phonemes-eu --phoneme-python PY --phoneme-model DIR \
-#   [--phoneme-langs it,es] [--phoneme-g2p yo=espeak] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2]
+# or directly: serve.py ... --talker-mode phonemes-eu --phoneme-model DIR [--phoneme-lexicon DIR] \
+#   [--phoneme-langs it,es] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2] [--phoneme-precision w4]
 ```
 
-The setup writes `HYBRID_PHONEME_PYTHON` and `HYBRID_PHONEME_EU_MODEL` / `HYBRID_PHONEME_AFRICA_MODEL` (and, for the
-hybrid-multi profile, `HYBRID_EARS_PYTHON`) into the env file. A model folder holds `model.safetensors`, `model.yaml`,
-`tokenizer.json` (the IPA tokenizer), `manifest.json` (languages, G2P, `keep_stress`) and, for the African model,
-`g2p/`. Install libespeak-ng 1.51 on the system (`apt install espeak-ng`).
+The setup writes `HYBRID_PHONEME_EU_MODEL` / `HYBRID_PHONEME_AFRICA_MODEL` and, for hybrid-multi,
+`HYBRID_PHONEME_VOICES` into the env file, and installs pocket-tts (MIT) into the engine's environment (without its
+dependencies, so the engine's torch stays). A model folder holds `model.safetensors`, `model.yaml`, `tokenizer.json`
+(the IPA tokenizer), `manifest.json` (languages, G2P, `keep_stress`), `lexicon/` (the word tables) and, for the
+African model, `g2p/`. No G2P program is needed to serve.
 
-How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
+How it works (`hybrid/tts/phonemes/frontend.py`, `batch.py`, `inproc.py`):
 
-- **Text to IPA exactly as in training.** The engine's text normaliser runs first, as for every talker (numbers,
-  prices, times in words for it / fr / en; other languages get the text as written). Then every word is phonemized
-  on its own with the functions of `labs/phoneme_tts/ipa_words.py` (imported, not copied): espeak-ng with stress,
-  the stress marks kept for a model trained with them (its manifest's `keep_stress`, the 14-language model) and
-  removed otherwise, tie-bar affricates, punctuation dropped, words joined by single spaces. The string is
-  tokenized as is: no capital, no final period, no space padding (the trainer's form). A G2P registry selects the
-  backend per language (`espeak`, `rules` = our tables; `--phoneme-g2p LANG=NAME`).
-- **espeak-ng version.** The models were trained on IPA from libespeak-ng 1.51. The talker honours
-  `PHONEMIZER_ESPEAK_LIBRARY`, else looks for a libespeak-ng (never the older libespeak), refuses to start when the
-  loaded version is not 1.51 (`--phoneme-espeak-any` starts anyway, with a warning), and reports the library and
-  version in its ready event and in the web UI's talker line.
+- **Text to IPA exactly as in training, from tables.** The engine's text normaliser runs first, as for every talker
+  (numbers, prices, times in words for it / fr / en; other languages get the text as written). Training phonemized
+  every word on its own (`labs/phoneme_tts/ipa_words.py`), so a table of words made once with the same conversion
+  gives the same IPA: `labs/phoneme_tts/build_lexicon.py` runs the training G2P (espeak-ng 1.51 with stress, or our
+  rule tables) offline over the training transcripts, FLEURS, the agent's replies, wordfreq's most frequent words
+  (EU), the numbers 0 to 10,000 and the letters A to Z; the model repos ship the tables (`lexicon/<lang>.tsv`, about
+  310,000 words for the large EU languages). The talker looks each word up (case-insensitive); a word missing from
+  the table is read from its parts when hyphenated or split by punctuation, a code or an acronym is spelled from the
+  letters with its numbers read, and the rest goes to our rule tables where the language has one (MIT: zu, ha, rw,
+  lg, yo, and sw / am written to espeak-ng's conventions, 0.98 / 0.99 word agreement with it). The stress marks are
+  kept for a model trained with them (its manifest's `keep_stress`) and removed otherwise. With 8 hybrid-multi
+  dialogues the tables held 694 of the agent's 697 words; the rest were words the ASR had mis-heard and the LLM
+  repeated.
+- **New tables.** espeak-ng and phonemizer (GPL-3.0, not bundled) are needed only to build tables; the models were
+  trained on libespeak-ng 1.51's IPA, so build them with that version.
 - **Sampler.** The trainer's evaluation sampler on pocket-tts's inference modules: per row the prefix
   [voice-start token, the reference voice's Mimi latents, the IPA tokens], rows right-aligned in one batch with the
   padding masked, classifier-free guidance as extra rows of the same batch (`--phoneme-cfg`, default 2 as evaluated;
@@ -149,21 +155,29 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_se
   weights in int4 (group 128) on pocket_swap's fused kernel, the same as the delta talker, with bf16 activations and
   KV cache; `w8` is int8 the same way, `bf16` and `fp32` (as trained) are the references. Norms, the flow head and the
   EOS head stay fp32. The fixed batches of `--phoneme-batching batch` run in fp32.
-- **Voices.** A reference recording per language (`--phoneme-voice LANG=wav`) or one for all (`default=wav`; else the
-  server's default `--voice`); a session whose voice is an audio file uses it. Kyutai's predefined `native:` voices are
-  states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
-  and cached.
-- **Processes and licences.** The talker is its own process (`--runtime procs`), in the environment the setup makes:
-  torch (the engine's), pocket-tts, phonemizer, and libespeak-ng from the system. phonemizer
-  and espeak-ng are GPL-3.0: they are optional dependencies, installed by the user, imported only inside the phoneme
-  talker's process and never bundled or copied here. The African languages espeak-ng does not read use our own
-  rule tables (MIT), which give the IPA the model was trained on.
+- **Voices.** The model speaks with the accent of its reference voice: one English voice for every language gave
+  German an Omni WER of .35, a German voice .07 (Italian .34 / .18, Spanish .31 / .15, Czech 1.03 / .26). The
+  hybrid-multi setup therefore downloads a native voice per language from Kyutai's voice donations (CC0; the best of
+  each language's donations by the WER of the demo lines, `scripts/pick_phoneme_voices.py`; ten of the fourteen
+  languages have one) and writes them as `HYBRID_PHONEME_VOICES`; `--phoneme-voice LANG=wav` overrides one,
+  `default=wav` sets the rest (else the server's default `--voice`), and a session whose voice is an audio file uses
+  it. Kyutai's predefined `native:` voices are states of the released weights and are not used with these models. The
+  first 5 s of a recording are encoded once and cached.
+- **One process.** The model runs in the engine's process, in the single runtime with the ears and the LLM: the
+  scheduler gives the talker a turn every loop, and a step is skipped while every row already has `--phoneme-ahead-s`
+  (1.5 s) of audio ahead of real time. `--runtime procs` still runs it as its own process (`hybrid/tts/phonemes/server.py`).
+- **Under load.** `scripts/phoneme_load_repro.py` checks that the continuous batch does not change what a row says:
+  the demo lines alone and in a dense batch (16 slots, a join per step, KV 640) give the same latents at temperature 0
+  and the same Omni WER sampled (fp32 .237 alone, .240 dense fp32, .240 dense w4), including a forced right move of
+  the cache.
 
 **Delta packages or phonemes?** The same 20 FLEURS test sentences per language, spoken by the running server's talker
 (make hybrid-multi-serve, the demo caller's voice) and transcribed by Omni CTC v2 3B; the gap is the WER of the
 synthetic speech minus the WER of the real recordings: mean over 14 languages **delta .037**, **phonemes .096** (the
 phoneme model is better in tr, pl, es, its CER often lower; the deltas are better in the other eleven). So the deltas
-stay the hybrid-multi default; the phoneme model is one load for 14 languages, opt-in (`TALKER=phonemes`).
+stay the hybrid-multi default; the phoneme model is one load for 14 languages, opt-in (`TALKER=phonemes`). This A/B
+used one English reference voice for the phoneme model in every language; with the native voices above its gap is
+lower and the comparison is to be measured again.
 
 The GPU check `scripts/test_phoneme_batch.py` verifies the IPA against the training conversion, that a batch gives the
 same latents as each row alone (at temperature 0), optionally the same as the trainer's sampler, writes WAVs (batch,
