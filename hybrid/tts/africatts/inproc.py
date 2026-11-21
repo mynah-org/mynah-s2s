@@ -74,8 +74,9 @@ def start_africa_talker(a, sched):  # pragma: no cover - torch / weights
     hf_home = getattr(a, "africa_hf_home", "") or getattr(a, "pocket_hf_home", "")
     if not Path(name).is_dir() and hf_home:                # the setup's download, offline (never a new download)
         from huggingface_hub import snapshot_download
-        from africa_tts.tts import MODELS
-        name = snapshot_download(MODELS.get(name, name), cache_dir=str(Path(hf_home) / "hub"), local_files_only=True)
+        from africa_tts.tts import FILES, MODELS
+        name = snapshot_download(MODELS.get(name, name), allow_patterns=FILES, cache_dir=str(Path(hf_home) / "hub"),
+                                 local_files_only=True)
     tts = AfricaPocket.from_africa(name, device=a.africa_device, temp=a.africa_temperature, emit_frames=emit_frames)
     voices = {c: tts.default_voice(c) for c in langs}
     folder = os.environ.get("HYBRID_AGENT_VOICES", "")     # the setup's per-language agent voices, if any
