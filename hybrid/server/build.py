@@ -355,9 +355,8 @@ def start_pocket(a, log_dir: Path):  # pragma: no cover - process
 def start_africa(a, log_dir: Path):  # pragma: no cover - process
     """Africa TTS in its own interpreter/process.  It needs africa-tts + africa-g2p and
     pocket-tts>=4; keep it out of the main process so its torch version cannot collide."""
-    if a.runtime == "single":
-        raise SystemExit("--talker africa currently needs --runtime procs (it is a separate model/process; "
-                         "the single runtime owns Pocket's scheduler and CUDA graphs)")
+    if a.runtime == "single":                         # AfricaTTS's model on the engine's continuous sampler
+        return _single(a, log_dir)["talker"]
     if not a.africa_python:
         raise SystemExit("--talker africa needs --africa-python (an interpreter with africa-tts + africa-g2p + pocket-tts)")
     from hybrid.tts.procs import PocketProc

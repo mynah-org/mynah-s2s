@@ -430,7 +430,15 @@ def test_profile_keeps_the_single_runtime_for_the_phoneme_talker():
     a = argparse.Namespace(profile="hybrid-african", talker="swap", llm_choice="qwen4b", runtime="single",
                            talker_mode="auto")
     profiles.apply(a)
-    assert a.runtime == "procs"                                  # AfricaTTS: still its own process
+    assert a.runtime == "single"                                 # AfricaTTS too: its model on the continuous sampler
+
+
+def test_africa_front_reads_through_africatts_g2p():
+    from hybrid.tts.africatts.inproc import AfricaFront
+    seen = []
+    f = AfricaFront(lambda text, code, codeswitch=True: seen.append((text, code, codeswitch)) or "ipa", codeswitch=False)
+    assert f.backend("sw") is f and f.ipa("Habari", "sw") == "ipa" and f.ipa("  ", "sw") == ""
+    assert seen == [("Habari", "swh", False)]
 
 
 def test_inproc_g2p_plan_falls_back_to_our_rules_for_espeak_languages():

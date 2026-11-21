@@ -72,13 +72,17 @@ def espeak_ng() -> str:  # pragma: no cover - system library
 # environment without its dependencies (they would replace the engine's torch), plus the light ones it imports.
 ENGINE_PHONEME_PIP = ["einops", "sentencepiece", "tokenizers", "safetensors", "scipy", "pyyaml", "soundfile"]
 ENGINE_PHONEME_NODEPS = ["pocket-tts>=4.0.1,<5"]
+ENGINE_AFRICA_NODEPS = ["africa-tts==0.5.2", "africa-g2p==0.3.5"]   # AfricaTTS's model + G2P in the engine's process
 
 
-def engine_phoneme_pip(base_python: str) -> None:  # pragma: no cover - installs packages
-    """pocket-tts into the engine's environment for the in-process phoneme talker (torch untouched)."""
-    subprocess.run([base_python, "-m", "pip", "install", "-q", "--no-deps", *ENGINE_PHONEME_NODEPS], check=True)
+def engine_phoneme_pip(base_python: str, africa: bool = False) -> None:  # pragma: no cover - installs packages
+    """pocket-tts (and with ``africa`` AfricaTTS's package and G2P) into the engine's environment for the
+    in-process talkers, without their dependencies (they would replace the engine's torch)."""
+    nodeps = ENGINE_PHONEME_NODEPS + (ENGINE_AFRICA_NODEPS if africa else [])
+    subprocess.run([base_python, "-m", "pip", "install", "-q", "--no-deps", *nodeps], check=True)
     subprocess.run([base_python, "-m", "pip", "install", "-q", *ENGINE_PHONEME_PIP], check=True)
-    subprocess.run([base_python, "-c", "import pocket_tts, torch, yaml, soundfile"], check=True)
+    subprocess.run([base_python, "-c", "import pocket_tts, torch, yaml, soundfile" + (", africa_tts, africa_g2p" if africa else "")],
+                   check=True)
 
 
 def make_venv(venv: Path, base_python: str, pip: list, imports: str) -> str:  # pragma: no cover - installs packages
@@ -132,10 +136,9 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
         print(f"[african-setup] {role}: {repo}", flush=True)
         paths[repo] = snapshot_download(repo, allow_patterns=pats, cache_dir=str(cache), token=token)
     print(f"[african-setup] talker / ears Python: {a.venv}", flush=True)
-    py = make_venv(Path(a.venv), sys.executable, TALKER_PIP, "africa_tts, librosa, torch")
-    if a.phonemes:                                     # the phoneme model runs in the engine (its word tables as G2P)
-        print("[african-setup] phoneme talker: pocket-tts into the engine's environment", flush=True)
-        engine_phoneme_pip(sys.executable)
+    py = make_venv(Path(a.venv), sys.executable, TALKER_PIP, "africa_tts, librosa, torch")   # --runtime procs only
+    print("[african-setup] AfricaTTS / phoneme talker: pocket-tts and africa-tts into the engine's environment", flush=True)
+    engine_phoneme_pip(sys.executable, africa=True)    # the whole server runs in one process
     env = env_lines(paths, a.omni, precision, py, a.hf_home, a.langs)
     out = Path(a.env_file or Path(a.hf_home) / "hybrid-african.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))

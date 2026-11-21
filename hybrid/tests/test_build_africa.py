@@ -80,7 +80,7 @@ def test_profile_flag_sets_the_african_defaults_and_explicit_flags_win(monkeypat
     ap = argparse.ArgumentParser(); build.add_args(ap)
     a = ap.parse_args(["--profile", "hybrid-african"])
     build.resolve_llm(a)
-    assert (a.talker, a.llm_choice, a.runtime) == ("africa", "afrique", "procs") and profiles.of(a) == "hybrid-african"
+    assert (a.talker, a.llm_choice, a.runtime) == ("africa", "afrique", "single") and profiles.of(a) == "hybrid-african"
     b = ap.parse_args(["--profile", "hybrid-african", "--llm-preset", "qwen4b", "--talker", "africa"])
     b.llm_choice = "moe"                                   # an explicit non-default choice is kept
     build.resolve_llm(b)

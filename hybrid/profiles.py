@@ -1,6 +1,6 @@
 """The two profiles of the hybrid engine, in one place: what each one serves and the server defaults it implies.
 
-    serve.py --profile hybrid-african ...   = --talker africa --llm-preset afrique --runtime procs (unless given)
+    serve.py --profile hybrid-african ...   = --talker africa --llm-preset afrique (unless given), one process
 
 hybrid-multi needs no flag (its defaults are the server's own). The talker is chosen on top with --talker-mode
 (make: TALKER=phonemes): delta packages or the phoneme model for hybrid-multi, AfricaTTS or the phoneme model for
@@ -21,7 +21,7 @@ PROFILES = {
         "port": 8773,
         "talkers": ("africatts", "phonemes-africa"),
         # attribute: (the server's own default it replaces, the profile's value)
-        "defaults": {"talker": ("swap", "africa"), "llm_choice": ("qwen4b", "afrique"), "runtime": ("single", "procs")},
+        "defaults": {"talker": ("swap", "africa"), "llm_choice": ("qwen4b", "afrique")},   # one process (single runtime)
     },
 }
 
