@@ -364,3 +364,329 @@ class PhonemeBatchTTS:  # pragma: no cover - torch / weights
             if ev == "audio":
                 out[b].append(x)
         return [np.concatenate(x) if x else np.zeros(0, np.float32) for x in out]
+
+
+# ------------------------------------------------------------------------------- continuous batching (pure parts)
+
+class SlotEnds:
+    """Per-slot stop bookkeeping of the continuous sampler (pure; the same rule as ``RowEnds``, with each slot's own
+    start step). ``start(b, t)`` occupies slot b from step t; ``step(t, fired)`` -> the slots whose frame t is kept;
+    a slot ends when its EOS countdown expires or after ``max_frames`` frames; ``stop(b, t)`` ends it now."""
+
+    def __init__(self, n: int, countdown: int = 1, max_frames: int = 375):
+        self.n, self.cd0, self.max_frames = n, int(countdown), int(max_frames)
+        self.t0 = [None] * n                           # start step; None = free
+        self.countdown = [-1] * n
+        self.end = [None] * n                          # frames kept once ended
+        self.stopped = [False] * n
+
+    def start(self, b: int, t: int) -> None:
+        self.t0[b], self.countdown[b], self.end[b], self.stopped[b] = t, -1, None, False
+
+    def running(self, b: int) -> bool:
+        return self.t0[b] is not None and self.end[b] is None
+
+    def free(self) -> list:
+        return [b for b in range(self.n) if self.t0[b] is None]
+
+    def release(self, b: int) -> None:
+        self.t0[b] = None
+
+    def step(self, t: int, fired: list) -> list:
+        keep = []
+        for b in range(self.n):
+            if not self.running(b):
+                continue
+            rel = t - self.t0[b]
+            if fired[b] and self.countdown[b] < 0:
+                self.countdown[b] = self.cd0
+            if self.countdown[b] > 0:
+                self.countdown[b] -= 1
+            if self.countdown[b] == 0:
+                self.end[b] = rel
+                continue
+            if rel + 1 >= self.max_frames:
+                self.end[b] = rel + 1
+            keep.append(b)
+        return keep
+
+    def stop(self, b: int, t: int) -> None:
+        if self.running(b):
+            self.end[b], self.stopped[b] = t - self.t0[b], True
+
+
+def rebase_amount(offset: int, live_pads: list, context: int | None = None) -> int:
+    """How far a shared KV cache can be shifted left (pure): never past the oldest live row's first position
+    (``live_pads``); with a finite attention ``context``, keys older than the window are dropped too."""
+    s = min(live_pads) if live_pads else offset
+    if context is not None:
+        s = max(s, offset - int(context) - 1) if live_pads else offset
+    return max(0, min(s, offset))
+
+
+# ------------------------------------------------------------------------------- continuous batching (model)
+
+class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
+    """``slots`` rows that sessions join and leave between two steps (no waiting for a batch to finish).
+
+        ct = ContinuousPhonemeTTS(tts, slots=8)
+        if ct.can_admit(): ct.admit(key, ipa, voice_latents)    # at a chunk boundary
+        for key, ev, x in ct.step(): ...                         # ("audio", pcm) / ("end", info) per slot
+
+    One shared KV cache of fixed ``capacity`` (FlowLM rows = slots, + slots unconditional rows with CFG) and one Mimi
+    streaming state. A joining row is prefilled on its own at the shared position (its prefix ends where the batch
+    is), its keys are copied into its slot and the slot's ``pad`` masks everything before it; its Mimi row is reset
+    the same way. RoPE is relative, so each row computes exactly what it would alone. When the shared position nears
+    ``capacity`` the caches are rebased: shifted left and the keys rotated back by the same amount (exact). Each slot
+    keeps its own session, language, IPA and voice; ``stop(key)`` ends one row."""
+
+    def __init__(self, tts, slots: int = 8, capacity: int = 768, reserve: int = 256):
+        import torch
+        from pocket_tts.modules.stateful_module import init_states
+        self.tts, self.fl, self.mimi = tts, tts.flow, tts.mimi
+        self.S, self.cap, self.reserve = int(slots), int(capacity), int(reserve)
+        self.cfg = tts.cfg != 1.0
+        self.R = self.S * (2 if self.cfg else 1)
+        dev = tts.device
+        self.state = init_states(self.fl, self.R, self.cap)
+        self.scratch = init_states(self.fl, 2 if self.cfg else 1, self.cap)
+        self.mcap = (self.cap + 2) * tts.ratio
+        self.mstate = init_states(self.mimi, self.S, self.mcap)
+        self.mfresh = init_states(self.mimi, 1, 1)
+        for st in (self.state, self.scratch, self.mstate):
+            for s in st.values():
+                if "cache" in s:
+                    s["cache"].zero_()                 # masked slots must be finite (0 x NaN = NaN in attention)
+        self.mctx = self._mimi_context()
+        self._set_offset(self.state, self.reserve)
+        self.P = self.reserve                          # the shared FlowLM position (= every row's next step)
+        self.ends = SlotEnds(self.S, tts.eos_countdown, tts.max_frames)
+        self.keys = [None] * self.S
+        self.pending = [[] for _ in range(self.S)]
+        self.started = [False] * self.S
+        self.chunk: list = []
+        self.t = 0
+        self.x_lat = self.fl.bos_emb.view(1, 1, -1).expand(self.R, 1, -1).clone()
+        import numpy as np
+        self.fade = (np.linspace(0, 1, int(tts.sr * tts.fade_in_ms / 1000), dtype=np.float32)
+                     if tts.fade_in_ms else None)
+        self.dev = dev
+        self.capture = None                            # {key: [latents]} when a parity check asks for it
+
+    # -- state plumbing
+    def _mimi_context(self):
+        ctx = []
+        for m in self.mimi.modules():
+            c = getattr(m, "context", None)
+            if c is not None and hasattr(m, "_cache_backend"):
+                ctx.append(int(c))
+        return max(ctx) if ctx else None
+
+    @staticmethod
+    def _set_offset(state, value):
+        for s in state.values():
+            if "offset" in s:
+                s["offset"].fill_(int(value))
+
+    @staticmethod
+    def _offset(state) -> int:
+        for s in state.values():
+            if "offset" in s:
+                return int(s["offset"].view(-1)[0])
+        return 0
+
+    def _reset_mimi_row(self, b: int) -> None:
+        off = self._offset(self.mstate)
+        for name, s in self.mstate.items():
+            f = self.mfresh.get(name, {})
+            for k, v in s.items():
+                if k == "cache":
+                    v[:, b].zero_()
+                elif k == "pad":
+                    v[b] = off
+                elif k != "offset" and k in f:
+                    v[b] = f[k][0]
+
+    def _rebase(self, state, live_pads, context=None, rows=None):
+        """Shift a linear KV cache left by the largest safe amount, rotating the kept keys back (RoPE is linear)."""
+        from pocket_tts.modules.rope import apply_rope
+        off = self._offset(state)
+        s = rebase_amount(off, live_pads, context)
+        if s <= 0:
+            return 0
+        for name, st in state.items():
+            if "cache" not in st:
+                continue
+            c = st["cache"]                           # [2, B, T, H, D]
+            keep = c[:, :, s:off].clone()
+            k = keep[0]
+            B, T, H, D = k.shape
+            if T:
+                kk = k.reshape(B * T, 1, H, D)
+                _, kr = apply_rope(kk, kk, offset=-s)  # every kept key rotated back by s
+                keep[0] = kr.view(B, T, H, D)
+            c[:, :, :T] = keep
+            c[:, :, T:off].zero_()
+            st["offset"].fill_(off - s)
+            st["pad"].sub_(s).clamp_(min=0)
+        return s
+
+    def _maybe_rebase(self):
+        live = [b for b in range(self.S) if self.ends.running(b)]
+        if self.P + 2 >= self.cap:
+            pads = []
+            for st in self.state.values():
+                if "pad" in st:
+                    pads = [int(st["pad"][b]) for b in live] + ([int(st["pad"][self.S + b]) for b in live]
+                                                                if self.cfg else [])
+                    break
+            self.P -= self._rebase(self.state, pads)
+            if self.P + 2 >= self.cap:
+                raise RuntimeError("phoneme talker: KV capacity too small for the live rows")
+        moff = self._offset(self.mstate)
+        if moff + 2 * self.tts.ratio * self.tts.emit_frames >= self.mcap:
+            mp = []
+            for st in self.mstate.values():
+                if "pad" in st:
+                    mp = [int(st["pad"][b]) for b in live]
+                    break
+            self._rebase(self.mstate, mp, self.mctx)
+
+    # -- API
+    def busy(self) -> bool:
+        return any(self.ends.t0[b] is not None for b in range(self.S))
+
+    def can_admit(self) -> bool:
+        return not self.chunk and bool(self.ends.free())
+
+    def admit(self, key, ipa: str, voice) -> bool:
+        """Put a row into a free slot now (call at a chunk boundary: ``can_admit``)."""
+        import torch
+        import torch.nn.functional as Fn
+        fl = self.fl
+        if not self.can_admit():
+            return False
+        b = self.ends.free()[0]
+        with torch.no_grad():
+            t_emb = fl.conditioner(self.tts.tokens(ipa)[None].to(self.dev))[0]
+            v_emb = Fn.linear(voice[None].to(self.dev, fl.speaker_proj_weight.dtype), fl.speaker_proj_weight)[0]
+            row = torch.cat([fl.bos_before_voice[0], v_emb, t_emb], dim=0)
+            w = row.shape[0]
+            if w > self.P:                             # a long prefix at the very start: move the batch forward
+                self._set_offset(self.state, w)
+                self.P = w
+            if self.P + self.tts.max_frames + 2 > self.cap:
+                live = [x for x in range(self.S) if self.ends.running(x)]
+                pads = []
+                for st in self.state.values():
+                    if "pad" in st:
+                        pads = [int(st["pad"][x]) for x in live] + ([int(st["pad"][self.S + x]) for x in live]
+                                                                    if self.cfg else [])
+                        break
+                self.P -= self._rebase(self.state, pads)
+            P, start = self.P, self.P - w
+            n = 2 if self.cfg else 1
+            pre = torch.zeros(n, w, row.shape[-1], device=self.dev, dtype=row.dtype)
+            pre[0] = row
+            if self.cfg:
+                pre[1, -1] = fl.bos_before_voice[0][0]
+            pads = torch.tensor([start] + ([P - 1] if self.cfg else []), device=self.dev, dtype=torch.long)
+            for s in self.scratch.values():
+                if "cache" in s:
+                    s["offset"].fill_(start)
+                    s["pad"].copy_(pads)
+            fl.transformer(pre, self.scratch)          # the prefix's keys at positions start .. P-1
+            rows = [b] + ([self.S + b] if self.cfg else [])
+            for name, st in self.state.items():
+                if "cache" not in st:
+                    continue
+                sc = self.scratch[name]["cache"]
+                for j, r in enumerate(rows):
+                    lo = int(pads[j])                  # only the row's own positions: the masked ones stay 0
+                    st["cache"][:, r].zero_()
+                    st["cache"][:, r, lo:P] = sc[:, j, lo:P]
+                    st["pad"][r] = lo
+            for r in rows:
+                self.x_lat[r] = fl.bos_emb.view(1, -1)
+            self._reset_mimi_row(b)
+        self.ends.start(b, self.t)
+        self.keys[b] = key
+        self.pending[b], self.started[b] = [], False
+        return True
+
+    def stop(self, key) -> None:
+        for b in range(self.S):
+            if self.keys[b] == key:
+                self.ends.stop(b, self.t)
+
+    def step(self) -> list:
+        """One frame for every row; returns [(key, "audio", pcm) | (key, "end", info)]."""
+        import torch
+        from functools import partial
+        from pocket_tts.modules.stateful_module import increment_steps
+        fl, tts, out = self.fl, self.tts, []
+        if not self.busy():
+            return out
+        with torch.no_grad():
+            self._maybe_rebase()
+            inp = fl.input_linear(self.x_lat)
+            o = fl.out_norm(fl.transformer(inp, self.state))
+            if fl.z_proj is not None:
+                o = fl.z_proj(o)
+            increment_steps(fl, self.state, increment=1)
+            self.P += 1
+            z_all = o[:, -1].float()
+            z = z_all[self.S:] + tts.cfg * (z_all[:self.S] - z_all[self.S:]) if self.cfg else z_all
+            noise = tts.temp ** 0.5 * torch.randn(self.S, fl.ldim, device=self.dev, dtype=z.dtype)
+            latent = tts._decode(partial(fl.flow_net, z), noise, tts.n_steps)
+            fired = (fl.out_eos(z).squeeze(-1) > tts.eos_threshold).tolist()
+            keep = self.ends.step(self.t, fired)
+            for b in keep:
+                self.pending[b].append(latent[b])
+                if self.capture is not None:
+                    self.capture.setdefault(self.keys[b], []).append(latent[b].clone())
+            self.chunk.append(latent)
+            nxt = latent[:, None, :].to(fl.bos_emb.dtype)
+            for b in range(self.S):                    # free / ended slots idle on the BOS input
+                if not self.ends.running(b):
+                    nxt[b] = fl.bos_emb.view(1, -1)
+            self.x_lat = torch.cat([nxt, nxt], dim=0) if self.cfg else nxt
+            self.t += 1
+            ended = [b for b in range(self.S) if self.ends.t0[b] is not None and self.ends.end[b] is not None]
+            if len(self.chunk) >= tts.emit_frames or ended:
+                out += self._flush()
+            for b in ended:
+                if not self.pending[b]:
+                    out.append((self.keys[b], "end", {"frames": self.ends.end[b], "stopped": self.ends.stopped[b],
+                                                      **({"max_frames": True}
+                                                         if self.ends.end[b] >= tts.max_frames else {})}))
+                    self.ends.release(b)
+                    self.keys[b] = None
+        return out
+
+    def _flush(self) -> list:
+        import numpy as np
+        import torch
+        from pocket_tts.modules.stateful_module import increment_steps
+        fl, tts = self.fl, self.tts
+        if not self.chunk:
+            return []
+        x = torch.stack(self.chunk, dim=1) * fl.emb_std + fl.emb_mean          # [S, K, C]
+        audio = self.mimi.decode_from_latent(x.to(fl.bos_emb.dtype), self.mstate)
+        increment_steps(self.mimi, self.mstate, increment=tts.ratio * x.shape[1])
+        audio = audio.float().cpu().numpy()
+        out = []
+        for b in range(self.S):
+            if self.ends.t0[b] is None:
+                continue
+            n = min(len(self.pending[b]) * tts.samples_per_frame, audio.shape[-1])
+            if n:
+                pcm = np.asarray(audio[b, 0, :n], np.float32).copy()
+                if not self.started[b] and self.fade is not None:
+                    k = min(len(self.fade), len(pcm))
+                    pcm[:k] *= self.fade[:k]
+                self.started[b] = True
+                out.append((self.keys[b], "audio", pcm))
+            self.pending[b] = []
+        self.chunk = []
+        return out

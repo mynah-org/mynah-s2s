@@ -9,6 +9,8 @@ Checks, each printed as a CHECK line and saved in OUT/report.json:
   1. frontend: the espeak-ng version and every sentence's IPA (== labs/phoneme_tts/ipa_words.to_ipa, by import);
   2. parity: with temperature 0 (no noise) every row of ONE batch of all sentences must give the same latents as the
      row alone (max |diff| and equal frame counts): right-alignment, padding masks, CFG rows;
+  2b. continuous batching: the same rows joining a running batch one by one (4 slots reused, mixed languages) give
+     the same latents as alone; again with a small KV capacity, so the cache is rebased while rows speak;
   3. trainer parity (--trainer-run): the same rows through training's TrainableTTS.generate at temperature 0
      (the sampler the models were evaluated with) against ours;
   4. audio: sampled batch and single rows at the serving temperature, WAVs under OUT/wav/{batch,single}/<lang>/;
@@ -195,6 +197,35 @@ def main() -> None:  # pragma: no cover - GPU
     check(report, "parity_first5_batch_vs_single", max(early) <= a.tol, max_abs=max(early), tol=a.tol)
     check(report, "parity_batch_vs_single", parity_ok(diffs, frames, a.tol), max_abs=max(diffs),
           length_flips=[i for i, (x, y) in enumerate(frames) if x != y], frames=frames, tol=a.tol)
+
+    # 2b. continuous batching: rows of mixed languages joining at different steps, slots reused, == singles; then
+    #     the same with a small KV capacity, so the cache is rebased (shifted, keys rotated back) while rows speak
+    from hybrid.tts.phonemes.batch import ContinuousPhonemeTTS
+
+    def run_continuous(capacity: int, slots: int = 4):
+        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=capacity)
+        ct.capture = {}
+        todo, t, rebased0 = list(range(len(items))), 0, ct.P
+        while todo or ct.busy():
+            if todo and ct.can_admit() and t % 3 == 0:            # one join every few steps: rows at other phases
+                i = todo.pop(0)
+                ct.admit(i, *items[i])
+            ct.step()
+            t += 1
+        return [ct.capture.get(i, []) for i in range(len(items))], t
+
+    for name, cap in (("continuous", 768), ("continuous_rebase", 400)):
+        try:
+            cont, steps = run_continuous(cap)
+        except Exception as e:  # noqa: BLE001
+            check(report, f"parity_{name}", False, error=f"{type(e).__name__}: {e}"[:300], capacity=cap)
+            continue
+        dd = [lat_diff(c, s1) for c, s1 in zip(cont, singles)]
+        fr = [(len(c), len(s1)) for c, s1 in zip(cont, singles)]
+        e5 = [first_diff(c, s1) for c, s1 in zip(cont, singles)]
+        check(report, f"parity_first5_{name}", max(e5) <= a.tol, max_abs=max(e5), capacity=cap, steps=steps)
+        check(report, f"parity_{name}", parity_ok(dd, fr, a.tol), max_abs=max(dd), capacity=cap,
+              length_flips=[i for i, (x, y) in enumerate(fr) if x != y], tol=a.tol)
 
     # 3. against the trainer's sampler
     if a.trainer_run:

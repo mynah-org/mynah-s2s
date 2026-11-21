@@ -7,9 +7,10 @@ Same wire protocol as pocket_server.py / africa_batch_server.py (procs.PocketPro
 stdin   voice {id, lang, voice} / say {ss, sid, lang, voice, text, epoch} / cancel {ss, epoch} / mem / close / quit
 stdout  ready / voice / audio {ss, sid, sr, pcm16} / done / cancelled / error / mem / bye
 
-``say`` jobs that arrive within ``--batch-wait-ms`` (up to ``--batch-size``) run as one batch (phoneme_batch.py); each
-row's audio is sent every ``--emit-ms`` while the batch runs, and a ``cancel`` stops that session's rows between two
-steps. Jobs arriving during a batch wait for the next one (no joining mid-batch yet).
+Continuous batching (default, ``--batching continuous``): ``--batch-size`` slots step together; a ``say`` job takes a
+free slot at the next chunk boundary (every ``--emit-ms``) while the others keep speaking, so nobody waits for a batch
+to finish (batch.ContinuousPhonemeTTS). Each slot keeps its session, language, IPA and voice; a ``cancel`` stops that
+session's rows between two steps. ``--batching batch``: the earlier fixed batches (jobs arriving during a batch wait).
 
 Text -> IPA: phoneme_frontend.PhonemeFrontend (= labs/phoneme_tts/ipa_words.py, the training conversion), G2P per
 language from the profile (eu: espeak-ng; africa: espeak-ng for sw/am, our rule tables, labs/phoneme_tts/g2p, for the others) or --g2p.
@@ -95,7 +96,9 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--eos-countdown", type=int, default=DEFAULTS["eos_countdown"])
     ap.add_argument("--max-frames", type=int, default=DEFAULTS["max_frames"])
     ap.add_argument("--voice-sec", type=float, default=DEFAULTS["voice_sec"])
-    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--batch-size", type=int, default=8, help="slots (rows that speak at once)")
+    ap.add_argument("--batching", default="continuous", choices=["continuous", "batch"])
+    ap.add_argument("--kv-capacity", type=int, default=768, help="continuous: FlowLM positions held (rebased when full)")
     ap.add_argument("--batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--emit-ms", type=float, default=160.0)
     ap.add_argument("--espeak-require", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old command lines
@@ -185,6 +188,8 @@ def main():  # pragma: no cover - model process
         jobs.put({"op": "quit"})                          # stdin closed (the server is gone): exit
 
     threading.Thread(target=reader, daemon=True).start()
+    if a.batching == "continuous":
+        return serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, mem)
     pushback = None
     while True:
         c, pushback = (pushback, None) if pushback is not None else (jobs.get(), None)
@@ -280,6 +285,133 @@ def main():  # pragma: no cover - model process
         emit({"ev": "bye", **mem()})
     except BrokenPipeError:
         pass
+
+
+def serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, mem):  # pragma: no cover - model
+    """The talker loop with continuous batching: commands are taken between steps, jobs join free slots."""
+    import collections
+    import numpy as np
+    from hybrid.tts.phonemes.batch import ContinuousPhonemeTTS
+    ct = ContinuousPhonemeTTS(tts, slots=a.batch_size, capacity=a.kv_capacity)
+    waiting: collections.deque = collections.deque()      # (meta, ipa, voice latents), first come first served
+    live: dict = {}                                       # (ss, sid) -> {"m", "t0", "first", "n", "acc"}
+    emit_n = max(1, int(sr * a.emit_ms / 1000))
+
+    def cancelled(m) -> bool:
+        return int(m["epoch"]) < floor.get(m["ss"], 0)
+
+    def take(c) -> bool:                                  # False on quit
+        op = c.get("op")
+        if op == "quit":
+            return False
+        if op == "mem":
+            emit({"ev": "mem", "id": c.get("id"), "slots_busy": sum(1 for k in ct.keys if k is not None),
+                  "waiting": len(waiting), **mem()})
+        elif op == "voice":
+            try:
+                if c["lang"] not in g2p:
+                    raise ValueError(f"language {c['lang']!r} not served (served: {list(langs)})")
+                t0 = time.monotonic()
+                tts.voice_latents(resolve_voice(c.get("voice", ""), c["lang"], voices))
+                emit({"ev": "voice", "id": c.get("id"), "lang": c["lang"], "sr": sr,
+                      "load_s": round(time.monotonic() - t0, 3), **mem()})
+            except Exception as e:  # noqa: BLE001
+                emit({"ev": "error", "op": "voice", "id": c.get("id"), "error": f"{type(e).__name__}: {e}"})
+        elif op == "say":
+            ss = c["ss"]
+            try:
+                if cancelled(c):
+                    emit({"ev": "cancelled", "ss": ss, "sid": c["sid"]})
+                    return True
+                if c["lang"] not in g2p:
+                    raise ValueError(f"language {c['lang']!r} not served (served: {list(langs)})")
+                ipa = front.ipa(c.get("text", ""), c["lang"])
+                if not ipa:                               # punctuation / symbols only: nothing to say
+                    emit({"ev": "done", "ss": ss, "sid": c["sid"], "audio_s": 0.0, "gen_s": 0.0, "batch_n": 0})
+                    return True
+                lat = tts.voice_latents(resolve_voice(c.get("voice", ""), c["lang"], voices))
+                waiting.append((dict(c, t_arr=time.monotonic()), ipa, lat))
+            except Exception as e:  # noqa: BLE001
+                emit({"ev": "error", "op": "say", "ss": ss, "sid": c.get("sid"),
+                      "error": f"{type(e).__name__}: {str(e)[:300]}"})
+        else:
+            emit({"ev": "error", "op": op, "error": f"unknown op {op!r}"})
+        return True
+
+    def flush(k):
+        r = live[k]
+        if r["acc"]:
+            pcm = np.concatenate(r["acc"])
+            r["acc"] = []
+            emit({"ev": "audio", "ss": r["m"]["ss"], "sid": r["m"]["sid"], "sr": sr,
+                  "pcm16": base64.b64encode((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes()).decode()})
+
+    while True:
+        idle = not ct.busy() and not waiting
+        try:
+            c = jobs.get() if idle else jobs.get_nowait()
+            while True:
+                if not take(c):
+                    emit({"ev": "bye", **mem()})
+                    return
+                c = jobs.get_nowait()
+        except queue.Empty:
+            pass
+        while waiting and cancelled(waiting[0][0]):       # cancelled before it started
+            m = waiting.popleft()[0]
+            emit({"ev": "cancelled", "ss": m["ss"], "sid": m["sid"]})
+        try:
+            while waiting and ct.can_admit():
+                m, ipa, lat = waiting.popleft()
+                k = (m["ss"], m["sid"])
+                ct.admit(k, ipa, lat)
+                live[k] = {"m": m, "first": None, "n": 0, "acc": []}
+            for k, r in live.items():
+                if cancelled(r["m"]):
+                    ct.stop(k)
+            for k, ev, x in ct.step():
+                r = live.get(k)
+                if r is None:
+                    continue
+                m = r["m"]
+                if ev == "audio":
+                    if cancelled(m):
+                        continue
+                    if r["first"] is None:
+                        r["first"] = time.monotonic() - m["t_arr"]
+                    r["acc"].append(x)
+                    r["n"] += len(x)
+                    if sum(len(y) for y in r["acc"]) >= emit_n:
+                        flush(k)
+                else:
+                    live.pop(k)
+                    if x.get("stopped") or cancelled(m):
+                        emit({"ev": "cancelled", "ss": m["ss"], "sid": m["sid"]})
+                        continue
+                    if r["acc"]:
+                        flush_done(r, emit, sr)
+                    emit({"ev": "done", "ss": m["ss"], "sid": m["sid"],
+                          "first_audio_ms": round(r["first"] * 1e3, 1) if r["first"] is not None else None,
+                          "audio_s": round(r["n"] / sr, 3), "gen_s": round(time.monotonic() - m["t_arr"], 3),
+                          "batch_n": len(live) + 1, "frames": x.get("frames"),
+                          **({"max_frames": True} if x.get("max_frames") else {})})
+        except Exception as e:  # noqa: BLE001 - fail the rows in flight, keep serving
+            import traceback
+            traceback.print_exc()
+            for k, r in list(live.items()):
+                emit({"ev": "error", "op": "say", "ss": r["m"]["ss"], "sid": r["m"]["sid"],
+                      "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            live.clear()
+            ct = ContinuousPhonemeTTS(tts, slots=a.batch_size, capacity=a.kv_capacity)
+
+
+def flush_done(r, emit, sr):  # pragma: no cover - model
+    """The rest of a finished row's audio."""
+    import numpy as np
+    pcm = np.concatenate(r["acc"])
+    r["acc"] = []
+    emit({"ev": "audio", "ss": r["m"]["ss"], "sid": r["m"]["sid"], "sr": sr,
+          "pcm16": base64.b64encode((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes()).decode()})
 
 
 if __name__ == "__main__":

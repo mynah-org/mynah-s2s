@@ -341,3 +341,27 @@ def test_phoneme_argv_africa_agent_voices_from_the_setup(monkeypatch, tmp_path):
     assert f"--voice sw={tmp_path / 'swh.wav'}" in s and f"--voice rw={tmp_path / 'kin.wav'}" in s
     assert "--voice zu=/v/zu.wav" in s and "zul.wav" not in s            # an explicit voice wins
     assert f"--voice default={tmp_path / 'kin.wav'}" in s                  # no session without a voice
+
+
+def test_slot_ends_each_slot_counts_from_its_own_start():
+    e = PB.SlotEnds(3, countdown=1, max_frames=4)
+    e.start(0, 0)
+    assert e.step(0, [False, False, False]) == [0]
+    e.start(1, 1)                                         # joins one step later
+    assert e.step(1, [False, False, False]) == [0, 1]
+    assert e.step(2, [True, False, False]) == [1]         # slot 0's EOS: it ends with 2 frames
+    assert e.end[0] == 2 and e.running(1)
+    assert e.step(3, [False, False, False]) == [1]
+    assert e.step(4, [False, False, False]) == [1] and e.end[1] == 4   # its 4th frame, the last: max_frames from ITS start
+    e.release(0)
+    assert e.free() == [0, 2]
+    e.start(2, 5); e.stop(2, 7)
+    assert e.end[2] == 2 and e.stopped[2]
+
+
+def test_rebase_never_cuts_a_live_row_and_drops_keys_out_of_context():
+    assert PB.rebase_amount(700, [300, 450]) == 300        # FlowLM (no window): down to the oldest live row
+    assert PB.rebase_amount(700, []) == 700                # nothing live: everything can go
+    assert PB.rebase_amount(700, [100], context=250) == 449   # a windowed cache: keys out of the window go too
+    assert PB.rebase_amount(700, [600], context=250) == 600
+    assert PB.rebase_amount(5, [10]) == 5

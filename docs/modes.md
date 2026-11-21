@@ -125,10 +125,14 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_se
   padding masked, classifier-free guidance as extra rows of the same batch (`--phoneme-cfg`, default 2 as evaluated;
   1 turns it off), temperature 0.3, the EOS head with the trainer's threshold. Needs pocket-tts 4.0.1 or later (per-row padding in the
   attention state).
-- **Batching and streaming.** Segments of different sessions that arrive within `--phoneme-batch-wait-ms` run as one
-  batch (up to `--phoneme-batch-size`); every row's audio is decoded by Mimi in one batched streaming state and sent
-  every `--phoneme-emit-ms`; a barge-in stops the session's rows between two steps. A segment arriving while a batch
-  runs waits for the next batch.
+- **Batching and streaming.** Continuous batching: `--phoneme-batch-size` slots step together, and a segment of any
+  session takes a free slot at the next chunk boundary (every `--phoneme-emit-ms`) while the others keep speaking; each
+  slot keeps its own session, language, IPA and voice. The joining row is prefilled on its own at the batch's position
+  and its keys are copied into its slot (the slot's padding masks the rest); RoPE is relative, so it computes what it
+  would alone (checked at temperature 0 by `scripts/test_phoneme_batch.py`). One KV cache of fixed size
+  (`--kv-capacity` in the talker) is rebased when full: shifted left, the keys rotated back by the same amount. Every
+  row's audio is decoded by Mimi in one batched streaming state and sent every `--phoneme-emit-ms`; a barge-in stops
+  the session's rows between two steps. `--phoneme-batching batch` keeps the earlier fixed batches.
 - **Voices.** A reference recording per language (`--phoneme-voice LANG=wav`) or one for all (`default=wav`; else the
   server's default `--voice`); a session whose voice is an audio file uses it. Kyutai's predefined `native:` voices are
   states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
