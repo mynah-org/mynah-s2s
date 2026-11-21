@@ -74,6 +74,18 @@
    "to_step": 8000,
    "from": "a2@6500",
    "_note": "africa-g2p IPA (research use: zu / yo rule tables are Omniglot-derived, ha is Hartell 1993; our own tables before a release)"
+  },
+  {
+   "name": "a4",
+   "add": [],
+   "to_step": 9500,
+   "from": "a3@8000",
+   "lr": 5e-05,
+   "weights": {
+    "sw": 1.5,
+    "am": 1.5
+   },
+   "_note": "polish, as eu s5: lower learning rate, the first two languages weighted up after the three new ones pulled them down"
   }
  ]
 }
