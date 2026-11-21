@@ -75,6 +75,14 @@ def lat_diff(a: list, b: list) -> float:
     return float((torch.stack(a[:n]) - torch.stack(b[:n])).abs().max())
 
 
+def first_diff(a: list, b: list, k: int = 5) -> float:
+    """Max abs difference over the first k frames: an autoregressive sampler at temperature 0 amplifies float
+    rounding over the steps, so a correct batch shows tiny early differences that grow later."""
+    import torch
+    n = min(len(a), len(b), k)
+    return float((torch.stack(a[:n]) - torch.stack(b[:n])).abs().max()) if n else 0.0
+
+
 def parity_ok(diffs: list, frames: list, tol: float, max_flips: int = 1) -> bool:
     """Equal within tol on the common frames, and at most max_flips rows whose length differs by one frame (pure)."""
     flips = [abs(x - y) for x, y in frames if x != y]
@@ -180,6 +188,10 @@ def main() -> None:  # pragma: no cover - GPU
     singles = [tts.latents([it])[0] for it in items]
     diffs = [lat_diff(b, s) for b, s in zip(batch, singles)]
     frames = [(len(b), len(s)) for b, s in zip(batch, singles)]
+    early = [first_diff(b, s) for b, s in zip(batch, singles)]
+    report["parity_rows"] = [{"row": i, "max_abs": d, "first5": e, "frames": f}
+                             for i, (d, e, f) in enumerate(zip(diffs, early, frames))]
+    check(report, "parity_first5_batch_vs_single", max(early) <= a.tol, max_abs=max(early), tol=a.tol)
     check(report, "parity_batch_vs_single", parity_ok(diffs, frames, a.tol), max_abs=max(diffs),
           length_flips=[i for i, (x, y) in enumerate(frames) if x != y], frames=frames, tol=a.tol)
 
@@ -195,6 +207,8 @@ def main() -> None:  # pragma: no cover - GPU
             ours = [torch.stack(b) * fl.emb_std + fl.emb_mean if b else torch.zeros(0, fl.ldim, device=fl.bos_emb.device)
                     for b in batch]
             fr = [(int(x.shape[0]), int(y.shape[0])) for x, y in zip(ours, ref)]
+            e5 = [float((x[:5] - y[:5].to(x)).abs().max()) if min(len(x), len(y)) else 0.0 for x, y in zip(ours, ref)]
+            check(report, "parity_first5_vs_trainer", max(e5) <= a.tol * 10, max_abs=max(e5), per_row=e5)
             d = [float((x[:n] - y[:n].to(x)).abs().max()) if n else 0.0
                  for x, y, n in ((x, y, min(int(x.shape[0]), int(y.shape[0]))) for x, y in zip(ours, ref))]
             check(report, "parity_vs_trainer", parity_ok(d, fr, a.tol * 10), max_abs=max(d), step=step,
