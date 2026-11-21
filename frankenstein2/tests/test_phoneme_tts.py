@@ -203,3 +203,16 @@ def test_fleurs_eval_longs_join_consecutive_sentences_per_language():
     assert [(x["lang"], x["i"]) for x in li] == [("it", 0), ("it", 1), ("es", 0)]
     assert li[1]["text"] == "frase 4. frase 5. frase 6. frase 7." and li[1]["real"] == "it4.wav"
     assert li[0]["long"] and li[0]["parts"] == ["frase 0.", "frase 1.", "frase 2.", "frase 3."]
+
+
+def test_rule_g2p_longest_match_rewrites_and_agreement():
+    import rule_g2p as G
+    rules = G.load_map("Orth,Phon\na,a\nn,n\nng,ŋɡ\nth,tʰ\nc,ǀ\nhl,ɬ\n")
+    assert G.apply_rules("Ngi-thanda", rules) == "ŋɡitʰanda"         # longest match, case, hyphen out, unknown kept
+    assert G.apply_rules("cha", rules, [["ǀh", "ǀʰ"]]) == "ǀʰa"
+    aligned = [{"path": "p1", "words": [{"word": "Nathi"}, {"word": "hla"}]}, {"path": "p2", "words": [{"word": "x"}]}]
+    ipa = [{"path": "p1", "words": [{"word": "natʰi"}, {"word": "ɬa,"}]}, {"path": "p2", "words": []}]
+    pairs = G.word_pairs(aligned, ipa)
+    assert pairs == [("Nathi", "natʰi"), ("hla", "ɬa,")]
+    r = G.agreement(pairs + [("na", "ne")], rules)
+    assert r["words"] == 3 and r["same"] == 2 and r["top"] == [(("ne", "na"), 1)]

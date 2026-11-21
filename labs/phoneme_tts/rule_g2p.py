@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""A small rule G2P (longest match of spelling -> IPA rules, then symbol rewrites), and its agreement with the IPA a
+model was trained on, so a rule table can replace the G2P used in training without retraining the model.
+
+Rule tables are CSV `Orth,Phon` (the Epitran map format; Epitran is MIT: its maps can be a starting point, keep the
+attribution) or our own. `rewrites` turn the table's symbols into the trained ones (g -> ɡ, tʃ -> t͡ʃ, ...).
+
+    python labs/phoneme_tts/rule_g2p.py compare --map zul-Latn.csv --pairs DATA/zu --top 30 [--rewrites zu.json]
+
+--pairs DIR reads DIR/train_aligned.jsonl (words as written) and DIR/train_ipa.jsonl (the same words in the trained
+IPA), word by word; prints the word agreement and the most frequent (trained, ours) differences. CPU, text only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+
+def load_map(text: str) -> dict:
+    """{spelling: IPA} from an `Orth,Phon` CSV (pure); the header line is skipped, later rows win."""
+    rows = list(csv.reader(text.splitlines()))
+    out = {}
+    for r in rows[1:]:
+        if len(r) >= 2 and r[0]:
+            out[unicodedata.normalize("NFC", r[0])] = r[1]
+    return out
+
+
+def norm_word(word: str) -> str:
+    """The spelling the rules read: NFC, lower case, hyphens and apostrophes out (pure)."""
+    w = unicodedata.normalize("NFC", word).lower()
+    return "".join(c for c in w if c not in "-'’‘`")
+
+
+def apply_rules(word: str, rules: dict, rewrites: list | None = None) -> str:
+    """Longest-match left-to-right rewrite of a word; a character no rule covers is kept (pure)."""
+    w, out, i = norm_word(word), [], 0
+    longest = max((len(k) for k in rules), default=1)
+    while i < len(w):
+        for n in range(min(longest, len(w) - i), 0, -1):
+            piece = w[i:i + n]
+            if piece in rules:
+                out.append(rules[piece]); i += n
+                break
+        else:
+            out.append(w[i]); i += 1
+    ipa = "".join(out)
+    for a, b in rewrites or []:
+        ipa = ipa.replace(a, b)
+    return unicodedata.normalize("NFC", ipa)
+
+
+def word_pairs(aligned: list, ipa: list) -> list:
+    """[(written word, trained IPA word)] from the aligned and IPA manifests, entries matched by audio path and words
+    one to one (pure). An entry whose word counts differ is skipped (the IPA step dropped it)."""
+    by = {r["path"]: r for r in ipa}
+    out = []
+    for r in aligned:
+        q = by.get(r["path"])
+        if q is None or len(q["words"]) != len(r["words"]):
+            continue
+        out += [(a["word"], b["word"]) for a, b in zip(r["words"], q["words"])]
+    return out
+
+
+def agreement(pairs: list, rules: dict, rewrites: list | None = None, top: int = 20) -> dict:
+    """Word agreement of the rules with the trained IPA, and the most frequent differing (trained, ours) pairs
+    (pure). Words are compared after stripping punctuation the trained IPA kept."""
+    strip = lambda s: "".join(c for c in s if unicodedata.category(c)[0] != "P")  # noqa: E731
+    same, diff = 0, Counter()
+    for w, ref in pairs:
+        ours, ref = strip(apply_rules(w, rules, rewrites)), strip(unicodedata.normalize("NFC", ref))
+        if ours == ref:
+            same += 1
+        else:
+            diff[(ref, ours)] += 1
+    return {"words": len(pairs), "same": same, "agreement": round(same / max(1, len(pairs)), 4),
+            "top": diff.most_common(top)}
+
+
+def main() -> None:  # pragma: no cover - files
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["compare"])
+    ap.add_argument("--map", required=True); ap.add_argument("--pairs", required=True)
+    ap.add_argument("--rewrites", default="", help="JSON [[from, to], ...] applied after the rules")
+    ap.add_argument("--top", type=int, default=30); ap.add_argument("--max-entries", type=int, default=3000)
+    a = ap.parse_args()
+    rules = load_map(Path(a.map).read_text(encoding="utf-8"))
+    rw = json.loads(Path(a.rewrites).read_text()) if a.rewrites else []
+    d = Path(a.pairs)
+    read = lambda p: [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()[:a.max_entries] if x.strip()]  # noqa: E731
+    pairs = word_pairs(read(d / "train_aligned.jsonl"), read(d / "train_ipa.jsonl"))
+    r = agreement(pairs, rules, rw, a.top)
+    print("AGREEMENT", d.name, r["agreement"], "words", r["words"], flush=True)
+    for (ref, ours), n in r["top"]:
+        print(f"DIFF {n:6d}  trained {ref!r:28} ours {ours!r}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
