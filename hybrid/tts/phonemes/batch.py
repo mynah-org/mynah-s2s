@@ -424,6 +424,24 @@ def rebase_amount(offset: int, live_pads: list, context: int | None = None) -> i
     return max(0, min(s, offset))
 
 
+def admit_plan(offset: int, w: int, max_frames: int, capacity: int, live_pads: list) -> tuple:
+    """Where a joining row with a ``w``-token prefix goes (pure) -> (left shift, right shift) of the shared cache.
+
+    Each row spans at most its prefix + ``max_frames`` positions (from its pad to the shared position), so once a
+    row of that size fits the capacity on its own, the step's rebase (down to the oldest live pad) always finds
+    room: there is no need to reserve the joiner's whole future at admission. Near the end of the cache it is
+    rebased now, but never below ``w`` (the prefix ends at the shared position). If the shared position is still
+    short of ``w`` and rows are live, the cache moves right by the difference (exact, like the rebase) instead of
+    jumping forward, which would leave unwritten, unmasked positions in the live rows."""
+    if w + max_frames + 2 > capacity:
+        raise ValueError(f"phoneme talker: a prefix of {w} tokens (+ {max_frames} frames) does not fit "
+                         f"the KV capacity {capacity}")
+    s = 0
+    if offset + max_frames + 2 > capacity:
+        s = min(rebase_amount(offset, live_pads), max(0, offset - w))
+    return s, max(0, w - (offset - s))
+
+
 # ------------------------------------------------------------------------------- continuous batching (model)
 
 class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
@@ -493,6 +511,7 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
         self.pad_t = torch.zeros(self.R, dtype=torch.long, device=dev)            # each row's first position
         self.pos = torch.arange(self.cap, device=dev, dtype=torch.long)
         self.P = self.reserve                          # = off_t, on the host
+        self.moves = {"rebase": 0, "right": 0}         # how often the cache was shifted (checks report it)
         self.x_buf = self.fl.bos_emb.view(1, 1, -1).expand(self.R, 1, -1).clone()
         self.ends = SlotEnds(self.S, tts.eos_countdown, tts.max_frames)
         self.keys = [None] * self.S
@@ -632,14 +651,31 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
             c[:, :, :T] = keep
             c[:, :, T:off].zero_()
 
+    @staticmethod
+    def _shift_right(caches, off: int, d: int) -> None:
+        """Move the cache positions 0 .. off-1 to d .. off+d-1, the keys rotated on by d."""
+        from pocket_tts.modules.rope import apply_rope
+        for c in caches:                               # [2, B, T, H, D]
+            keep = c[:, :, :off].clone()
+            k = keep[0]
+            B, T, H, D = k.shape
+            if T:
+                kk = k.reshape(B * T, 1, H, D)
+                _, kr = apply_rope(kk, kk, offset=d)
+                keep[0] = kr.view(B, T, H, D)
+            c[:, :, d:d + off] = keep
+            c[:, :, :d].zero_()
+
     def _live_rows(self) -> list:
         live = [b for b in range(self.S) if self.ends.running(b)]
         return live + ([self.S + b for b in live] if self.cfg else [])
 
-    def _rebase_flow(self) -> None:
+    def _rebase_flow(self, s: int | None = None) -> None:
         rows = self._live_rows()
-        s = rebase_amount(self.P, [int(self.pad_t[r]) for r in rows])
+        if s is None:
+            s = rebase_amount(self.P, [int(self.pad_t[r]) for r in rows])
         if s > 0:
+            self.moves["rebase"] += 1
             self._shift([c for _, c in self.layers], self.P, s)
             self.P -= s
             self.off_t.fill_(self.P)
@@ -681,14 +717,17 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
             v_emb = Fn.linear(voice[None].to(self.dev, fl.speaker_proj_weight.dtype), fl.speaker_proj_weight)[0]
             row = torch.cat([fl.bos_before_voice[0], v_emb, t_emb], dim=0)
             w = row.shape[0]
-            if self.P + self.tts.max_frames + 2 > self.cap:
-                self._rebase_flow()
-            if w > self.P:                             # a long prefix with the batch near the start: move it on
-                self.P = w
-                self.off_t.fill_(w)
-            if self.P + self.tts.max_frames + 2 > self.cap:
-                raise RuntimeError(f"phoneme talker: KV capacity {self.cap} too small for a prefix of {w} "
-                                   f"(+ {self.tts.max_frames} frames) next to the live rows")
+            rows_live = self._live_rows()
+            ls, rs = admit_plan(self.P, w, self.tts.max_frames, self.cap, [int(self.pad_t[r]) for r in rows_live])
+            if ls:
+                self._rebase_flow(ls)
+            if rs:                                     # the prefix would start before 0: move the live rows on
+                if rows_live:
+                    self.moves["right"] += 1
+                    self._shift_right([c for _, c in self.layers], self.P, rs)
+                    self.pad_t.add_(rs)
+                self.P += rs
+                self.off_t.fill_(self.P)
             P, start = self.P, self.P - w
             n = 2 if self.cfg else 1
             pre = torch.zeros(n, w, row.shape[-1], device=self.dev, dtype=row.dtype)

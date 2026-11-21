@@ -368,8 +368,12 @@ def serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, m
             while waiting and ct.can_admit():
                 m, ipa, lat = waiting.popleft()
                 k = (m["ss"], m["sid"])
-                ct.admit(k, ipa, lat)
-                live[k] = {"m": m, "first": None, "n": 0, "acc": []}
+                live[k] = {"m": m, "first": None, "n": 0, "acc": []}   # in live first: a crash below fails it too
+                try:
+                    ct.admit(k, ipa, lat)
+                except ValueError as e:                   # this request alone cannot fit: fail it, keep the rest
+                    live.pop(k)
+                    emit({"ev": "error", "op": "say", "ss": m["ss"], "sid": m["sid"], "error": str(e)[:300]})
             for k, r in live.items():
                 if cancelled(r["m"]):
                     ct.stop(k)

@@ -202,31 +202,35 @@ def main() -> None:  # pragma: no cover - GPU
     #     the same with a small KV capacity, so the cache is rebased (shifted, keys rotated back) while rows speak
     from hybrid.tts.phonemes.batch import ContinuousPhonemeTTS
 
-    def run_continuous(capacity: int, slots: int = 4, graphs: bool = True):
+    def run_continuous(capacity: int, slots: int = 4, graphs: bool = True, every: int = 3):
         ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=capacity, graphs=graphs)
         ct.capture = {}
-        todo, t, rebased0 = list(range(len(items))), 0, ct.P
+        todo, t = list(range(len(items))), 0
         while todo or ct.busy():
-            if todo and ct.can_admit() and t % 3 == 0:            # one join every few steps: rows at other phases
+            if todo and ct.can_admit() and t % every == 0:        # one join every few steps: rows at other phases
                 i = todo.pop(0)
                 ct.admit(i, *items[i])
             ct.step()
             t += 1
-        return [ct.capture.get(i, []) for i in range(len(items))], t
+        return [ct.capture.get(i, []) for i in range(len(items))], t, dict(ct.moves)
 
-    for name, cap, graphs in (("continuous_eager", 768, False), ("continuous", 768, True),
-                              ("continuous_rebase", 640, True)):
+    # continuous_dense: 16 slots, a join at every step, capacity 640: the load test's shape (the shared position
+    # runs past capacity - max_frames while many rows are live; admission must rebase / shift, not fail)
+    for name, cap, graphs, slots, every in (("continuous_eager", 768, False, 4, 3), ("continuous", 768, True, 4, 3),
+                                            ("continuous_rebase", 640, True, 4, 3),
+                                            ("continuous_dense", 640, True, 16, 1)):
         try:
-            cont, steps = run_continuous(cap, graphs=graphs)
+            cont, steps, moves = run_continuous(cap, slots=slots, graphs=graphs, every=every)
         except Exception as e:  # noqa: BLE001
             check(report, f"parity_{name}", False, error=f"{type(e).__name__}: {e}"[:300], capacity=cap)
             continue
         dd = [lat_diff(c, s1) for c, s1 in zip(cont, singles)]
         fr = [(len(c), len(s1)) for c, s1 in zip(cont, singles)]
         e5 = [first_diff(c, s1) for c, s1 in zip(cont, singles)]
-        check(report, f"parity_first5_{name}", max(e5) <= a.tol, max_abs=max(e5), capacity=cap, steps=steps)
+        check(report, f"parity_first5_{name}", max(e5) <= a.tol, max_abs=max(e5), capacity=cap, steps=steps,
+              slots=slots, moves=moves)
         check(report, f"parity_{name}", parity_ok(dd, fr, a.tol), max_abs=max(dd), capacity=cap,
-              length_flips=[i for i, (x, y) in enumerate(fr) if x != y], tol=a.tol)
+              length_flips=[i for i, (x, y) in enumerate(fr) if x != y], tol=a.tol, moves=moves)
 
     # 2c. speed: ms per decode step with 8 busy slots, eager vs CUDA graph (one step = 80 ms of audio for every row)
     if str(a.device).startswith("cuda"):

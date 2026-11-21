@@ -365,3 +365,50 @@ def test_rebase_never_cuts_a_live_row_and_drops_keys_out_of_context():
     assert PB.rebase_amount(700, [100], context=250) == 449   # a windowed cache: keys out of the window go too
     assert PB.rebase_amount(700, [600], context=250) == 600
     assert PB.rebase_amount(5, [10]) == 5
+
+
+def test_admit_plan_does_not_reserve_the_joiners_future():
+    # the load-test failure: 16 live rows, the shared position near the end, a 124-token prefix
+    assert PB.admit_plan(600, 124, 375, 640, [310, 420, 590]) == (310, 0)   # rebased now, down to the oldest row
+    assert PB.admit_plan(250, 124, 375, 640, [10]) == (0, 0)                 # room left: nothing moves
+    assert PB.admit_plan(600, 124, 375, 640, []) == (476, 0)                 # nothing live: rebase to the prefix
+    assert PB.admit_plan(600, 124, 375, 640, [560]) == (476, 0)              # never below the prefix
+    assert PB.admit_plan(80, 124, 375, 640, [40]) == (0, 44)                 # short of the prefix: move right
+
+
+def test_admit_plan_rejects_only_a_row_that_cannot_fit_alone():
+    with pytest.raises(ValueError):
+        PB.admit_plan(256, 300, 375, 640, [])
+    assert PB.admit_plan(256, 263, 375, 640, []) == (0, 7)                    # 263 + 375 + 2 = 640: just fits
+
+
+def test_admit_plan_with_step_rebases_never_overflows():
+    """Simulate the shared position under random joins / ends (the model's own bookkeeping, pure): every row
+    gets its frames without the step ever finding the cache full."""
+    rng = random.Random(3)
+    cap, mf, slots = 640, 375, 16
+    P, rows = 256, {}                                   # slot -> [pad, frames left]
+    for t in range(20000):
+        free = [b for b in range(slots) if b not in rows]
+        if free and rng.random() < 0.3:
+            w = rng.randint(20, 160)
+            ls, rs = PB.admit_plan(P, w, mf, cap, [r[0] for r in rows.values()])
+            P -= ls
+            for r in rows.values():
+                r[0] = max(0, r[0] - ls) + rs
+            P += rs
+            assert P >= w
+            rows[free[0]] = [P - w, rng.randint(1, mf)]
+        if rows:
+            if P + 2 >= cap:                            # the step's rebase
+                s = PB.rebase_amount(P, [r[0] for r in rows.values()])
+                P -= s
+                for r in rows.values():
+                    r[0] -= s
+            assert P + 2 < cap
+            assert all(0 <= r[0] <= P for r in rows.values())
+            P += 1
+            for b in list(rows):
+                rows[b][1] -= 1
+                if rows[b][1] == 0:
+                    del rows[b]
