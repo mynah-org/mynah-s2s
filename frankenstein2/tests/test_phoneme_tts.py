@@ -193,3 +193,13 @@ def test_recipe_cv_source_prepares_with_prepare_cv():
     what, argv = cmds[0]
     assert what == "prepare lg" and argv[1].endswith("prepare_cv.py") and argv[argv.index("--lang") + 1] == "lg"
     assert [w for w, _ in cmds][1:] == ["align lg train", "ipa lg train", "align lg valid", "ipa lg valid"]
+
+
+def test_fleurs_eval_longs_join_consecutive_sentences_per_language():
+    import fleurs_eval as FE
+    items = [{"lang": "it", "i": i, "text": f"frase {i}.", "real": f"it{i}.wav"} for i in range(9)]
+    items += [{"lang": "es", "i": i, "text": f"frase {i}.", "real": f"es{i}.wav"} for i in range(4)]
+    li = FE.longs(items, 4)
+    assert [(x["lang"], x["i"]) for x in li] == [("it", 0), ("it", 1), ("es", 0)]
+    assert li[1]["text"] == "frase 4. frase 5. frase 6. frase 7." and li[1]["real"] == "it4.wav"
+    assert li[0]["long"] and li[0]["parts"] == ["frase 0.", "frase 1.", "frase 2.", "frase 3."]
