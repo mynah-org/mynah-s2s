@@ -184,3 +184,14 @@ class AfricaTalker(PocketTalker):  # pragma: no cover - process
                  load_timeout: float = 600.0):
         super().__init__(proc, ss, lang, voice, chunking=chunking, load_timeout=load_timeout)
         self.chunking = chunking
+
+
+class PhonemeTalker(PocketTalker):  # pragma: no cover - process
+    """A phoneme-input Pocket TTS through ``phoneme_server.py`` (same wire protocol as Pocket / AfricaTTS): one model
+    for every language of its profile, the session code goes over the wire and the process picks the G2P."""
+
+    sr = 24000
+
+    def __init__(self, proc: PocketProc, ss: str, lang: str, voice: str = "", chunking: str = "sentence",
+                 load_timeout: float = 600.0):
+        super().__init__(proc, ss, lang, voice, chunking=chunking, load_timeout=load_timeout)

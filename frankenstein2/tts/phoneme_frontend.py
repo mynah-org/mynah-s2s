@@ -1,0 +1,210 @@
+"""Text -> IPA for the phoneme-input Pocket TTS talkers, exactly as their training data was made.
+
+The phoneme models (labs/phoneme_tts) were trained on manifests written by ``labs/phoneme_tts/ipa_words.py``: every
+word phonemized on its own (espeak-ng through phonemizer's EspeakBackend, ``with_stress=True``, or africa-g2p), then
+``clean()``: no stress marks, tie-bar affricates, liaison hyphens and inner spaces dropped; punctuation stripped from
+both ends of each word; words joined by one space. The trainer tokenizes that string as is (no capital, no terminal
+period, no leading spaces). This module calls the same functions of ``ipa_words`` (imported, never copied), so serving
+cannot drift from training; it only adds what a server needs on top:
+
+  * one cached backend per (language, G2P) instead of a new one per sentence;
+  * a pluggable G2P registry (``register_backend``): "espeak" and "africa-g2p" are built in, our own tables can be
+    added under a new name and selected per language without touching the talker;
+  * espeak-ng selection and version check: the models were trained with libespeak-ng 1.51. ``espeak_library`` honours
+    PHONEMIZER_ESPEAK_LIBRARY, else finds a libespeak-ng (never the old libespeak 1.48, whose IPA differs), and
+    ``check_espeak_version`` warns (or refuses, ``require=True``) when another version is loaded.
+
+Pure Python at import (no phonemizer, no espeak, no torch): the backends load lazily, tests pass fakes.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import threading
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LAB = ROOT / "labs" / "phoneme_tts"
+
+# The two models' languages and G2P per language (= labs/phoneme_tts/profiles/{eu,africa}.json "g2p").
+PROFILES: dict = {
+    "eu": {lang: "espeak" for lang in ("it", "es", "fr", "de", "en", "nl", "pt", "pl", "cs", "ru", "tr", "et", "hi",
+                                       "ko")},
+    "africa": {"sw": "espeak", "am": "espeak", "zu": "africa-g2p", "yo": "africa-g2p", "ha": "africa-g2p",
+               "lg": "africa-g2p", "rw": "africa-g2p"},
+}
+TRAINED_ESPEAK = (1, 51)          # libespeak-ng of the training manifests
+
+# Where a libespeak-ng usually is (system library dirs only; PHONEMIZER_ESPEAK_LIBRARY wins).
+ESPEAK_NG_CANDIDATES = (
+    "/usr/lib/aarch64-linux-gnu/libespeak-ng.so.1", "/usr/lib/x86_64-linux-gnu/libespeak-ng.so.1",
+    "/usr/lib64/libespeak-ng.so.1", "/usr/lib/libespeak-ng.so.1", "/usr/local/lib/libespeak-ng.so.1",
+    "/opt/homebrew/lib/libespeak-ng.dylib", "/usr/local/lib/libespeak-ng.dylib",
+)
+
+
+def parse_g2p(spec: str, profile: str) -> dict:
+    """``"yo=espeak,sw=africa-g2p"`` on top of the profile's map -> {lang: g2p} (pure). An unknown language is added
+    (a model trained on more languages than this table knows); an empty spec = the profile's map."""
+    if profile not in PROFILES:
+        raise ValueError(f"unknown phoneme profile {profile!r} (known: {sorted(PROFILES)})")
+    out = dict(PROFILES[profile])
+    for part in (spec or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        lang, sep, g2p = part.partition("=")
+        if not sep or not lang.strip() or not g2p.strip():
+            raise ValueError(f"bad G2P entry {part!r}: expected LANG=BACKEND")
+        out[lang.strip()] = g2p.strip()
+    return out
+
+
+def served(langs: str, g2p: dict) -> tuple:
+    """``"it,es"`` (or empty = every language of the map) -> the served codes, each with a G2P (pure)."""
+    codes = tuple(x.strip() for x in (langs or "").split(",") if x.strip()) or tuple(g2p)
+    missing = [c for c in codes if c not in g2p]
+    if missing:
+        raise ValueError(f"no G2P for {missing}: add LANG=espeak|africa-g2p to the G2P map")
+    return codes
+
+
+def espeak_library(environ=None, exists=None, find_library=None) -> str:
+    """The libespeak-ng to load: PHONEMIZER_ESPEAK_LIBRARY if set, else the first libespeak-ng found; "" if none.
+    A plain libespeak (1.48 era) is never picked: its IPA is not the training IPA (pure with the given lookups)."""
+    env = os.environ if environ is None else environ
+    exists = exists or os.path.exists
+    lib = env.get("PHONEMIZER_ESPEAK_LIBRARY", "")
+    if lib:
+        return lib
+    for p in ESPEAK_NG_CANDIDATES:
+        if exists(p):
+            return p
+    if find_library is None:
+        from ctypes.util import find_library
+    found = find_library("espeak-ng") or ""
+    return found if "espeak-ng" in found else ""
+
+
+def check_espeak_version(version, want=TRAINED_ESPEAK, require: bool = False) -> str:
+    """-> "" when ``version`` (a tuple from EspeakBackend.version()) starts with ``want``, else a warning text;
+    ``require`` raises instead (pure)."""
+    v = tuple(int(x) for x in (version or ())[:len(want)])
+    if v == tuple(want):
+        return ""
+    msg = (f"WARNING: espeak-ng {'.'.join(map(str, version or ())) or 'unknown'} loaded, the phoneme models were "
+           f"trained with {'.'.join(map(str, want))}: its IPA may differ (worse pronunciation). Set "
+           f"PHONEMIZER_ESPEAK_LIBRARY to a libespeak-ng {'.'.join(map(str, want))}.")
+    if require:
+        raise RuntimeError(msg)
+    return msg
+
+
+def _ipa_words():
+    """labs/phoneme_tts/ipa_words.py, the training-time conversion (imported by path: labs is not a package)."""
+    if str(LAB) not in sys.path:
+        sys.path.insert(0, str(LAB))
+    import ipa_words
+    return ipa_words
+
+
+class _LabBackend:  # pragma: no cover - espeak / africa-g2p
+    """A G2P of ipa_words.py: ``phonemize(words) -> [ipa per word]`` with ipa_words.phonemize_words (= training)."""
+
+    def __init__(self, lang: str, g2p: str, keep_stress: bool = False):
+        self.I = _ipa_words()
+        self.be = self.I.backend(lang, g2p)
+        self.keep_stress = keep_stress
+
+    def phonemize(self, words: list) -> list:
+        return self.I.phonemize_words(self.be, words, self.keep_stress)
+
+
+def _espeak_factory(lang, keep_stress=False):  # pragma: no cover - espeak
+    return _LabBackend(lang, "espeak", keep_stress)
+
+
+def _africa_g2p_factory(lang, keep_stress=False):  # pragma: no cover - africa-g2p
+    return _LabBackend(lang, "africa-g2p", keep_stress)
+
+
+# name -> factory(lang, keep_stress) -> object with .phonemize(words) -> list of IPA strings (one per word, "" = none)
+BACKENDS: dict = {"espeak": _espeak_factory, "africa-g2p": _africa_g2p_factory}
+
+
+def register_backend(name: str, factory) -> None:
+    """Add a G2P (e.g. our own rule tables) selectable as LANG=name in the G2P map."""
+    BACKENDS[name] = factory
+
+
+def words_of(text: str) -> list:
+    """ipa_words.words_of (the training word split); a copy only when labs is absent (an installed package)."""
+    try:
+        return _ipa_words().words_of(text)
+    except ImportError:  # pragma: no cover - labs always ships with the repo
+        import unicodedata
+        out = []
+        for w in text.split():
+            while w and unicodedata.category(w[0]).startswith(("P", "S")):
+                w = w[1:]
+            while w and unicodedata.category(w[-1]).startswith(("P", "S")):
+                w = w[:-1]
+            if w:
+                out.append(w)
+        return out
+
+
+def setup_espeak(require: bool = False, environ=None, version_fn=None, set_library=None) -> dict:
+    """Point phonemizer at libespeak-ng and check its version -> {"library", "version", "warning"}.
+    ``version_fn`` / ``set_library`` default to phonemizer's EspeakBackend (fakes in tests)."""
+    env = os.environ if environ is None else environ
+    lib = espeak_library(env)
+    if lib:
+        env["PHONEMIZER_ESPEAK_LIBRARY"] = lib       # phonemizer reads it; set before the first backend
+    if version_fn is None or set_library is None:  # pragma: no cover - phonemizer
+        from phonemizer.backend import EspeakBackend
+        version_fn = version_fn or EspeakBackend.version
+        set_library = set_library or EspeakBackend.set_library
+    if lib:
+        set_library(lib)
+    version = tuple(version_fn())
+    warning = check_espeak_version(version, require=require)
+    if warning:
+        print(warning, file=sys.stderr, flush=True)
+    return {"library": lib, "version": ".".join(map(str, version)), "warning": warning}
+
+
+class PhonemeFrontend:
+    """Session text (already normalised by the engine) -> the IPA string the model was trained on.
+
+    ``g2p``: {lang: backend name}; ``backends``: the registry (default BACKENDS). Thread-safe: backends are created
+    once per (lang, backend) under a lock; the conversion itself runs on the caller's thread."""
+
+    def __init__(self, g2p: dict, backends: dict | None = None, keep_stress: bool = False):
+        self.g2p = dict(g2p)
+        self.backends = BACKENDS if backends is None else backends
+        self.keep_stress = keep_stress
+        self._cache: dict = {}
+        self._lock = threading.Lock()
+
+    def backend(self, lang: str):
+        name = self.g2p.get(lang)
+        if name is None:
+            raise ValueError(f"language {lang!r} is not served by this phoneme model (served: {sorted(self.g2p)})")
+        key = (lang, name)
+        with self._lock:
+            if key not in self._cache:
+                if name not in self.backends:
+                    raise ValueError(f"unknown G2P backend {name!r} for {lang!r} (known: {sorted(self.backends)})")
+                self._cache[key] = self.backends[name](lang, self.keep_stress)
+            return self._cache[key]
+
+    def ipa(self, text: str, lang: str) -> str:
+        """= ipa_words.to_ipa(text, lang, g2p=...) with a cached backend: words phonemized one by one, words the
+        G2P cannot read dropped, joined by single spaces; "" when nothing is left (punctuation only)."""
+        be = self.backend(lang)
+        words = words_of(text or "")
+        if not words:
+            return ""
+        return " ".join(x for x in be.phonemize(words) if x)

@@ -94,12 +94,13 @@ def main():  # pragma: no cover - GPU
         if lora and (not a.qwen_model or a.qwen_model in base):
             a.qwen_model = lora
     B.resolve_llm(a)
+    B.talker_mode(a, check_runtime=True)         # a wrong --talker-mode / --talker / --runtime fails before any load
     td = Path(a.trace_dir)
     td.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()
     ears = B.start_ears(a, td)
     spec = B.tenant(a)
-    pocket = B.start_africa(a, td) if a.talker == "africa" else B.start_pocket(a, td)
+    pocket = B.start_talker(a, td)               # delta packages / AfricaTTS (defaults), or a phoneme model
     qproc = None
     if a.llm_backend == "qwen":                  # Qwen3.5 on our own inference engine (default), in its process
         qproc = B.start_qwen(a, td)
@@ -117,9 +118,9 @@ def main():  # pragma: no cover - GPU
                     africa_guard=bool(getattr(a, "africa_guard", False) and a.talker == "africa"
                                       and (a.omni_size or (a.omni_safetensors and a.omni_tokens))))
     cat = getattr(getattr(pocket, "catalog", None), "languages", None)
-    if a.talker == "africa":
-        from frankenstein2.tts.africa_langs import session_codes
-        res.languages = session_codes(a.africa_langs)
+    served = B.talker_languages(a)
+    if served is not None:                       # AfricaTTS / a phoneme model: the languages of its profile
+        res.languages = served
     elif cat is not None:                        # packages: every language folder is served, found by scanning
         res.languages = cat
     loads = {"load_s": round(time.monotonic() - t0, 1), "ears": ears.ready, "talker": pocket.ready,
@@ -135,7 +136,7 @@ def main():  # pragma: no cover - GPU
                           profile=f"frankenstein2-{a.llm_backend}", languages=lambda: language_list(res),
                           voices=lambda: voice_names(res),
                           make_caller=lambda sid, lang, voice: res.make_talker(sid, lang, voice_for(res, voice, lang)),
-                          scenarios=SC.public, stack=B.stack(a))
+                          scenarios=SC.public, stack=B.stack(a, getattr(pocket, "ready", None)))
         try:
             asyncio.run(srv.serve(a.host, a.port, ready=lambda: print(
                 f"READY port={a.port} " + json.dumps(loads, default=str), flush=True)))

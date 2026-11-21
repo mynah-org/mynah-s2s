@@ -53,6 +53,11 @@ E2E_SAMPLES ?= 0
 F2_ENV ?= $(F2_HF_HOME)/f2.env
 F2_TRACE_DIR ?= $(CURDIR)/.f2-traces
 F2_ARGS ?=
+# Talker mode (opt-in, default empty = today's delta packages): F2_TALKER_MODE=phonemes-eu runs one phoneme-input
+# Pocket model in its own process (needs F2_PHONEME_PYTHON and F2_PHONEME_EU_MODEL in F2_ENV or the environment).
+F2_TALKER_MODE ?=
+F2_TALKER_ARGS = $(if $(F2_TALKER_MODE),--talker-mode $(F2_TALKER_MODE) --runtime procs --qwen-src $(CURDIR) \
+	--qwen-python $(F2_PYTHON))
 f2-setup: ## Frankenstein v2: download ears + the F2_LLM brain + Pocket TTS packages for F2_LANGS (it,en,fr)
 	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME)
 	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part v2 --out "$(E2E_DIR)"; fi
@@ -60,10 +65,10 @@ f2-plan: ## Frankenstein v2: what f2-setup would download for F2_LLM / F2_LANGS,
 	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) --dry-run
 f2-serve: ## Frankenstein v2 WebSocket server on :8772 (paths from F2_ENV, extra flags in F2_ARGS)
 	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) \
-		frankenstein2/server/serve.py --port 8772 --trace-dir "$(F2_TRACE_DIR)" --pocket-preload "$$F2_LANGS" $(F2_ARGS)
+		frankenstein2/server/serve.py --port 8772 --trace-dir "$(F2_TRACE_DIR)" --pocket-preload "$$F2_LANGS" $(F2_TALKER_ARGS) $(F2_ARGS)
 f2-webui: ## Frankenstein v2 server + web UI (http://127.0.0.1:8787): talk, demo dialogue, Traces tab
 	set -a; . "$(F2_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=frankenstein2 WEBUI_PYTHON="$(F2_PYTHON)" \
-		FRANK2_SERVE_ARGS="--pocket-preload $$F2_LANGS $(F2_ARGS)" \
+		FRANK2_SERVE_ARGS="--pocket-preload $$F2_LANGS $(F2_TALKER_ARGS) $(F2_ARGS)" \
 		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
 f2: f2-webui ## Frankenstein v2 (15 languages): server + web UI, same as f2-webui
 # ---- Frankenstein v3: the African profile (ten African languages; opt-in) -----------------------------------------------
@@ -71,9 +76,12 @@ f2: f2-webui ## Frankenstein v2 (15 languages): server + web UI, same as f2-webu
 F3_ENV ?= $(F2_HF_HOME)/f3.env
 F3_OMNI ?= 1b
 F3_ARGS ?=
+# Talker of the African profile: empty = AfricaTTS (default); phonemes-africa = one phoneme-input Pocket model
+# (needs F2_PHONEME_PYTHON and F2_PHONEME_AFRICA_MODEL in F3_ENV or the environment).
+F3_TALKER_MODE ?=
 F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(F2_PYTHON) \
 	--ears-python "$$F3_EARS_PYTHON" --africa-python "$$F2_AFRICA_PYTHON" --africa-device cuda --omni-device cuda \
-	--voice caller="$$F3_CALLER_VOICE" $(F3_ARGS)
+	--voice caller="$$F3_CALLER_VOICE" $(if $(F3_TALKER_MODE),--talker-mode $(F3_TALKER_MODE)) $(F3_ARGS)
 f3-setup: ## Frankenstein v3: download ears, Omni CTC v2 (F3_OMNI=3b|1b|300m), the AfriqueQwen tool model, AfricaTTS
 	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --env-file $(F3_ENV)
 	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part v3 --out "$(E2E_DIR)"; fi

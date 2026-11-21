@@ -78,3 +78,62 @@ Measured on one machine with unified memory; check the numbers on your GPU with 
 
 VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / int8 packs lower it
 ([q8-quantization.md](q8-quantization.md)).
+
+## Talker modes (opt-in): phoneme-input Pocket TTS
+
+Next to today's talkers (the delta packages over Kyutai's Pocket models for v2, AfricaTTS for v3, both unchanged and
+still the defaults) the server can run one **phoneme-input Pocket TTS** for a whole profile: a Pocket model fine-tuned
+from the English 24-layer base on IPA (`labs/phoneme_tts`), one model for all its languages.
+
+| `--talker-mode` | profile | model | G2P per language |
+|---|---|---|---|
+| `auto` (default) | any | today's talker: `delta` for v2, `africatts` with `--talker africa` | - |
+| `phonemes-eu` | v2 | `eu14-s7-12000`: it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko | espeak-ng |
+| `phonemes-africa` | v3 (`--talker africa`) | `africa-a6-11000`: sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; africa-g2p for the others |
+
+```bash
+make f2-serve F2_TALKER_MODE=phonemes-eu            # F2_PHONEME_PYTHON, F2_PHONEME_EU_MODEL in F2_ENV or the shell
+make f3-serve F3_TALKER_MODE=phonemes-africa        # F2_PHONEME_PYTHON, F2_PHONEME_AFRICA_MODEL; plus F3_ARGS="--phoneme-voice sw=voice.wav ..."
+# or directly: serve.py ... --runtime procs --talker-mode phonemes-eu --phoneme-python PY --phoneme-model DIR \
+#   [--phoneme-langs it,es] [--phoneme-g2p yo=espeak] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2]
+```
+
+The models are not published yet (planned repositories `pocket-tts-phonemes-multilang-eu` and
+`pocket-tts-phonemes-africa`): `--phoneme-model` is a frozen model folder (`labs/phoneme_tts/freeze.py`:
+`model.safetensors`, `model.yaml`, `manifest.json`, the run's `smoke.yaml`; the IPA tokenizer is found in the folder,
+through `smoke.yaml` or with `--phoneme-tokenizer`).
+
+How it works (`frankenstein2/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
+
+- **Text to IPA exactly as in training.** The engine's text normaliser runs first, as for every talker (numbers,
+  prices, times in words for it / fr / en; other languages get the text as written). Then every word is phonemized
+  on its own with the functions of `labs/phoneme_tts/ipa_words.py` (imported, not copied): espeak-ng with stress
+  then stress marks removed, tie-bar affricates, punctuation dropped, words joined by single spaces. The string is
+  tokenized as is: no capital, no final period, no space padding (the trainer's form). A G2P registry lets another
+  backend (e.g. our own rule tables) be selected per language with `--phoneme-g2p LANG=NAME`.
+- **espeak-ng version.** The models were trained on IPA from libespeak-ng 1.51. The talker honours
+  `PHONEMIZER_ESPEAK_LIBRARY`, else looks for a libespeak-ng (never the older libespeak), logs a warning when the
+  loaded version is not 1.51 (`--phoneme-espeak-require` refuses to start), and reports the library and version in
+  its ready event and in the web UI's talker line.
+- **Sampler.** The trainer's evaluation sampler on pocket-tts's inference modules: per row the prefix
+  [voice-start token, the reference voice's Mimi latents, the IPA tokens], rows right-aligned in one batch with the
+  padding masked, classifier-free guidance as extra rows of the same batch (`--phoneme-cfg`, default 2 as evaluated;
+  1 turns it off), temperature 0.3, the EOS head with the trainer's threshold. Needs the pocket-tts that ships the
+  trainer (per-row padding in the attention state).
+- **Batching and streaming.** Segments of different sessions that arrive within `--phoneme-batch-wait-ms` run as one
+  batch (up to `--phoneme-batch-size`); every row's audio is decoded by Mimi in one batched streaming state and sent
+  every `--phoneme-emit-ms`; a barge-in stops the session's rows between two steps. A segment arriving while a batch
+  runs waits for the next batch.
+- **Voices.** A reference recording per language (`--phoneme-voice LANG=wav`) or one for all (`default=wav`; else the
+  server's default `--voice`); a session whose voice is an audio file uses it. Kyutai's predefined `native:` voices are
+  states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
+  and cached.
+- **Processes and licences.** The talker is its own process (`--runtime procs`), in an environment the user prepares:
+  torch, pocket-tts with its trainer, phonemizer and libespeak-ng, plus africa-g2p for the African model. phonemizer
+  and espeak-ng are GPL-3.0: they are optional dependencies, installed by the user, imported only inside the phoneme
+  talker's process and never bundled or copied here. africa-g2p's rule tables are for research and
+  language-technology use: check each language file's source before a commercial release.
+
+The GPU check `scripts/test_phoneme_batch.py` verifies the IPA against the training conversion, that a batch gives the
+same latents as each row alone (at temperature 0), optionally the same as the trainer's sampler, writes WAVs (batch,
+single and through the server process) and scores them with Omni CTC.

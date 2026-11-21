@@ -22,6 +22,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+TALKER_MODES = ("auto", "delta", "phonemes-eu", "africatts", "phonemes-africa")
+# Planned Hugging Face repositories of the phoneme models (placeholders: not uploaded yet; pass --phoneme-model DIR).
+PHONEME_REPOS = {"phonemes-eu": "pocket-tts-phonemes-multilang-eu", "phonemes-africa": "pocket-tts-phonemes-africa"}
+PHONEME_ENV = {"phonemes-eu": "F2_PHONEME_EU_MODEL", "phonemes-africa": "F2_PHONEME_AFRICA_MODEL"}
+
+
 def add_args(ap) -> None:
     env = os.environ.get
     ap.add_argument("--lab-scripts", default=str(ROOT / "labs" / "multilingual" / "scripts"),
@@ -124,6 +130,36 @@ def add_args(ap) -> None:
                     help="use AfricaBatchTTS true tensor batching (one model, multiple rows)")
     ap.add_argument("--africa-batch-size", type=int, default=4)
     ap.add_argument("--africa-batch-wait-ms", type=float, default=12.0)
+    ap.add_argument("--talker-mode", default=env("F2_TALKER_MODE", "auto"), choices=TALKER_MODES,
+                    help="auto = today's talker of the profile (delta packages, or AfricaTTS with --talker africa); "
+                         "phonemes-eu = one phoneme-input Pocket model for 14 European/Asian languages; "
+                         "phonemes-africa = one phoneme-input Pocket model for the African profile (with --talker "
+                         "africa); delta / africatts name today's talkers explicitly. Phoneme modes need --runtime "
+                         "procs and --phoneme-python (env F2_TALKER_MODE)")
+    ap.add_argument("--phoneme-python", default=env("F2_PHONEME_PYTHON", ""),
+                    help="interpreter with torch + the trainer's pocket-tts + phonemizer/libespeak-ng (+ africa-g2p "
+                         "for the African model); env F2_PHONEME_PYTHON")
+    ap.add_argument("--phoneme-model", default="",
+                    help="frozen phoneme model folder (default: env F2_PHONEME_EU_MODEL / F2_PHONEME_AFRICA_MODEL; "
+                         "planned repos: " + ", ".join(PHONEME_REPOS.values()) + ", not published yet)")
+    ap.add_argument("--phoneme-tokenizer", default=env("F2_PHONEME_TOKENIZER", ""),
+                    help="the IPA tokenizer (default: found in the model folder or named by its smoke.yaml)")
+    ap.add_argument("--phoneme-langs", default=env("F2_PHONEME_LANGS", ""),
+                    help="served codes (default: every language of the mode's profile)")
+    ap.add_argument("--phoneme-g2p", default=env("F2_PHONEME_G2P", ""),
+                    help="G2P overrides LANG=espeak|africa-g2p, comma-separated (default: the profile's map)")
+    ap.add_argument("--phoneme-voice", action="append", default=[],
+                    help="LANG=reference.wav or default=reference.wav (repeatable); sessions whose voice is an "
+                         "audio file use it (default: --voice's default voice)")
+    ap.add_argument("--phoneme-device", default=env("F2_PHONEME_DEVICE", "cuda"), choices=["cpu", "cuda"])
+    ap.add_argument("--phoneme-temperature", type=float, default=0.3)
+    ap.add_argument("--phoneme-cfg", type=float, default=2.0, help="classifier-free guidance (1 = off, half the work)")
+    ap.add_argument("--phoneme-eos-threshold", type=float, default=-1.0)
+    ap.add_argument("--phoneme-batch-size", type=int, default=8)
+    ap.add_argument("--phoneme-batch-wait-ms", type=float, default=12.0)
+    ap.add_argument("--phoneme-emit-ms", type=float, default=160.0)
+    ap.add_argument("--phoneme-espeak-require", action="store_true",
+                    help="refuse to start the talker unless libespeak-ng is the training version (1.51)")
     ap.add_argument("--tool-timeout", type=float, default=10.0,
                     help="seconds a tool call may run (e.g. 10 or 30); then it is stopped: its later result is "
                          "recorded in the ledger as late and never used")
@@ -194,8 +230,9 @@ def resolve_llm(a) -> None:
         a.qwen_model = getattr(a, "qwen_model", "") or os.environ.get("F2_AFRIQUE_QWEN", "")   # explicit / LoRA first
 
 
-def stack(a) -> dict:
-    """What this server runs, for the web UI's header (sent with server.ready): the mode and one line per part."""
+def stack(a, talker_ready: dict | None = None) -> dict:
+    """What this server runs, for the web UI's header (sent with server.ready): the mode and one line per part.
+    ``talker_ready``: the talker process's ready event (a phoneme talker reports its model and espeak-ng there)."""
     africa = getattr(a, "talker", "") == "africa"
     omni = bool(getattr(a, "omni_safetensors", "") or getattr(a, "omni_size", ""))
     size = (getattr(a, "omni_size", "") or "").upper()
@@ -217,8 +254,23 @@ def stack(a) -> dict:
     return {"mode": "Frankenstein v3 (African profile)" if africa else "Frankenstein v2",
             "turns": "Tyger GRU" + (" + energy guard" if africa and getattr(a, "africa_guard", False) else ""),
             "asr": asr, "llm": llm, **({"llm_model": model} if model else {}),
-            "talker": "AfricaTTS (one model, per-language phonemes)" if africa
-            else "Pocket TTS (English base + per-language delta)"}
+            "talker": talker_label(a, talker_ready)}
+
+
+def talker_label(a, ready: dict | None = None) -> str:
+    """One line for the web UI: which talker runs (and, for a phoneme model, its name and espeak-ng version)."""
+    if (getattr(a, "talker_mode", "") or "").startswith("phonemes"):
+        r = ready or {}
+        label = "Phoneme Pocket TTS (one model, IPA input"
+        if r.get("model"):
+            label += f", {r['model']}"
+        es = r.get("espeak") or {}
+        if es.get("version"):
+            label += f", espeak-ng {es['version']}" + (" - not the training version" if es.get("warning") else "")
+        return label + ")"
+    if getattr(a, "talker", "") == "africa":
+        return "AfricaTTS (one model, per-language phonemes)"
+    return "Pocket TTS (English base + per-language delta)"
 
 
 def child_env(a, extra: dict | None = None) -> dict:
@@ -303,6 +355,95 @@ def start_africa(a, log_dir: Path):  # pragma: no cover - process
     p.start()
     p.wait_ready(900)
     return p
+
+
+def talker_mode(a, check_runtime: bool = False) -> str:
+    """--talker-mode resolved and checked against the profile: delta | africatts | phonemes-eu | phonemes-africa.
+    ``check_runtime``: a phoneme talker is its own process, so it needs --runtime procs."""
+    mode = getattr(a, "talker_mode", "auto") or "auto"
+    if check_runtime and mode.startswith("phonemes") and getattr(a, "runtime", "") != "procs":
+        raise SystemExit(f"--talker-mode {mode} needs --runtime procs (the talker is its own process)")
+    africa = getattr(a, "talker", "") == "africa"
+    if mode == "auto":
+        return "africatts" if africa else "delta"
+    if mode in ("africatts", "phonemes-africa") and not africa:
+        raise SystemExit(f"--talker-mode {mode} is the African profile's talker: add --talker africa")
+    if mode in ("delta", "phonemes-eu") and africa:
+        raise SystemExit(f"--talker-mode {mode} is not a talker of the African profile (--talker africa): use "
+                         "africatts or phonemes-africa")
+    return mode
+
+
+def phoneme_argv(a, mode: str) -> list:
+    """The phoneme talker process's command line (pure: paths are not checked here)."""
+    if not a.phoneme_python:
+        raise SystemExit(f"--talker-mode {mode} needs --phoneme-python (torch + the trainer's pocket-tts + phonemizer "
+                         "with libespeak-ng; africa-g2p for the African model)")
+    model = a.phoneme_model or os.environ.get(PHONEME_ENV[mode], "")
+    if not model:
+        raise SystemExit(f"--talker-mode {mode} needs --phoneme-model DIR (a frozen model folder) or "
+                         f"{PHONEME_ENV[mode]}; the Hugging Face repo {PHONEME_REPOS[mode]} is not published yet")
+    profile = "africa" if mode == "phonemes-africa" else "eu"
+    argv = [a.phoneme_python, str(ROOT / "frankenstein2" / "tts" / "phoneme_server.py"), "--model", model,
+            "--profile", profile, "--device", a.phoneme_device,
+            "--temperature", str(a.phoneme_temperature), "--cfg", str(a.phoneme_cfg),
+            "--eos-threshold", str(a.phoneme_eos_threshold), "--batch-size", str(a.phoneme_batch_size),
+            "--batch-wait-ms", str(a.phoneme_batch_wait_ms), "--emit-ms", str(a.phoneme_emit_ms)]
+    for flag, v in (("--tokenizer", a.phoneme_tokenizer), ("--langs", a.phoneme_langs), ("--g2p", a.phoneme_g2p)):
+        if v:
+            argv += [flag, v]
+    pv = list(a.phoneme_voice or [])
+    if not any(v.startswith("default=") for v in pv):
+        vs = voices(a)                                   # --voice "default", else its first non-caller voice
+        default = vs.get("default") or next((v for k, v in vs.items() if k != "caller"), "")
+        if default:
+            pv.append(f"default={default}")
+    for v in pv:
+        argv += ["--voice", v]
+    if a.phoneme_espeak_require:
+        argv.append("--espeak-require")
+    if a.threads:
+        argv += ["--threads", str(a.threads)]
+    return argv
+
+
+def phoneme_languages(a, mode: str) -> tuple:
+    """The session languages a phoneme talker serves (pure; the process checks the same list)."""
+    from frankenstein2.tts.phoneme_frontend import parse_g2p, served
+    codes = served(a.phoneme_langs, parse_g2p(a.phoneme_g2p, "africa" if mode == "phonemes-africa" else "eu"))
+    if mode == "phonemes-africa":
+        from frankenstein2.tts.africa_langs import session_codes
+        session_codes(",".join(codes))                # the African profile's language table must know each code
+    return codes
+
+
+def talker_languages(a):
+    """Resources.languages for the talker mode: a tuple, or None = keep the caller's default."""
+    mode = talker_mode(a)
+    if mode.startswith("phonemes"):
+        return phoneme_languages(a, mode)
+    if mode == "africatts":
+        from frankenstein2.tts.africa_langs import session_codes
+        return session_codes(a.africa_langs)
+    return None
+
+
+def start_phonemes(a, log_dir: Path, mode: str):  # pragma: no cover - process
+    if a.runtime == "single":
+        raise SystemExit(f"--talker-mode {mode} needs --runtime procs (the talker is its own process)")
+    from frankenstein2.tts.procs import PocketProc
+    p = PocketProc(phoneme_argv(a, mode), child_env(a), str(log_dir / "phoneme_server.log"))
+    p.start()
+    p.wait_ready(900)
+    return p
+
+
+def start_talker(a, log_dir: Path):  # pragma: no cover - process
+    """The talker process of --talker / --talker-mode."""
+    mode = talker_mode(a)
+    if mode.startswith("phonemes"):
+        return start_phonemes(a, log_dir, mode)
+    return start_africa(a, log_dir) if mode == "africatts" else start_pocket(a, log_dir)
 
 
 def start_qwen(a, log_dir: Path):  # pragma: no cover - process
@@ -449,8 +590,9 @@ def llm_factory(a, shared, spec, on_ledger=None):  # pragma: no cover - GPU
 
 
 def talker_factory(a, proc):  # pragma: no cover - process
-    from frankenstein2.tts.procs import AfricaTalker, PocketTalker
-    K = AfricaTalker if a.talker == "africa" else PocketTalker
+    from frankenstein2.tts.procs import AfricaTalker, PhonemeTalker, PocketTalker
+    mode = talker_mode(a)
+    K = PhonemeTalker if mode.startswith("phonemes") else AfricaTalker if a.talker == "africa" else PocketTalker
 
     def make(sid, lang, voice):
         t = K(proc, sid, lang, voice)
