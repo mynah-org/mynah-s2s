@@ -144,3 +144,8 @@ def test_freeze_manifest_and_checksum(tmp_path):
     assert Z.sha256(f) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     m = Z.manifest("eu8", ["it", "es"], 8000, {"x.bin": "h"}, "n", {"run": "r"})
     assert m["step"] == 8000 and m["languages"] == ["it", "es"] and "MIT" in m["licences"]["trainer"]
+
+
+def test_words_of_keeps_combining_marks_inside_words():
+    assert I.words_of("नमस्ते, मैं एक टेबल।") == ["नमस्ते", "मैं", "एक", "टेबल"]
+    assert I.words_of("L'incidente, «avvenuto» in alta-montagna!") == ["L'incidente", "avvenuto", "in", "alta-montagna"]

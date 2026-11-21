@@ -68,8 +68,23 @@ def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # prag
     return [clean(x, keep_stress) for x in out]
 
 
+def words_of(text: str) -> list:
+    """The words of a sentence: split on spaces, punctuation stripped at both ends (pure). Not a \\w regex: vowel
+    signs of Devanagari and other scripts are combining marks, which \\w does not match, and would split words."""
+    import unicodedata
+    out = []
+    for w in text.split():
+        while w and unicodedata.category(w[0]).startswith(("P", "S")):
+            w = w[1:]
+        while w and unicodedata.category(w[-1]).startswith(("P", "S")):
+            w = w[:-1]
+        if w:
+            out.append(w)
+    return out
+
+
 def to_ipa(text: str, lang: str, keep_stress: bool = False, g2p: str = "espeak") -> str:  # pragma: no cover
-    words = [w for w in re.findall(r"[\w'’-]+", text) if w]
+    words = words_of(text)
     return " ".join(x for x in phonemize_words(backend(lang, g2p), words, keep_stress) if x)
 
 

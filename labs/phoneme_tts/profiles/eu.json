@@ -1,6 +1,6 @@
 {
  "name": "eu",
- "_note": "One phoneme-input Pocket TTS for European languages and English, grown in stages from the English 24-layer Pocket. The steps of s1-s3 are where the first runs had their best checkpoints (validated on FLEURS with native and cloned voices). Data: MLS (CC-BY-4.0); English from FLEURS (CC-BY-4.0), MLS has no English. G2P: espeak-ng.",
+ "_note": "One phoneme-input Pocket TTS for European languages and English, grown in stages from the English 24-layer Pocket. The steps of s1-s3 are where the first runs had their best checkpoints (validated on FLEURS with native and cloned voices). Data: MLS (CC-BY-4.0); English from FLEURS (CC-BY-4.0), MLS has no English. G2P: espeak-ng. Frozen release candidate: eu8-s5-8000 (8 languages).",
  "trainer": {
   "batch": 32,
   "every": 500,
@@ -69,6 +69,42 @@
    "per_speaker_min": 15,
    "aligner": "jonatasgrosman/wav2vec2-large-xlsr-53-polish",
    "g2p": "espeak"
+  },
+  "cs": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  },
+  "ru": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  },
+  "tr": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  },
+  "et": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  },
+  "hi": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
+  },
+  "ko": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "espeak"
   }
  },
  "stages": [
@@ -135,6 +171,20 @@
     "nl": 1.5
    },
    "_note": "polish: lower learning rate, more data (FLEURS) and more weight for the weak languages (it, en, pl, nl), the others kept so they are not forgotten; keep the best checkpoint on FLEURS"
+  },
+  {
+   "name": "s6",
+   "add": [
+    "cs",
+    "ru",
+    "tr",
+    "et",
+    "hi",
+    "ko"
+   ],
+   "to_step": 11000,
+   "from": "s5@8000",
+   "_note": "the other v2 languages but Japanese (espeak-ng reads no kana / kanji: Japanese needs its own G2P); FLEURS data, our Omni aligner"
   }
  ]
 }
