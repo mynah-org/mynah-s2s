@@ -5,7 +5,7 @@ This page covers the VoiceChat mode (`make voicechat`). The Frankenstein modes h
 
 - **Experimental.** Not production-ready; APIs and flags change.
 - **English only** for VoiceChat; multilingual adaptation of the model is an open research question. For other
-  languages use Frankenstein v2 (15 languages) or v3 (African profile).
+  languages use Frankenstein v3: the multilingual profile (15 languages) or the African one.
 - **Model limits** (from the model card and our tests): short trained context (~2 minutes of audio), few tools per
   session, argument extraction errors on IDs and numbers, no barge-in while a tool runs.
 - **Answers cut short after a tool call.** Occasionally the agent starts the answer after a lookup and stops mid-sentence (e.g. "Your order has been"), with the correct call and result. Seen in single and multi-session runs, with every preset including NVIDIA's reference step; under investigation.

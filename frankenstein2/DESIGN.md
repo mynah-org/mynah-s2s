@@ -1,4 +1,4 @@
-# Frankenstein v2: design
+# Frankenstein v3 (first version: Frankenstein v2): design
 
 Frankenstein v2 is a multilingual full-duplex speech-to-speech engine built from separate parts:
 - **ears**: one Nemotron 3.5 ASR streaming encoder plus the Tyger turn-taking GRU;

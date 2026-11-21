@@ -9,24 +9,31 @@ external library, not bundled).
 
 ## Results so far
 
-One model, grown by stages from the English base (a stage adds languages and resumes from the previous stage's best
-checkpoint): Italian (14 h, 65 readers), then Spanish (17.5 h, 86 readers), then French (20 h, 138 readers) and
-German (20 h, 116 readers); batch 32, about 0.7 steps/s on one GPU.
+Two models, each grown by stages from the English base (a stage adds languages or data and resumes from the previous
+stage's best checkpoint), both published:
 
-On 30 distinct FLEURS test sentences per language (long, varied, no digits), spoken by the stage-3 checkpoint in a
-native voice and in a voice cloned from another speaker's FLEURS recording, transcribed by Omni CTC v2 3B
-(`fleurs_eval.py`):
+| model | languages | stages | Hugging Face |
+|---|---|---|---|
+| `eu14-s9-15000` | it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko | s1-s5 the eight MLS languages, s6 six more, s7 Common Voice for cs ru tr et, s8-s9 **word stress in the input** (15000 steps) | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) |
+| `africa-a6-11000` | sw, am, zu, yo, ha, lg, rw | from the European model: FLEURS for five languages, Common Voice for lg rw and more sw, a polish stage (11000 steps) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) |
 
-| | real speech | native voice | cloned voice | gap (native) |
-|---|---|---|---|---|
-| Italian | .029 | .118 | .127 | +.089 |
-| Spanish | .031 | .045 | .055 | +.014 |
-| French | .107 | .122 | .206 | +.015 |
-| German | .051 | .123 | .123 | +.072 |
+On 30 FLEURS test sentences per language (100 for the African model), transcribed by Omni CTC v2 3B
+(`fleurs_eval.py`), the gap (synthetic WER minus the WER of the real recordings of the same sentences) of the
+14-language model in a fixed voice per language is .049 on average (Korean .199 the largest; nine languages under
+.04); the African model's gaps with cloned voices are .03 to .17. The per-language tables are on the model cards.
 
-For reference, the per-language delta packages of v2 (other FLEURS sentences): Italian +.017, Spanish +.008,
-French −.008, German +.087. Italian loses whole phrases of long sentences (an alignment problem, not pronunciation:
-CER .046); more data and steps are the next step. Lessons from the runs:
+**Word stress.** espeak-ng writes the stress (ˈ ˌ); the first stages dropped it, and Italian words like *nemici* or
+*predominano* came out with the stress on the wrong syllable. Stages s8-s9 keep the marks (they reach the model
+through the tokenizer's byte fallback, no new vocabulary): the stressed words now sound right by ear, and FLEURS WER
+got better, not worse. `stress_suite.py` has short sentences dense in stress pairs per language for listening;
+`pron_eval.py` (phone error rate with a phone recogniser) and `stress_eval.py` (stressed vowel by energy) were tried
+as automatic measures and do not separate the models yet (the real recordings score no better).
+
+**African G2P.** espeak-ng reads only Swahili and Amharic of these languages; for the others our own spelling -> IPA
+tables (`g2p/`, MIT, `rule_g2p.py`) give the IPA the model was trained on word for word (agreement .998-.9999), so
+the model needs no other G2P. Yoruba tones are tone letters.
+
+Lessons from the runs:
 
 - **Varied readers.** 5 h from 6 readers (one with 64 % of the audio) never followed the text; 14 h from 65 readers
   (at most 15 min each, `prepare_mls.py --per-speaker-min`) reads it after 2000 steps.
@@ -48,8 +55,9 @@ python -c "from phonemizer.backend import EspeakBackend as E; print(E.version())
 ```
 
 - **G2P = part of the model.** The IPA a model was trained on comes from espeak-ng 1.51 through phonemizer 3.6.0
-  (stress marks dropped, affricates with tie bars, `ipa_words.py`), and from africa-g2p 0.3.5 for zu, yo, ha, lg,
-  rw. Serving must give the same IPA: another espeak-ng version can change it. If the old `espeak` is installed too,
+  (affricates with tie bars, `ipa_words.py`; stress marks kept for the 14-language model, `--keep-stress`, dropped for
+  the African one), and for zu, yo, ha, lg, rw from africa-g2p 0.3.5 at training time, which our tables in `g2p/`
+  reproduce at serving time (the `africa` extra is only needed to retrain on the old IPA). Serving must give the same IPA: another espeak-ng version can change it. If the old `espeak` is installed too,
   set `PHONEMIZER_ESPEAK_LIBRARY` or phonemizer may load the wrong library.
 - **Trainer**: Kyutai's Pocket TTS training code as vendored in `AfriSpeech/africa-tts` (MIT), commit `b4508ae`; its
   IPA SentencePiece tokenizer `recipes/africa/tokenizer/ipa_sp4000.json`. Base model: `kyutai/pocket-tts`

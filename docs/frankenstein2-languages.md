@@ -1,4 +1,4 @@
-# Frankenstein v2: languages
+# Frankenstein v3, multilingual profile: languages
 
 A session has one language, chosen at start. The ears, the LLM and the talker are separate models, so a language
 works when all three cover it. The ASR covers 40 locales and Qwen3.5 201 languages; the talker, Kyutai Pocket TTS,

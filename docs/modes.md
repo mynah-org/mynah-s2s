@@ -1,9 +1,10 @@
 # The three modes
 
 This repository runs a full-duplex voice agent (it listens while it speaks, takes turns on its own and calls tools)
-in three ways. Two are assembled from separate open models (the Frankenstein engine), one is a single duplex model.
+in three ways. Two are the profiles of one engine assembled from separate open models (Frankenstein v3, code in
+`frankenstein2/`), one is a single duplex model.
 
-| | **Frankenstein v2** | **Frankenstein v3** (African profile) | **VoiceChat** (V2 engine) |
+| | **Frankenstein v3, multilingual** | **Frankenstein v3, African** | **VoiceChat** (V2 engine) |
 |---|---|---|---|
 | what it is | a light streaming cascade (recommended) | the same engine with another model mix, for languages outside the 15 | one heavy speech-to-speech model, English only |
 | start | `make f2` | `make f3` | `make voicechat` |
@@ -11,21 +12,21 @@ in three ways. Two are assembled from separate open models (the Frankenstein eng
 | turn-taking | Tyger GRU | Tyger GRU + energy / hangover guard | the model itself |
 | user text | Nemotron 3.5 ASR Streaming (+ an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn | the model itself |
 | LLM (tools) | Qwen3.5 4B, int8, native tool calls | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA | the model itself |
-| talker | Pocket TTS, a 4-bit delta per language on one English base | AfricaTTS: one 110M model, per-language phonemes | the model itself (EarTTS) |
-| processes | one (`--runtime single`) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
+| talker | Pocket TTS, a 4-bit delta per language on one English base; opt-in: one phoneme-input Pocket model (14 languages) | AfricaTTS: one 110M model, per-language phonemes; opt-in: one phoneme-input Pocket model (7 languages) | the model itself (EarTTS) |
+| processes | one (`--runtime single`; `procs` with the phoneme talker) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
 | GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB | 19.1 GiB (24.4 with Omni 3B bf16) | 46 GB or more |
-| licence of the weights | open (Kyutai voices CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
+| licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
 | web UI | http://127.0.0.1:8787 | the same page | the same page |
 | details | [frankenstein2.md](frankenstein2.md), [languages](frankenstein2-languages.md) | [frankenstein3.md](frankenstein3.md) | [voicechat.md](voicechat.md) |
 
 ## How a turn flows
 
-**Frankenstein v2.** Microphone audio goes to the ears every 80 ms: a streaming ASR writes the user's words and the
+**Frankenstein v3, multilingual.** Microphone audio goes to the ears every 80 ms: a streaming ASR writes the user's words and the
 Tyger GRU decides when the turn ends, when the user barges in and when a backchannel fits. At the end of the turn the
 LLM gets the text, may call tools (they run asynchronously; the agent says a holding phrase meanwhile), and streams
 its answer to the talker sentence by sentence. Everything shares one GPU process and is batched across sessions.
 
-**Frankenstein v3.** The same control loop and controller. The difference is where the user's text comes from: the
+**Frankenstein v3, African.** The same control loop and controller. The difference is where the user's text comes from: the
 ears only decide the turn (their ASR has no prompt for most African languages), and when the turn ends Omni CTC
 transcribes the whole turn in one pass. The LLM is an African continued-pretraining model with instruction tuning,
 plus a small LoRA that teaches it the store's tools; the talker is AfricaTTS, which reads phonemes, so one small
@@ -38,10 +39,10 @@ reference step, on our multi-session engine with CUDA graphs and int8 / int4 ker
 
 Measured with `nvidia-smi` once the server is READY, after a from-scratch `make f2-setup` / `make f3-setup`.
 
-Frankenstein v2: about 12 GB of downloads with three languages; the one process holds 15.7 GiB idle with 8 LLM slots
+Multilingual profile: about 12 GB of downloads with three languages; the one process holds 15.7 GiB idle with 8 LLM slots
 (it, en, fr; more languages in VRAM: `--talker-vram-langs`).
 
-Frankenstein v3 (the default: Omni 1B int4, 8 LLM slots), one row per process, idle:
+African profile (the default: Omni 1B int4, 8 LLM slots), one row per process, idle:
 
 | process | memory |
 |---|---|
@@ -62,18 +63,18 @@ every dialogue was answered unless noted:
 
 | setup | idle | 1 session | 4 sessions | 8 sessions |
 |---|---|---|---|---|
-| v2, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
-| v2, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
-| v3, Omni 1B int4, 8 LLM slots (default) | **19.1** | 19.6 | 16.4 | 16.8 |
-| v3, Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
-| v3, Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
+| multilingual, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
+| multilingual, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
+| African, Omni 1B int4, 8 LLM slots (default) | **19.1** | 19.6 | 16.4 | 16.8 |
+| African, Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
+| African, Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
 
-So both v2 and v3 (with its default Omni 1B int4) fit a 24 GB GPU with eight sessions; v3 with Omni 3B bf16 needs
-more than 24 GB. In v3 the peak is at start: the LLM process holds about 4 GiB more after its warm-up than under load.
+So both profiles (the African one with its default Omni 1B int4) fit a 24 GB GPU with eight sessions; Omni 3B bf16
+needs more than 24 GB. In the African profile the peak is at start: the LLM process holds about 4 GiB more after its warm-up than under load.
 
 The server runs with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (set by `serve.py` for every process unless
 already set). With PyTorch's default allocator the ears' process kept cached, fragmented blocks and grew about 1.3 GiB
-per concurrent session: v3 with Omni 1B int4 reached 30.4 GiB with eight sessions instead of 16.8.
+per concurrent session: the African profile with Omni 1B int4 reached 30.4 GiB with eight sessions instead of 16.8.
 Measured on one machine with unified memory; check the numbers on your GPU with the same script.
 
 VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / int8 packs lower it
@@ -81,36 +82,40 @@ VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / in
 
 ## Talker modes (opt-in): phoneme-input Pocket TTS
 
-Next to today's talkers (the delta packages over Kyutai's Pocket models for v2, AfricaTTS for v3, both unchanged and
-still the defaults) the server can run one **phoneme-input Pocket TTS** for a whole profile: a Pocket model fine-tuned
-from the English 24-layer base on IPA (`labs/phoneme_tts`), one model for all its languages.
+Next to today's talkers (the delta packages over Kyutai's Pocket models for the multilingual profile, AfricaTTS for
+the African one, both unchanged and still the defaults) the server can run one **phoneme-input Pocket TTS** for a whole
+profile: a Pocket model fine-tuned from the English 24-layer base on IPA (`labs/phoneme_tts`), one model for all its
+languages.
 
-| `--talker-mode` | profile | model | G2P per language |
+| `--talker-mode` | profile | model (Hugging Face) | G2P per language |
 |---|---|---|---|
-| `auto` (default) | any | today's talker: `delta` for v2, `africatts` with `--talker africa` | - |
-| `phonemes-eu` | v2 | `eu14-s7-12000`: it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko | espeak-ng |
-| `phonemes-africa` | v3 (`--talker africa`) | `africa-a6-11000`: sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (`labs/phoneme_tts/g2p`, MIT) for the others |
+| `auto` (default) | any | today's talker: `delta` for the multilingual profile, `africatts` with `--talker africa` | - |
+| `phonemes-eu` | multilingual | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (`eu14-s9-15000`): it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko; reads word stress | espeak-ng, stress marks kept |
+| `phonemes-africa` | African (`--talker africa`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
 
 ```bash
-make f2-serve F2_TALKER_MODE=phonemes-eu            # F2_PHONEME_PYTHON, F2_PHONEME_EU_MODEL in F2_ENV or the shell
-make f3-serve F3_TALKER_MODE=phonemes-africa        # F2_PHONEME_PYTHON, F2_PHONEME_AFRICA_MODEL; plus F3_ARGS="--phoneme-voice sw=voice.wav ..."
+make f2-setup F2_TALKER_MODE=phonemes-eu         # + the model and a Python for the talker (and the ears' process)
+make f2 F2_TALKER_MODE=phonemes-eu               # or f2-serve; the server runs with --runtime procs
+make f3-setup F3_TALKER_MODE=phonemes-africa     # + the model; the agent's voices come from AfricaTTS's voice folder
+make f3 F3_TALKER_MODE=phonemes-africa
 # or directly: serve.py ... --runtime procs --talker-mode phonemes-eu --phoneme-python PY --phoneme-model DIR \
 #   [--phoneme-langs it,es] [--phoneme-g2p yo=espeak] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2]
 ```
 
-The models are not published yet (planned repositories `pocket-tts-phonemes-multilang-eu` and
-`pocket-tts-phonemes-africa`): `--phoneme-model` is a frozen model folder (`labs/phoneme_tts/freeze.py`:
-`model.safetensors`, `model.yaml`, `manifest.json`, the run's `smoke.yaml`; the IPA tokenizer is found in the folder,
-through `smoke.yaml` or with `--phoneme-tokenizer`).
+The setup writes `F2_PHONEME_PYTHON` and `F2_PHONEME_EU_MODEL` / `F2_PHONEME_AFRICA_MODEL` (and, for the
+multilingual profile, `F2_EARS_PYTHON`) into the env file. A model folder holds `model.safetensors`, `model.yaml`,
+`tokenizer.json` (the IPA tokenizer), `manifest.json` (languages, G2P, `keep_stress`) and, for the African model,
+`g2p/`. Install libespeak-ng 1.51 on the system (`apt install espeak-ng`).
 
 How it works (`frankenstein2/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
 
 - **Text to IPA exactly as in training.** The engine's text normaliser runs first, as for every talker (numbers,
   prices, times in words for it / fr / en; other languages get the text as written). Then every word is phonemized
-  on its own with the functions of `labs/phoneme_tts/ipa_words.py` (imported, not copied): espeak-ng with stress
-  then stress marks removed, tie-bar affricates, punctuation dropped, words joined by single spaces. The string is
-  tokenized as is: no capital, no final period, no space padding (the trainer's form). A G2P registry lets another
-  backend (e.g. our own rule tables) be selected per language with `--phoneme-g2p LANG=NAME`.
+  on its own with the functions of `labs/phoneme_tts/ipa_words.py` (imported, not copied): espeak-ng with stress,
+  the stress marks kept for a model trained with them (its manifest's `keep_stress`, the 14-language model) and
+  removed otherwise, tie-bar affricates, punctuation dropped, words joined by single spaces. The string is
+  tokenized as is: no capital, no final period, no space padding (the trainer's form). A G2P registry selects the
+  backend per language (`espeak`, `rules` = our tables; `--phoneme-g2p LANG=NAME`).
 - **espeak-ng version.** The models were trained on IPA from libespeak-ng 1.51. The talker honours
   `PHONEMIZER_ESPEAK_LIBRARY`, else looks for a libespeak-ng (never the older libespeak), logs a warning when the
   loaded version is not 1.51 (`--phoneme-espeak-require` refuses to start), and reports the library and version in
@@ -118,8 +123,8 @@ How it works (`frankenstein2/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phon
 - **Sampler.** The trainer's evaluation sampler on pocket-tts's inference modules: per row the prefix
   [voice-start token, the reference voice's Mimi latents, the IPA tokens], rows right-aligned in one batch with the
   padding masked, classifier-free guidance as extra rows of the same batch (`--phoneme-cfg`, default 2 as evaluated;
-  1 turns it off), temperature 0.3, the EOS head with the trainer's threshold. Needs the pocket-tts that ships the
-  trainer (per-row padding in the attention state).
+  1 turns it off), temperature 0.3, the EOS head with the trainer's threshold. Needs pocket-tts 4.0.1 or later (per-row padding in the
+  attention state).
 - **Batching and streaming.** Segments of different sessions that arrive within `--phoneme-batch-wait-ms` run as one
   batch (up to `--phoneme-batch-size`); every row's audio is decoded by Mimi in one batched streaming state and sent
   every `--phoneme-emit-ms`; a barge-in stops the session's rows between two steps. A segment arriving while a batch
@@ -128,8 +133,8 @@ How it works (`frankenstein2/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phon
   server's default `--voice`); a session whose voice is an audio file uses it. Kyutai's predefined `native:` voices are
   states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
   and cached.
-- **Processes and licences.** The talker is its own process (`--runtime procs`), in an environment the user prepares:
-  torch, pocket-tts with its trainer, phonemizer and libespeak-ng. phonemizer
+- **Processes and licences.** The talker is its own process (`--runtime procs`), in the environment the setup makes:
+  torch (the engine's), pocket-tts, phonemizer, and libespeak-ng from the system. phonemizer
   and espeak-ng are GPL-3.0: they are optional dependencies, installed by the user, imported only inside the phoneme
   talker's process and never bundled or copied here. The African languages espeak-ng does not read use our own
   rule tables (MIT), which give the IPA the model was trained on.

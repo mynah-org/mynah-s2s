@@ -1,6 +1,6 @@
-# Frankenstein v3: the African profile (opt-in)
+# Frankenstein v3, African profile (opt-in)
 
-A second mode of the Frankenstein engine for African languages: Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
+The second profile of the Frankenstein v3 engine for African languages: Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
 (`F2_AFRICA_LANGS` picks a subset). The standard profile
 (the 15 languages of `docs/frankenstein2-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
@@ -13,7 +13,7 @@ stays the default; the African profile is selected with `--talker africa`.
 | turn-taking | Tyger ears (streaming ASR + GRU endpoint) | the same Tyger GRU, wrapped by an energy / hangover guard (`ears/guard.py`) |
 | user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC v2** (`omni/`): the whole turn transcribed when the ears end it |
 | LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v5)**, native tool calls |
-| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch |
+| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch; opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`F3_TALKER_MODE=phonemes-africa`, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
 
 The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
 (`ears/server.py`, `LANG_ALIASES`): the ears only decide when the turn ends, and Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
@@ -53,6 +53,7 @@ planned.
 make f3-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (F3_OMNI=3b: about 17 GB)
 make f3-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
 make f3               # server + web UI on http://127.0.0.1:8787 (make f3-serve: the server alone, on :8773)
+make f3-setup F3_TALKER_MODE=phonemes-africa && make f3 F3_TALKER_MODE=phonemes-africa   # our phoneme talker instead
 make test-f3-e2e      # the store dialogue in the served languages against a running f3-serve
 ```
 
@@ -60,7 +61,7 @@ make test-f3-e2e      # the store dialogue in the served languages against a run
 
 | part | repository |
 |---|---|
-| ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as Frankenstein v2) |
+| ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as the multilingual profile) |
 | ASR | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): Meta's v2 checkpoints as safetensors, one size |
 | LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v5`); without it the model never calls the store's tools |
 | talker | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) |
@@ -85,7 +86,8 @@ router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tenso
   that path's streamed text clean.
 - An empty `<tool_call>` (no function) becomes the fixed out-of-scope phrase of the session's language
   (`langs.py`, `out_of_scope`).
-- A final that repeats the same sentence twice is cut after the first copy (`llm/qwen_own/batch.py`).
+- A final that starts repeating its first sentence is held back and ended after the first copy, so the copy is
+  never spoken (`llm/qwen_own/repeat.py`, `--repeat-guard`, on for this profile only).
 - The Qwen process releases a session's slot on close (`releases_slots`).
 
 ## Quality

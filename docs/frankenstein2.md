@@ -1,10 +1,11 @@
-# Frankenstein v2: the recommended engine
+# Frankenstein v3, multilingual profile: the recommended engine
 
-**Status: experimental, work in progress.** Frankenstein v2 is the engine we recommend for working with this
-repository today (`make f2`). It is multilingual (15 languages) and light: with Qwen3.5-4B and three languages,
-about 12 GB of open weights and 17.5 GB of GPU memory measured by `nvidia-smi`, in one GPU process. It is one of
-the repository's three modes ([`modes.md`](modes.md)); the African profile, Frankenstein v3, runs on the same
-engine with other models ([`frankenstein3.md`](frankenstein3.md)).
+**Status: experimental, work in progress.** The multilingual profile of Frankenstein v3 is the engine we recommend
+for working with this repository today (`make f2`; the target keeps the name of its first version, Frankenstein v2).
+It is multilingual (15 languages) and light: with Qwen3.5-4B and three languages, about 12 GB of open weights and
+17.5 GB of GPU memory measured by `nvidia-smi`, in one GPU process. It is one of the repository's three modes
+([`modes.md`](modes.md)); the African profile runs on the same engine with other models
+([`frankenstein3.md`](frankenstein3.md)).
 
 It is a full-duplex voice agent assembled from separate open models, with no training:
 
@@ -12,10 +13,10 @@ It is a full-duplex voice agent assembled from separate open models, with no tra
 |---|---|---|
 | **ears**: streaming transcript + turn-taking (end of turn, barge-in, backchannel) | [NVIDIA Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) with the [Tyger](https://huggingface.co/nineninesix/tyger) turn-taking GRU (one bundle) | OpenMDW-1.1 |
 | **brain**: the reply and the tool calls | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), int8 weights on our own inference engine | Apache-2.0 |
-| **talker**: the voice | [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), voice cloning from one reference clip; each language a 4-bit delta on a shared English base | CC-BY-4.0 (community languages: their own open licence) |
+| **talker**: the voice | [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), voice cloning from one reference clip; each language a 4-bit delta on a shared English base. Opt-in: one phoneme-input Pocket model for 14 languages ([modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) | CC-BY-4.0 (community languages: their own open licence) |
 
 The VoiceChat engine (`v2/`, one 11B duplex model, English only) and Frankenstein v1 (`frankenstein/`) stay in
-the repository unchanged. Frankenstein v2 lives in `frankenstein2/`. Its design notes are in
+the repository unchanged. Frankenstein v3 (both profiles) lives in `frankenstein2/`. Its design notes are in
 [`frankenstein2/DESIGN.md`](../frankenstein2/DESIGN.md).
 
 ## Why it is the default
