@@ -166,8 +166,9 @@ def add_args(ap) -> None:
     ap.add_argument("--phoneme-emit-ms", type=float, default=160.0)
     ap.add_argument("--phoneme-keep-stress", action="store_true",
                     help="phoneme talker: IPA with word stress (default: the model's manifest.json keep_stress)")
-    ap.add_argument("--phoneme-espeak-require", action="store_true",
-                    help="refuse to start the talker unless libespeak-ng is the training version (1.51)")
+    ap.add_argument("--phoneme-espeak-require", action="store_true", help=argparse.SUPPRESS)   # now the default
+    ap.add_argument("--phoneme-espeak-any", action="store_true",
+                    help="phoneme talker: start with another espeak-ng than 1.51, the training version (it refuses by default)")
     ap.add_argument("--tool-timeout", type=float, default=10.0,
                     help="seconds a tool call may run (e.g. 10 or 30); then it is stopped: its later result is "
                          "recorded in the ledger as late and never used")
@@ -358,7 +359,8 @@ def start_africa(a, log_dir: Path):  # pragma: no cover - process
         argv += ["--workers", str(max(1, a.africa_workers))]
     if a.africa_download:
         argv.append("--download")
-    extra = {"HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0"}
+    # offline like every child (the setup downloaded the model); --africa-download alone may fetch at start
+    extra = {"HF_HUB_OFFLINE": "0", "TRANSFORMERS_OFFLINE": "0"} if a.africa_download else {}
     hf_home = a.africa_hf_home or a.pocket_hf_home
     if hf_home:
         extra["HF_HOME"] = hf_home
@@ -420,8 +422,8 @@ def phoneme_argv(a, mode: str) -> list:
             pv.append(f"default={default}")
     for v in pv:
         argv += ["--voice", v]
-    if a.phoneme_espeak_require:
-        argv.append("--espeak-require")
+    if getattr(a, "phoneme_espeak_any", False):
+        argv.append("--espeak-any")
     if getattr(a, "phoneme_keep_stress", False):
         argv.append("--keep-stress")
     if a.threads:
