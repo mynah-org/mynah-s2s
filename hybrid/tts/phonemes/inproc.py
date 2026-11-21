@@ -12,6 +12,7 @@ the LLM get the GPU (the scheduler gives the talker a turn every loop)."""
 from __future__ import annotations
 
 import collections
+import sys
 import threading
 import time
 
@@ -84,7 +85,14 @@ class InProcPhonemeTalker:  # pragma: no cover - torch / weights (the pure parts
             try:
                 if m["lang"] not in self.langs:
                     raise ValueError(f"language {m['lang']!r} not served (served: {list(self.langs)})")
+                be = self.front.backend(m["lang"])
+                n0 = getattr(be, "oov", 0)
                 ipa = self.front.ipa(m.get("text", ""), m["lang"])
+                k = getattr(be, "oov", 0) - n0
+                if k > 0:                                    # words the table lacks (dropped or sent to a fallback)
+                    self.stats["oov"] = self.stats.get("oov", 0) + k
+                    print(f"PHONEME_OOV {m['lang']} {' '.join(be.oov_words[-k:])}", file=sys.stderr, flush=True)
+                self.stats["words"] = self.stats.get("words", 0) + len((m.get("text") or "").split())
                 if not ipa:                                  # punctuation / symbols only: nothing to say
                     self.box.put(ss, {"ev": "done", "ss": ss, "sid": m["sid"], "cancelled": False, "audio_s": 0.0,
                                       "first_audio_ms": None})

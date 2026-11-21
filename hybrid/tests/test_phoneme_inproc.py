@@ -69,6 +69,9 @@ class FakeTTS:
 
 
 class FakeFront:
+    def backend(self, lang):
+        return self
+
     def ipa(self, text, lang):
         return {"": "", "!": ""}.get(text, text)
 
