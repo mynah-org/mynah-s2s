@@ -215,7 +215,7 @@ def main() -> None:  # pragma: no cover - GPU
         return [ct.capture.get(i, []) for i in range(len(items))], t
 
     for name, cap, graphs in (("continuous_eager", 768, False), ("continuous", 768, True),
-                              ("continuous_rebase", 400, True)):
+                              ("continuous_rebase", 640, True)):
         try:
             cont, steps = run_continuous(cap, graphs=graphs)
         except Exception as e:  # noqa: BLE001
@@ -278,15 +278,43 @@ def main() -> None:  # pragma: no cover - GPU
     else:
         check(report, "parity_vs_trainer", None, note="no --trainer-run")
 
+    # 2d. continuous batching, decoded audio (Mimi rows reset on slot reuse): at temperature 0 it must match each
+    #     row spoken alone, sample for sample within float noise
+    import numpy as np
+
+    def continuous_audio(slots: int = 4, graphs: bool = True) -> list:
+        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=768, graphs=graphs)
+        pcm = {i: [] for i in range(len(items))}
+        todo = list(range(len(items)))
+        while todo or ct.busy():
+            while todo and ct.can_admit():
+                i = todo.pop(0)
+                ct.admit(i, *items[i])
+            for k, ev, x in ct.step():
+                if ev == "audio":
+                    pcm[k].append(x)
+        return [np.concatenate(pcm[i]) if pcm[i] else np.zeros(0, np.float32) for i in range(len(items))]
+
+    alone = [tts.generate([it])[0] for it in items]
+    cont0 = continuous_audio()
+    n1 = int(tts.sr)                                             # the first second of every row
+    dif = [float(np.abs(x[:min(n1, len(x), len(y))] - y[:min(n1, len(x), len(y))]).max()) if min(len(x), len(y)) else 1.0
+           for x, y in zip(cont0, alone)]
+    lens = [(round(len(x) / tts.sr, 2), round(len(y) / tts.sr, 2)) for x, y in zip(cont0, alone)]
+    check(report, "audio_continuous_vs_alone", max(dif) < 0.05, max_abs_first_s=round(max(dif), 4),
+          per_row=[round(d, 4) for d in dif], seconds=lens)
+
     # 4. sampled audio, batch and singles
     tts.temp = a.temp
     t0 = time.monotonic()
     audio_b = tts.generate(items, seed=a.seed)
     tb = time.monotonic() - t0
     audio_s = [tts.generate([it], seed=a.seed + k)[0] for k, it in enumerate(items)]
-    for (lang, i, _, _), xb, xs in zip(rows, audio_b, audio_s):
+    audio_c = continuous_audio()
+    for (lang, i, _, _), xb, xs, xc in zip(rows, audio_b, audio_s, audio_c):
         write_wav(out / "wav" / "batch" / lang / f"{i}.wav", xb, tts.sr)
         write_wav(out / "wav" / "single" / lang / f"{i}.wav", xs, tts.sr)
+        write_wav(out / "wav" / "continuous" / lang / f"{i}.wav", xc, tts.sr)
     empty = [r[:2] for r, x in zip(rows, audio_b) if len(x) == 0]
     check(report, "audio", not empty, rows=len(rows), empty=empty, batch_gen_s=round(tb, 2),
           audio_s=[round(len(x) / tts.sr, 2) for x in audio_b])
@@ -310,7 +338,7 @@ def main() -> None:  # pragma: no cover - GPU
         from hybrid.asr.omni.torch_asr import OmniTorchASR
         asr = OmniTorchASR(a.omni, a.omni_tokens, device=a.device, precision="bf16")
         res = []
-        for mode in ("batch", "single", "server"):
+        for mode in ("batch", "single", "continuous", "server"):
             for lang, i, text, _ in rows:
                 p = out / "wav" / mode / lang / f"{i}.wav"
                 if not p.exists():
@@ -321,7 +349,7 @@ def main() -> None:  # pragma: no cover - GPU
                 res.append({"mode": mode, "lang": lang, "i": i, "ref": text, "hyp": h, "wer": wer(text, h),
                             "cer": cer(text, h)})
         report["asr"] = res
-        for mode in ("batch", "single", "server"):
+        for mode in ("batch", "single", "continuous", "server"):
             for lang in a.langs_list:
                 r = [x for x in res if x["mode"] == mode and x["lang"] == lang]
                 if r:
