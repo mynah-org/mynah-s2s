@@ -8,7 +8,8 @@ served model reads exactly the IPA it was trained on without any G2P program at 
 
 Training phonemized each word on its own (ipa_words.phonemize_words), so a table of words gives the same IPA as the
 G2P for every word it holds. Inputs: .jsonl (fields transcript_orig / transcript / text / sentence, the first one
-present) or plain text (one sentence per line). ``--numbers N`` adds 0..N (the engine leaves digits to the G2P).
+present) or plain text (one sentence per line). ``--numbers N`` adds 0..N (the engine leaves digits to the G2P),
+and the capital letters A..Z are always added (spelled codes).
 Output: UTF-8 TSV ``word<TAB>ipa``, sorted, one line per distinct word as spelled (the reader also tries lower case);
 words the G2P cannot read are left out and counted.
 """
@@ -50,6 +51,8 @@ def vocabulary(texts, words_of, numbers: int = 0, min_count: int = 1) -> list:
         c.update(words_of(t))
     for n in range(numbers + 1):
         c[str(n)] += min_count
+    for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":           # spelled letters (codes, postcodes): their names
+        c[ch] += min_count
     return [w for w, k in c.most_common() if k >= min_count]
 
 

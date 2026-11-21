@@ -18,7 +18,7 @@ def test_vocabulary_counts_words_and_adds_numbers(tmp_path):
     texts = [s for f in (p, q) for s in BL.sentences(f)]
     assert texts == ["Ciao, ciao amico!", "Amico mio.", "ciao"]
     v = BL.vocabulary(texts, PF.words_of, numbers=2)
-    assert v[0] == "ciao" and set(v) == {"Ciao", "ciao", "amico", "Amico", "mio", "0", "1", "2"}
+    assert v[0] == "ciao" and set(v) == {"Ciao", "ciao", "amico", "Amico", "mio", "0", "1", "2"} | set("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 
 
 def test_table_round_trip(tmp_path):
