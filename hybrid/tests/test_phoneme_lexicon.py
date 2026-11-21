@@ -67,3 +67,9 @@ def test_voice_language_from_the_word_tables():
     assert P.language_of("Ciao, come stai?".split(), tables) == ("it", 1.0)
     assert P.language_of("hello how are tu".split(), tables) == ("en", 0.75)
     assert P.language_of([], tables) == ("", 0.0)
+
+
+def test_lexicon_spells_codes_and_acronyms():
+    lex = PF.LexiconG2P({"M": "ˈɛm", "H": "ˈeɪt͡ʃ", "2002": "tˈuːθˈaʊzənd", "Smith": "smˈɪθ"})
+    assert lex.phonemize(["MH", "MH2002", "MH-2002", "Smith", "Mx"]) == \
+        ["ˈɛmˈeɪt͡ʃ", "ˈɛmˈeɪt͡ʃtˈuːθˈaʊzənd", "ˈɛmˈeɪt͡ʃtˈuːθˈaʊzənd", "smˈɪθ", ""]

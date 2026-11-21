@@ -11,13 +11,15 @@ import sys
 from pathlib import Path
 
 
-def g2p_plan(g2p: dict, tables: set) -> tuple:
+def g2p_plan(g2p: dict, tables: set, rule_langs: set = frozenset()) -> tuple:
     """{lang: g2p name}, languages with a table -> ({lang: (backend, fallback)}, [missing]) (pure). A table wins; a
-    language without one keeps its own G2P unless it is espeak (not allowed in this process)."""
+    language without one keeps its own G2P unless it is espeak (not allowed in this process). The fallback for the
+    words a table lacks: the language's own G2P, or for an espeak language our rule table when there is one."""
     plan, missing = {}, []
     for lang, name in g2p.items():
         if lang in tables:
-            plan[lang] = ("lexicon", None if name == "espeak" else name)
+            fb = ("rules" if lang in rule_langs else None) if name == "espeak" else name
+            plan[lang] = ("lexicon", fb)
         elif name == "espeak":
             missing.append(lang)
         else:
@@ -43,7 +45,8 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
     g2p = {c: PF.parse_g2p(a.phoneme_g2p, profile)[c] for c in langs}
     root = Path(lexicon_dir(a, model))
     tables = {p.stem for p in root.glob("*.tsv")} if root.is_dir() else set()
-    plan, missing = g2p_plan(g2p, tables)
+    rule_dir = Path(PF.LAB) / "g2p"
+    plan, missing = g2p_plan(g2p, tables, {p.stem for p in rule_dir.glob("*.csv")} if rule_dir.is_dir() else set())
     if missing:
         raise SystemExit(f"phoneme talker in the single runtime: no word table for {missing} under {root} "
                          "(espeak-ng is not loaded into the engine; run the model setup again, or --runtime procs)")

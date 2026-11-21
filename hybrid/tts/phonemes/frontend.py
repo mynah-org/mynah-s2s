@@ -163,6 +163,12 @@ class LexiconG2P:
             parts = [self.lookup(x) for x in w.split("-") if x]
             if parts and all(parts):
                 p = "".join(parts)
+        if p is None and w.isalnum() and w.upper() == w and any(c.isalpha() for c in w) and len(w) <= 12:
+            import re                                      # a code / acronym (MH, MH2002): letters spelled, numbers read
+            parts = [t.get(x) if x.isdigit() else "".join(t.get(c) or "" for c in x)
+                     for x in re.findall(r"\d+|[^\W\d_]+", w)]
+            if parts and all(parts):
+                p = "".join(parts)
         return p
 
     def phonemize(self, words: list) -> list:

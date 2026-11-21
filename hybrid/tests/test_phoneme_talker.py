@@ -431,3 +431,9 @@ def test_profile_keeps_the_single_runtime_for_the_phoneme_talker():
                            talker_mode="auto")
     profiles.apply(a)
     assert a.runtime == "procs"                                  # AfricaTTS: still its own process
+
+
+def test_inproc_g2p_plan_falls_back_to_our_rules_for_espeak_languages():
+    from hybrid.tts.phonemes.inproc_build import g2p_plan
+    plan, _ = g2p_plan({"sw": "espeak", "am": "espeak", "zu": "rules"}, {"sw", "am", "zu"}, {"sw", "zu"})
+    assert plan == {"sw": ("lexicon", "rules"), "am": ("lexicon", None), "zu": ("lexicon", "rules")}
