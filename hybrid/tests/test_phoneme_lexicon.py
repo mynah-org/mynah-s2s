@@ -58,3 +58,12 @@ def test_lexicon_reads_a_hyphenated_compound_from_its_parts():
     lex = PF.LexiconG2P({"three": "θɹˈiː", "seater": "sˈiːɾɚ"})
     assert lex.phonemize(["three-seater", "three-xyz"]) == ["θɹˈiːsˈiːɾɚ", ""]
     assert lex.oov == 1
+
+
+def test_voice_language_from_the_word_tables():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    import pick_phoneme_voices as P
+    tables = {"it": {"ciao", "come", "stai"}, "en": {"hello", "how", "are", "you"}}
+    assert P.language_of("Ciao, come stai?".split(), tables) == ("it", 1.0)
+    assert P.language_of("hello how are tu".split(), tables) == ("en", 0.75)
+    assert P.language_of([], tables) == ("", 0.0)
