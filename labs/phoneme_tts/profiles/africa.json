@@ -114,6 +114,21 @@
     }
    },
    "_note": "more and different data: Common Voice 17 (CC0, many speakers, own microphones): 20 h more Swahili, Luganda and Kinyarwanda new (africa-g2p lug / kin rule tables: research use, ours before a release). rw is not in FLEURS: scored on Common Voice test"
+  },
+  {
+   "name": "a6",
+   "add": [],
+   "to_step": 11500,
+   "from": "a5@10000",
+   "lr": 5e-05,
+   "weights": {
+    "am": 2.0,
+    "ha": 2.0,
+    "yo": 2.0,
+    "zu": 2.0,
+    "sw": 1.0
+   },
+   "_note": "polish of a5 (FLEURS clone gap @10000: sw +.052, lg +.084 learned, but am / ha / yo / zu pulled back by the 60 h of Common Voice): lower learning rate, the four FLEURS-only languages weighted 2"
   }
  ]
 }
