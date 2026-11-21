@@ -59,7 +59,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--tokenizer", required=True); ap.add_argument("--n-bins", type=int, default=4000)
     ap.add_argument("--lang", default="it", help="sample language(s): it, or it,es"); ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
-    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p"])
+    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
     ap.add_argument("--lr", type=float, default=0.0, help="override the recipe's learning rate (e.g. 5e-5 to polish)")
     ap.add_argument("--every", type=int, default=0, help="valid / checkpoint / sample period (default steps / 2)")
     a = ap.parse_args()

@@ -53,7 +53,24 @@ class AfricaG2P:  # pragma: no cover - optional package
         return [self.pipe.run(w, sep="") for w in words]
 
 
+class RuleG2P:
+    """Our own rule tables (labs/phoneme_tts/g2p/<lang>.csv, MIT) as a word phonemizer: the languages espeak-ng does
+    not read. Their symbols match the IPA the African model was trained on (rule_g2p.py compare)."""
+
+    def __init__(self, lang: str, tables=None):
+        from pathlib import Path
+        from rule_g2p import load_map
+        d = Path(tables) if tables else Path(__file__).resolve().parent / "g2p"
+        self.rules = load_map((d / f"{lang}.csv").read_text(encoding="utf-8"))
+
+    def phonemize(self, words, separator=None, strip=True):
+        from rule_g2p import apply_rules
+        return [apply_rules(w, self.rules) for w in words]
+
+
 def backend(lang: str, g2p: str = "espeak"):  # pragma: no cover - espeak / africa-g2p
+    if g2p == "rules":
+        return RuleG2P(lang)
     if g2p == "africa-g2p":
         return AfricaG2P(lang)
     from phonemizer.backend import EspeakBackend
@@ -61,7 +78,7 @@ def backend(lang: str, g2p: str = "espeak"):  # pragma: no cover - espeak / afri
 
 
 def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # pragma: no cover - espeak
-    if isinstance(be, AfricaG2P):
+    if isinstance(be, (AfricaG2P, RuleG2P)):
         return [clean(x, keep_stress) for x in be.phonemize(words)]
     from phonemizer.separator import Separator
     out = be.phonemize(words, separator=Separator(phone="", word=" ", syllable=""), strip=True)
@@ -93,7 +110,7 @@ def main() -> None:  # pragma: no cover - espeak
     ap.add_argument("inp"); ap.add_argument("out")
     ap.add_argument("--lang", required=True, help="espeak-ng voice: it, es, de, ...")
     ap.add_argument("--keep-stress", action="store_true")
-    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p"])
+    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
     a = ap.parse_args()
     be = backend(a.lang, a.g2p)
     kept = dropped = 0

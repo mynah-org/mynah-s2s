@@ -31,10 +31,15 @@ def load_map(text: str) -> dict:
     return out
 
 
+APOS = "'’‘`"
+
+
 def norm_word(word: str) -> str:
-    """The spelling the rules read: NFC, lower case, hyphens and apostrophes out (pure)."""
+    """The spelling the rules read: NFC, lower case, hyphens out, apostrophes as "'" (a table may read them, e.g. as
+    a glottal stop; else they are dropped) (pure)."""
     w = unicodedata.normalize("NFC", word).lower()
-    return "".join(c for c in w if c not in "-'’‘`")
+    w = "".join("'" if c in APOS else c for c in w if c != "-")
+    return w.lstrip("'")                    # an opening quote mark, not an apostrophe (word-final ' can be ʔ)
 
 
 def apply_rules(word: str, rules: dict, rewrites: list | None = None) -> str:
@@ -47,9 +52,10 @@ def apply_rules(word: str, rules: dict, rewrites: list | None = None) -> str:
             if piece in rules:
                 out.append(rules[piece]); i += n
                 break
-        else:
-            out.append(w[i]); i += 1
-    ipa = "".join(out)
+        else:                                  # no rule: a foreign letter with a diacritic reads as its base letter
+            base = "".join(c for c in unicodedata.normalize("NFD", w[i]) if unicodedata.category(c) != "Mn")
+            out.append(rules.get(base, base)); i += 1
+    ipa = "".join(out).replace("'", "")
     for a, b in rewrites or []:
         ipa = ipa.replace(a, b)
     return unicodedata.normalize("NFC", ipa)

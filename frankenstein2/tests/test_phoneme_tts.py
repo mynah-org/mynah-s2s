@@ -226,3 +226,15 @@ def test_espeak_ipa_parse_and_trained_form():
     assert EI.to_trained("bʊondʒˈɔrno") == "bʊond͡ʒɔrno"
     assert EI.to_trained("(en)hˈaʊs(it)", flags="drop") == "haʊs"
     assert EI.to_trained("t_ʃa") == "t͡ʃa"
+
+
+def test_our_african_rule_tables_read_known_words():
+    import ipa_words as IW
+    cases = {"zu": [("ngenxa", "nɡeᵑǂa"), ("ukuthi", "ukutʰi"), ("indlela", "inɮela"), ("njengoba", "ɲd͡ʒenɡoba")],
+             "ha": [("cikin", "t͡ʃikin"), ("tare", "taɾe"), ("ƙetare", "kʼetaɾe")],
+             "rw": [("cyane", "cane"), ("abantu", "aβantu"), ("ibyo", "ibɟo"), ("umwe", "umŋe")],
+             "lg": [("abaana", "abaːna"), ("nnyo", "nɲo"), ("gye", "ɡje")],
+             "yo": [("àwọn", "ä˩wɔ̃"), ("ní", "ŋi˥"), ("wọ́n", "wɔ˥ŋ"), ("pẹ̀lú", "k͡pɛ˩lu˥"), ("kan", "kã")]}
+    for lang, pairs in cases.items():
+        be = IW.RuleG2P(lang)
+        assert IW.phonemize_words(be, [w for w, _ in pairs]) == [p for _, p in pairs], lang

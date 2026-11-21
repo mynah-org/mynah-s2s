@@ -129,8 +129,12 @@ def _africa_g2p_factory(lang, keep_stress=False):  # pragma: no cover - africa-g
     return _LabBackend(lang, "africa-g2p", keep_stress)
 
 
+def _rules_factory(lang, keep_stress=False):  # pragma: no cover - files
+    return _LabBackend(lang, "rules", keep_stress)
+
+
 # name -> factory(lang, keep_stress) -> object with .phonemize(words) -> list of IPA strings (one per word, "" = none)
-BACKENDS: dict = {"espeak": _espeak_factory, "africa-g2p": _africa_g2p_factory}
+BACKENDS: dict = {"espeak": _espeak_factory, "africa-g2p": _africa_g2p_factory, "rules": _rules_factory}
 
 
 def register_backend(name: str, factory) -> None:
