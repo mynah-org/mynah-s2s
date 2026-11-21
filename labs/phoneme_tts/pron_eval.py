@@ -80,6 +80,7 @@ def main() -> None:  # pragma: no cover - model run
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True); ap.add_argument("--tags", default="")
     ap.add_argument("--voice", default="native")
+    ap.add_argument("--real", action="store_true", help="also the real recordings: the recogniser's own error, the baseline")
     ap.add_argument("--model", default="facebook/wav2vec2-lv-60-espeak-cv-ft"); ap.add_argument("--top", type=int, default=8)
     a = ap.parse_args()
     out = Path(a.out)
@@ -91,8 +92,10 @@ def main() -> None:  # pragma: no cover - model run
     rows = []
     for x in items:
         target = phones(to_ipa(x["text"], x["lang"]), vocab)
-        for tag in tags:
-            f = out / "wav" / tag / x["lang"] / f"{x['i']}.{a.voice}.wav"
+        srcs = [(t, out / "wav" / t / x["lang"] / f"{x['i']}.{a.voice}.wav") for t in tags]
+        if a.real and x.get("real"):
+            srcs.append(("real", Path(x["real"])))
+        for tag, f in srcs:
             if not f.exists():
                 continue
             w, sr = sf.read(str(f), dtype="float32")
@@ -108,7 +111,7 @@ def main() -> None:  # pragma: no cover - model run
                          "subs": [[o[1], o[2]] for o in ops if o[0] == "S"],
                          "dels": [o[1] for o in ops if o[0] == "D"], "target": " ".join(target), "heard": " ".join(heard)})
     (out / "pron.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
-    for tag in tags:
+    for tag in tags + (["real"] if a.real else []):
         for lang in sorted({r["lang"] for r in rows}):
             rs = [r for r in rows if r["tag"] == tag and r["lang"] == lang]
             if not rs:

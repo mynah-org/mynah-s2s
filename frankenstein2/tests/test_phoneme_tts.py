@@ -281,3 +281,15 @@ def test_pron_eval_phones_alignment_and_per():
     ops = PE.align_ops(["p", "ɛ", "s", "k", "a"], ["p", "e", "s", "a"])
     assert [o[0] for o in ops] == ["=", "S", "=", "D", "="] and ops[1][1:] == ("ɛ", "e")
     assert PE.per(ops) == 0.4
+
+
+def test_stress_eval_expected_vowel_and_heard_vowel():
+    import numpy as np
+    import stress_eval as SE
+    inv = {"n", "e", "m", "i", "k", "o", "p", "r", "d", "a", "t", "ʃ", "ɪ"}
+    w = SE.word_targets("nemˈitʃɪ predˈominano", inv)
+    assert w[0][2] == 1 and w[1][2] == 1                  # ne-MI-ci, pre-DO-minano: the second vowel
+    assert len(w[1][1]) == 5
+    spans = [(k * 2, k * 2 + 1) for k in range(len(w[0][0]))]
+    energy = np.ones(20); energy[2:4] = 5.0                # the vowel of phone 1 (e) is loud
+    assert SE.heard_stress(spans, w[0][1], energy, 0) == 0
