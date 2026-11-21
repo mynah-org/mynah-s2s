@@ -118,15 +118,16 @@ def say_main(a) -> None:  # pragma: no cover - model run
                 return mimi.encode_to_latent(w[None, None].to(dev))[0]
         for lang in langs:
             li = [x for x in items if x["lang"] == lang]
-            ipa = [to_ipa(x["text"], lang, g2p=g2p.get(lang, "espeak")) for x in li]
+            ipa = [to_ipa(x["text"], lang, keep_stress=a.keep_stress, g2p=g2p.get(lang, "espeak")) for x in li]
             voices = {"native": [prompt(native[lang])] * len(li)} if lang in native else {}
-            voices["clone"] = [prompt(li[(k + 1) % len(li)]["real"]) for k in range(len(li))]
+            if all(x.get("real") for x in li):            # no real recording (stress_suite.py): native voice only
+                voices["clone"] = [prompt(li[(k + 1) % len(li)]["real"]) for k in range(len(li))]
             if a.chunked:                      # long items spoken sentence by sentence (as the engine does)
                 for vname, vl in voices.items():
                     d = out / "wav" / (tag + "_chunked") / lang
                     d.mkdir(parents=True, exist_ok=True)
                     for k, x in enumerate(li):
-                        toks = [torch.tensor(tok(to_ipa(t, lang, g2p=g2p.get(lang, "espeak"))), dtype=torch.long)
+                        toks = [torch.tensor(tok(to_ipa(t, lang, keep_stress=a.keep_stress, g2p=g2p.get(lang, "espeak"))), dtype=torch.long)
                                 for t in x["parts"]]
                         with torch.no_grad():
                             gens = model.generate(toks, [vl[k]] * len(toks), temp=a.temp, cfg_coef=a.cfg,
@@ -223,6 +224,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--cv", default="", help="texts: languages taken from Common Voice test instead of FLEURS (rw)")
     ap.add_argument("--max-frames", type=int, default=375, help="say: latent frames per text (12.5 per second)")
     ap.add_argument("--chunked", action="store_true", help="say: also speak long items sentence by sentence")
+    ap.add_argument("--keep-stress", action="store_true", help="say: IPA with word stress (models trained with it)")
     ap.add_argument("--real-report", default="", help="asr: a short run's report.json whose real WER the gaps use")
     a = ap.parse_args()
     a.real_wer = {}

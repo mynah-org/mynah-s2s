@@ -150,6 +150,7 @@ def main() -> None:  # pragma: no cover - GPU
     ap.add_argument("--trainer-run", default="", help="RUN_DIR:CHECKPOINT of the frozen step (check 3)")
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")
     ap.add_argument("--no-server", action="store_true")
+    ap.add_argument("--keep-stress", action="store_true", help="IPA with word stress (models trained with it)")
     a = ap.parse_args()
     out = Path(a.out)
     if out.exists():
@@ -166,7 +167,7 @@ def main() -> None:  # pragma: no cover - GPU
     if "espeak" in {g2p[c] for c in a.langs_list}:
         es = setup_espeak()
         check(report, "espeak", not es["warning"], **es)
-    front = PhonemeFrontend({c: g2p[c] for c in a.langs_list})
+    front = PhonemeFrontend({c: g2p[c] for c in a.langs_list}, keep_stress=a.keep_stress)
     from frankenstein2.tts.phoneme_frontend import _ipa_words
     ipa_words = _ipa_words()                                     # labs/phoneme_tts/ipa_words.py
     rows = []                                                    # (lang, i, text, ipa)
@@ -174,7 +175,7 @@ def main() -> None:  # pragma: no cover - GPU
         for i, s in enumerate(sentences(lang, a.n)):
             ipa = front.ipa(s, lang)
             rows.append((lang, i, s, ipa))
-            same = ipa == ipa_words.to_ipa(s, lang, g2p=g2p[lang])
+            same = ipa == ipa_words.to_ipa(s, lang, keep_stress=a.keep_stress, g2p=g2p[lang])
             report.setdefault("ipa", []).append({"lang": lang, "text": s, "ipa": ipa, "same_as_training": same})
     check(report, "frontend", all(x["same_as_training"] for x in report["ipa"]) and all(r[3] for r in rows),
           rows=len(rows), langs=a.langs_list)

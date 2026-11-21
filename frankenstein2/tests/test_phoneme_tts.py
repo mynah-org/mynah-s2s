@@ -64,7 +64,7 @@ def test_recipe_profiles_plan_and_resume(tmp_path):
     whats = [c[0] for c in cmds]
     assert whats[0] == "prepare en" and "resume from s3@5000" in whats and whats[-1] == "train"
     mix = next(c[1] for c in cmds if c[0] == "mix")
-    assert [Path(x.rpartition("=")[0]).name for x in mix[2:]] == ["it", "es", "fr", "de", "en", "nl", "pt", "pl"]
+    assert [Path(x.rpartition("=")[0]).name for x in mix[3:]] == ["it", "es", "fr", "de", "en", "nl", "pt", "pl"]
     cfg = next(c[1] for c in cmds if c[0] == "config")
     assert cfg[cfg.index("--steps") + 1] == "8000" and "en" in cfg[cfg.index("--lang") + 1].split(",")
     af = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/africa.json")
@@ -238,3 +238,29 @@ def test_our_african_rule_tables_read_known_words():
     for lang, pairs in cases.items():
         be = IW.RuleG2P(lang)
         assert IW.phonemize_words(be, [w for w, _ in pairs]) == [p for _, p in pairs], lang
+
+
+def test_recipe_keep_stress_stage_rephonemises_every_language_and_mixes_stress_files():
+    import json
+    import recipe as R
+    p = json.loads((Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/eu.json").read_text())
+    cmds = R.plan(p, Path("/w"), "s8", omni="o", omni_tokenizer="t")
+    stress = [c for c in cmds if c[0].endswith(" stress")]
+    langs = {c[0].split()[1] for c in stress}
+    assert {"it", "es", "ko", "cs"} <= langs and all("--keep-stress" in c[1] for c in stress)
+    assert R.output_of(stress[0][0], stress[0][1]).endswith("_ipa_stress.jsonl")
+    mix = next(c for c in cmds if c[0] == "mix")[1]
+    assert mix[2] == "--name=_ipa_stress"
+    assert "--keep-stress" in next(c for c in cmds if c[0] == "config")[1]
+    s7 = R.plan(p, Path("/w"), "s7", omni="o", omni_tokenizer="t")
+    assert next(c for c in s7 if c[0] == "mix")[1][2] == "--name=_ipa"
+
+
+def test_stress_suite_focus_words_are_in_their_sentences():
+    import stress_suite as SS
+    for lang, rows in SS.SUITE.items():
+        for s, focus in rows:
+            low = s.lower()
+            assert all(w.lower() in low for w in focus), (lang, s)
+    items = SS.texts(["it", "es"])
+    assert {x["lang"] for x in items} == {"it", "es"} and all(x["real"] == "" for x in items)

@@ -71,6 +71,15 @@ def rss_gb(key="VmRSS"):
     return -1.0
 
 
+def manifest_keep_stress(model_dir: str) -> bool:
+    """Whether a frozen model was trained on IPA with word stress (its manifest.json "keep_stress", default no)."""
+    m = _P(model_dir) / "manifest.json"
+    try:
+        return bool(json.loads(m.read_text()).get("keep_stress", False)) if m.exists() else False
+    except (OSError, ValueError):
+        return False
+
+
 def main():  # pragma: no cover - model process
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="frozen model folder (model.safetensors, model.yaml, manifest.json)")
@@ -91,6 +100,8 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--emit-ms", type=float, default=160.0)
     ap.add_argument("--espeak-require", action="store_true", help="refuse to start unless espeak-ng is 1.51")
+    ap.add_argument("--keep-stress", action="store_true",
+                    help="IPA with word stress (ˈ ˌ); default: the model folder's manifest.json \"keep_stress\"")
     ap.add_argument("--threads", type=int, default=0)
     a = ap.parse_args()
     out = os.fdopen(os.dup(sys.stdout.fileno()), "w", buffering=1)
@@ -111,7 +122,8 @@ def main():  # pragma: no cover - model process
         if "espeak" in g2p.values():
             from frankenstein2.tts.phoneme_frontend import setup_espeak
             espeak = setup_espeak(require=a.espeak_require)
-        front = PhonemeFrontend(g2p)
+        keep_stress = a.keep_stress or manifest_keep_stress(a.model)
+        front = PhonemeFrontend(g2p, keep_stress=keep_stress)
         for c in langs:                                   # load every G2P now: a missing package fails at start
             front.backend(c)
         import numpy as np

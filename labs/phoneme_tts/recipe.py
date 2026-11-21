@@ -95,14 +95,26 @@ def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", b
                   (s.get("weights") or {}).items()}}
     dirs = [(work / "data" / x, x) for x in langs] + [(work / "data" / f"{x}.{sp['source']}", x)
                                                       for x, sp in extras_until(profile, stage)]
-    cmds.append(("mix", ["mix", str(sdir)] + [f"{d}={weights.get(x, 1.0)}" for d, x in dirs]))
+    # word stress kept in the IPA (espeak-ng's ˈ ˌ; the tokenizer reads them through its byte fallback) from the
+    # first stage that sets "keep_stress" on: every language's IPA again, from its aligned words
+    stress = any(s.get("keep_stress") for s in profile["stages"][:stage_index(profile, stage) + 1])
+    name = "_ipa_stress" if stress else "_ipa"
+    if stress:
+        for d, x in dirs:
+            for split in ("train", "valid"):
+                cmds.append((f"ipa {x} {split} stress", [python, str(HERE / "ipa_words.py"),
+                                                          str(d / f"{split}_aligned.jsonl"), str(d / f"{split}{name}.jsonl"),
+                                                          "--lang", x, "--g2p", profile["languages"][x].get("g2p", "espeak"),
+                                                          "--keep-stress"]))
+    cmds.append(("mix", ["mix", str(sdir), f"--name={name}"] + [f"{d}={weights.get(x, 1.0)}" for d, x in dirs]))
     cmds.append(("config", [python, str(HERE / "smoke_config.py"), "--repo", trainer_repo, "--weights", base_weights,
                             "--train", str(sdir / "train_ipa.jsonl"), "--valid", str(sdir / "valid_ipa.jsonl"),
                             "--tokenizer", str(Path(trainer_repo) / t.get("tokenizer", "recipes/africa/tokenizer/ipa_sp4000.json")),
                             "--n-bins", str(t.get("n_bins", 4000)), "--lang", ",".join(x for x in langs if x in sample_langs()),
                             "--g2p", profile["languages"][(st["add"] or langs)[0]].get("g2p", "espeak"),
                             "--out-dir", str(sdir), "--steps", str(st["to_step"]), "--batch", str(t.get("batch", 32)),
-                            "--every", str(t.get("every", 500))] + (["--lr", str(st["lr"])] if "lr" in st else [])))
+                            "--every", str(t.get("every", 500))] + (["--lr", str(st["lr"])] if "lr" in st else [])
+                           + (["--keep-stress"] if stress else [])))
     src = resume or st.get("from", "base")
     ck = checkpoint_of(src, work)
     if ck is not None:
@@ -169,11 +181,14 @@ def mix(sdir: Path, data_dirs: list) -> None:  # pragma: no cover - files
     import random
     sdir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(0)
+    name = "_ipa"
+    if data_dirs and data_dirs[0].startswith("--name="):
+        name, data_dirs = data_dirs[0].split("=", 1)[1], data_dirs[1:]
     for split in ("train", "valid"):
         lines = []
         for spec in data_dirs:
             d, _, w = spec.rpartition("=") if "=" in spec else (spec, "", "1")
-            got = Path(d, f"{split}_ipa.jsonl").read_text().splitlines(keepends=True)
+            got = Path(d, f"{split}{name}.jsonl").read_text().splitlines(keepends=True)
             lines += weighted(got, float(w), rng) if split == "train" else got    # validation stays unweighted
         rng.shuffle(lines)
         (sdir / f"{split}_ipa.jsonl").write_text("".join(lines))
@@ -187,7 +202,7 @@ def output_of(what: str, argv: list) -> str | None:
     if kind == "align":
         return next((a for a in argv if a.endswith("_aligned.jsonl")), None)
     if kind == "ipa":
-        return next((a for a in argv if a.endswith("_ipa.jsonl")), None)
+        return next((a for a in argv if a.endswith(("_ipa.jsonl", "_ipa_stress.jsonl"))), None)
     if kind == "prepare":
         return str(Path(argv[argv.index("--out") + 1]) / "train.jsonl")
     return None

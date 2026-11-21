@@ -219,6 +219,15 @@
     "hi": 1.5
    },
    "_note": "polish of the 14-language model as s5: lower learning rate, more data (Common Voice 17, CC0) for cs ru tr et and more weight for the six new languages (et and ko the weakest); the first eight keep the s5 weights"
+  },
+  {
+   "name": "s8",
+   "add": [],
+   "to_step": 13500,
+   "from": "s7@12000",
+   "lr": 5e-05,
+   "keep_stress": true,
+   "_note": "word stress: espeak-ng marks it (ˈ ˌ), s1-s7 dropped it, so the model guessed Italian stress (owner listening: nemico, predominano); every language's IPA again with stress kept (the IPA tokenizer reads ˈ ˌ through its byte fallback, no new vocabulary), polish from s7@12000"
   }
  ]
 }

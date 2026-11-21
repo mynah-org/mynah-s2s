@@ -158,6 +158,8 @@ def add_args(ap) -> None:
     ap.add_argument("--phoneme-batch-size", type=int, default=8)
     ap.add_argument("--phoneme-batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--phoneme-emit-ms", type=float, default=160.0)
+    ap.add_argument("--phoneme-keep-stress", action="store_true",
+                    help="phoneme talker: IPA with word stress (default: the model's manifest.json keep_stress)")
     ap.add_argument("--phoneme-espeak-require", action="store_true",
                     help="refuse to start the talker unless libespeak-ng is the training version (1.51)")
     ap.add_argument("--tool-timeout", type=float, default=10.0,
@@ -402,6 +404,8 @@ def phoneme_argv(a, mode: str) -> list:
         argv += ["--voice", v]
     if a.phoneme_espeak_require:
         argv.append("--espeak-require")
+    if getattr(a, "phoneme_keep_stress", False):
+        argv.append("--keep-stress")
     if a.threads:
         argv += ["--threads", str(a.threads)]
     return argv

@@ -60,6 +60,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--lang", default="it", help="sample language(s): it, or it,es"); ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=400); ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
+    ap.add_argument("--keep-stress", action="store_true", help="sample sentences with word stress (ˈ ˌ) kept")
     ap.add_argument("--lr", type=float, default=0.0, help="override the recipe's learning rate (e.g. 5e-5 to polish)")
     ap.add_argument("--every", type=int, default=0, help="valid / checkpoint / sample period (default steps / 2)")
     a = ap.parse_args()
@@ -83,7 +84,7 @@ def main() -> None:  # pragma: no cover - files
     langs = [x for x in a.lang.split(",") if x]          # several: the samples of each language, in turn
     pairs = [(s, lang) for lang in langs for s in SAMPLES[lang]]
     sents = [s for s, _ in pairs]
-    ipa = [to_ipa(s, lang, g2p=a.g2p) for s, lang in pairs]
+    ipa = [to_ipa(s, lang, keep_stress=a.keep_stress, g2p=a.g2p) for s, lang in pairs]
     c["sample_sentences"] = ipa
     (out / "smoke.yaml").write_text(yaml.safe_dump(c, sort_keys=False, allow_unicode=True))
     (out / "samples.json").write_text(json.dumps({"lang": a.lang, "langs": [lg for _, lg in pairs], "text": sents, "ipa": ipa}, ensure_ascii=False,
