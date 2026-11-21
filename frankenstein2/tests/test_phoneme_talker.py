@@ -29,7 +29,7 @@ def test_profiles_match_the_training_profiles():
 
 def test_parse_g2p_and_served():
     m = PF.parse_g2p("", "africa")
-    assert m["sw"] == "espeak" and m["yo"] == "africa-g2p"
+    assert m["sw"] == "espeak" and m["yo"] == "rules"
     m = PF.parse_g2p("yo=own-tables, xx=espeak", "africa")
     assert m["yo"] == "own-tables" and m["xx"] == "espeak"
     assert PF.parse_g2p("", "eu") == PF.PROFILES["eu"] and len(PF.PROFILES["eu"]) == 14

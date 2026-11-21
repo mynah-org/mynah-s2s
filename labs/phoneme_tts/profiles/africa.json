@@ -1,6 +1,6 @@
 {
  "name": "africa",
- "_note": "African pilot, our own pipeline: FLEURS data (CC-BY-4.0), word timestamps with our Omni CTC forced aligner (omni_align.py, Apache-2.0 weights, any language), espeak-ng IPA for the languages it covers (sw, am); the others need africa-g2p (Apache-2.0 code; its rule tables are for research and language-technology use: check each language file's source before a release). a1 resumes from the European model, a1base starts from the English base: does a European phoneme model transfer?",
+ "_note": "African pilot, our own pipeline: FLEURS data (CC-BY-4.0), word timestamps with our Omni CTC forced aligner (omni_align.py, Apache-2.0 weights, any language), espeak-ng IPA for the languages it covers (sw, am); the others need africa-g2p (Apache-2.0 code; its rule tables are for research and language-technology use: check each language file's source before a release). a1 resumes from the European model, a1base starts from the English base: does a European phoneme model transfer? Since 2026-11-21 zu yo ha lg rw use our own rule tables (g2p/, MIT), which give the same IPA as the africa-g2p tables the first stages were trained with (word agreement 0.998-0.9999; FLEURS WER unchanged).",
  "trainer": {
   "batch": 32,
   "every": 500,
@@ -24,31 +24,31 @@
    "source": "fleurs",
    "hours": 10,
    "aligner": "omni",
-   "g2p": "africa-g2p"
+   "g2p": "rules"
   },
   "yo": {
    "source": "fleurs",
    "hours": 10,
    "aligner": "omni",
-   "g2p": "africa-g2p"
+   "g2p": "rules"
   },
   "ha": {
    "source": "fleurs",
    "hours": 10,
    "aligner": "omni",
-   "g2p": "africa-g2p"
+   "g2p": "rules"
   },
   "lg": {
    "source": "cv",
    "hours": 20,
    "aligner": "omni",
-   "g2p": "africa-g2p"
+   "g2p": "rules"
   },
   "rw": {
    "source": "cv",
    "hours": 20,
    "aligner": "omni",
-   "g2p": "africa-g2p"
+   "g2p": "rules"
   }
  },
  "stages": [

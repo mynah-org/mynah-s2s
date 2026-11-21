@@ -89,7 +89,7 @@ from the English 24-layer base on IPA (`labs/phoneme_tts`), one model for all it
 |---|---|---|---|
 | `auto` (default) | any | today's talker: `delta` for v2, `africatts` with `--talker africa` | - |
 | `phonemes-eu` | v2 | `eu14-s7-12000`: it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko | espeak-ng |
-| `phonemes-africa` | v3 (`--talker africa`) | `africa-a6-11000`: sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; africa-g2p for the others |
+| `phonemes-africa` | v3 (`--talker africa`) | `africa-a6-11000`: sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (`labs/phoneme_tts/g2p`, MIT) for the others |
 
 ```bash
 make f2-serve F2_TALKER_MODE=phonemes-eu            # F2_PHONEME_PYTHON, F2_PHONEME_EU_MODEL in F2_ENV or the shell
@@ -129,10 +129,10 @@ How it works (`frankenstein2/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phon
   states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
   and cached.
 - **Processes and licences.** The talker is its own process (`--runtime procs`), in an environment the user prepares:
-  torch, pocket-tts with its trainer, phonemizer and libespeak-ng, plus africa-g2p for the African model. phonemizer
+  torch, pocket-tts with its trainer, phonemizer and libespeak-ng. phonemizer
   and espeak-ng are GPL-3.0: they are optional dependencies, installed by the user, imported only inside the phoneme
-  talker's process and never bundled or copied here. africa-g2p's rule tables are for research and
-  language-technology use: check each language file's source before a commercial release.
+  talker's process and never bundled or copied here. The African languages espeak-ng does not read use our own
+  rule tables (MIT), which give the IPA the model was trained on.
 
 The GPU check `scripts/test_phoneme_batch.py` verifies the IPA against the training conversion, that a batch gives the
 same latents as each row alone (at temperature 0), optionally the same as the trainer's sampler, writes WAVs (batch,

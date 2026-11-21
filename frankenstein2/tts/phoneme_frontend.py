@@ -31,8 +31,8 @@ LAB = ROOT / "labs" / "phoneme_tts"
 PROFILES: dict = {
     "eu": {lang: "espeak" for lang in ("it", "es", "fr", "de", "en", "nl", "pt", "pl", "cs", "ru", "tr", "et", "hi",
                                        "ko")},
-    "africa": {"sw": "espeak", "am": "espeak", "zu": "africa-g2p", "yo": "africa-g2p", "ha": "africa-g2p",
-               "lg": "africa-g2p", "rw": "africa-g2p"},
+    "africa": {"sw": "espeak", "am": "espeak", "zu": "rules", "yo": "rules", "ha": "rules",
+               "lg": "rules", "rw": "rules"},
 }
 TRAINED_ESPEAK = (1, 51)          # libespeak-ng of the training manifests
 
