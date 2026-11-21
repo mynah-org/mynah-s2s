@@ -114,7 +114,10 @@ def say_main(a) -> None:  # pragma: no cover - needs a running server
 
     async def one(lang, items):
         async with websockets.connect(a.url, max_size=2 ** 24) as ws:
-            await ws.send(json.dumps({"type": "session.start", "language": lang, "input_rate": 16000}))
+            start = {"type": "session.start", "language": lang, "input_rate": 16000}
+            if a.caller_voice:                    # e.g. "lang-default": the talker's own voice for the language
+                start["caller_voice"] = a.caller_voice
+            await ws.send(json.dumps(start))
             got: dict = {}
             done: set = set()
 
@@ -208,6 +211,8 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--cache", default="", help="asr_bench.py's --cache (FLEURS)")
     ap.add_argument("--model", default="AfriSpeech/africa-tts")
     ap.add_argument("--voice", default="", help="the second voice (the e2e caller's voices/kin.wav)")
+    ap.add_argument("--caller-voice", default="", help="say: the session's caller voice (default: the server's; a name "
+                                                       "that is no file, e.g. lang-default, = the talker's voice for the language)")
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")
     ap.add_argument("--omni-precision", default="bf16")
     a = ap.parse_args()
