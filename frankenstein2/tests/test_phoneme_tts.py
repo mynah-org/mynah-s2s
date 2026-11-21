@@ -164,3 +164,23 @@ def test_compare_prompts_take_the_next_sentence_of_the_same_language():
     items = [{"lang": "sw", "i": 0, "text": "a", "real": "a.wav"}, {"lang": "sw", "i": 1, "text": "b", "real": "b.wav"},
              {"lang": "am", "i": 0, "text": "c", "real": "c.wav"}]
     assert Q.prompts(items) == [("b.wav", "b"), ("a.wav", "a"), ("c.wav", "c")]
+
+
+def test_cv_rows_filter_and_choose_round_robin_with_speaker_cap():
+    import prepare_cv as CV
+    dur = CV.durations("clip\tduration[ms]\na.mp3\t4000\nb.mp3\t5000\nc.mp3\t3000\nd.mp3\t20000\ne.mp3\t2000\nf.mp3\t500\n")
+    assert dur["a.mp3"] == 4.0 and "x" not in dur
+    head = "client_id\tpath\tsentence_id\tsentence\tsentence_domain\tup_votes\tdown_votes\tage\tgender\taccents\tvariant\tlocale\tsegment"
+    def row(spk, clip, text, up=2, down=0):
+        return f"{spk}\t{clip}\tid\t{text}\t\t{up}\t{down}\t\t\t\t\tsw\t"
+    tsv = "\n".join([head, row("s1", "a.mp3", "habari yako"), row("s1", "b.mp3", "asante sana"),
+                     row("s2", "c.mp3", "karibu \"nyumbani\""), row("s2", "d.mp3", "too long"),
+                     row("s3", "e.mp3", "nambari 12"), row("s3", "f.mp3", "short"),
+                     row("s3", "g.mp3", "no duration"), row("s4", "b.mp3", "voted down", 1, 1)])
+    rows = CV.rows_of(tsv, dur, 15.0)
+    assert [r["clip"] for r in rows] == ["a.mp3", "b.mp3", "c.mp3"]
+    assert rows[2]["text"] == 'karibu "nyumbani"'
+    assert [r["clip"] for r in CV.choose(rows, 100, 0)] == ["a.mp3", "c.mp3", "b.mp3"]
+    assert [r["clip"] for r in CV.choose(rows, 100, 6.0)] == ["a.mp3", "c.mp3"]
+    assert [r["clip"] for r in CV.choose(rows, 6.0, 0)] == ["a.mp3", "c.mp3"]
+    assert CV.rows_of("", dur, 15.0) == []
