@@ -70,6 +70,7 @@ def say_main(a) -> None:  # pragma: no cover - model run
     out = Path(a.out)
     items = json.loads((out / "texts.json").read_text())
     native = dict(x.split("=", 1) for x in a.native)
+    g2p = dict(x.split("=", 1) for x in a.g2p)
     dev = torch.device("cuda")
     for spec in a.ckpt:
         tag, rest = spec.split("=", 1)
@@ -84,7 +85,7 @@ def say_main(a) -> None:  # pragma: no cover - model run
                 return mimi.encode_to_latent(w[None, None].to(dev))[0]
         for lang in langs:
             li = [x for x in items if x["lang"] == lang]
-            ipa = [to_ipa(x["text"], lang) for x in li]
+            ipa = [to_ipa(x["text"], lang, g2p=g2p.get(lang, "espeak")) for x in li]
             voices = {"native": [prompt(native[lang])] * len(li)} if lang in native else {}
             voices["clone"] = [prompt(li[(k + 1) % len(li)]["real"]) for k in range(len(li))]
             for vname, vl in voices.items():
@@ -149,6 +150,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--n", type=int, default=30); ap.add_argument("--cache", default="")
     ap.add_argument("--ckpt", action="append", default=[], help="TAG=RUN_DIR:CHECKPOINT (repeatable)")
     ap.add_argument("--native", action="append", default=[], help="LANG=voice.wav (repeatable)")
+    ap.add_argument("--g2p", action="append", default=[], help="LANG=espeak|africa-g2p (default espeak; repeatable)")
     ap.add_argument("--voice-sec", type=float, default=5.0); ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--temp", type=float, default=0.3); ap.add_argument("--cfg", type=float, default=2.0)
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")

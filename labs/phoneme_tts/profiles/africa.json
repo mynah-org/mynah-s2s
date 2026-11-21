@@ -19,6 +19,24 @@
    "hours": 10,
    "aligner": "omni",
    "g2p": "espeak"
+  },
+  "zu": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "africa-g2p"
+  },
+  "yo": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "africa-g2p"
+  },
+  "ha": {
+   "source": "fleurs",
+   "hours": 10,
+   "aligner": "omni",
+   "g2p": "africa-g2p"
   }
  },
  "stages": [
@@ -45,6 +63,17 @@
    ],
    "to_step": 6500,
    "from": "a1@5500"
+  },
+  {
+   "name": "a3",
+   "add": [
+    "zu",
+    "yo",
+    "ha"
+   ],
+   "to_step": 8000,
+   "from": "a2@6500",
+   "_note": "africa-g2p IPA (research use: zu / yo rule tables are Omniglot-derived, ha is Hartell 1993; our own tables before a release)"
   }
  ]
 }
