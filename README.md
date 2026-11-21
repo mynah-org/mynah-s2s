@@ -64,10 +64,10 @@ sentence. Many sessions share the models and are batched together, each session 
 | tests | 15 languages end to end from recorded callers; tool suites and multi-session gates in it, en, fr | store dialogue 37 of 40 runs over the ten languages (Omni 3B); tools never seen in training work in all ten |
 
 **Tool LoRA** (hybrid-african profile). No published AfriqueQwen calls tools: their instruction tuning had none. A small
-LoRA (84 synthetic store dialogues in three languages, 600 steps) fixes that, and not only for the store: on tools
-it never saw (weather, currency, reminders, bookings) it picks the right tool and arguments in all ten languages, and
-does better than Qwen3.5 4B. Single tool requests work in served calls; a multi-step booking flow it never saw does
-not yet. Moving Qwen's own post-training onto AfriqueQwen by weight arithmetic did not work (tool calls in English
+LoRA (v8: synthetic store dialogues plus multi-step booking flows in five domains, 700 steps) fixes that, and not only
+for the store: on tools it never saw (weather, currency, reminders, bookings) it picks the right tool and arguments in
+all ten languages, better than Qwen3.5 4B, and it follows a booking flow of a domain held out of training (the
+restaurant: 10 of 10 on written text, 7 of 7 on the callers as the ASR heard them; v5, store only: 0 of 10). Moving Qwen's own post-training onto AfriqueQwen by weight arithmetic did not work (tool calls in English
 only).
 
 ### Talker: two ways to speak many languages

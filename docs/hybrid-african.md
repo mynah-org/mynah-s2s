@@ -12,7 +12,7 @@ stays the default; the hybrid-african profile is selected with `--profile hybrid
 |---|---|---|
 | turn-taking | Tyger ears (streaming ASR + GRU endpoint) | the same Tyger GRU, wrapped by an energy / hangover guard (`ears/guard.py`) |
 | user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC v2** (`omni/`): the whole turn transcribed when the ears end it |
-| LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v5)**, native tool calls |
+| LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v8)**, native tool calls |
 | talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch; opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`TALKER=phonemes`, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
 
 The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
@@ -33,12 +33,14 @@ no ONNX anywhere in the runtime or in the preparation) and optionally pre-quanti
 `scripts/quantize_omni_safetensors.py`. The model is our own Torch implementation (`asr/omni/torch_model.py`), bf16 /
 int8 / int4 weight-only linears, batched across sessions (`asr/omni/torch_asr.py`).
 
-The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The published one (v5)
-starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `hybrid/lab/african/sft_data.py`:
-multi-turn store dialogues in sw / sn / lg over the five store tools, the store backend's own result formats,
-catalogue queries in the catalogue's terms, the store prompt on half of the cases, and a held-out split with other
-products and phrasings. No published AfriqueQwen checkpoint calls tools without it. Trained on three languages, it
-calls tools in all ten measured ones and with tool schemas it never saw (below).
+The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The published one (v8,
+tag `v8`; the earlier v5 under tag `v5`) starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with
+`--data v8`: the v5 store dialogues of `hybrid/lab/african/sft_data.py` (multi-turn, sw / sn / lg, the five store tools,
+the store backend's own result formats, catalogue queries in the catalogue's terms, the store prompt on half of the
+cases) plus 116 multi-step booking flows in five other domains (`hybrid/lab/african/flows.py`: check, ask the name,
+confirm, book; the restaurant held out) in English and the ten languages; 700 steps. No published AfriqueQwen
+checkpoint calls tools without it; it calls tools in all ten measured languages, with tool schemas it never saw, and
+follows the held-out restaurant flow (below). The numbers in the tables below are v5's where not marked.
 
 **Merged, not a separate adapter.** The script trains a rank-16 LoRA on every attention and MLP projection
 (`q/k/v/o/gate/up/down_proj`), then calls `merge_and_unload()` and saves the whole model
@@ -63,7 +65,7 @@ make test-hybrid-african-e2e      # the store dialogue in the served languages a
 |---|---|
 | ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as the hybrid-multi profile) |
 | ASR | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): Meta's v2 checkpoints as safetensors, one size |
-| LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v5`); without it the model never calls the store's tools |
+| LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v8`); without it the model never calls the store's tools |
 | talker | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) |
 
 AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the hybrid-multi profile's Pocket loader: setup
@@ -222,10 +224,12 @@ New York and London):
 | weather | 10/10 · 8/10 · 1/1 (local cities 10/10) | 9/10 · 6/10 · 1/1 (local 7/10) | ASR: "And London?" heard as "neloo ntoni", so one forecast |
 | travel | 10/10 · 6/9 · 1/1 | 3/10 · 3/9 · 1/1 | ASR: "five hundred dollars" heard as "dola 5"; LoRA v5 is much better than the base model |
 | restaurant | 0/10 · 0/7 · 1/1 | 0/10 · 0/7 · 0/1 | LLM: in African languages it books without checking, or asks again for what was said |
+| restaurant, **LoRA v8** | **10/10 · 7/7** · 1/1 | | v8 learned booking flows of five other domains; the restaurant was held out |
 
-Foreign city names are not the problem on clean text (local and foreign cities score the same); the same names lost
-by the ASR are. Two places to act: the ASR on numbers, names and foreign words (Omni), and multi-step flows in the
-LoRA's data (it follows the restaurant flow in English but not in the African languages).
+With LoRA v8 the same diagnosis gives weather 10/10 · 8/10, travel 10/10 · 7/9, store held-out tool arguments .78
+(v5 .67), unseen tools unchanged (1.0 / 1.0 / .97); in the served store call v5 and v8 are equal (29 and 28 of 40 with
+Omni 1B int4). Foreign city names are not the problem on clean text (local and foreign cities score the same); the
+same names lost by the ASR are: the next place to act is the ASR on numbers, names and foreign words (Omni).
 
 The simulated caller used to take 1.4 s of silence as the end of a reply; AfricaTTS under load pauses longer between
 sentences, so the caller cut into replies (52 barge-in cancels in 60 sessions) and earlier runs scored lower (weather
@@ -235,7 +239,7 @@ A late ASR piece of the ears over silence used to cancel the reply as if the cal
 waited for the next caller line (8 of 23 sessions in one run). The engine now counts a piece as a continuation only
 when the microphone had voice around it (`core.py`, `_voiced_near`).
 
-### Later LoRAs, not published
+### Other LoRAs, not published
 
 - **v6** (the v5 dialogues translated into the ten languages, 508 cases, 1500 steps): better finals offline (F1 .71
   against .58) but worse served (13 of 20 with the same code). It reached loss 0 and became brittle on transcripts: on Omni's lower-case,
@@ -244,6 +248,8 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
   steps): one run 10 of 10, the next 7 of 10, and the semantic e2e 0 of 3. With three training products and fixed
   English queries it learned to pick one of them ("leather sofa" became `wardrobe`) instead of translating the
   request. v5's data had more varied products. The next data need many products with held-out ones.
+- **v9** (v8 + city flows whose places are spelled as the ASR writes them, and a retry after "no such place"; 800
+  steps): slightly worse than v8 on every measure (store F1 .853 vs .887, flows as heard 6/7, 6/9, 8/10).
 
 ## Limits
 
