@@ -37,6 +37,14 @@
    ],
    "to_step": 2000,
    "from": "base"
+  },
+  {
+   "name": "a2",
+   "add": [
+    "am"
+   ],
+   "to_step": 6500,
+   "from": "a1@5500"
   }
  ]
 }
