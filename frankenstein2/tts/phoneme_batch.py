@@ -219,7 +219,12 @@ class PhonemeBatchTTS:  # pragma: no cover - torch / weights
         with self._vlock:
             if key in self._voices:
                 return self._voices[key]
-        wav, sr = audio_read(path)
+        try:
+            wav, sr = audio_read(path)
+        except Exception:                      # pocket-tts reads WAV with the wave module: 16-bit PCM only
+            import soundfile as sf
+            x, sr = sf.read(str(path), dtype="float32", always_2d=True)
+            wav = torch.from_numpy(x.T.copy())
         wav = wav.mean(0, keepdim=True) if wav.dim() == 2 else wav[None]
         wav = convert_audio(wav, sr, self.sr, 1)[..., : int(self.voice_sec * self.sr)]
         with torch.no_grad():
