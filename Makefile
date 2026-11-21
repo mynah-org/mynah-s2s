@@ -73,7 +73,7 @@ envv = $${HYBRID_$(1):-$${F2_$(1):-$$F3_$(1)}}
 MULTI_SERVE_ARGS = --pocket-preload "$(call envv,LANGS)" $(if $(MULTI_TALKER_MODE),--talker-mode $(MULTI_TALKER_MODE) \
 	--runtime procs --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) --ears-python "$(call envv,EARS_PYTHON)") \
 	$(MULTI_ARGS)
-AFRICAN_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) \
+AFRICAN_SERVE_ARGS = --profile hybrid-african --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) \
 	--ears-python "$(call envv,EARS_PYTHON)" --africa-python "$(call envv,AFRICA_PYTHON)" --africa-device cuda --omni-device cuda \
 	--voice caller="$(call envv,CALLER_VOICE)" $(if $(AFRICAN_TALKER_MODE),--talker-mode $(AFRICAN_TALKER_MODE)) $(AFRICAN_ARGS)
 TRACE_DB = --trace-db $(HYBRID_TRACE_DIR)/f2_traces.sqlite

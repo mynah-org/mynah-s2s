@@ -9,10 +9,10 @@ resolved date (YYYY-MM-DD) and the time as HH:MM, then read the code. Variants: 
 time taken (offer the free ones), a detail missing (ask for it, no tool yet). Times and counts are said in words by
 the caller and by the agent, the tool arguments are digits.
 
-    python hybrid/lab/africa_flows.py --write-master master_v8.json     # then africa_translate.py --master
+    python hybrid/lab/african/flows.py --write-master master_v8.json     # then lab/african/translate.py --master
 
 ``dialogues(texts)`` builds the dialogues in every language whose sentences were all accepted by the translation
-(africa_translate.py output: {lang: {key: {"text", "ok"}}}); English comes from MASTER itself. ``cases(...)`` gives
+(lab/african/translate.py output: {lang: {key: {"text", "ok"}}}); English comes from MASTER itself. ``cases(...)`` gives
 (lang, messages, target, tool, args, tools) for the trainer, the system prompt built as the server builds it.
 """
 
@@ -376,8 +376,8 @@ def dialogues(texts: dict, langs, copies: int = 1) -> list:
 
 def cases(texts: dict, langs, system_for, copies: int = 1) -> list:
     """(lang, messages, target, tool, args, tools) for every assistant step of every flow; ``system_for(prompt, lang)``
-    builds the system prompt as the server does (africa_flow_diag style), so training sees what serving sends."""
-    from hybrid.lab.africa_sft_data import call as render_call
+    builds the system prompt as the server does (lab/african/flow_diag.py style), so training sees what serving sends."""
+    from hybrid.lab.african.sft_data import call as render_call
     out = []
     for lang, dom, seq in dialogues(texts, langs, copies):
         tools = DOMAINS[dom]["tools"]
@@ -396,9 +396,9 @@ def cases(texts: dict, langs, system_for, copies: int = 1) -> list:
 
 
 def served_system(prompt: str, lang: str) -> str:  # pragma: no cover - lab imports (GPU machine)
-    """The system prompt as build.qwen_factory composes it for a scenario session (see africa_flow_diag)."""
+    """The system prompt as build.qwen_factory composes it for a scenario session (see lab/african/flow_diag.py)."""
     import sys
-    root = Path(__file__).resolve().parents[2]
+    root = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(root / "frankenstein"))
     for d in ("agentbench", "multilingual"):
         sys.path.insert(0, str(root / "labs" / "multilingual" / "scripts" / d))
@@ -414,7 +414,7 @@ def served_system(prompt: str, lang: str) -> str:  # pragma: no cover - lab impo
 
 def main() -> None:  # pragma: no cover - files
     ap = argparse.ArgumentParser()
-    ap.add_argument("--write-master", required=True, help="write MASTER as JSON for africa_translate.py --master")
+    ap.add_argument("--write-master", required=True, help="write MASTER as JSON for lab/african/translate.py --master")
     a = ap.parse_args()
     Path(a.write_master).write_text(json.dumps(MASTER, ensure_ascii=False, indent=1))
     print("MASTER", len(MASTER), "sentences", len(FLOWS), "flows")

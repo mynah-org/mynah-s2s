@@ -3,7 +3,7 @@
 digits: the model has no number normaliser), each spoken in a fixed native voice and in a cloned voice (5 s of the
 real FLEURS recording of ANOTHER sentence: another speaker), then the real and the synthetic audio transcribed by
 Omni CTC. The gap to the real recordings' WER is what the talker loses; the same measure as the Pocket + delta
-baseline (hybrid/lab/africa_tts_intelligibility.py on v2).
+baseline (hybrid/lab/african/tts_intelligibility.py on v2).
 
     texts : python labs/phoneme_tts/fleurs_eval.py texts --langs it,es,fr,de --n 30 --cache CACHE --out DIR [--cv rw]
     say   : PYTHONPATH=AFRICA_TTS_REPO:labs/phoneme_tts PHONEMIZER_ESPEAK_LIBRARY=... python labs/phoneme_tts/fleurs_eval.py \

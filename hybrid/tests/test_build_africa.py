@@ -72,3 +72,19 @@ def test_stack_tells_the_web_ui_what_runs(monkeypatch):
     s2 = build.stack(v2)
     assert s2["mode"] == "hybrid-multi" and "Nemotron" in s2["asr"] and "Pocket" in s2["talker"]
     assert s2["llm"].startswith("Qwen3.5 4B")
+
+
+def test_profile_flag_sets_the_african_defaults_and_explicit_flags_win(monkeypatch):
+    from hybrid import profiles
+    import argparse
+    ap = argparse.ArgumentParser(); build.add_args(ap)
+    a = ap.parse_args(["--profile", "hybrid-african"])
+    build.resolve_llm(a)
+    assert (a.talker, a.llm_choice, a.runtime) == ("africa", "afrique", "procs") and profiles.of(a) == "hybrid-african"
+    b = ap.parse_args(["--profile", "hybrid-african", "--llm-preset", "qwen4b", "--talker", "africa"])
+    b.llm_choice = "moe"                                   # an explicit non-default choice is kept
+    build.resolve_llm(b)
+    assert b.llm_choice == "moe"
+    c = ap.parse_args([])
+    build.resolve_llm(c)
+    assert (c.talker, c.runtime) == ("swap", "single") and profiles.of(c) == "hybrid-multi"

@@ -1,7 +1,7 @@
 """A held-out check of tools the tool LoRA never saw: weather, currency conversion, reminders, table booking, with the
 store's search_catalog as a distractor, and requests that need no tool.
 
-The English requests (MASTER) are translated per language by hybrid/lab/africa_translate.py --master (the
+The English requests (MASTER) are translated per language by hybrid/lab/african/translate.py --master (the
 same back-translation acceptance as the SFT texts: the protected tokens, the numbers, cities and currency codes here,
 must survive), then rows(...) turns the accepted translations into held-out cases for
 labs/omni_duplex/africa_sft_eval.py --tools-file. Only the arguments that are protected tokens are checked (a city,
@@ -63,7 +63,7 @@ def protected(text: str) -> list:
 
 
 def master_texts() -> dict:
-    """{key: English text}: the input of africa_translate.py --master."""
+    """{key: English text}: the input of lab/african/translate.py --master."""
     return {k: v[0] for k, v in MASTER.items()}
 
 
@@ -81,7 +81,7 @@ def rows(texts: dict, english: bool = True) -> list:
 
 
 def accepted(translated: dict) -> dict:
-    """{lang: {key: text}} from africa_translate.py output, keeping only accepted translations whose protected tokens
+    """{lang: {key: text}} from lab/african/translate.py output, keeping only accepted translations whose protected tokens
     (checked with this module's own pattern: cities, currency codes, times) are intact."""
     out = {}
     for lang, keys in translated.items():
@@ -94,7 +94,7 @@ def main():  # pragma: no cover - file glue
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--write-master", default="", help="write the English master as {key: text}")
-    ap.add_argument("--translated", default="", help="africa_translate.py --master output")
+    ap.add_argument("--translated", default="", help="lab/african/translate.py --master output")
     ap.add_argument("--heldout-out", default="")
     ap.add_argument("--tools-out", default="")
     ap.add_argument("--system-out", default="")

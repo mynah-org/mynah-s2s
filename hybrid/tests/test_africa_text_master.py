@@ -1,4 +1,4 @@
-from hybrid.lab import africa_text_master as M
+from hybrid.lab.african import text_master as M
 
 
 def test_master_covers_phrases_demo_and_every_product():

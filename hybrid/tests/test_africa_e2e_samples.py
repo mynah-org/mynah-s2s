@@ -1,4 +1,4 @@
-from hybrid.lab import africa_e2e_samples as A
+from hybrid.lab.african import e2e_samples as A
 from hybrid.lab.demo_dialogue_check import recorded_files
 
 

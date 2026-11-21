@@ -7,7 +7,7 @@ turn, in several conditions:
     en       the English lines, session language English               -> the flow itself, without the language
     local    weather with African cities (Nairobi, Lagos) for New York and London -> entity familiarity
 
-    python hybrid/lab/africa_flow_diag.py --model lora5=DIR [--model qwen35=DIR] --samples E2E_DIR \
+    python hybrid/lab/african/flow_diag.py --model lora5=DIR [--model qwen35=DIR] --samples E2E_DIR \
         --omni W.safetensors --omni-tokens T.txt --out report.json
 
 A scenario passes when its tools were called as the flow needs (scenario_ok); each run keeps the calls, arguments,
@@ -21,7 +21,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 LANGS = "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"
 LOCAL = {"New York": "Nairobi", "London": "Lagos"}

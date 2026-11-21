@@ -4,7 +4,7 @@ and the real WER is what the talker loses (a voice that is hard to understand, a
 
     texts (engine Python)     : FLEURS test sentences per language (first N, cached by asr_bench.py's --cache) with
                                 their real audio; Kinyarwanda, which FLEURS lacks, takes the translated sentences of
-                                hybrid/lab/data/africa_texts_v6.json (no real audio) -> <out>/texts.json
+                                hybrid/lab/african/data/africa_texts_v6.json (no real audio) -> <out>/texts.json
     tts   (AfricaTTS's Python): every sentence in the language's default voice and in a fixed second voice (the e2e
                                 caller's) -> <out>/wav/<lang>/<i>.<voice>.wav
     say   (engine Python)     : the same, but spoken by a running Frankenstein server's own talker (demo.say: the
@@ -23,7 +23,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 LANGS = "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"
 
 
@@ -56,7 +56,7 @@ def table(summary: dict, voices: list) -> str:
 
 def texts_main(a) -> None:  # pragma: no cover - data files
     from hybrid.lab.asr_bench import FLEURS, fleurs_clips
-    from hybrid.lab.africa_sft_data import load_texts_v6
+    from hybrid.lab.african.sft_data import load_texts_v6
     out = []
     for lang in a.langs.split(","):
         if lang in FLEURS:

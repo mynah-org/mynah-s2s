@@ -1,5 +1,5 @@
 {
- "_about": "Translations of hybrid/lab/africa_text_master.py by McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1 (hybrid/lab/africa_translate.py), kept when the back translation passed africa_text_master.accept(). Machine translations, not reviewed by native speakers.",
+ "_about": "Translations of hybrid/lab/african/text_master.py by McGill-NLP/AfriqueQwen3.5-9B-50Langs-Instruct-v1 (hybrid/lab/african/translate.py), kept when the back translation passed text_master.accept(). Machine translations, not reviewed by native speakers.",
  "texts": {
   "am": {
    "bye.q.0": "ብዙ አመሰግናለሁ፣ ደህና ሁን!",

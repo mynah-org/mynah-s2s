@@ -3,7 +3,7 @@
 The tool LoRA was trained on clean translated text (capitals, punctuation), but in a session the LLM gets Omni's
 transcript of the caller: lower case, no punctuation, some words misheard. A LoRA that only saw clean text answered
 the greeting and skipped the tool on "muraho mufite ..." although "Muraho, mufite ...?" was a training sentence.
-This makes ASR variants of every user-side master key (africa_text_master.py) for africa_sft_data.cases_v7():
+This makes ASR variants of every user-side master key (lab/african/text_master.py) for sft_data.cases_v7():
 
     tts  (AfricaTTS's Python)  : texts.json -> <out>/wav/<lang>/<key>.<voice>.wav + <out>/tts.json
     asr  (the engine's Python) : <out>/tts.json -> <out>/asr.json  {lang: {key: [hypothesis per voice]}}
@@ -20,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 USER_PREFIXES = ("catalog.q.", "delivery.q.", "bye.q.", "hello.q.", "esc.q.", "out.q.", "yes.q.", "order.q.",
                  "return.q.")
@@ -28,7 +28,7 @@ USER_PREFIXES = ("catalog.q.", "delivery.q.", "bye.q.", "hello.q.", "esc.q.", "o
 
 def user_keys(texts_lang: dict) -> list:
     """The user-side keys of one language whose master has no protected token (pure Python)."""
-    from hybrid.lab import africa_text_master as M
+    from hybrid.lab.african import text_master as M
     return [k for k in texts_lang if k.startswith(USER_PREFIXES) and k in M.MASTER and not M.protected(M.MASTER[k])]
 
 
@@ -38,7 +38,7 @@ def tts_main(a) -> None:  # pragma: no cover - model run
     import soundfile as sf
     from africa_tts import AfricaTTS
     from africa_tts.frontend import to_ipa
-    from hybrid.lab.africa_sft_data import load_texts_v6
+    from hybrid.lab.african.sft_data import load_texts_v6
     from hybrid.tts.africatts.langs import lang3
     texts = load_texts_v6(a.texts or None)
     tts = AfricaTTS.load(name=a.model, device="cuda", download=False)
@@ -91,7 +91,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["tts", "asr"])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--texts", default="", help="default: hybrid/lab/data/africa_texts_v6.json")
+    ap.add_argument("--texts", default="", help="default: hybrid/lab/african/data/africa_texts_v6.json")
     ap.add_argument("--langs", default="sw,sn,lg,zu,xh,ha,ig,yo,rw,am")
     ap.add_argument("--model", default="AfriSpeech/africa-tts")
     ap.add_argument("--voices", default="default,kin", help="'default' (the language's own) and/or voice file stems")

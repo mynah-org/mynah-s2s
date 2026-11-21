@@ -1,4 +1,4 @@
-from hybrid.lab import africa_unseen_tools as U
+from hybrid.lab.african import unseen_tools as U
 
 STORE = ("search_catalog", "find_customer", "prepare_return", "commit_return", "escalate_to_human")
 

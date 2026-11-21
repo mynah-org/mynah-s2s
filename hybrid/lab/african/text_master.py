@@ -1,7 +1,7 @@
 """The English master of every language-specific text of the African profile, to be translated per language.
 
 One key per string: the fixed phrases (langs.py), the web UI's demo lines (webui/server.py DEMO_SCRIPT), and the
-sentences of the tool SFT data (africa_sft_data.py). hybrid/lab/africa_translate.py translates them with
+sentences of the tool SFT data (lab/african/sft_data.py). hybrid/lab/african/translate.py translates them with
 an African instruction model, translates them back to English and keeps a translation only when the back
 translation still says the same thing and the protected tokens (names, numbers, codes) are intact. Pure Python.
 """

@@ -74,6 +74,8 @@ def main():  # pragma: no cover - GPU
                     help="V2's single-session VoiceServer instead of the multi-session server")
     B.add_args(ap)
     a = ap.parse_args()
+    from hybrid import profiles
+    profiles.apply(a)                            # --profile hybrid-african: its talker, LLM and runtime defaults
     # v3 African profile defaults: 1B Omni int4.  A standard v2 profile keeps its
     # explicit model/path (and omni_factory remains off when none is given).
     if a.talker == "africa" and not a.omni_safetensors and not a.omni_size:

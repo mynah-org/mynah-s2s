@@ -1,4 +1,4 @@
-from hybrid.lab import africa_flow_diag as D
+from hybrid.lab.african import flow_diag as D
 
 
 def test_localize_swaps_the_foreign_cities():

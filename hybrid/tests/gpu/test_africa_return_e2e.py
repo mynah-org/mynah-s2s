@@ -2,7 +2,7 @@
 asks to return the item, then confirms with a yes. The agent must call find_customer, prepare_return and, only after
 the yes, commit_return; the backend refuses a commit without an explicit confirmation in the caller's words.
 
-The caller lines are the translated store sentences (hybrid/lab/data/africa_texts_v6.json: order.q.0,
+The caller lines are the translated store sentences (hybrid/lab/african/data/africa_texts_v6.json: order.q.0,
 return.q.0, yes.q.0). AfricaTTS does not read digits, so the postcode is said in English, digit by digit, as callers
 often do ("one zero one two one"). The server's talker speaks the caller. Needs a running African server:
 
@@ -30,7 +30,7 @@ _RESULTS: dict = {}
 
 
 def lines(lang: str):
-    from hybrid.lab.africa_sft_data import load_texts_v6
+    from hybrid.lab.african.sft_data import load_texts_v6
     t = load_texts_v6().get(lang, {})
     keys = ("order.q.0", "return.q.0", "yes.q.0")
     if not all(k in t for k in keys):

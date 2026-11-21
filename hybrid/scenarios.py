@@ -375,7 +375,7 @@ SCENARIOS = {
 
 
 # The demo dialogues in the African profile's languages (--talker africa): machine translations of the English lines
-# by AfriqueQwen3.5 9B 50Langs Instruct, kept when the back translation matched (hybrid/lab/africa_translate.py
+# by AfriqueQwen3.5 9B 50Langs Instruct, kept when the back translation matched (hybrid/lab/african/translate.py
 # --master); a few fixed by hand (the Swahili time "saa mbili na nusu usiku" is 20:30) or replaced by the validated
 # goodbye of the store dialogue. Not reviewed by native speakers.
 AFRICAN_DEMO = {

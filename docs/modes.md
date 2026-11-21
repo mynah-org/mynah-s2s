@@ -89,9 +89,9 @@ languages.
 
 | `--talker-mode` | profile | model (Hugging Face) | G2P per language |
 |---|---|---|---|
-| `auto` (default) | any | today's talker: `delta` for the hybrid-multi profile, `africatts` with `--talker africa` | - |
+| `auto` (default) | any | today's talker: `delta` for the hybrid-multi profile, `africatts` with `--profile hybrid-african` | - |
 | `phonemes-eu` | multilingual | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (`eu14-s9-15000`): it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko; reads word stress | espeak-ng, stress marks kept |
-| `phonemes-africa` | African (`--talker africa`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
+| `phonemes-africa` | hybrid-african (`--profile hybrid-african`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
 
 ```bash
 make hybrid-multi-setup TALKER=phonemes         # + the model and a Python for the talker (and the ears' process)

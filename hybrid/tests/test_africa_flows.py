@@ -1,4 +1,4 @@
-from hybrid.lab import africa_flows as F
+from hybrid.lab.african import flows as F
 
 
 def test_master_and_flows_match():
@@ -40,7 +40,7 @@ def test_renamed_copies_change_name_and_code_everywhere():
 
 def test_city_flows_standard_names_retry_and_ask_again():
     import json
-    from hybrid.lab import africa_flows as F
+    from hybrid.lab.african import flows as F
     cs = [c for c in F.cases({}, ["en"], lambda p, l: p, copies=3) if c[5] is F.DOMAINS["city"]["tools"]]
     calls = [(c[3], c[4]) for c in cs if c[3]]
     assert ("museum_hours", {"city": "Mombasa", "date": "tomorrow"}) in calls         # heard "Mombaza"

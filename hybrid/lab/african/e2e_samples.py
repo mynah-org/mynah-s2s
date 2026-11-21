@@ -20,7 +20,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 SCENARIOS = ("store", "restaurant", "weather", "travel")
 
@@ -112,7 +112,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--langs", default="sw,sn,lg,zu,xh,ha,ig,yo,rw,am")
     ap.add_argument("--model", default="AfriSpeech/africa-tts")
     ap.add_argument("--voice", default="default", help="'default': each language's own AfricaTTS voice (the most "
-                    "intelligible, africa_tts_intelligibility.py); or one voice file for every language")
+                    "intelligible, lab/african/tts_intelligibility.py); or one voice file for every language")
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")
     ap.add_argument("--min-ratio", type=float, default=0.6)
     a = ap.parse_args()

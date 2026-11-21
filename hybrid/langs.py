@@ -87,7 +87,7 @@ BUILTIN = {x.code: x for x in (
        "Извините, не удалось вовремя получить информацию. Попробуйте, пожалуйста, ещё раз чуть позже.", "Угу."),
     _b("et", "Estonian", "et-EE", "", "Üks hetk, ma kontrollin.", "Peaaegu valmis, veel üks hetk.",
        "Vabandust, ma ei saanud teavet õigeks ajaks kätte. Kas proovite mõne aja pärast uuesti?", "Mhm."),
-    # African profile (--talker africa): machine translations (hybrid/lab/data/africa_texts_v6.json), not
+    # African profile (--talker africa): machine translations (hybrid/lab/african/data/africa_texts_v6.json), not
     # reviewed by native speakers; English where a translation was rejected
     _b('sw', 'Swahili', 'sw-KE', "", 'Subiri kidogo, niruhusu nikague.', 'Karibu tayari, subiri kidogo tu.',
        'Samahani, sikuweza kupata taarifa hiyo kwa wakati. Unaweza kujaribu tena baada ya muda kidogo?', 'Mhm.'),

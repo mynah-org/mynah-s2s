@@ -1,4 +1,4 @@
-from hybrid.lab import africa_tts_intelligibility as T
+from hybrid.lab.african import tts_intelligibility as T
 
 
 def test_gap_rows_average_per_language_and_source():

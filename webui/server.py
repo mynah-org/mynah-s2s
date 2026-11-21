@@ -111,7 +111,7 @@ DEMO_SCRIPT = {
            "Ndatenda zvikuru, chisarai zvakanaka!"],
     "lg": ["Gyebale ko, mulina sofa ey'abantu basatu, era omuwendo gwayo guli wa?", "Kirungi, musobola okugireeta ewaka wange?",
            "Webale nnyo, weeraba!"],
-    # machine translations (hybrid/lab/data/africa_texts_v6.json), not reviewed by native speakers
+    # machine translations (hybrid/lab/african/data/africa_texts_v6.json), not reviewed by native speakers
     "zu": ['Sawubona, unesofa esinezihlalo ezintathu futhi kubiza malini?', 'Kuhle, ungakwazi ukuyiletha ekhaya lami?',
            'Ngiyabonga kakhulu, hamba kahle!'],
     "xh": ['Molo, unesofa enezihlalo ezintathu kwaye ixabisa malini?', 'Kulungile, ungayisa ekhaya lam?',

@@ -1,4 +1,4 @@
-from hybrid.lab import africa_asr_sizes as A
+from hybrid.lab.african import asr_sizes as A
 
 
 def test_paths_and_table():

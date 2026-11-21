@@ -51,7 +51,7 @@ def main():
     ap.add_argument("--system-file", default="", help="a system prompt put before every case (default none, as in "
                     "the LoRA training); the server's store prompt measures the served condition")
     ap.add_argument("--tools-file", default="", help="a JSON list of tool schemas offered instead of the store's "
-                    "(e.g. hybrid/lab/africa_unseen_tools.py: tools the LoRA never saw)")
+                    "(e.g. hybrid/lab/african/unseen_tools.py: tools the LoRA never saw)")
     a = ap.parse_args()
     system = Path(a.system_file).read_text().strip() if a.system_file else ""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))

@@ -1,7 +1,7 @@
-"""Translate the African profile's English master (africa_text_master.py) into each target language with an African
-instruction model, translate every result back to English, and keep what passes africa_text_master.accept().
+"""Translate the African profile's English master (lab/african/text_master.py) into each target language with an African
+instruction model, translate every result back to English, and keep what passes text_master.accept().
 
-    python hybrid/lab/africa_translate.py --model DIR [--langs sw,zu,...] [--samples 2] [--master m.json] --out texts.json
+    python hybrid/lab/african/translate.py --model DIR [--langs sw,zu,...] [--samples 2] [--master m.json] --out texts.json
 
 --samples N draws N translations per string (the first greedy, the others sampled) and keeps the accepted one whose
 back translation is closest to the master. Output: {lang: {key: {"text", "back", "ok", "why", "chrf"}}}; a summary
@@ -16,7 +16,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 TO = ("Translate the following English sentence into {lang}. Keep names, product names, numbers, dates and codes "
       "exactly as written. Reply with the {lang} translation only, nothing else.\n\n{text}")
@@ -27,7 +27,7 @@ BACK = ("Translate the following {lang} sentence into English. Reply with the En
 def main():  # pragma: no cover - model run
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from hybrid.lab import africa_text_master as M
+    from hybrid.lab.african import text_master as M
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
     ap.add_argument("--langs", default=",".join(M.LANGS))
@@ -38,7 +38,7 @@ def main():  # pragma: no cover - model run
     ap.add_argument("--keep", default="", help="a previous output: its accepted translations are kept, only the rest "
                     "is translated again (e.g. with more --samples)")
     ap.add_argument("--master", default="", help="a JSON {key: English text} to translate instead of the profile's "
-                    "master (e.g. africa_unseen_tools.py --write-master)")
+                    "master (e.g. lab/african/unseen_tools.py --write-master)")
     a = ap.parse_args()
     master = json.loads(Path(a.master).read_text()) if a.master else M.MASTER
     tok = AutoTokenizer.from_pretrained(a.model)

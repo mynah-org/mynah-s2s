@@ -4,7 +4,7 @@ The second profile of the hybrid engine, for African languages (first called Fra
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
 (`HYBRID_AFRICA_LANGS` picks a subset). The hybrid-multi profile
 (the 15 languages of `docs/hybrid-multi-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
-stays the default; the hybrid-african profile is selected with `--talker africa`.
+stays the default; the hybrid-african profile is selected with `--profile hybrid-african` (`hybrid/profiles.py`: `--talker africa --llm-preset afrique --runtime procs`; `make hybrid-african` passes it).
 
 ## How it differs from the hybrid-multi profile
 
@@ -34,7 +34,7 @@ no ONNX anywhere in the runtime or in the preparation) and optionally pre-quanti
 int8 / int4 weight-only linears, batched across sessions (`asr/omni/torch_asr.py`).
 
 The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The published one (v5)
-starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `hybrid/lab/africa_sft_data.py`:
+starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `hybrid/lab/african/sft_data.py`:
 multi-turn store dialogues in sw / sn / lg over the five store tools, the store backend's own result formats,
 catalogue queries in the catalogue's terms, the store prompt on half of the cases, and a held-out split with other
 products and phrasings. No published AfriqueQwen checkpoint calls tools without it. Trained on three languages, it
@@ -70,7 +70,7 @@ AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the hybri
 makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
 need it too, in their own process). It writes the paths to `f3.env` (by hand: `hybrid/scripts/african.env.example`).
 
-Defaults with `--talker africa`: Omni 1B int4 (3B bf16 only when it is the one set up, `AFRICAN_OMNI=3b`, or asked
+Defaults of the profile: Omni 1B int4 (3B bf16 only when it is the one set up, `AFRICAN_OMNI=3b`, or asked
 for with `--omni-size 3b`); the LoRA when
 `HYBRID_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
 router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tensor batch on
@@ -127,7 +127,7 @@ The Instruct checkpoints see the tools (their chat template is Qwen3.5's, byte f
 look prices up: their instruction tuning had no tool use. AfriqueQwen 4B Instruct v2 and the 50Langs base model call
 no tool either.
 
-**Tools the LoRA never saw** (`hybrid/lab/africa_unseen_tools.py`): weather, currency conversion, reminders and
+**Tools the LoRA never saw** (`hybrid/lab/african/unseen_tools.py`): weather, currency conversion, reminders and
 table booking, with the store's `search_catalog` as a distractor and requests that need no tool; 12 English requests
 translated into the ten languages, 129 cases; only arguments that are explicit in the request are checked (city,
 amount and currency codes, time, number of people):
@@ -159,7 +159,7 @@ The LoRA is both cheaper (84 cases, 600 steps) and far better in every language.
 
 ### Talker (AfricaTTS)
 
-How intelligible the talker is, per language (`hybrid/lab/africa_tts_intelligibility.py`): the same 20 FLEURS
+How intelligible the talker is, per language (`hybrid/lab/african/tts_intelligibility.py`): the same 20 FLEURS
 test sentences per language as real recordings and as AfricaTTS speech, all transcribed by Omni v2 3B. The real WER is
 the ASR's own difficulty; the difference is what the talker loses.
 
@@ -213,7 +213,7 @@ said digit by digit in English, asks to return the sofa, confirms): **0 of 10**.
 does what the policy says (the return is denied, nothing is changed). In Igbo and Yoruba Omni writes the English name
 line in other scripts. English names and digit strings inside an African sentence are an ASR limit, not a LoRA one.
 
-**Where each failure comes from** (`lab/africa_flow_diag.py`: the same caller lines replayed offline through the
+**Where each failure comes from** (`lab/african/flow_diag.py`: the same caller lines replayed offline through the
 LLM, as written, as Omni heard the recorded callers, in English, and for the weather with local cities instead of
 New York and London):
 
@@ -240,7 +240,7 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 - **v6** (the v5 dialogues translated into the ten languages, 508 cases, 1500 steps): better finals offline (F1 .71
   against .58) but worse served (13 of 20 with the same code). It reached loss 0 and became brittle on transcripts: on Omni's lower-case,
   unpunctuated text of a training sentence it greeted back, skipped the tool and invented a price in a local currency.
-- **v7** (v6 + the caller's sentences as Omni transcribed AfricaTTS speaking them, `lab/africa_asr_augment.py`; 800
+- **v7** (v6 + the caller's sentences as Omni transcribed AfricaTTS speaking them, `lab/african/asr_augment.py`; 800
   steps): one run 10 of 10, the next 7 of 10, and the semantic e2e 0 of 3. With three training products and fixed
   English queries it learned to pick one of them ("leather sofa" became `wardrobe`) instead of translating the
   request. v5's data had more varied products. The next data need many products with held-out ones.

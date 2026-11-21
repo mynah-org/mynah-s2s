@@ -37,6 +37,9 @@ def add_args(ap) -> None:
                     help="agentbench + multilingual lab scripts (tenant tools; default: this repository's copy)")
     ap.add_argument("--tenant", default="tenant_furniture.json")
     ap.add_argument("--nano-dir", default=env("HYBRID_NANO_DIR", ""))
+    ap.add_argument("--profile", default=env("HYBRID_PROFILE", ""), choices=["", "hybrid-multi", "hybrid-african"],
+                    help="the profile's defaults (hybrid/profiles.py): hybrid-african = --talker africa --llm-preset "
+                         "afrique --runtime procs; explicit flags win")
     ap.add_argument("--llm-preset", dest="llm_choice", default=env("HYBRID_LLM", "qwen4b"),
                     choices=["qwen4b", "moe", "moe-awq", "nano", "afrique"],
                     help="the brain (env HYBRID_LLM): qwen4b = Qwen3.5-4B int8 (recommended), moe = Qwen3.6-35B-A3B "
@@ -224,6 +227,8 @@ def session_lang(code: str):
 
 def resolve_llm(a) -> None:
     """Fill --llm-backend / --qwen-mode from --llm-preset when they were not given (call right after parse_args)."""
+    from hybrid import profiles
+    profiles.apply(a)                                      # --profile first: it may set --llm-preset
     ch = getattr(a, "llm_choice", "qwen4b")
     if not getattr(a, "llm_backend", ""):
         a.llm_backend = "nano" if ch == "nano" else "qwen"
@@ -238,6 +243,7 @@ def resolve_llm(a) -> None:
 def stack(a, talker_ready: dict | None = None) -> dict:
     """What this server runs, for the web UI's header (sent with server.ready): the mode and one line per part.
     ``talker_ready``: the talker process's ready event (a phoneme talker reports its model and espeak-ng there)."""
+    from hybrid import profiles
     africa = getattr(a, "talker", "") == "africa"
     omni = bool(getattr(a, "omni_safetensors", "") or getattr(a, "omni_size", ""))
     size = (getattr(a, "omni_size", "") or "").upper()
@@ -256,7 +262,7 @@ def stack(a, talker_ready: dict | None = None) -> dict:
            "nano": "Nemotron Nano 9B v2"}.get(ch, "AfriqueQwen3.5 4B 50Langs Instruct + tool LoRA")
     if ch in ("qwen4b", "afrique"):
         llm += f", {getattr(a, 'qwen_mode', '') or 'int8'}"
-    return {"mode": "hybrid-african" if africa else "hybrid-multi",
+    return {"mode": profiles.of(a),
             "turns": "Tyger GRU" + (" + energy guard" if africa and getattr(a, "africa_guard", False) else ""),
             "asr": asr, "llm": llm, **({"llm_model": model} if model else {}),
             "talker": talker_label(a, talker_ready)}

@@ -209,7 +209,7 @@ def cases(split: str, system: str = "") -> list:
     return out
 
 
-# ---- v6: every target language, from the translated master (africa_text_master.py, data/africa_texts_v6.json) ------
+# ---- v6: every target language, from the translated master (lab/african/text_master.py, data/africa_texts_v6.json) ------
 
 TEXTS_V6 = __import__("pathlib").Path(__file__).with_name("data") / "africa_texts_v6.json"
 SPLIT_V6 = {   # which master keys feed training and which the held-out split (products, phrasings, customers disjoint)
@@ -286,11 +286,11 @@ def dialogues_v6(split: str, texts: dict) -> list:
 
 
 def asr_texts(texts: dict, asr: dict, i: int, min_chrf: float = 0.4) -> dict:
-    """``texts`` with every user-side sentence that has an ASR variant replaced by the i-th one (africa_asr_augment.py:
+    """``texts`` with every user-side sentence that has an ASR variant replaced by the i-th one (lab/african/asr_augment.py:
     what Omni heard of AfricaTTS speaking it). Assistant sentences stay as they are. A variant too far from its
     sentence (character F-score under ``min_chrf``: the TTS or the ASR failed) is dropped, and a language without
     variants is left out, so the variant dialogues add only what is really transcribed."""
-    from .africa_text_master import chrf
+    from .text_master import chrf
     out = {}
     for lang, t in texts.items():
         v = {k: h[i] for k, h in asr.get(lang, {}).items()
@@ -302,7 +302,7 @@ def asr_texts(texts: dict, asr: dict, i: int, min_chrf: float = 0.4) -> dict:
 
 def cases_v7(split: str, system: str = "", texts: dict | None = None, asr: dict | None = None) -> list:
     """v7 = v6 + the v6 translated dialogues again with the caller's sentences as Omni transcribed them (one copy per
-    ASR variant): the served LLM reads ASR text, not clean text. ``asr`` is africa_asr_augment.py's asr.json (lab
+    ASR variant): the served LLM reads ASR text, not clean text. ``asr`` is lab/african/asr_augment.py's asr.json (lab
     data made from AfricaTTS output, kept out of the repository)."""
     texts = texts if texts is not None else load_texts_v6()
     asr = asr or {}

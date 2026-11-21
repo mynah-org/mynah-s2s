@@ -1,6 +1,6 @@
 import json
 
-from hybrid.lab import africa_sft_data as D
+from hybrid.lab.african import sft_data as D
 
 
 def test_every_language_has_multi_turn_dialogues_with_no_tool_follow_ups():
@@ -80,7 +80,7 @@ def test_v7_adds_asr_variants_of_user_sentences_only():
 
 
 def test_asr_augment_skips_sentences_with_protected_tokens():
-    from hybrid.lab import africa_asr_augment as A
+    from hybrid.lab.african import asr_augment as A
     keys = A.user_keys(D.load_texts_v6()["sw"])
     assert any(k.startswith("catalog.q.") for k in keys) and any(k.startswith("bye.q.") for k in keys)
     assert not any(k.startswith(("order.q.", "return.q.")) for k in keys)   # names, postcodes, product names
