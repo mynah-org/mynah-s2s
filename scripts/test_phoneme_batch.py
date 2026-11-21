@@ -66,12 +66,19 @@ def check(report: dict, name: str, ok, **info) -> None:
 
 
 def lat_diff(a: list, b: list) -> float:
+    """Max abs difference over the frames both have (a one-frame EOS flip from float rounding is counted apart, by
+    the frame counts)."""
     import torch
-    if len(a) != len(b):
-        return float("inf")
-    if not a:
+    n = min(len(a), len(b))
+    if not n:
         return 0.0
-    return float((torch.stack(a) - torch.stack(b)).abs().max())
+    return float((torch.stack(a[:n]) - torch.stack(b[:n])).abs().max())
+
+
+def parity_ok(diffs: list, frames: list, tol: float, max_flips: int = 1) -> bool:
+    """Equal within tol on the common frames, and at most max_flips rows whose length differs by one frame (pure)."""
+    flips = [abs(x - y) for x, y in frames if x != y]
+    return all(d <= tol for d in diffs) and len(flips) <= max_flips and all(f <= 1 for f in flips)
 
 
 def run_server(a, rows, voices, out: Path, report: dict) -> None:
@@ -173,8 +180,8 @@ def main() -> None:  # pragma: no cover - GPU
     singles = [tts.latents([it])[0] for it in items]
     diffs = [lat_diff(b, s) for b, s in zip(batch, singles)]
     frames = [(len(b), len(s)) for b, s in zip(batch, singles)]
-    check(report, "parity_batch_vs_single", all(d <= a.tol for d in diffs), max_abs=max(diffs), frames=frames,
-          tol=a.tol)
+    check(report, "parity_batch_vs_single", parity_ok(diffs, frames, a.tol), max_abs=max(diffs),
+          length_flips=[i for i, (x, y) in enumerate(frames) if x != y], frames=frames, tol=a.tol)
 
     # 3. against the trainer's sampler
     if a.trainer_run:
@@ -187,9 +194,11 @@ def main() -> None:  # pragma: no cover - GPU
             fl = tts.flow
             ours = [torch.stack(b) * fl.emb_std + fl.emb_mean if b else torch.zeros(0, fl.ldim, device=fl.bos_emb.device)
                     for b in batch]
-            d = [float((x - y.to(x)).abs().max()) if x.shape == y.shape else float("inf") for x, y in zip(ours, ref)]
-            check(report, "parity_vs_trainer", all(x <= a.tol * 10 for x in d), max_abs=max(d), step=step,
-                  frames=[(int(x.shape[0]), int(y.shape[0])) for x, y in zip(ours, ref)])
+            fr = [(int(x.shape[0]), int(y.shape[0])) for x, y in zip(ours, ref)]
+            d = [float((x[:n] - y[:n].to(x)).abs().max()) if n else 0.0
+                 for x, y, n in ((x, y, min(int(x.shape[0]), int(y.shape[0]))) for x, y in zip(ours, ref))]
+            check(report, "parity_vs_trainer", parity_ok(d, fr, a.tol * 10), max_abs=max(d), step=step,
+                  length_flips=[i for i, (x, y) in enumerate(fr) if x != y], frames=fr)
             del model
         except Exception as e:  # noqa: BLE001
             check(report, "parity_vs_trainer", None, error=f"{type(e).__name__}: {e}")
