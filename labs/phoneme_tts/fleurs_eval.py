@@ -3,7 +3,7 @@
 digits: the model has no number normaliser), each spoken in a fixed native voice and in a cloned voice (5 s of the
 real FLEURS recording of ANOTHER sentence: another speaker), then the real and the synthetic audio transcribed by
 Omni CTC. The gap to the real recordings' WER is what the talker loses; the same measure as the Pocket + delta
-baseline (frankenstein2/lab/africa_tts_intelligibility.py on v2).
+baseline (hybrid/lab/africa_tts_intelligibility.py on v2).
 
     texts : python labs/phoneme_tts/fleurs_eval.py texts --langs it,es,fr,de --n 30 --cache CACHE --out DIR [--cv rw]
     say   : PYTHONPATH=AFRICA_TTS_REPO:labs/phoneme_tts PHONEMIZER_ESPEAK_LIBRARY=... python labs/phoneme_tts/fleurs_eval.py \
@@ -78,7 +78,7 @@ def long_main(a) -> None:  # pragma: no cover - files
 
 
 def texts_main(a) -> None:  # pragma: no cover - download
-    from frankenstein2.lab.asr_bench import fleurs_clips
+    from hybrid.lab.asr_bench import fleurs_clips
     out = []
     cv = set(a.cv.split(",")) if a.cv else set()
     for lang in a.langs.split(","):
@@ -163,8 +163,8 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     import numpy as np
     import soundfile as sf
     from scipy.signal import resample_poly
-    from frankenstein2.lab.asr_bench import cer, wer
-    from frankenstein2.omni.torch_asr import OmniTorchASR
+    from hybrid.lab.asr_bench import cer, wer
+    from hybrid.omni.torch_asr import OmniTorchASR
     out = Path(a.out)
     items = json.loads((out / "texts.json").read_text())
     asr = OmniTorchASR(a.omni, a.omni_tokens, device="cuda", precision="bf16")

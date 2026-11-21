@@ -17,14 +17,14 @@ It is a full-duplex voice agent assembled from separate open models, with no tra
 | **talker**: the voice | [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), voice cloning from one reference clip; each language a 4-bit delta on a shared English base. Opt-in: one phoneme-input Pocket model for 14 languages ([modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) | CC-BY-4.0 (community languages: their own open licence) |
 
 The voicechat engine (`v2/`, one 11B duplex model, English only) and the earlier Frankenstein v1 design
-(`frankenstein/`) stay in the repository unchanged. The hybrid engine (both profiles) lives in `frankenstein2/`. Its design notes are in
-[`frankenstein2/DESIGN.md`](../frankenstein2/DESIGN.md).
+(`frankenstein/`) stay in the repository unchanged. The hybrid engine (both profiles) lives in `hybrid/`. Its design notes are in
+[`hybrid/DESIGN.md`](../hybrid/DESIGN.md).
 
 ## Why it is the default
 
 - **Languages.** 15 languages have a voice (Kyutai's seven plus eight community models), and adding one is
   copying a folder. All 15 pass an end-to-end test from recorded caller lines; Italian, English and French also
-  have tool-call suites and multi-session gates: see [`frankenstein2-languages.md`](frankenstein2-languages.md).
+  have tool-call suites and multi-session gates: see [`hybrid-languages.md`](hybrid-languages.md).
 - **Light.** One process holds the three models (`--runtime single`), several sessions share them, and each session
   has its own language and voice.
 - **Tools are first-class.** Calls are parsed from the LLM's own format and run asynchronously. Arguments are checked
@@ -84,10 +84,10 @@ protocol (say / cancel / poll audio). Other models can replace them without touc
 
 ```bash
 # 1. a Python environment with the runtime (torch with CUDA first, then the rest)
-pip install -r frankenstein2/requirements.txt
+pip install -r hybrid/requirements.txt
 # 2. the weights: Italian, English, French (the Pocket TTS repository is gated: accept its terms on the model page)
 export HF_TOKEN=...            # a Hugging Face read token
-make hybrid-multi-setup                  # = python frankenstein2/scripts/setup_models.py --langs it,en,fr
+make hybrid-multi-setup                  # = python hybrid/scripts/setup_models.py --langs it,en,fr
 #    other languages: make hybrid-multi-setup F2_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
 # 3. run
 make hybrid-multi                        # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk (= make hybrid-multi)
@@ -96,7 +96,7 @@ make hybrid-multi-serve                  # or only the WebSocket server on :8772
 
 `hybrid-multi-setup` writes the model paths to `~/mynah-s2s/hf/f2.env`. The other `f2-*` targets read that file
 (`F2_ENV=...` to move it, `F2_PYTHON=...` to choose the interpreter, `F2_ARGS="..."` for extra server flags).
-Server options are listed by `python frankenstein2/server/serve.py --help`.
+Server options are listed by `python hybrid/server/serve.py --help`.
 
 The default tool back end is the example furniture store in `labs/multilingual/scripts/agentbench/` (product search,
 customer and order lookup, escalation), over a small local table. `--tenant` selects another tenant file.
@@ -131,9 +131,9 @@ still running when the caller interrupts is dropped from the history (the trace 
 
 ## Tracing and debugging
 
-Every session emits events (`frankenstein2/tracing.py`): ears, transcript, controller intents and actions, LLM
+Every session emits events (`hybrid/tracing.py`): ears, transcript, controller intents and actions, LLM
 requests, tool calls, talker segments and audio. Three listeners are on by default in the server
-(`frankenstein2/obs.py`):
+(`hybrid/obs.py`):
 
 - **Short log lines** in `TRACE_DIR/events.log` (`--log-events stdout` for the console). Texts are cut and
   per-frame noise is skipped:
@@ -192,11 +192,11 @@ The original lab page (with the browser-only simulation used for the VoiceChat e
 
 | command | what | needs |
 |---|---|---|
-| `make test-engine` | unit tests: control, pipeline, tools (async, timeouts, reminders), tracing, text, setup plan | Python, pytest, numpy, websockets; **no torch, no GPU, no weights**. This is what CI runs (`.github/workflows/frankenstein2-tests.yml`) |
+| `make test-engine` | unit tests: control, pipeline, tools (async, timeouts, reminders), tracing, text, setup plan | Python, pytest, numpy, websockets; **no torch, no GPU, no weights**. This is what CI runs (`.github/workflows/hybrid-tests.yml`) |
 | `make test-engine-torch` | + CPU tests of our Qwen engine pieces on tiny random weights | torch |
 | `make test-hybrid-multi-gpu` | + GPU smoke tests on the real models: Pocket speaks each language and the ears hear it, Qwen makes the right tool call | CUDA, `make hybrid-multi-setup` |
 
-A plain `pytest frankenstein2/tests` runs the first tier on any machine. The GPU and torch tiers are opt-in
+A plain `pytest hybrid/tests` runs the first tier on any machine. The GPU and torch tiers are opt-in
 (`--gpu`, `--torch`, or `F2_GPU_TESTS=1` / `F2_TORCH_TESTS=1`); without them those files are not even imported.
 
 ## Limits (read before relying on it)

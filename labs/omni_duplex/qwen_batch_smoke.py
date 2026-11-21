@@ -8,7 +8,7 @@ from pathlib import Path
 def main():
     q = Path(sys.argv[1])
     py = sys.argv[2] if len(sys.argv) > 2 else sys.executable
-    p = subprocess.Popen([py, "-m", "frankenstein2.llm.qwen_own.server", "--model", str(q),
+    p = subprocess.Popen([py, "-m", "hybrid.llm.qwen_own.server", "--model", str(q),
                           "--mode", "int8", "--slots", "4"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True)
     ready = None

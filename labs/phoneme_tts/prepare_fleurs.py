@@ -5,7 +5,7 @@ speakers, for 102 languages (most African languages of the v3 profile among them
 
     python labs/phoneme_tts/prepare_fleurs.py --lang sw --out DIR [--hours 10] [--valid 100] [--cache DIR]
 
---lang is our language code (frankenstein2/lab/asr_bench.py FLEURS map: sw -> sw_ke, ...). Sentences with digits
+--lang is our language code (hybrid/lab/asr_bench.py FLEURS map: sw -> sw_ke, ...). Sentences with digits
 are skipped (the model reads digits only after a number normaliser). Writes <out>/audio/<file>.wav and
 <out>/train.jsonl, <out>/valid.jsonl with {"path", "duration", "transcript"} per line. Network (HF downloads).
 """
@@ -37,7 +37,7 @@ def rows_of(tsv_text: str) -> list:
 def take(lang: str, split: str, out: Path, cache, budget_s: float, max_clips: int, max_sec: float):  # pragma: no cover
     import soundfile as sf
     from huggingface_hub import hf_hub_download
-    from frankenstein2.lab.asr_bench import FLEURS
+    from hybrid.lab.asr_bench import FLEURS
     code = FLEURS[lang]
     tsv = hf_hub_download("google/fleurs", f"data/{code}/{split}.tsv", repo_type="dataset", cache_dir=cache)
     want = dict(rows_of(Path(tsv).read_text(encoding="utf-8")))

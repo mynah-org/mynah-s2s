@@ -1,6 +1,6 @@
 # Demo samples: sources and licences
 
-Recorded with the hybrid-multi profile (frankenstein2/lab/demo_dialogue_check.py, packed by pack_samples.py):
+Recorded with the hybrid-multi profile (hybrid/lab/demo_dialogue_check.py, packed by pack_samples.py):
 `lines/` are the simulated caller's lines, `dialogues/` whole demo dialogues (caller and agent). Every voice is either
 a predefined voice of the talker model or a reference voice offered for speech synthesis, cloned by the talker; no
 voice was cloned from a recording made for another purpose.

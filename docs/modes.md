@@ -1,7 +1,7 @@
 # The three profiles
 
 This repository runs a full-duplex voice agent (it listens while it speaks, takes turns on its own and calls tools)
-in three profiles. Two are the hybrid engine, a cascade of separate open models (code in `frankenstein2/`), with two
+in three profiles. Two are the hybrid engine, a cascade of separate open models (code in `hybrid/`), with two
 model mixes; the third is a single duplex model.
 
 | | **hybrid-multi** | **hybrid-african** | **voicechat** (V2 engine) |
@@ -17,7 +17,7 @@ model mixes; the third is a single duplex model.
 | GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB | 19.1 GiB (24.4 with Omni 3B bf16) | 46 GB or more |
 | licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
 | web UI | http://127.0.0.1:8787 | the same page | the same page |
-| details | [frankenstein2.md](frankenstein2.md), [languages](frankenstein2-languages.md) | [frankenstein3.md](frankenstein3.md) | [voicechat.md](voicechat.md) |
+| details | [hybrid.md](hybrid.md), [languages](hybrid-languages.md) | [frankenstein3.md](frankenstein3.md) | [voicechat.md](voicechat.md) |
 
 ## How a turn flows
 
@@ -57,7 +57,7 @@ Omni 3B in bf16 adds about 5.3 GiB (24.4 GiB); in int8 it is as accurate at half
 
 ### Under load
 
-The peak of every process together while C store dialogues run at once (`frankenstein2/lab/vram_load.py`, the server
+The peak of every process together while C store dialogues run at once (`hybrid/lab/vram_load.py`, the server
 started with `make hybrid-multi-serve` / `make hybrid-african-serve` and `--max-sessions` = the LLM slots), in GiB as `nvidia-smi` reports;
 every dialogue was answered unless noted:
 
@@ -107,7 +107,7 @@ hybrid-multi profile, `F2_EARS_PYTHON`) into the env file. A model folder holds 
 `tokenizer.json` (the IPA tokenizer), `manifest.json` (languages, G2P, `keep_stress`) and, for the African model,
 `g2p/`. Install libespeak-ng 1.51 on the system (`apt install espeak-ng`).
 
-How it works (`frankenstein2/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
+How it works (`hybrid/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
 
 - **Text to IPA exactly as in training.** The engine's text normaliser runs first, as for every talker (numbers,
   prices, times in words for it / fr / en; other languages get the text as written). Then every word is phonemized

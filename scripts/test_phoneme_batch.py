@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GPU check of the phoneme-input Pocket TTS talker (frankenstein2/tts/phoneme_batch.py + phoneme_server.py).
+"""GPU check of the phoneme-input Pocket TTS talker (hybrid/tts/phoneme_batch.py + phoneme_server.py).
 
     PYTHONPATH=. PHONEMIZER_ESPEAK_LIBRARY=/path/libespeak-ng.so.1 PHONEME_PYTHON scripts/test_phoneme_batch.py \
         --model MODEL_DIR --profile eu --voice default=voice.wav [--voice it=it.wav ...] --out NEW_DIR \
@@ -92,8 +92,8 @@ def parity_ok(diffs: list, frames: list, tol: float, max_flips: int = 1) -> bool
 def run_server(a, rows, voices, out: Path, report: dict) -> None:
     """phoneme_server.py through the engine's PocketProc: one session per row, all sent at once."""
     import numpy as np
-    from frankenstein2.tts.procs import PocketProc
-    argv = [sys.executable, str(Path(__file__).resolve().parents[1] / "frankenstein2/tts/phoneme_server.py"),
+    from hybrid.tts.procs import PocketProc
+    argv = [sys.executable, str(Path(__file__).resolve().parents[1] / "hybrid/tts/phoneme_server.py"),
             "--model", a.model, "--profile", a.profile, "--device", a.device, "--langs", ",".join(a.langs_list),
             "--batch-size", str(len(rows)), "--batch-wait-ms", "200", "--cfg", str(a.cfg),
             "--temperature", str(a.temp)] + sum((["--voice", v] for v in a.voice), [])
@@ -157,9 +157,9 @@ def main() -> None:  # pragma: no cover - GPU
         raise SystemExit(f"{out} exists: pick a new --out")
     out.mkdir(parents=True)
     import torch
-    from frankenstein2.tts.phoneme_batch import PhonemeBatchTTS
-    from frankenstein2.tts.phoneme_frontend import PhonemeFrontend, parse_g2p, served, setup_espeak
-    from frankenstein2.tts.phoneme_server import parse_voices, resolve_voice
+    from hybrid.tts.phoneme_batch import PhonemeBatchTTS
+    from hybrid.tts.phoneme_frontend import PhonemeFrontend, parse_g2p, served, setup_espeak
+    from hybrid.tts.phoneme_server import parse_voices, resolve_voice
     report: dict = {"args": vars(a)}
     g2p = parse_g2p(a.g2p, a.profile)
     a.langs_list = list(served(a.langs, g2p))
@@ -168,7 +168,7 @@ def main() -> None:  # pragma: no cover - GPU
         es = setup_espeak()
         check(report, "espeak", not es["warning"], **es)
     front = PhonemeFrontend({c: g2p[c] for c in a.langs_list}, keep_stress=a.keep_stress)
-    from frankenstein2.tts.phoneme_frontend import _ipa_words
+    from hybrid.tts.phoneme_frontend import _ipa_words
     ipa_words = _ipa_words()                                     # labs/phoneme_tts/ipa_words.py
     rows = []                                                    # (lang, i, text, ipa)
     for lang in a.langs_list:
@@ -248,8 +248,8 @@ def main() -> None:  # pragma: no cover - GPU
         import soundfile as sf
         from math import gcd
         from scipy.signal import resample_poly
-        from frankenstein2.lab.asr_bench import cer, wer
-        from frankenstein2.omni.torch_asr import OmniTorchASR
+        from hybrid.lab.asr_bench import cer, wer
+        from hybrid.omni.torch_asr import OmniTorchASR
         asr = OmniTorchASR(a.omni, a.omni_tokens, device=a.device, precision="bf16")
         res = []
         for mode in ("batch", "single", "server"):

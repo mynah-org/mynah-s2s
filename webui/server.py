@@ -111,7 +111,7 @@ DEMO_SCRIPT = {
            "Ndatenda zvikuru, chisarai zvakanaka!"],
     "lg": ["Gyebale ko, mulina sofa ey'abantu basatu, era omuwendo gwayo guli wa?", "Kirungi, musobola okugireeta ewaka wange?",
            "Webale nnyo, weeraba!"],
-    # machine translations (frankenstein2/lab/data/africa_texts_v6.json), not reviewed by native speakers
+    # machine translations (hybrid/lab/data/africa_texts_v6.json), not reviewed by native speakers
     "zu": ['Sawubona, unesofa esinezihlalo ezintathu futhi kubiza malini?', 'Kuhle, ungakwazi ukuyiletha ekhaya lami?',
            'Ngiyabonga kakhulu, hamba kahle!'],
     "xh": ['Molo, unesofa enezihlalo ezintathu kwaye ixabisa malini?', 'Kulungile, ungayisa ekhaya lam?',
@@ -130,7 +130,7 @@ DEMO_SCRIPT = {
 
 
 def trace_db(path: str | None):
-    """Read-only connection to the engine's SQLite trace store (frankenstein2/obs.py), or None."""
+    """Read-only connection to the engine's SQLite trace store (hybrid/obs.py), or None."""
     import sqlite3
     if not path or not Path(path).is_file():
         return None
@@ -258,7 +258,7 @@ class StaticHandler(SimpleHTTPRequestHandler):
             return
         if path == "/" or path == "":
             # hybrid engine: its own page (talk + demo dialogue, traces); the original lab page stays at /lab
-            self.path = "/f2/index.html" if getattr(self.server, "engine", "") == "frankenstein2" else "/index.html"
+            self.path = "/f2/index.html" if getattr(self.server, "engine", "") == "hybrid" else "/index.html"
         elif path == "/lab":
             self.path = "/index.html"
         super().do_GET()
@@ -591,8 +591,8 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", help="bind address; use 0.0.0.0 for LAN")
     parser.add_argument("--advertise-host", default=None, help="host printed as the LAN URL (e.g. 192.0.2.20)")
     parser.add_argument("--port", type=int, default=8787, help="static UI port")
-    parser.add_argument("--engine", choices=["voicechat", "frankenstein", "frankenstein2"], default="voicechat",
-                        help="which S2S server the GPU backend talks to: the official English VoiceChat engine or the multilingual hybrid engine (frankenstein2 = hybrid-multi / hybrid-african) (language and voice selectors)")
+    parser.add_argument("--engine", choices=["voicechat", "frankenstein", "hybrid", "frankenstein2"], default="voicechat",
+                        help="which S2S server the GPU backend talks to: the official English VoiceChat engine or the multilingual hybrid engine (hybrid = hybrid-multi / hybrid-african) (language and voice selectors)")
     parser.add_argument("--ws-port", type=int, default=8788, help="browser WebSocket port")
     parser.add_argument("--v2-ws", default=None, help="GPU server URL, e.g. ws://127.0.0.1:8765/v1/session")
     parser.add_argument("--profile", choices=["int4", "q8", "bf16", "demo"], default=None,
@@ -602,6 +602,8 @@ def main():
     parser.add_argument("--audio-root", default=os.environ.get("MYNAH_AUDIO_ROOT", str(Path.home() / "mynah-s2s" / "data" / "agent")),
                         help="directory containing corpus_v1/ WAVs for guided real-audio input")
     args = parser.parse_args()
+    if args.engine == "frankenstein2":          # the hybrid engine's old name
+        args.engine = "hybrid"
     args.profile = args.profile or ("int4" if args.v2_ws else "demo")
     root = Path(__file__).parent
 

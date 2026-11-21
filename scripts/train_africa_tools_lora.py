@@ -194,8 +194,8 @@ def main():
     ap.add_argument("--rank", type=int, default=16); ap.add_argument("--heldout-out", default="")
     ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6", "v7", "v8"],
                     help="v7: v6 + the translated dialogues with the caller's sentences as Omni heard AfricaTTS say them "
-                         "(--asr-file, africa_asr_augment.py); v6: v5 + the translated dialogues of ten languages (frankenstein2/lab/data/africa_texts_v6.json); "
-                         "v5 (frankenstein2/lab/africa_sft_data.py): multi-turn dialogues, the store backend's "
+                         "(--asr-file, africa_asr_augment.py); v6: v5 + the translated dialogues of ten languages (hybrid/lab/data/africa_texts_v6.json); "
+                         "v5 (hybrid/lab/africa_sft_data.py): multi-turn dialogues, the store backend's "
                          "result formats, catalogue-term queries; v4: the single-turn set of the lora4 checkpoint")
     ap.add_argument("--system-file", default="", help="v5: the store's system prompt, put on every other case")
     ap.add_argument("--flows-texts", default="", help="v8: africa_translate.py output for africa_flows.MASTER "
@@ -219,7 +219,7 @@ def main():
     if a.data == "v8":
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from frankenstein2.lab import africa_sft_data as D, africa_flows as FL
+        from hybrid.lab import africa_sft_data as D, africa_flows as FL
         system = Path(a.system_file).read_text().strip() if a.system_file else ""
         texts = json.loads(Path(a.flows_texts).read_text()) if a.flows_texts else {}
         flows = FL.cases(texts, ["en"] + sorted(texts), FL.served_system, copies=a.flows_copies)
@@ -231,7 +231,7 @@ def main():
     elif a.data in ("v5", "v6", "v7"):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from frankenstein2.lab import africa_sft_data as D
+        from hybrid.lab import africa_sft_data as D
         system = Path(a.system_file).read_text().strip() if a.system_file else ""
         build = {"v7": D.cases_v7, "v6": D.cases_v6}.get(a.data, D.cases)
         if a.data == "v7":

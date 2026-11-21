@@ -31,7 +31,7 @@ async function boot() {
 }
 
 // Official VoiceChat is English-only with its own voice: LANGUAGE/VOICE apply to the Frankenstein engine only.
-function updateEngineFields() { const multi = (state.engine === "frankenstein" || state.engine === "frankenstein2") && state.transport === "gpu"; document.querySelectorAll(".lang-field, .voice-field").forEach((el) => { el.hidden = !multi; }); }
+function updateEngineFields() { const multi = (state.engine === "frankenstein" || state.engine === "hybrid") && state.transport === "gpu"; document.querySelectorAll(".lang-field, .voice-field").forEach((el) => { el.hidden = !multi; }); }
 function currentScenario() { return state.scenarios[$("scenarioSelect").value]; }
 function updateScenario() {
   const s = currentScenario(); if (!s) return;

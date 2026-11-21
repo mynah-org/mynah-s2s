@@ -12,16 +12,16 @@ is the limit.
   languages at once, while the talker's VRAM cache swaps language packages. Per language: the ASR heard the lines,
   every line got a spoken answer, the catalogue tool was called. Each language speaks with its own voices
   (`--voice-map`): Kyutai's predefined voices for the official seven, the community models' published voices
-  otherwise, picked by how well the ASR understands them (`frankenstein2/lab/voice_audition.py`).
+  otherwise, picked by how well the ASR understands them (`hybrid/lab/voice_audition.py`).
 - **Italian, English and French** also have tool-call suites and multi-session gates, and the other demo scenarios
-  (weather, travel, knowledge, restaurant; `frankenstein2/scenarios.py`). Known LLM limits there, with Qwen3.5-4B: in
+  (weather, travel, knowledge, restaurant; `hybrid/scenarios.py`). Known LLM limits there, with Qwen3.5-4B: in
   French the restaurant agent sometimes books with a name the caller never said; a booking repeated with the same
   details keeps one table, and a date in the past is refused by the tool.
 - The streaming ASR sometimes drops the first word or two of a short turn ("Perfekt, vielen Dank" heard as "vielen
   Dank"): sporadic, in any language, not caused by silence, turn resets or the stream's age (replays in
-  `frankenstein2/lab/asr_onset_replay.py`, `asr_silence_probe.py`). The engine notices it (voice before the first
+  `hybrid/lab/asr_onset_replay.py`, `asr_silence_probe.py`). The engine notices it (voice before the first
   transcribed word) and hears such a turn again offline before the LLM gets it (`--asr-second-pass`, on by default;
-  `frankenstein2/DESIGN.md`).
+  `hybrid/DESIGN.md`).
 - The language suite (`make hybrid-multi-lang-suite`) checks the parts one by one: the talker speaks a question and the ears
   must understand it; the LLM alone must call the catalogue tool and answer in the language; one spoken session.
 - **Adding a language is copying a folder**, see "Adding a language" below.
@@ -39,11 +39,11 @@ session language and never auto-detects.
 | adaptation-ready (needs fine-tuning) | el-GR, lt-LT, lv-LV, mt-MT, sl-SI, he-IL, th-TH, nn-NO |
 
 The turn-taking GRU in the same bundle was trained and evaluated on English (Tyger model card). In our tests it also
-ends turns in the other 14 languages (the end-to-end test above). `frankenstein2/lab/endpoint_bench.py` measures it
+ends turns in the other 14 languages (the end-to-end test above). `hybrid/lab/endpoint_bench.py` measures it
 per language on the recorded caller lines: no missed endpoint, a median latency after the speech ends of 300-640 ms
 (English and Portuguese slower, about 1 s: there the GRU rarely reaches its threshold and the 1.2 s silence rule ends
 the turn), and a pause of 0.6-0.9 s inside a sentence often ends the turn too early. Per-language thresholds
-(`frankenstein2/langs.py` EP_THR) cut those early ends by about 40 % in the languages they apply to; when the user goes
+(`hybrid/langs.py` EP_THR) cut those early ends by about 40 % in the languages they apply to; when the user goes
 on speaking within 2 s the engine cancels the reply and merges the two parts of the turn.
 
 **Brain: Qwen3.5-4B (201 languages and dialects).** Source: [model card](https://huggingface.co/Qwen/Qwen3.5-4B).
@@ -121,7 +121,7 @@ pocket-tts-deltas/
 `make hybrid-multi-setup F2_LANGS=it,en,fr,ko` fetches the languages you list in their best family, the needed English bases,
 and the gated Mimi checkpoint. `make hybrid-multi-plan ...` shows the sizes first.
 
-**Build it yourself.** `python frankenstein2/scripts/build_packages.py --out pocket-tts-deltas` rebuilds the whole
+**Build it yourself.** `python hybrid/scripts/build_packages.py --out pocket-tts-deltas` rebuilds the whole
 folder from the sources in its `SOURCES` table:
 - Kyutai's official languages come from the non-gated `kyutai/pocket-tts-without-voice-cloning`. Their weights are
   identical to the gated ones, and no package contains Mimi, so no voice-cloning weights are redistributed.
@@ -134,7 +134,7 @@ folder from the sources in its `SOURCES` table:
   very first one takes longer, because it also encodes the cloning voice, which every later language reuses.
 - The language of an open session is never evicted, also between its replies. The VRAM limit is therefore soft:
   with more concurrent languages than `--talker-vram-langs`, all of them stay loaded until their sessions close.
-- Sessions in different languages share one talker step (`frankenstein2/tts/cross_step.py`):
+- Sessions in different languages share one talker step (`hybrid/tts/cross_step.py`):
   - **One launch per op for all rows.** The small per-language tensors (norms, flow head, ...) are copied into
     a language table in VRAM the first time a language speaks. Each row reads its own language's tensors by index.
   - **Backbone.** Each backbone linear is one launch of a grouped kernel: the English base tile is read once for
@@ -149,7 +149,7 @@ folder from the sources in its `SOURCES` table:
   - **Other modes.** `POCKET_TALKER_STEP=many` steps the languages together with bit-identical latents (per-language
     small ops); `own` steps each language on its own.
 - All languages share one pool of per-session talker state per family.
-- `frankenstein2/lab/talker_stress.py` stresses it with end-to-end sessions over many languages
+- `hybrid/lab/talker_stress.py` stresses it with end-to-end sessions over many languages
   (`--talker-rotate`).
 
 ## Adding a language
@@ -161,7 +161,7 @@ it, without a restart:
    above).
 2. **Build the package.** You need a Pocket TTS model of that language in one of the two families: a 24-layer or
    6-layer model with the same architecture as Kyutai's English one (fine-tuned from it, or not).
-   - Add a row to `SOURCES` in `frankenstein2/scripts/build_packages.py` (repo, file, tokenizer, licence) and
+   - Add a row to `SOURCES` in `hybrid/scripts/build_packages.py` (repo, file, tokenizer, licence) and
      run it with `--langs <code>`.
    - Or call `pocket_swap`'s `build_package` directly, with `en/<family>/base` as the base.
 3. **Write `<code>/language.json`:**
@@ -176,7 +176,7 @@ it, without a restart:
    `name` goes into the LLM's instruction ("the caller speaks Swedish"). `asr_locale` selects the ASR prompt.
    Missing phrases fall back to English.
 4. **Optional, for quality.** A per-language end-of-turn threshold (`--ep-thr sv=0.88`), checked on real speech.
-   The number normaliser (`frankenstein2/text/normalize.py`, digits to words for the talker) exists for it / en /
+   The number normaliser (`hybrid/text/normalize.py`, digits to words for the talker) exists for it / en /
    fr only. Other languages pass digits to the talker as they are.
 5. **Before calling it supported**, run a gate in that language: the model's text, an ASR of the spoken audio and
    the tool ground truth.

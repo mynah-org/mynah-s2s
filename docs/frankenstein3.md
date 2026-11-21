@@ -3,7 +3,7 @@
 The second profile of the hybrid engine, for African languages (first called Frankenstein v3; `make f3` still works): Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
 (`F2_AFRICA_LANGS` picks a subset). The hybrid-multi profile
-(the 15 languages of `docs/frankenstein2-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
+(the 15 languages of `docs/hybrid-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
 stays the default; the hybrid-african profile is selected with `--talker africa`.
 
 ## How it differs from the hybrid-multi profile
@@ -34,7 +34,7 @@ no ONNX anywhere in the runtime or in the preparation) and optionally pre-quanti
 int8 / int4 weight-only linears, batched across sessions (`omni/torch_asr.py`).
 
 The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The published one (v5)
-starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `frankenstein2/lab/africa_sft_data.py`:
+starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `hybrid/lab/africa_sft_data.py`:
 multi-turn store dialogues in sw / sn / lg over the five store tools, the store backend's own result formats,
 catalogue queries in the catalogue's terms, the store prompt on half of the cases, and a held-out split with other
 products and phrasings. No published AfriqueQwen checkpoint calls tools without it. Trained on three languages, it
@@ -57,7 +57,7 @@ make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes
 make test-hybrid-african-e2e      # the store dialogue in the served languages against a running f3-serve
 ```
 
-`make hybrid-african-setup` (`frankenstein2/scripts/setup_f3.py`) downloads:
+`make hybrid-african-setup` (`hybrid/scripts/setup_f3.py`) downloads:
 
 | part | repository |
 |---|---|
@@ -68,7 +68,7 @@ make test-hybrid-african-e2e      # the store dialogue in the served languages a
 
 AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the hybrid-multi profile's Pocket loader: setup
 makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
-need it too, in their own process). It writes the paths to `f3.env` (by hand: `frankenstein2/scripts/f3.env.example`).
+need it too, in their own process). It writes the paths to `f3.env` (by hand: `hybrid/scripts/f3.env.example`).
 
 Defaults with `--talker africa`: Omni 1B int4 (3B bf16 only when it is the one set up, `F3_OMNI=3b`, or asked
 for with `--omni-size 3b`); the LoRA when
@@ -98,7 +98,7 @@ comparisons, not benchmark scores.
 
 ### ASR (Omni CTC v2)
 
-WER, greedy CTC, punctuation and case ignored (`frankenstein2/lab/asr_bench.py`). FLEURS: the first 10 test
+WER, greedy CTC, punctuation and case ignored (`hybrid/lab/asr_bench.py`). FLEURS: the first 10 test
 utterances per language (read speech); Waxal: three real recordings per language. The full table, with every size and
 precision and the 15 languages of the hybrid-multi profile, is on
 [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors).
@@ -127,7 +127,7 @@ The Instruct checkpoints see the tools (their chat template is Qwen3.5's, byte f
 look prices up: their instruction tuning had no tool use. AfriqueQwen 4B Instruct v2 and the 50Langs base model call
 no tool either.
 
-**Tools the LoRA never saw** (`frankenstein2/lab/africa_unseen_tools.py`): weather, currency conversion, reminders and
+**Tools the LoRA never saw** (`hybrid/lab/africa_unseen_tools.py`): weather, currency conversion, reminders and
 table booking, with the store's `search_catalog` as a distractor and requests that need no tool; 12 English requests
 translated into the ten languages, 129 cases; only arguments that are explicit in the request are checked (city,
 amount and currency codes, time, number of people):
@@ -142,7 +142,7 @@ So the LoRA does not just memorise the store's five tools: it makes the model re
 measured. The requests are simple, single-turn and explicit; ambiguous requests, several tools in one dialogue and
 nested arguments are not measured.
 
-**Why a LoRA, not weight arithmetic** (`frankenstein2/lab/chat_vector.py`). AfriqueQwen 4B 50Langs is
+**Why a LoRA, not weight arithmetic** (`hybrid/lab/chat_vector.py`). AfriqueQwen 4B 50Langs is
 Qwen3.5-4B-Base plus African continued pre-training, so Qwen's own post-training, Qwen3.5-4B minus the Base, could in
 principle be added to it (a "chat vector"). The delta is spread over every module (about 5-7% of each weight tensor;
 no single place holds the tool calls), while the African pre-training moved the weights about four times more, in a
@@ -159,7 +159,7 @@ The LoRA is both cheaper (84 cases, 600 steps) and far better in every language.
 
 ### Talker (AfricaTTS)
 
-How intelligible the talker is, per language (`frankenstein2/lab/africa_tts_intelligibility.py`): the same 20 FLEURS
+How intelligible the talker is, per language (`hybrid/lab/africa_tts_intelligibility.py`): the same 20 FLEURS
 test sentences per language as real recordings and as AfricaTTS speech, all transcribed by Omni v2 3B. The real WER is
 the ASR's own difficulty; the difference is what the talker loses.
 
@@ -182,7 +182,7 @@ sessions, the caller spoken by the server's talker / streamed from the recorded 
 weather 7 / 8, travel 8 / 7, restaurant 0 / 2, return flow 0 of 10; about the same as 3B, the weather two languages
 lower with the spoken caller.
 
-The store dialogue (`frankenstein2/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
+The store dialogue (`hybrid/tests/gpu/test_africa_dialogue_e2e.py`): the web UI's three caller lines (price,
 delivery, goodbye) spoken by the server's AfricaTTS, heard by the ears and Omni v2 3B, answered by the LLM with
 native tool calls; every line answered, the first line heard, the catalogue tool called and the price said. Four runs
 of the ten languages with LoRA v5 (two server starts): **37 of 40 pass**; Shona failed twice (the first turn answered
@@ -265,9 +265,9 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 ## Tests
 
 ```bash
-python -m pytest -q frankenstein2/tests                    # includes the African unit tests (no models)
-python -m pytest -q frankenstein2/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
-python -m pytest -q frankenstein2/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
+python -m pytest -q hybrid/tests                    # includes the African unit tests (no models)
+python -m pytest -q hybrid/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
+python -m pytest -q hybrid/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
 make e2e-samples PART=v3                                                         # the recorded African caller lines (HF dataset)
 make test-hybrid-african-e2e                                                                 # store dialogue + scenarios, served languages
 ```

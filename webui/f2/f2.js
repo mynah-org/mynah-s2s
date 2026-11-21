@@ -76,7 +76,7 @@ function fill(sel, items, keep) {
 // ------------------------------------------------------------------ languages popup
 const FLAG = { it: "🇮🇹", en: "🇬🇧", fr: "🇫🇷", de: "🇩🇪", es: "🇪🇸", pt: "🇵🇹", nl: "🇳🇱", ko: "🇰🇷", tr: "🇹🇷", ja: "🇯🇵",
   cs: "🇨🇿", hi: "🇮🇳", pl: "🇵🇱", ru: "🇷🇺", et: "🇪🇪", sv: "🇸🇪", uk: "🇺🇦", ar: "🇸🇦", zh: "🇨🇳", vi: "🇻🇳" };
-// an engine that does not send "status" yet: the same table as frankenstein2/langs.py STATUS
+// an engine that does not send "status" yet: the same table as hybrid/langs.py STATUS
 const STATUS_FALLBACK = { it: "e2e", en: "e2e", fr: "e2e" };
 // a language whose recorded demo dialogue passed the end-to-end test (webui/f2/samples) counts as tested end to end
 const sampleVerified = (code) => !!(S.samples && S.samples.verified && Object.values(S.samples.verified[code] || {}).some(Boolean));
@@ -267,7 +267,7 @@ function onJson(m) {
     act("", "Your turn ended", `"${cut(m.text, 60)}"`);
     if (S.mode === "mic") setOrb("thinking", "Thinking…");
   } else if (ev === "asr.second_pass") {
-    // an uncertain turn heard again offline before the LLM got it (frankenstein2/control/second_pass.py)
+    // an uncertain turn heard again offline before the LLM got it (hybrid/control/second_pass.py)
     act(m.used === "offline" ? "warn" : "", "Turn heard again",
       m.used === "offline" ? `kept the fuller transcript: "${cut(m.offline || "", 60)}"` : `kept the stream's text${m.timed_out ? " (no answer in time)" : ""}`);
   } else if (ev === "llm.request") {

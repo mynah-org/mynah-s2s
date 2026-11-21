@@ -18,7 +18,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--in", dest="inp", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--precision", choices=["int8", "int4"], required=True); ap.add_argument("--group", type=int, default=128)
     a = ap.parse_args()
-    from frankenstein2.llm.qwen_own.quant import QLinear
+    from hybrid.llm.qwen_own.quant import QLinear
     state = load_file(a.inp)
     # metadata via safe_open
     from safetensors import safe_open
