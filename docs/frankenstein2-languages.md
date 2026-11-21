@@ -1,4 +1,4 @@
-# Frankenstein v3, multilingual profile: languages
+# The hybrid-multi profile: languages
 
 A session has one language, chosen at start. The ears, the LLM and the talker are separate models, so a language
 works when all three cover it. The ASR covers 40 locales and Qwen3.5 201 languages; the talker, Kyutai Pocket TTS,
@@ -7,7 +7,7 @@ is the limit.
 - **15 languages have a talker voice with an open licence** that the ASR and the LLM also cover:
   - Kyutai's official seven: Italian, English, French, German, Spanish, Portuguese, Dutch;
   - eight community models: Korean, Turkish, Japanese, Czech, Hindi, Polish, Russian, Estonian.
-- **All 15 pass the end-to-end test from recorded samples** (`make test-f2-e2e`, opt-in, GPU). A simulated caller's
+- **All 15 pass the end-to-end test from recorded samples** (`make test-hybrid-multi-e2e`, opt-in, GPU). A simulated caller's
   recorded lines (`webui/f2/samples`, the store scenario, three lines per language) are streamed in real time, three
   languages at once, while the talker's VRAM cache swaps language packages. Per language: the ASR heard the lines,
   every line got a spoken answer, the catalogue tool was called. Each language speaks with its own voices
@@ -22,7 +22,7 @@ is the limit.
   `frankenstein2/lab/asr_onset_replay.py`, `asr_silence_probe.py`). The engine notices it (voice before the first
   transcribed word) and hears such a turn again offline before the LLM gets it (`--asr-second-pass`, on by default;
   `frankenstein2/DESIGN.md`).
-- The language suite (`make f2-lang-suite`) checks the parts one by one: the talker speaks a question and the ears
+- The language suite (`make hybrid-multi-lang-suite`) checks the parts one by one: the talker speaks a question and the ears
   must understand it; the LLM alone must call the catalogue tool and answer in the language; one spoken session.
 - **Adding a language is copying a folder**, see "Adding a language" below.
 
@@ -118,8 +118,8 @@ pocket-tts-deltas/
 
 **Download.** The packages are published at
 [pocket-tts-deltas](https://huggingface.co/gabrione/pocket-tts-deltas); `F2_PACKAGES_REPO` uses another repo.
-`make f2-setup F2_LANGS=it,en,fr,ko` fetches the languages you list in their best family, the needed English bases,
-and the gated Mimi checkpoint. `make f2-plan ...` shows the sizes first.
+`make hybrid-multi-setup F2_LANGS=it,en,fr,ko` fetches the languages you list in their best family, the needed English bases,
+and the gated Mimi checkpoint. `make hybrid-multi-plan ...` shows the sizes first.
 
 **Build it yourself.** `python frankenstein2/scripts/build_packages.py --out pocket-tts-deltas` rebuilds the whole
 folder from the sources in its `SOURCES` table:

@@ -3,44 +3,45 @@
 **Status: work in progress, experimental research code.** Not a production system.
 
 An open-weight **full-duplex voice agent**: it listens while it speaks, takes turns on its own and calls tools in
-the middle of a conversation. The recommended engine, **Frankenstein v3**, is a light streaming cascade of open
-models with two language profiles; the repository also runs **VoiceChat**, one heavy duplex model, unchanged.
+the middle of a conversation. It runs in three **profiles**: two are the **hybrid** engine, a light streaming cascade
+of open models (ears, LLM with tools, talker), with a model mix for 15 languages or for 10 African ones; the third,
+**voicechat**, is one heavy duplex model (NVIDIA VoiceChat 11B) that does everything, unchanged.
 
 ## Try it
 
 | | languages | set up (once) | run | GPU memory, 8 sessions |
 |---|---|---|---|---|
-| **Frankenstein v3, multilingual** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make f2-setup` | `make f2` | 17.7 GiB |
-| **Frankenstein v3, African** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make f3-setup` | `make f3` | 19.1 GiB |
-| **VoiceChat** (NVIDIA 11B, the V2 engine) | English | `make setup-all` | `make voicechat` | 46 GB or more |
+| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 17.7 GiB |
+| **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 19.1 GiB |
+| **voicechat** (NVIDIA 11B) | English | `make setup-all` | `make voicechat` | 46 GB or more |
 
 ```bash
 pip install -r frankenstein2/requirements.txt     # torch with CUDA first (https://pytorch.org/get-started/locally/)
 export HF_TOKEN=...                               # a read token; kyutai/pocket-tts is gated: accept its terms first
-make f2-setup && make f2                          # downloads ~12 GB, then server + web UI on http://127.0.0.1:8787
+make hybrid-multi-setup && make hybrid-multi      # downloads ~12 GB, then server + web UI on http://127.0.0.1:8787
 ```
 
-Every mode opens the same **web UI** (`webui/`, http://127.0.0.1:8787): talk live, play a demo dialogue (a simulated
-caller talks to the agent) and read the traces. The `make` targets keep their historical names: `f2` is the
-multilingual profile, `f3` the African one (both in `frankenstein2/`).
+Every profile opens the same **web UI** (`webui/`, http://127.0.0.1:8787): talk live, play a demo dialogue (a
+simulated caller talks to the agent) and read the traces.
 
 **One option changes the talker** (details [below](#talker-two-ways-to-speak-many-languages)):
 
 ```bash
-make f2-setup F2_TALKER_MODE=phonemes-eu      && make f2 F2_TALKER_MODE=phonemes-eu       # one model, 14 languages
-make f3-setup F3_TALKER_MODE=phonemes-africa  && make f3 F3_TALKER_MODE=phonemes-africa   # one model, 7 African
+make hybrid-multi-setup TALKER=phonemes   && make hybrid-multi TALKER=phonemes     # one model, 14 languages
+make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes   # one model, 7 African languages
 ```
 
-`make help` lists every target; `make f2-plan` / `make f3-plan` show what a setup would download, with sizes.
+`make help` lists every target; `make hybrid-multi-plan` / `make hybrid-african-plan` show what a setup would
+download, with sizes.
 
-## Frankenstein v3: one engine, two profiles
+## The hybrid engine: one cascade, two profiles
 
 ```mermaid
 flowchart LR
     mic([caller audio]) --> ears["ears<br/>Nemotron streaming ASR<br/>+ Tyger turn-taking GRU"]
     ears -- "end of turn, barge-in,<br/>backchannel" --> ctl{{controller}}
-    ears -- "transcript<br/>(multilingual)" --> ctl
-    ears -. "turn audio<br/>(African)" .-> omni["Omni CTC v2<br/>whole-turn ASR"] -.-> ctl
+    ears -- "transcript<br/>(hybrid-multi)" --> ctl
+    ears -. "turn audio<br/>(hybrid-african)" .-> omni["Omni CTC v2<br/>whole-turn ASR"] -.-> ctl
     ctl <--> llm["LLM<br/>Qwen3.5 4B<br/>or AfriqueQwen 4B + tool LoRA"]
     llm <-. "async tool calls<br/>(holding phrase meanwhile)" .-> tools[(tools)]
     ctl --> talker["talker<br/>Pocket TTS deltas / phoneme Pocket<br/>or AfricaTTS"] --> spk([agent audio])
@@ -51,7 +52,7 @@ backchannel fits. At the end of a turn the LLM gets the text and may call tools:
 the agent says a holding phrase, with timeouts and an apology. The answer streams to the talker sentence by
 sentence. Many sessions share the models and are batched together, each session with its own language and voice.
 
-| | multilingual profile (`make f2`) | African profile (`make f3`) |
+| | hybrid-multi profile (`make hybrid-multi`) | hybrid-african profile (`make hybrid-african`) |
 |---|---|---|
 | turn-taking | Tyger GRU on the Nemotron encoder | the same, plus an energy / hangover guard |
 | user text | the ears' streaming transcript (an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn: the ears' ASR has no prompt for most African languages |
@@ -61,7 +62,7 @@ sentence. Many sessions share the models and are batched together, each session 
 | processes | one (`--runtime single`); separate processes with the phoneme talker | ears, LLM, ASR + controller, talker in their own processes |
 | tests | 15 languages end to end from recorded callers; tool suites and multi-session gates in it, en, fr | store dialogue 37 of 40 runs over the ten languages (Omni 3B); tools never seen in training work in all ten |
 
-**Tool LoRA** (African profile). No published AfriqueQwen calls tools: their instruction tuning had none. A small
+**Tool LoRA** (hybrid-african profile). No published AfriqueQwen calls tools: their instruction tuning had none. A small
 LoRA (84 synthetic store dialogues in three languages, 600 steps) fixes that, and not only for the store: on tools
 it never saw (weather, currency, reminders, bookings) it picks the right tool and arguments in all ten languages, and
 does better than Qwen3.5 4B. Single tool requests work in served calls; a multi-step booking flow it never saw does
@@ -72,7 +73,7 @@ only).
 
 ```mermaid
 flowchart LR
-    subgraph delta["delta packages (default, multilingual)"]
+    subgraph delta["delta packages (default in hybrid-multi)"]
         t1[text] --> n1[normaliser] --> p1["Pocket TTS<br/>English base + the language's<br/>4-bit delta"] --> a1([audio])
         lru[("deltas in VRAM<br/>LRU, swapped while<br/>sessions talk")] -.-> p1
     end
@@ -87,12 +88,12 @@ flowchart LR
 | languages | the 15 with a Pocket model (Kyutai's seven, eight community models) | 14 European / Asian ([`pocket-tts-phonemes-multilang`](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang), word stress included); 7 African ([`pocket-tts-phonemes-africa`](https://huggingface.co/gabrione/pocket-tts-phonemes-africa)) |
 | a new language | a language's Pocket model, turned into a delta | a G2P (espeak-ng or a rule table) and a short training stage |
 | extra dependencies | none | phonemizer + libespeak-ng 1.51 (GPL-3.0, installed by the setup into the talker's own environment, never bundled) |
-| switch | default (`F2_TALKER_MODE` empty) | `F2_TALKER_MODE=phonemes-eu` / `F3_TALKER_MODE=phonemes-africa`, on the setup and on the run |
+| switch | default (`TALKER` empty) | `TALKER=phonemes`, on the setup and on the run |
 
 Both stay: the deltas are the official Pocket models' quality, the phoneme model is one load for every language.
 How each works, flags and measurements: [`docs/modes.md`](docs/modes.md#talker-modes-opt-in-phoneme-input-pocket-tts).
 
-## VoiceChat (V2 engine)
+## The voicechat profile
 
 ```text
 mic ─► one 11B model every 80 ms: perception ─► Thinker (text + tool channel) ─► EarTTS ─► codec
@@ -100,7 +101,7 @@ mic ─► one 11B model every 80 ms: perception ─► Thinker (text + tool cha
 
 NVIDIA's reference duplex step ([NemotronLabs VoiceChat 11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B)),
 unchanged, on our multi-session engine (batched perception, Thinker, EarTTS and codec; CUDA graphs; int8 / int4
-packs), with a tool controller. English only, 46 GB or more. `make setup-all && make voicechat`; details in
+packs), with a tool controller: the V2 engine (`v2/`). English only, 46 GB or more. `make setup-all && make voicechat`; details in
 [`docs/voicechat.md`](docs/voicechat.md).
 
 ## Models
@@ -108,26 +109,26 @@ packs), with a tool controller. English only, 46 GB or more. `make setup-all && 
 | part | upstream | ours |
 |---|---|---|
 | ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) | |
-| LLM, multilingual | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | |
-| LLM, African | [McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1](https://huggingface.co/McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1) | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): + tool LoRA |
-| ASR, African | Meta [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) CTC v2 | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): 300M / 1B / 3B as safetensors |
+| LLM, hybrid-multi | [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | |
+| LLM, hybrid-african | [McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1](https://huggingface.co/McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1) | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): + tool LoRA |
+| ASR, hybrid-african | Meta [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) CTC v2 | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): 300M / 1B / 3B as safetensors |
 | talker, delta | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) + community language models | [gabrione/pocket-tts-deltas](https://huggingface.co/gabrione/pocket-tts-deltas): the per-language deltas |
 | talker, phonemes | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) (the base we fine-tuned) | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (14 languages), [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (7, with our G2P tables) |
-| talker, African | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) (non-commercial) | |
+| talker, hybrid-african | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) (non-commercial) | |
 | VoiceChat | [nvidia/NVIDIA-NemotronLabs-VoiceChat-11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B) | |
 
-The setups download what their mode needs. The end-to-end tests' recorded caller lines are a dataset,
+The setups download what their profile needs. The end-to-end tests' recorded caller lines are a dataset,
 [gabrione/mynah-s2s-e2e-samples](https://huggingface.co/datasets/gabrione/mynah-s2s-e2e-samples) (15 languages for the
-multilingual profile, ten African languages, a WER check per language): `make e2e-samples` (or `E2E_SAMPLES=1` on a
-setup), then `make test-f2-e2e` / `make test-f3-e2e`.
+hybrid-multi profile, ten African languages, a WER check per language): `make e2e-samples` (or `E2E_SAMPLES=1` on a
+setup), then `make test-hybrid-multi-e2e` / `make test-hybrid-african-e2e`.
 
 ## Tests
 
 ```bash
-make test-f2           # unit tests of the engine: pure Python + numpy, no GPU or weights (what CI runs)
-make test-f2-e2e       # multilingual profile end to end, per language, from the recorded callers (GPU)
-make f3-serve & make test-f3-e2e    # African profile: store dialogue + scenarios against the running server
-make test-cpu          # VoiceChat engine unit tests
+make test-engine              # hybrid engine unit tests: pure Python + numpy, no GPU or weights (what CI runs)
+make test-hybrid-multi-e2e    # hybrid-multi end to end, per language, from the recorded callers (GPU)
+make test-hybrid-african-e2e  # hybrid-african: store dialogue + scenarios against a running make hybrid-african-serve
+make test-cpu                 # voicechat (V2 engine) unit tests
 ```
 
 ## Training
@@ -145,15 +146,17 @@ What this repository trains, and where:
 
 | | pages |
 |---|---|
-| all modes | [`docs/modes.md`](docs/modes.md): comparison, how a turn flows, GPU memory, talker modes |
-| multilingual profile | [`docs/frankenstein2.md`](docs/frankenstein2.md) (setup, LLM choice, tools, tracing, tests, limits), [`docs/frankenstein2-languages.md`](docs/frankenstein2-languages.md) (languages, delta packages) |
-| African profile | [`docs/frankenstein3.md`](docs/frankenstein3.md) (models, setup, measurements, limits) |
-| VoiceChat | [`docs/voicechat.md`](docs/voicechat.md), [`docs/running.md`](docs/running.md), [`docs/architecture.md`](docs/architecture.md), [`docs/benchmarks.md`](docs/benchmarks.md), [`docs/q8-quantization.md`](docs/q8-quantization.md), [`docs/limitations.md`](docs/limitations.md) |
+| all profiles | [`docs/modes.md`](docs/modes.md): comparison, how a turn flows, GPU memory, talker modes |
+| hybrid-multi profile | [`docs/frankenstein2.md`](docs/frankenstein2.md) (setup, LLM choice, tools, tracing, tests, limits), [`docs/frankenstein2-languages.md`](docs/frankenstein2-languages.md) (languages, delta packages) |
+| hybrid-african profile | [`docs/frankenstein3.md`](docs/frankenstein3.md) (models, setup, measurements, limits) |
+| voicechat profile | [`docs/voicechat.md`](docs/voicechat.md), [`docs/running.md`](docs/running.md), [`docs/architecture.md`](docs/architecture.md), [`docs/benchmarks.md`](docs/benchmarks.md), [`docs/q8-quantization.md`](docs/q8-quantization.md), [`docs/limitations.md`](docs/limitations.md) |
 | web UI | [`webui/README.md`](webui/README.md) |
 
-Earlier designs stay in the tree: Frankenstein v1 (`frankenstein/`, experimental: VoiceChat's duplex loop for timing,
-its Thinker in text mode, the Sophon Flash talker; `frankenstein/README.md`) and Frankenstein v2, the first version of
-the multilingual profile (same code, same `make f2`).
+**Code layout.** The hybrid engine (both profiles) is `frankenstein2/`, the voicechat engine `v2/`, the web UI
+`webui/`, research and training `labs/`. Older names, still in file names and env variables: "Frankenstein v2" is the
+hybrid-multi profile's first version (`make f2*` still works), "Frankenstein v3" the hybrid-african one (`make f3*`,
+`F3_*`). `frankenstein/` holds an earlier experimental design (VoiceChat's duplex loop for timing, its Thinker in text
+mode, the Sophon Flash talker; [`frankenstein/README.md`](frankenstein/README.md)).
 
 ## Research
 

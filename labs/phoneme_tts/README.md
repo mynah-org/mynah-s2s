@@ -84,7 +84,7 @@ git clone https://github.com/AfriSpeech/africa-tts ../africa-tts          # the 
 python labs/phoneme_tts/recipe.py plan --profile labs/phoneme_tts/profiles/eu.json --work runs/eu
 python labs/phoneme_tts/recipe.py run --profile labs/phoneme_tts/profiles/eu.json --work runs/eu --stage s1 \
     --trainer-repo ../africa-tts --base-weights .../pocket-tts/languages/english_2026-09_24l/model.safetensors
-# then s2, s3, ...; --from <checkpoint> resumes a stage from another checkpoint (e.g. the African profile from eu)
+# then s2, s3, ...; --from <checkpoint> resumes a stage from another checkpoint (e.g. the hybrid-african profile from eu)
 ```
 
 Each stage: for each new language `prepare_mls.py` / `prepare_fleurs.py` (audio + `{path, duration, transcript}`) ->

@@ -12,7 +12,7 @@ The talker runs in its own Python (its pocket-tts must not meet the engine's Poc
 engine's packages (torch) and adds africa-tts and librosa; the ears use it too (--runtime procs).
 
     python frankenstein2/scripts/setup_f3.py [--omni 3b|1b|300m] [--omni-precision bf16|int4] [--phonemes] [--dry-run]
-    make f3
+    make hybrid-african
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
     ap.add_argument("--env-file", default="", help="default <hf-home>/f3.env")
     ap.add_argument("--dry-run", action="store_true", help="list what would be downloaded and its size")
     ap.add_argument("--phonemes", action="store_true",
-                    help="also our phoneme-input Pocket talker (make f3 F3_TALKER_MODE=phonemes-africa)")
+                    help="also our phoneme-input Pocket talker (make hybrid-african TALKER=phonemes)")
     a = ap.parse_args(argv)
     precision = a.omni_precision or ("bf16" if a.omni == "3b" else "int4")
     from huggingface_hub import HfApi, snapshot_download
@@ -125,8 +125,8 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
     env = env_lines(paths, a.omni, precision, py, a.hf_home, a.langs)
     out = Path(a.env_file or Path(a.hf_home) / "f3.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
-    print(f"[f3-setup] wrote {out}\n\nNext:\n  make f3          # server + web UI on http://127.0.0.1:8787"
-          + ("\n  make f3 F3_TALKER_MODE=phonemes-africa   # the phoneme talker" if a.phonemes else ""))
+    print(f"[f3-setup] wrote {out}\n\nNext:\n  make hybrid-african     # server + web UI on http://127.0.0.1:8787"
+          + ("\n  make hybrid-african TALKER=phonemes   # the phoneme talker" if a.phonemes else ""))
     return 0
 
 

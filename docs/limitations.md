@@ -1,11 +1,11 @@
 # Limitations of the VoiceChat engine
 
-This page covers the VoiceChat mode (`make voicechat`). The Frankenstein modes have their own limits:
+This page covers the voicechat profile (`make voicechat`). The hybrid profiles have their own limits:
 [`frankenstein2.md`](frankenstein2.md) ("Limits") and [`frankenstein3.md`](frankenstein3.md) ("Limits").
 
 - **Experimental.** Not production-ready; APIs and flags change.
 - **English only** for VoiceChat; multilingual adaptation of the model is an open research question. For other
-  languages use Frankenstein v3: the multilingual profile (15 languages) or the African one.
+  languages use the hybrid engine: hybrid-multi (15 languages) or hybrid-african.
 - **Model limits** (from the model card and our tests): short trained context (~2 minutes of audio), few tools per
   session, argument extraction errors on IDs and numbers, no barge-in while a tool runs.
 - **Answers cut short after a tool call.** Occasionally the agent starts the answer after a lookup and stops mid-sentence (e.g. "Your order has been"), with the correct call and result. Seen in single and multi-session runs, with every preset including NVIDIA's reference step; under investigation.

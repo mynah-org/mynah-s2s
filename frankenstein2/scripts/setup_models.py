@@ -22,7 +22,7 @@ What it fetches:
           --talker full:
             kyutai/pocket-tts               languages/<lang>/model.safetensors per language (gated, as above)
             kyutai/pocket-tts-without-voice-cloning   languages/<lang>/tokenizer.* (not gated)
-  phonemes --phonemes (opt-in, make f2 F2_TALKER_MODE=phonemes-eu):
+  phonemes --phonemes (opt-in, make hybrid-multi-setup TALKER=phonemes):
             gabrione/pocket-tts-phonemes-multilang   one phoneme-input Pocket model for 14 languages (CC-BY-4.0), and
                                             a Python environment for its talker and ears processes (pocket-tts,
                                             librosa, phonemizer: GPL-3.0, installed, never bundled); needs
@@ -149,7 +149,7 @@ def main(argv=None) -> int:
     ap.add_argument("--env-file", default="", help="where to write the F2_* paths (default <hf-home>/f2.env)")
     ap.add_argument("--dry-run", action="store_true", help="only list what would be downloaded and its size")
     ap.add_argument("--phonemes", action="store_true",
-                    help="also the phoneme-input Pocket talker (make f2 F2_TALKER_MODE=phonemes-eu)")
+                    help="also the phoneme-input Pocket talker (make hybrid-multi TALKER=phonemes)")
     ap.add_argument("--phoneme-venv", default=str(Path(os.environ.get("MYNAH_HOME", Path.home() / "mynah-s2s"))
                                                   / "phoneme-venv"), help="the phoneme talker's Python environment")
     a = ap.parse_args(argv)
@@ -218,8 +218,8 @@ def main(argv=None) -> int:
             print("[setup] WARNING: libespeak-ng not found: sudo apt install espeak-ng (1.51)", flush=True)
     out = Path(a.env_file or Path(a.hf_home) / "f2.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
-    print(f"[setup] wrote {out}\n\nNext:\n  source {out}\n  make f2-serve        # or: make webui-gpu ENGINE=frankenstein2"
-          + ("\n  make f2 F2_TALKER_MODE=phonemes-eu   # the phoneme talker" if a.phonemes else ""))
+    print(f"[setup] wrote {out}\n\nNext:\n  source {out}\n  make hybrid-multi         # server + web UI on http://127.0.0.1:8787 (make hybrid-multi-serve: the server alone)"
+          + ("\n  make hybrid-multi TALKER=phonemes   # the phoneme talker" if a.phonemes else ""))
     return 0
 
 

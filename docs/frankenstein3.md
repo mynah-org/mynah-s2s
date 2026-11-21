@@ -1,23 +1,23 @@
-# Frankenstein v3, African profile (opt-in)
+# The hybrid-african profile (opt-in)
 
-The second profile of the Frankenstein v3 engine for African languages: Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
+The second profile of the hybrid engine, for African languages (first called Frankenstein v3; `make f3` still works): Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
-(`F2_AFRICA_LANGS` picks a subset). The standard profile
+(`F2_AFRICA_LANGS` picks a subset). The hybrid-multi profile
 (the 15 languages of `docs/frankenstein2-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
-stays the default; the African profile is selected with `--talker africa`.
+stays the default; the hybrid-african profile is selected with `--talker africa`.
 
-## How it differs from the standard profile
+## How it differs from the hybrid-multi profile
 
-| Piece | Standard profile | African profile |
+| Piece | Standard profile | hybrid-african profile |
 |---|---|---|
 | turn-taking | Tyger ears (streaming ASR + GRU endpoint) | the same Tyger GRU, wrapped by an energy / hangover guard (`ears/guard.py`) |
 | user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC v2** (`omni/`): the whole turn transcribed when the ears end it |
 | LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v5)**, native tool calls |
-| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch; opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`F3_TALKER_MODE=phonemes-africa`, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
+| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch; opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`TALKER=phonemes`, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
 
 The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
 (`ears/server.py`, `LANG_ALIASES`): the ears only decide when the turn ends, and Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
-the controller (`omni/bridge.py`), which replaces the standard profile's second ASR pass.
+the controller (`omni/bridge.py`), which replaces the hybrid-multi profile's second ASR pass.
 
 ## Models
 
@@ -50,23 +50,23 @@ planned.
 ## Setup and launch
 
 ```bash
-make f3-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (F3_OMNI=3b: about 17 GB)
-make f3-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
-make f3               # server + web UI on http://127.0.0.1:8787 (make f3-serve: the server alone, on :8773)
-make f3-setup F3_TALKER_MODE=phonemes-africa && make f3 F3_TALKER_MODE=phonemes-africa   # our phoneme talker instead
-make test-f3-e2e      # the store dialogue in the served languages against a running f3-serve
+make hybrid-african-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (F3_OMNI=3b: about 17 GB)
+make hybrid-african-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
+make hybrid-african               # server + web UI on http://127.0.0.1:8787 (make hybrid-african-serve: the server alone, on :8773)
+make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes   # our phoneme talker instead
+make test-hybrid-african-e2e      # the store dialogue in the served languages against a running f3-serve
 ```
 
-`make f3-setup` (`frankenstein2/scripts/setup_f3.py`) downloads:
+`make hybrid-african-setup` (`frankenstein2/scripts/setup_f3.py`) downloads:
 
 | part | repository |
 |---|---|
-| ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as the multilingual profile) |
+| ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as the hybrid-multi profile) |
 | ASR | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): Meta's v2 checkpoints as safetensors, one size |
 | LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v5`); without it the model never calls the store's tools |
 | talker | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) |
 
-AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the standard profile's Pocket loader: setup
+AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the hybrid-multi profile's Pocket loader: setup
 makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
 need it too, in their own process). It writes the paths to `f3.env` (by hand: `frankenstein2/scripts/f3.env.example`).
 
@@ -100,7 +100,7 @@ comparisons, not benchmark scores.
 
 WER, greedy CTC, punctuation and case ignored (`frankenstein2/lab/asr_bench.py`). FLEURS: the first 10 test
 utterances per language (read speech); Waxal: three real recordings per language. The full table, with every size and
-precision and the 15 languages of the standard profile, is on
+precision and the 15 languages of the hybrid-multi profile, is on
 [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors).
 
 | | sw | sn | lg | zu | xh | ha | ig | yo | am |
@@ -269,9 +269,9 @@ python -m pytest -q frankenstein2/tests                    # includes the Africa
 python -m pytest -q frankenstein2/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
 python -m pytest -q frankenstein2/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
 make e2e-samples PART=v3                                                         # the recorded African caller lines (HF dataset)
-make test-f3-e2e                                                                 # store dialogue + scenarios, served languages
+make test-hybrid-african-e2e                                                                 # store dialogue + scenarios, served languages
 ```
 
-`make test-f3-e2e` streams the recorded caller lines of
+`make test-hybrid-african-e2e` streams the recorded caller lines of
 [gabrione/mynah-s2s-e2e-samples](https://huggingface.co/datasets/gabrione/mynah-s2s-e2e-samples) when they were
 downloaded (each language in its own AfricaTTS voice, CC-BY-NC-4.0), else the server's talker speaks them.

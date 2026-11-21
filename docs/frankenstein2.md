@@ -1,10 +1,11 @@
-# Frankenstein v3, multilingual profile: the recommended engine
+# The hybrid-multi profile: the recommended engine
 
-**Status: experimental, work in progress.** The multilingual profile of Frankenstein v3 is the engine we recommend
-for working with this repository today (`make f2`; the target keeps the name of its first version, Frankenstein v2).
+**Status: experimental, work in progress.** The hybrid-multi profile of the hybrid engine is the one we recommend
+for working with this repository today (`make hybrid-multi`; its first version was called Frankenstein v2, and
+`make f2` still works).
 It is multilingual (15 languages) and light: with Qwen3.5-4B and three languages, about 12 GB of open weights and
-17.5 GB of GPU memory measured by `nvidia-smi`, in one GPU process. It is one of the repository's three modes
-([`modes.md`](modes.md)); the African profile runs on the same engine with other models
+17.5 GB of GPU memory measured by `nvidia-smi`, in one GPU process. It is one of the repository's three profiles
+([`modes.md`](modes.md)); the hybrid-african profile runs on the same engine with other models
 ([`frankenstein3.md`](frankenstein3.md)).
 
 It is a full-duplex voice agent assembled from separate open models, with no training:
@@ -15,8 +16,8 @@ It is a full-duplex voice agent assembled from separate open models, with no tra
 | **brain**: the reply and the tool calls | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), int8 weights on our own inference engine | Apache-2.0 |
 | **talker**: the voice | [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), voice cloning from one reference clip; each language a 4-bit delta on a shared English base. Opt-in: one phoneme-input Pocket model for 14 languages ([modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) | CC-BY-4.0 (community languages: their own open licence) |
 
-The VoiceChat engine (`v2/`, one 11B duplex model, English only) and Frankenstein v1 (`frankenstein/`) stay in
-the repository unchanged. Frankenstein v3 (both profiles) lives in `frankenstein2/`. Its design notes are in
+The voicechat engine (`v2/`, one 11B duplex model, English only) and the earlier Frankenstein v1 design
+(`frankenstein/`) stay in the repository unchanged. The hybrid engine (both profiles) lives in `frankenstein2/`. Its design notes are in
 [`frankenstein2/DESIGN.md`](../frankenstein2/DESIGN.md).
 
 ## Why it is the default
@@ -55,8 +56,8 @@ parameters of knowledge. It may give more varied, natural small talk. Nobody has
 next thing to measure. It needs 40–48 GB.
 
 ```bash
-make f2-plan F2_LLM=moe              # what it downloads, with sizes
-make f2-setup F2_LLM=moe             # then make f2-serve / f2-webui as usual (the env file records F2_LLM)
+make hybrid-multi-plan F2_LLM=moe              # what it downloads, with sizes
+make hybrid-multi-setup F2_LLM=moe             # then make hybrid-multi-serve / f2-webui as usual (the env file records F2_LLM)
 ```
 
 ## Swappable parts
@@ -86,14 +87,14 @@ protocol (say / cancel / poll audio). Other models can replace them without touc
 pip install -r frankenstein2/requirements.txt
 # 2. the weights: Italian, English, French (the Pocket TTS repository is gated: accept its terms on the model page)
 export HF_TOKEN=...            # a Hugging Face read token
-make f2-setup                  # = python frankenstein2/scripts/setup_models.py --langs it,en,fr
-#    other languages: make f2-setup F2_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
+make hybrid-multi-setup                  # = python frankenstein2/scripts/setup_models.py --langs it,en,fr
+#    other languages: make hybrid-multi-setup F2_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
 # 3. run
-make f2                        # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk (= make f2-webui)
-make f2-serve                  # or only the WebSocket server on :8772
+make hybrid-multi                        # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk (= make hybrid-multi)
+make hybrid-multi-serve                  # or only the WebSocket server on :8772
 ```
 
-`f2-setup` writes the model paths to `~/mynah-s2s/hf/f2.env`. The other `f2-*` targets read that file
+`hybrid-multi-setup` writes the model paths to `~/mynah-s2s/hf/f2.env`. The other `f2-*` targets read that file
 (`F2_ENV=...` to move it, `F2_PYTHON=...` to choose the interpreter, `F2_ARGS="..."` for extra server flags).
 Server options are listed by `python frankenstein2/server/serve.py --help`.
 
@@ -156,9 +157,9 @@ requests, tool calls, talker segments and audio. Three listeners are on by defau
   OTLP collector is not implemented. To view it:
 
   ```bash
-  make f2-traces                          # the sessions
-  make f2-traces SESSION=3f2a             # one session's timeline (an id suffix is enough)
-  make f2-traces SESSION=3f2a SPANS=1     # its spans with durations
+  make traces                          # the sessions
+  make traces SESSION=3f2a             # one session's timeline (an id suffix is enough)
+  make traces SESSION=3f2a SPANS=1     # its spans with durations
   sqlite3 .f2-traces/f2_traces.sqlite "select name, dur_ms, status from spans where kind='tool'"
   ```
 
@@ -171,8 +172,8 @@ The per-session JSONL trace (`TRACE_DIR/<session>.f2.jsonl`, every event) is sti
 
 ## The web UI
 
-`make f2` (or `make f2-webui`) starts the engine and the page (http://127.0.0.1:8787). The same page serves
-Frankenstein v3 (`make f3`) and VoiceChat (`make voicechat`); it shows the languages and voices of the running
+`make hybrid-multi` (or `make hybrid-multi`) starts the engine and the page (http://127.0.0.1:8787). The same page serves
+the hybrid-african profile (`make hybrid-african`) and voicechat (`make voicechat`); it shows the languages and voices of the running
 server. The page is the engine's demo:
 
 - **Talk.** Pick a language (and a voice when the server has several), tap the button and speak. The agent answers
@@ -191,9 +192,9 @@ The original lab page (with the browser-only simulation used for the VoiceChat e
 
 | command | what | needs |
 |---|---|---|
-| `make test-f2` | unit tests: control, pipeline, tools (async, timeouts, reminders), tracing, text, setup plan | Python, pytest, numpy, websockets; **no torch, no GPU, no weights**. This is what CI runs (`.github/workflows/frankenstein2-tests.yml`) |
-| `make test-f2-torch` | + CPU tests of our Qwen engine pieces on tiny random weights | torch |
-| `make test-f2-gpu` | + GPU smoke tests on the real models: Pocket speaks each language and the ears hear it, Qwen makes the right tool call | CUDA, `make f2-setup` |
+| `make test-engine` | unit tests: control, pipeline, tools (async, timeouts, reminders), tracing, text, setup plan | Python, pytest, numpy, websockets; **no torch, no GPU, no weights**. This is what CI runs (`.github/workflows/frankenstein2-tests.yml`) |
+| `make test-engine-torch` | + CPU tests of our Qwen engine pieces on tiny random weights | torch |
+| `make test-hybrid-multi-gpu` | + GPU smoke tests on the real models: Pocket speaks each language and the ears hear it, Qwen makes the right tool call | CUDA, `make hybrid-multi-setup` |
 
 A plain `pytest frankenstein2/tests` runs the first tier on any machine. The GPU and torch tiers are opt-in
 (`--gpu`, `--torch`, or `F2_GPU_TESTS=1` / `F2_TORCH_TESTS=1`); without them those files are not even imported.

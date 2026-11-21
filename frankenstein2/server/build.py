@@ -23,11 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 TALKER_MODES = ("auto", "delta", "phonemes-eu", "africatts", "phonemes-africa")
-# Hugging Face repositories of the phoneme models (make f2-setup / f3-setup with the talker mode download them).
+# Hugging Face repositories of the phoneme models (make hybrid-multi-setup / hybrid-african-setup TALKER=phonemes download them).
 PHONEME_REPOS = {"phonemes-eu": "gabrione/pocket-tts-phonemes-multilang",
                  "phonemes-africa": "gabrione/pocket-tts-phonemes-africa"}
-PHONEME_SETUP = {"phonemes-eu": "make f2-setup F2_TALKER_MODE=phonemes-eu",
-                 "phonemes-africa": "make f3-setup F3_TALKER_MODE=phonemes-africa"}
+PHONEME_SETUP = {"phonemes-eu": "make hybrid-multi-setup TALKER=phonemes",
+                 "phonemes-africa": "make hybrid-african-setup TALKER=phonemes"}
 PHONEME_ENV = {"phonemes-eu": "F2_PHONEME_EU_MODEL", "phonemes-africa": "F2_PHONEME_AFRICA_MODEL"}
 
 

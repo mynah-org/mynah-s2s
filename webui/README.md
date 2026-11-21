@@ -5,12 +5,12 @@ repository's three modes; start the mode you want and open <http://127.0.0.1:878
 
 | mode | start | what the page offers |
 |---|---|---|
-| Frankenstein v3, multilingual (recommended, 15 languages) | `make f2` | talk, demo dialogue (simulated caller), Traces tab; language and voice selectors from the server |
-| Frankenstein v3, African (ten languages) | `make f3` | the same page, with the African languages and voices |
+| hybrid (recommended, 15 languages) | `make hybrid-multi` | talk, demo dialogue (simulated caller), Traces tab; language and voice selectors from the server |
+| african (ten languages) | `make hybrid-african` | the same page, with the African languages and voices |
 | VoiceChat 11B (English) | `make voicechat` (= `make webui-gpu`) | talk, guided samples, tool-call events |
 
 The page adapts to the running server: it lists the languages and voices that server reports. The
-Frankenstein page is described in [`docs/frankenstein2.md`](../docs/frankenstein2.md) ("The web UI").
+hybrid page is described in [`docs/frankenstein2.md`](../docs/frankenstein2.md) ("The web UI").
 
 ## Local demo
 
@@ -50,8 +50,8 @@ One start serves one engine; loading takes minutes, so the choice is made with
 | Engine | Start | Languages | Browser |
 |---|---|---|---|
 | Official VoiceChat (default) | `make voicechat` (= `make webui-gpu`) | English only | no language or voice selector |
-| Frankenstein v3, multilingual (recommended, `frankenstein2/`) | `make f2` (= `make f2-webui`) | the served languages (15 with the standard setup) | its own page: tap to talk, demo dialogue, Traces tab (see `docs/frankenstein2.md`, "The web UI"); the lab page stays at `/lab` |
-| Frankenstein v3, African (`frankenstein2/ --talker africa`) | `make f3` | the served African languages (ten by default) | the same page as the multilingual profile (see `docs/frankenstein3.md`) |
+| hybrid (recommended, `frankenstein2/`) | `make hybrid-multi` (= `make hybrid-multi`) | the served languages (15 with the standard setup) | its own page: tap to talk, demo dialogue, Traces tab (see `docs/frankenstein2.md`, "The web UI"); the lab page stays at `/lab` |
+| african (`frankenstein2/ --talker africa`) | `make hybrid-african` | the served African languages (ten by default) | the same page as the hybrid-multi profile (see `docs/frankenstein3.md`) |
 | Frankenstein v1 (experimental, `frankenstein/`) | `make webui-gpu ENGINE=frankenstein FRANK_SERVE_ARGS="…"` | the text-to-speech languages (Italian, English, French, German, Spanish, Portuguese, Russian, Chinese, Japanese, Korean) | LANGUAGE and VOICE selectors |
 
 The bridge reports the engine in `/api/config`, and the page shows the LANGUAGE

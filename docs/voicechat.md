@@ -1,7 +1,7 @@
-# VoiceChat engine (V2)
+# voicechat profile: the VoiceChat engine (V2)
 
 The engine for [NVIDIA NemotronLabs VoiceChat 11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B):
-one full-duplex 11B model, English only. It is one of the repository's three modes (comparison in
+one full-duplex 11B model, English only. It is one of the repository's three profiles (comparison in
 [`modes.md`](modes.md)); start it with `make voicechat` (the same as `make webui-gpu`).
 
 ## What V2 is
