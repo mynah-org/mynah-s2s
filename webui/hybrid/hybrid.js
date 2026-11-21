@@ -57,7 +57,7 @@ async function refreshConfig() {
     fill($("voice"), vs.map((v) => [v, v === "caller" ? "caller (the demo's caller voice)" : v]), keepVoice && keepVoice !== "caller" ? keepVoice : vs[0]);
     $("voice").closest("label").hidden = (c.voices || []).length < 2;
     S.scenarios = c.scenarios || [];
-    try { S.samples = await fetch("/f2/samples/manifest.json").then((r) => (r.ok ? r.json() : null)); } catch (_) { S.samples = null; }
+    try { S.samples = await fetch("/hybrid/samples/manifest.json").then((r) => (r.ok ? r.json() : null)); } catch (_) { S.samples = null; }
     fillScenarios();
     showScenario(true);
     $("demoBtn").disabled = !ok || !c.demo_dialogue; $("orb").disabled = !ok;
@@ -78,14 +78,14 @@ const FLAG = { it: "🇮🇹", en: "🇬🇧", fr: "🇫🇷", de: "🇩🇪", e
   cs: "🇨🇿", hi: "🇮🇳", pl: "🇵🇱", ru: "🇷🇺", et: "🇪🇪", sv: "🇸🇪", uk: "🇺🇦", ar: "🇸🇦", zh: "🇨🇳", vi: "🇻🇳" };
 // an engine that does not send "status" yet: the same table as hybrid/langs.py STATUS
 const STATUS_FALLBACK = { it: "e2e", en: "e2e", fr: "e2e" };
-// a language whose recorded demo dialogue passed the end-to-end test (webui/f2/samples) counts as tested end to end
+// a language whose recorded demo dialogue passed the end-to-end test (webui/hybrid/samples) counts as tested end to end
 const sampleVerified = (code) => !!(S.samples && S.samples.verified && Object.values(S.samples.verified[code] || {}).some(Boolean));
 const statusOf = (l) => (sampleVerified(l.code) ? "e2e" : l.status || STATUS_FALLBACK[l.code] || (l.tested ? "e2e" : "suite"));
 const STATUS_LABEL = { e2e: "tested end to end", suite: "suite passed", "weak-voice": "weak voice", unchecked: "not checked yet" };
 let sampleAudio = null;
 function playSample(file, el) {
   if (sampleAudio) { sampleAudio.pause(); document.querySelectorAll(".listen.on").forEach((x) => { x.classList.remove("on"); x.textContent = "▶ listen"; }); if (sampleAudio.dataset.f === file) { sampleAudio = null; return; } }
-  sampleAudio = new Audio(`/f2/samples/${file}`); sampleAudio.dataset.f = file; sampleAudio.play();
+  sampleAudio = new Audio(`/hybrid/samples/${file}`); sampleAudio.dataset.f = file; sampleAudio.play();
   el.classList.add("on"); el.textContent = "■ stop"; sampleAudio.onended = () => { el.classList.remove("on"); el.textContent = "▶ listen"; sampleAudio = null; };
 }
 function showLanguages(list) {
@@ -346,7 +346,7 @@ async function startDemo() {
     }
     if (d.cancelled) break;
     const text = all[i], before = S.lastAsr;
-    let pcm24 = await recordedLine(text), sr = 24000;      // a recorded caller line (webui/f2/samples), if any
+    let pcm24 = await recordedLine(text), sr = 24000;      // a recorded caller line (webui/hybrid/samples), if any
     if (!pcm24) {                                          // else the engine speaks it with the caller voice
       S.ws.send(JSON.stringify({ type: "demo.say", id: i, text }));
       const L = d.lines[i] || (d.lines[i] = { chunks: [], done: false });
@@ -363,12 +363,12 @@ async function startDemo() {
     await waitAgent(d, before, 25000);
   }
 }
-// webui/f2/samples/manifest.json: {"lines": {text: file}, "dialogues": {lang: {scenario: file}}}
+// webui/hybrid/samples/manifest.json: {"lines": {text: file}, "dialogues": {lang: {scenario: file}}}
 async function recordedLine(text) {
   const f = S.samples && S.samples.lines && S.samples.lines[text];
   if (!f) return null;
   try {
-    const buf = await fetch(`/f2/samples/${f}`).then((r) => r.arrayBuffer());
+    const buf = await fetch(`/hybrid/samples/${f}`).then((r) => r.arrayBuffer());
     const ctx = new OfflineAudioContext(1, 1, 24000);
     const dec = await ctx.decodeAudioData(buf);
     return dec.sampleRate === 24000 ? dec.getChannelData(0) : await resample(dec.getChannelData(0), dec.sampleRate, 24000);

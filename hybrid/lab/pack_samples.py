@@ -1,10 +1,10 @@
-"""Pack demo_dialogue_check.py runs into the web UI's samples folder (webui/f2/samples): the caller lines (the page
+"""Pack demo_dialogue_check.py runs into the web UI's samples folder (webui/hybrid/samples): the caller lines (the page
 plays them instead of asking the engine to speak them) and one recorded dialogue per language (listen without a GPU),
 with manifest.json. Only dialogues that passed their checks are kept; a later RUN_DIR's dialogue replaces an earlier
 one. Everything is re-encoded as small Opus files: caller lines mono at about 19 kbps (they are also the e2e test's
 input, so not lower), dialogues mono at about 10 kbps (libsndfile's compression level, 0..1 = high..low bitrate).
 
-    python hybrid/lab/pack_samples.py RUN_DIR [RUN_DIR ...] --out webui/f2/samples
+    python hybrid/lab/pack_samples.py RUN_DIR [RUN_DIR ...] --out webui/hybrid/samples
 """
 
 from __future__ import annotations

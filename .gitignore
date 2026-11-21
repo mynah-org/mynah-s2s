@@ -59,8 +59,8 @@ id_*
 .DS_Store
 .idea/
 .vscode/
-# the web UI demo samples: small Opus files, kept in the repository (webui/f2/samples/SOURCES.md)
-!webui/f2/samples/**/*.ogg
+# the web UI demo samples: small Opus files, kept in the repository (webui/hybrid/samples/SOURCES.md)
+!webui/hybrid/samples/**/*.ogg
 
 # hybrid engine trace stores (make traces)
 .hybrid-traces/

@@ -73,7 +73,7 @@ def test_routes_v2_page_traces_api_and_lab_page(tmp_path):
     try:
         port = httpd.server_address[1]
         st, body = _get(port, "/")
-        assert st == 200 and "Mynah S2S · hybrid".encode() in body and b"/f2/f2.js" in body
+        assert st == 200 and "Mynah S2S · hybrid".encode() in body and b"/hybrid/hybrid.js" in body
         st, body = _get(port, "/lab")
         assert st == 200 and b"/static/app.js" in body
         st, body = _get(port, "/api/traces/sessions")

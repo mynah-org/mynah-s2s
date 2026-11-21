@@ -3,11 +3,11 @@
 Sources (each optional):
   fleurs   Google FLEURS test split, the first N utterances per language (CC-BY-4.0; read speech by native speakers;
            downloaded into --cache, used for measurement only, never redistributed)
-  samples  the web UI's recorded caller lines (webui/f2/samples manifest: text -> clip)
+  samples  the web UI's recorded caller lines (webui/hybrid/samples manifest: text -> clip)
   waxal    labs/omni_duplex/real_clips/clips.json (+ the clips fetched by fetch_real_clips.py)
 
     python hybrid/lab/asr_bench.py --model 3b_bf16=W.safetensors:TOKENS:bf16 [--model ...] \
-        --fleurs 10 --samples webui/f2/samples --waxal DIR --cache DIR --out DIR
+        --fleurs 10 --samples webui/hybrid/samples --waxal DIR --cache DIR --out DIR
 
 Prints ASR lines per (model, source, language) and writes bench.json + bench.md (WER / CER table; Japanese,
 Korean and Chinese are compared on characters).

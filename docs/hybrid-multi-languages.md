@@ -8,7 +8,7 @@ is the limit.
   - Kyutai's official seven: Italian, English, French, German, Spanish, Portuguese, Dutch;
   - eight community models: Korean, Turkish, Japanese, Czech, Hindi, Polish, Russian, Estonian.
 - **All 15 pass the end-to-end test from recorded samples** (`make test-hybrid-multi-e2e`, opt-in, GPU). A simulated caller's
-  recorded lines (`webui/f2/samples`, the store scenario, three lines per language) are streamed in real time, three
+  recorded lines (`webui/hybrid/samples`, the store scenario, three lines per language) are streamed in real time, three
   languages at once, while the talker's VRAM cache swaps language packages. Per language: the ASR heard the lines,
   every line got a spoken answer, the catalogue tool was called. Each language speaks with its own voices
   (`--voice-map`): Kyutai's predefined voices for the official seven, the community models' published voices

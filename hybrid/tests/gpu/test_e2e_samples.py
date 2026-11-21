@@ -3,7 +3,7 @@
 
 The engine runs in this process as it is served (one MultiServer, the talker's language folder with a small VRAM
 cache, so walking through the languages loads and evicts their delta packages). For each language of the samples'
-manifest (webui/f2/samples, or HYBRID_SAMPLES), the recorded caller lines are streamed in real time as a session's input,
+manifest (webui/hybrid/samples, or HYBRID_SAMPLES), the recorded caller lines are streamed in real time as a session's input,
 exactly as a microphone would. HYBRID_E2E_PARALLEL languages talk at once (default 3: the engine batches their sessions,
 cross-language talker steps included, and the VRAM cache must swap packages while others speak). Per language: the
 ASR heard the first line, the agent answered every line with audio, and the catalogue question led to a tool call. A

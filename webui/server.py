@@ -258,7 +258,7 @@ class StaticHandler(SimpleHTTPRequestHandler):
             return
         if path == "/" or path == "":
             # hybrid engine: its own page (talk + demo dialogue, traces); the original lab page stays at /lab
-            self.path = "/f2/index.html" if getattr(self.server, "engine", "") == "hybrid" else "/index.html"
+            self.path = "/hybrid/index.html" if getattr(self.server, "engine", "") == "hybrid" else "/index.html"
         elif path == "/lab":
             self.path = "/index.html"
         super().do_GET()

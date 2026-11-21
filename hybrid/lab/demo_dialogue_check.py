@@ -1,4 +1,4 @@
-"""The web UI's demo dialogue, end to end against a running engine (what webui/f2/f2.js does, in Python):
+"""The web UI's demo dialogue, end to end against a running engine (what webui/hybrid/hybrid.js does, in Python):
 
     python hybrid/lab/demo_dialogue_check.py --url ws://127.0.0.1:8772/v1/session --langs it,en,fr --out DIR
 
@@ -52,7 +52,7 @@ def recorded_files(manifest: dict) -> dict:
 
 
 def load_recorded(samples_dir) -> dict:  # pragma: no cover - audio files
-    """{lang: {line text: 24 kHz float32 audio}} for run_many(recorded=...): the e2e samples (webui/f2/samples, or
+    """{lang: {line text: 24 kHz float32 audio}} for run_many(recorded=...): the e2e samples (webui/hybrid/samples, or
     the African part of the e2e samples dataset) streamed instead of asking the engine to speak the caller."""
     from math import gcd
     import numpy as np
