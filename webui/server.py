@@ -597,7 +597,7 @@ def main():
     parser.add_argument("--v2-ws", default=None, help="GPU server URL, e.g. ws://127.0.0.1:8765/v1/session")
     parser.add_argument("--profile", choices=["int4", "q8", "bf16", "demo"], default=None,
                         help="runtime profile label shown in the UI; it must match the V2 server flags")
-    parser.add_argument("--trace-db", default=os.environ.get("F2_TRACE_DB", ""),
+    parser.add_argument("--trace-db", default=os.environ.get("HYBRID_TRACE_DB", ""),
                         help="hybrid engine SQLite trace store, for the Traces tab (the engine's TRACE_DIR/f2_traces.sqlite)")
     parser.add_argument("--audio-root", default=os.environ.get("MYNAH_AUDIO_ROOT", str(Path.home() / "mynah-s2s" / "data" / "agent")),
                         help="directory containing corpus_v1/ WAVs for guided real-audio input")

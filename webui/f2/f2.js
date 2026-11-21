@@ -62,7 +62,7 @@ async function refreshConfig() {
     showScenario(true);
     $("demoBtn").disabled = !ok || !c.demo_dialogue; $("orb").disabled = !ok;
     if (!c.demo_dialogue) $("demoNote").textContent = "The demo dialogue needs an engine with a talker.";
-    if (!ok) setOrb("idle", "Engine offline", "Start it with: make f2-webui");
+    if (!ok) setOrb("idle", "Engine offline", "Start it with: make hybrid-multi");
   } catch (e) {
     $("engine").className = "engine bad"; $("engineLabel").textContent = "web UI server unreachable";
   }
@@ -460,7 +460,7 @@ function fmtS(s) { return s < 60 ? `${s.toFixed(0)} s` : `${Math.floor(s / 60)}:
 // ------------------------------------------------------------------ traces tab
 async function loadSessions() {
   const box = $("sessions");
-  if (S.cfg && !S.cfg.traces) { box.innerHTML = '<div class="empty">No trace store configured (start the web UI with --trace-db; make f2-webui does).</div>'; return; }
+  if (S.cfg && !S.cfg.traces) { box.innerHTML = '<div class="empty">No trace store configured (start the web UI with --trace-db; make hybrid-multi does).</div>'; return; }
   const { sessions } = await fetch("/api/traces/sessions").then((r) => r.json());
   box.innerHTML = sessions.length ? "" : '<div class="empty">No sessions recorded yet.</div>';
   sessions.forEach((s) => {

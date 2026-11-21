@@ -1,10 +1,10 @@
 """End-to-end conversation per language from the recorded demo samples (opt-in: ``make test-f2-e2e``, i.e.
-``pytest hybrid/tests/gpu --gpu`` with F2_E2E=1; GPU, the real models, several minutes).
+``pytest hybrid/tests/gpu --gpu`` with HYBRID_E2E=1; GPU, the real models, several minutes).
 
 The engine runs in this process as it is served (one MultiServer, the talker's language folder with a small VRAM
 cache, so walking through the languages loads and evicts their delta packages). For each language of the samples'
-manifest (webui/f2/samples, or F2_SAMPLES), the recorded caller lines are streamed in real time as a session's input,
-exactly as a microphone would. F2_E2E_PARALLEL languages talk at once (default 3: the engine batches their sessions,
+manifest (webui/f2/samples, or HYBRID_SAMPLES), the recorded caller lines are streamed in real time as a session's input,
+exactly as a microphone would. HYBRID_E2E_PARALLEL languages talk at once (default 3: the engine batches their sessions,
 cross-language talker steps included, and the VRAM cache must swap packages while others speak). Per language: the
 ASR heard the first line, the agent answered every line with audio, and the catalogue question led to a tool call. A
 summary line (E2E) per language gives the talker's loads and waits."""
@@ -20,11 +20,11 @@ import pytest
 torch = pytest.importorskip("torch")
 if not torch.cuda.is_available():
     pytest.skip("no CUDA device", allow_module_level=True)
-if os.environ.get("F2_E2E", "0") != "1":
-    pytest.skip("opt-in: F2_E2E=1 (make test-f2-e2e)", allow_module_level=True)
+if os.environ.get("HYBRID_E2E", "0") != "1":
+    pytest.skip("opt-in: HYBRID_E2E=1 (make test-f2-e2e)", allow_module_level=True)
 
 ROOT = Path(__file__).resolve().parents[3]
-SAMPLES = Path(os.environ.get("F2_SAMPLES") or ROOT / "webui" / "f2" / "samples")
+SAMPLES = Path(os.environ.get("HYBRID_SAMPLES") or ROOT / "webui" / "f2" / "samples")
 MAN = json.loads((SAMPLES / "manifest.json").read_text()) if (SAMPLES / "manifest.json").exists() else None
 if MAN is None:
     pytest.skip(f"no samples manifest in {SAMPLES}", allow_module_level=True)
@@ -41,8 +41,8 @@ def _lines_by_lang():
 
 
 LINES = _lines_by_lang()
-LANGS = [x for x in os.environ.get("F2_E2E_LANGS", "").split(",") if x] or sorted(LINES)
-PARALLEL = int(os.environ.get("F2_E2E_PARALLEL", "3"))
+LANGS = [x for x in os.environ.get("HYBRID_E2E_LANGS", "").split(",") if x] or sorted(LINES)
+PARALLEL = int(os.environ.get("HYBRID_E2E_PARALLEL", "3"))
 _ENGINE: dict = {}
 _RESULTS: dict = {}
 
@@ -56,12 +56,12 @@ def engine():
     from hybrid.server import build as B
     from hybrid.server.engine import Resources, make_pipeline
     from hybrid.server.multi import MultiServer
-    out = Path(os.environ.get("F2_E2E_OUT", "/tmp/f2-e2e"))
+    out = Path(os.environ.get("HYBRID_E2E_OUT", "/tmp/f2-e2e"))
     out.mkdir(parents=True, exist_ok=True)
     ap = argparse.ArgumentParser()
     B.add_args(ap)
-    a = ap.parse_args(["--talker-vram-langs", os.environ.get("F2_E2E_VRAM_LANGS", "3"), "--pocket-preload", ""]
-                      + os.environ.get("F2_E2E_ARGS", "").split())      # e.g. --lab-scripts DIR on a lab box
+    a = ap.parse_args(["--talker-vram-langs", os.environ.get("HYBRID_E2E_VRAM_LANGS", "3"), "--pocket-preload", ""]
+                      + os.environ.get("HYBRID_E2E_ARGS", "").split())      # e.g. --lab-scripts DIR on a lab box
     B.resolve_llm(a)
     ears = B.start_ears(a, out)
     spec = B.tenant(a)
@@ -75,7 +75,7 @@ def engine():
     srv = MultiServer(lambda sid, lang, voice, prompt, sink, **kw: make_pipeline(res, sid, lang, voice, prompt, sink,
                                                                                  **kw), max_sessions=PARALLEL + 1)
     ready = threading.Event()
-    port = int(os.environ.get("F2_E2E_PORT", "8796"))
+    port = int(os.environ.get("HYBRID_E2E_PORT", "8796"))
     threading.Thread(target=lambda: asyncio.run(srv.serve("127.0.0.1", port, ready=ready.set)), daemon=True).start()
     ready.wait(60)
     _ENGINE.update(url=f"ws://127.0.0.1:{port}/v1/session", talker=talker, out=out)

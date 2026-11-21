@@ -12,7 +12,7 @@ from __future__ import annotations
 import os
 import time
 
-POLITE = os.environ.get("F2_POLITE_SYNC", "1") != "0"
+POLITE = os.environ.get("HYBRID_POLITE_SYNC", "1") != "0"
 
 
 def ready(stream=None) -> None:

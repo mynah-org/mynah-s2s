@@ -1,11 +1,11 @@
 """Opt-in end-to-end store dialogue for the African profile, the counterpart of test_e2e_samples.py for sw / sn / lg.
 
-Start an African server (docs/frankenstein3.md) with a caller voice (--voice caller=WAV), then:
+Start an African server (docs/hybrid-african.md) with a caller voice (--voice caller=WAV), then:
 
-    F2_AFRICA_E2E_URL=ws://127.0.0.1:8891/v1/session python -m pytest -q hybrid/tests/gpu/test_africa_dialogue_e2e.py --gpu
+    HYBRID_AFRICA_E2E_URL=ws://127.0.0.1:8891/v1/session python -m pytest -q hybrid/tests/gpu/test_africa_dialogue_e2e.py --gpu
 
 The web UI's three store lines (webui/server.py DEMO_SCRIPT) are spoken by the server's own talker as the caller and
-streamed in as a microphone would (hybrid/lab/demo_dialogue_check.py), F2_AFRICA_E2E_PARALLEL at once. Per
+streamed in as a microphone would (hybrid/lab/demo_dialogue_check.py), HYBRID_AFRICA_E2E_PARALLEL at once. Per
 language: no errors, the first line heard (ASR ratio), every line answered with audio, a catalogue search, and the
 price of the catalogue's three-seat sofa (499) in the first answer.
 """
@@ -22,10 +22,10 @@ import pytest
 
 pytestmark = pytest.mark.gpu
 ROOT = Path(__file__).resolve().parents[3]
-URL = os.environ.get("F2_AFRICA_E2E_URL", "")
-LANGS = [x for x in os.environ.get("F2_AFRICA_E2E_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
+URL = os.environ.get("HYBRID_AFRICA_E2E_URL", "")
+LANGS = [x for x in os.environ.get("HYBRID_AFRICA_E2E_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
 FIRST_LINE_RATIO = {"sw": 0.7}           # 0.6 elsewhere: Omni reads most of these languages less well than Swahili
-PARALLEL = int(os.environ.get("F2_AFRICA_E2E_PARALLEL", "3"))
+PARALLEL = int(os.environ.get("HYBRID_AFRICA_E2E_PARALLEL", "3"))
 _RESULTS: dict = {}
 
 
@@ -35,11 +35,11 @@ def results():
         sys.path.insert(0, str(ROOT))
         from server import DEMO_SCRIPT
         from hybrid.lab.demo_dialogue_check import run_many
-        out = Path(os.environ.get("F2_AFRICA_E2E_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-e2e-"))
+        out = Path(os.environ.get("HYBRID_AFRICA_E2E_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-e2e-"))
         out.mkdir(parents=True, exist_ok=True)
         jobs = [(lang, DEMO_SCRIPT[lang], None) for lang in LANGS]
         from hybrid.lab.demo_dialogue_check import load_recorded
-        smp = os.environ.get("F2_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
+        smp = os.environ.get("HYBRID_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
         rec = load_recorded(smp) if smp else None
         print("AFRICA_CALLER", f"recorded from {smp}" if smp else "spoken by the server's talker", flush=True)
         _RESULTS.update(asyncio.run(run_many(URL, jobs, out, PARALLEL, recorded=rec,
@@ -48,7 +48,7 @@ def results():
     return _RESULTS
 
 
-@pytest.mark.skipif(not URL, reason="set F2_AFRICA_E2E_URL to a running African server")
+@pytest.mark.skipif(not URL, reason="set HYBRID_AFRICA_E2E_URL to a running African server")
 @pytest.mark.parametrize("lang", LANGS)
 def test_african_store_dialogue(lang):
     r = results()[f"store:{lang}"]

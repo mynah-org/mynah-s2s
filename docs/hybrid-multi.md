@@ -6,7 +6,7 @@ for working with this repository today (`make hybrid-multi`; its first version w
 It is multilingual (15 languages) and light: with Qwen3.5-4B and three languages, about 12 GB of open weights and
 17.5 GB of GPU memory measured by `nvidia-smi`, in one GPU process. It is one of the repository's three profiles
 ([`modes.md`](modes.md)); the hybrid-african profile runs on the same engine with other models
-([`frankenstein3.md`](frankenstein3.md)).
+([`hybrid-african.md`](hybrid-african.md)).
 
 It is a full-duplex voice agent assembled from separate open models, with no training:
 
@@ -24,7 +24,7 @@ The voicechat engine (`v2/`, one 11B duplex model, English only) and the earlier
 
 - **Languages.** 15 languages have a voice (Kyutai's seven plus eight community models), and adding one is
   copying a folder. All 15 pass an end-to-end test from recorded caller lines; Italian, English and French also
-  have tool-call suites and multi-session gates: see [`hybrid-languages.md`](hybrid-languages.md).
+  have tool-call suites and multi-session gates: see [`hybrid-multi-languages.md`](hybrid-multi-languages.md).
 - **Light.** One process holds the three models (`--runtime single`), several sessions share them, and each session
   has its own language and voice.
 - **Tools are first-class.** Calls are parsed from the LLM's own format and run asynchronously. Arguments are checked
@@ -34,9 +34,9 @@ The voicechat engine (`v2/`, one 11B duplex model, English only) and the earlier
 
 ## Choosing the brain
 
-Three LLMs run on the engine. `F2_LLM` (Make) or `--llm-preset` (server) picks one:
+Three LLMs run on the engine. `HYBRID_LLM` (Make) or `--llm-preset` (server) picks one:
 
-| `F2_LLM` | model | download | GPU memory, whole engine* | status |
+| `HYBRID_LLM` | model | download | GPU memory, whole engine* | status |
 |---|---|---|---|---|
 | `qwen4b` (**recommended**) | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), int8 weights + int8 output head on our engine | 8.7 GB | ~17 GB allocated, ~20 GB reserved | the default: tool-call suites and the multi-session gates run on it |
 | `moe` | [Qwen3.6-35B-A3B NVFP4](https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4) (35B parameters, 3B active per token; FP4 weights need a Blackwell GPU) | 21.8 GB | ~30 GB allocated, 32–38 GB reserved | runs end to end with tool calls; candidate for more varied small talk, **not evaluated yet** |
@@ -56,8 +56,8 @@ parameters of knowledge. It may give more varied, natural small talk. Nobody has
 next thing to measure. It needs 40–48 GB.
 
 ```bash
-make hybrid-multi-plan F2_LLM=moe              # what it downloads, with sizes
-make hybrid-multi-setup F2_LLM=moe             # then make hybrid-multi-serve / f2-webui as usual (the env file records F2_LLM)
+make hybrid-multi-plan HYBRID_LLM=moe              # what it downloads, with sizes
+make hybrid-multi-setup HYBRID_LLM=moe             # then make hybrid-multi-serve / hybrid-multi as usual (the env file records HYBRID_LLM)
 ```
 
 ## Swappable parts
@@ -87,15 +87,15 @@ protocol (say / cancel / poll audio). Other models can replace them without touc
 pip install -r hybrid/requirements.txt
 # 2. the weights: Italian, English, French (the Pocket TTS repository is gated: accept its terms on the model page)
 export HF_TOKEN=...            # a Hugging Face read token
-make hybrid-multi-setup                  # = python hybrid/scripts/setup_models.py --langs it,en,fr
-#    other languages: make hybrid-multi-setup F2_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
+make hybrid-multi-setup                  # = python hybrid/scripts/setup_multi.py --langs it,en,fr
+#    other languages: make hybrid-multi-setup HYBRID_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
 # 3. run
 make hybrid-multi                        # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk (= make hybrid-multi)
 make hybrid-multi-serve                  # or only the WebSocket server on :8772
 ```
 
-`hybrid-multi-setup` writes the model paths to `~/mynah-s2s/hf/f2.env`. The other `f2-*` targets read that file
-(`F2_ENV=...` to move it, `F2_PYTHON=...` to choose the interpreter, `F2_ARGS="..."` for extra server flags).
+`hybrid-multi-setup` writes the model paths to `~/mynah-s2s/hf/hybrid-multi.env`. The other `f2-*` targets read that file
+(`MULTI_ENV=...` to move it, `HYBRID_PYTHON=...` to choose the interpreter, `MULTI_ARGS="..."` for extra server flags).
 Server options are listed by `python hybrid/server/serve.py --help`.
 
 The default tool back end is the example furniture store in `labs/multilingual/scripts/agentbench/` (product search,
@@ -160,7 +160,7 @@ requests, tool calls, talker segments and audio. Three listeners are on by defau
   make traces                          # the sessions
   make traces SESSION=3f2a             # one session's timeline (an id suffix is enough)
   make traces SESSION=3f2a SPANS=1     # its spans with durations
-  sqlite3 .f2-traces/f2_traces.sqlite "select name, dur_ms, status from spans where kind='tool'"
+  sqlite3 .hybrid-traces/f2_traces.sqlite "select name, dur_ms, status from spans where kind='tool'"
   ```
 
 - **The web UI.** "What's happening" shows the system events of the live session: turns, tool calls with their
@@ -197,7 +197,7 @@ The original lab page (with the browser-only simulation used for the VoiceChat e
 | `make test-hybrid-multi-gpu` | + GPU smoke tests on the real models: Pocket speaks each language and the ears hear it, Qwen makes the right tool call | CUDA, `make hybrid-multi-setup` |
 
 A plain `pytest hybrid/tests` runs the first tier on any machine. The GPU and torch tiers are opt-in
-(`--gpu`, `--torch`, or `F2_GPU_TESTS=1` / `F2_TORCH_TESTS=1`); without them those files are not even imported.
+(`--gpu`, `--torch`, or `HYBRID_GPU_TESTS=1` / `HYBRID_TORCH_TESTS=1`); without them those files are not even imported.
 
 ## Limits (read before relying on it)
 

@@ -3,9 +3,9 @@
 * default            pure Python + numpy: control, pipeline, LLM plugin logic, tools, tracing, text. No torch, no GPU,
                      no weights, no network. Seconds.
 * ``--torch``        also the CPU tests on tiny random weights that need torch (own Qwen engine pieces, jump-forward).
-                     Same as F2_TORCH_TESTS=1.
+                     Same as HYBRID_TORCH_TESTS=1.
 * ``--gpu``          also the GPU smoke tests (``tests/gpu``): real models on CUDA, paths from the F2_* variables
-                     printed by ``hybrid/scripts/setup_models.py``. Same as F2_GPU_TESTS=1. Implies --torch.
+                     printed by ``hybrid/scripts/setup_multi.py``. Same as HYBRID_GPU_TESTS=1. Implies --torch.
 
 Modules of an opted-out tier are not even imported (torch is never loaded by the default run).
 """
@@ -33,8 +33,8 @@ def pytest_configure(config):
 
 def pytest_ignore_collect(collection_path, config):
     p = Path(collection_path)
-    gpu = _on(config, "--gpu", "F2_GPU_TESTS")
-    torch = gpu or _on(config, "--torch", "F2_TORCH_TESTS")
+    gpu = _on(config, "--gpu", "HYBRID_GPU_TESTS")
+    torch = gpu or _on(config, "--torch", "HYBRID_TORCH_TESTS")
     if p.name in TORCH_MODULES and p.parent == HERE and not torch:
         return True
     if (HERE / "gpu") in (p, *p.parents) and not gpu:

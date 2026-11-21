@@ -1,6 +1,6 @@
 """Opt-in language suite: does each language work, part by part and end to end? (GPU, the real models)
 
-    make f2-lang-suite F2_LANGS=de,ko,cs        # or: python hybrid/lab/lang_suite.py --langs de,ko --out DIR
+    make f2-lang-suite HYBRID_LANGS=de,ko,cs        # or: python hybrid/lab/lang_suite.py --langs de,ko --out DIR
 
 The engine is loaded once (one process, as served). For each language, three checks with independent judges:
 

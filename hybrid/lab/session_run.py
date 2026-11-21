@@ -389,7 +389,7 @@ def main():  # pragma: no cover - model run
     if a.threads:
         torch.set_num_threads(a.threads)
     res_mem = {"t0": {"mem_available_gb": mem_available_gb(), **cuda_snapshot(torch)}}
-    info = {"argv": sys.argv, "commit": os.environ.get("F2_COMMIT"), "mem": res_mem}
+    info = {"argv": sys.argv, "commit": os.environ.get("HYBRID_COMMIT"), "mem": res_mem}
 
     def save():
         (out / "run.json").write_text(json.dumps(info, indent=1, ensure_ascii=False, default=str))

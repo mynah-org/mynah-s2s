@@ -10,8 +10,8 @@ can run the end-to-end tests with the same audio every time, without generating 
 
 Each part has a manifest.json ({"lines": {text: file}}). Point the tests at it:
 
-    F2_SAMPLES=<out>/frankenstein-v2 make test-f2-e2e
-    F2_AFRICA_SAMPLES=<out>/frankenstein-v3-african make test-f3-e2e
+    HYBRID_SAMPLES=<out>/frankenstein-v2 make test-f2-e2e
+    HYBRID_AFRICA_SAMPLES=<out>/frankenstein-v3-african make test-f3-e2e
 """
 
 from __future__ import annotations

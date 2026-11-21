@@ -13,7 +13,7 @@ def _parse(monkeypatch, *argv, env=None):
 
 
 def test_afrique_preset_uses_env_model(monkeypatch):
-    a = _parse(monkeypatch, "--llm-preset", "afrique", "--qwen-model", "", env={"F2_AFRIQUE_QWEN": "afr"})
+    a = _parse(monkeypatch, "--llm-preset", "afrique", "--qwen-model", "", env={"HYBRID_AFRIQUE_QWEN": "afr"})
     build.resolve_llm(a)
     assert a.llm_backend == "qwen"
     assert a.qwen_mode == "int8"
@@ -22,20 +22,20 @@ def test_afrique_preset_uses_env_model(monkeypatch):
 
 def test_afrique_preset_keeps_an_explicit_model(monkeypatch):
     """An explicit --qwen-model (the tool LoRA, an instruct checkpoint) wins over the base model's env."""
-    a = _parse(monkeypatch, "--llm-preset", "afrique", "--qwen-model", "/lora", env={"F2_AFRIQUE_QWEN": "/base"})
+    a = _parse(monkeypatch, "--llm-preset", "afrique", "--qwen-model", "/lora", env={"HYBRID_AFRIQUE_QWEN": "/base"})
     build.resolve_llm(a)
     assert a.qwen_model == "/lora"
 
 
 def test_omni_size_env_paths(monkeypatch):
     a = _parse(monkeypatch, "--omni-size", "300m",
-               env={"F2_OMNI_300_SAFETENSORS": "/s300", "F2_OMNI_TOKENS": "/tok"})
+               env={"HYBRID_OMNI_300_SAFETENSORS": "/s300", "HYBRID_OMNI_TOKENS": "/tok"})
     assert build.omni_paths(a) == ("/s300", "/tok")
     a = _parse(monkeypatch, "--omni-size", "1b",
-               env={"F2_OMNI_1B_SAFETENSORS": "/s1b", "F2_OMNI_TOKENS": "/tok"})
+               env={"HYBRID_OMNI_1B_SAFETENSORS": "/s1b", "HYBRID_OMNI_TOKENS": "/tok"})
     assert build.omni_paths(a) == ("/s1b", "/tok")
     a = _parse(monkeypatch, "--omni-size", "3b",
-               env={"F2_OMNI_3B_SAFETENSORS": "/s3b", "F2_OMNI_TOKENS": "/tok"})
+               env={"HYBRID_OMNI_3B_SAFETENSORS": "/s3b", "HYBRID_OMNI_TOKENS": "/tok"})
     assert build.omni_paths(a) == ("/s3b", "/tok")
 
 def test_africa_talker_defaults_and_codes(monkeypatch):

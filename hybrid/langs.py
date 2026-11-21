@@ -3,7 +3,7 @@
 A language is a ``LangSpec``: ISO 639-1 code, English name (for the LLM's "the caller speaks X"), ASR locale, the
 Pocket 24-layer model it comes from, and the fixed phrases the engine says itself (holding phrase, on-hold reminder,
 tool-timeout apology, backchannel). The built-in table holds Kyutai's seven official Pocket languages. A language
-folder of the talker packages (``<packages>/<code>/language.json``, see docs/hybrid-languages.md) registers a
+folder of the talker packages (``<packages>/<code>/language.json``, see docs/hybrid-multi-languages.md) registers a
 new language or overrides a built-in one, so a language can be added without touching code:
 
     {"code": "nl", "name": "Dutch", "asr_locale": "nl-NL", "pocket": "dutch_24l",
@@ -127,7 +127,7 @@ BUILTIN['am'].phrases["out_of_scope"] = 'ይቅርታ፣ በቤት ዕቃ፣ ት
 _REG: dict = dict(BUILTIN)
 
 
-# What was checked per language (docs/hybrid-languages.md): "e2e" = the end-to-end test from recorded caller
+# What was checked per language (docs/hybrid-multi-languages.md): "e2e" = the end-to-end test from recorded caller
 # samples passed (make test-f2-e2e: the caller's spoken lines heard by the ASR, every line answered aloud, the
 # catalogue tool called; several languages at once, the talker's packages swapping); it/en/fr also have the tool-call
 # suites and multi-session gates. "suite" = the language suite only (talker -> ASR, LLM alone, one spoken session);

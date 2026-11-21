@@ -2,8 +2,8 @@
 
 Start the server with the African profile, then run:
 
-    F2_AFRICA_E2E_URL=ws://127.0.0.1:8891/v1/session \
-    F2_AFRICA_E2E_LANGS=sw,sn,lg \
+    HYBRID_AFRICA_E2E_URL=ws://127.0.0.1:8891/v1/session \
+    HYBRID_AFRICA_E2E_LANGS=sw,sn,lg \
     python -m pytest -q hybrid/tests/gpu/test_africa_e2e.py --gpu
 
 It sends one real Waxal caller clip per language at realtime pace, receives the agent
@@ -30,7 +30,7 @@ LANGS = {
 
 
 def _url():
-    return os.environ.get("F2_AFRICA_E2E_URL", "")
+    return os.environ.get("HYBRID_AFRICA_E2E_URL", "")
 
 
 async def _one(url: str, lang: str):
@@ -94,8 +94,8 @@ async def _one(url: str, lang: str):
     return {"lang": lang, "audio_samples_22k": len(audio) // 2, "events": len(events)}
 
 
-@pytest.mark.skipif(not _url(), reason="set F2_AFRICA_E2E_URL to run against an African-profile server")
-@pytest.mark.parametrize("lang", [x for x in (os.environ.get("F2_AFRICA_E2E_LANGS") or "sw,sn,lg").split(",") if x])
+@pytest.mark.skipif(not _url(), reason="set HYBRID_AFRICA_E2E_URL to run against an African-profile server")
+@pytest.mark.parametrize("lang", [x for x in (os.environ.get("HYBRID_AFRICA_E2E_LANGS") or "sw,sn,lg").split(",") if x])
 def test_african_full_duplex_session(lang):
     if lang not in LANGS:
         pytest.skip(f"no test audio mapping for {lang}")

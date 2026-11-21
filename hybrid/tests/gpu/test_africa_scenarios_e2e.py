@@ -4,8 +4,8 @@ Tools and flows the tool LoRA never saw in training: the restaurant books in sev
 caller's name, confirmation, a booking code), weather and travel call live APIs. Each scenario's caller lines are
 spoken by the server's own talker, heard by the ears and Omni, answered by the LLM. Needs a running African server:
 
-    F2_AFRICA_SCEN_URL=ws://127.0.0.1:8773/v1/session [F2_AFRICA_SCEN_LANGS=sw,zu,...] \\
-    [F2_AFRICA_SCEN_IDS=restaurant,weather,travel] [F2_AFRICA_SCEN_PARALLEL=3] [F2_AFRICA_SCEN_OUT=dir] \\
+    HYBRID_AFRICA_SCEN_URL=ws://127.0.0.1:8773/v1/session [HYBRID_AFRICA_SCEN_LANGS=sw,zu,...] \\
+    [HYBRID_AFRICA_SCEN_IDS=restaurant,weather,travel] [HYBRID_AFRICA_SCEN_PARALLEL=3] [HYBRID_AFRICA_SCEN_OUT=dir] \\
         python -m pytest -q -s hybrid/tests/gpu/test_africa_scenarios_e2e.py --gpu
 """
 
@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from hybrid import scenarios as SC  # noqa: E402
 
-URL = os.environ.get("F2_AFRICA_SCEN_URL", "")
-LANGS = [x for x in os.environ.get("F2_AFRICA_SCEN_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
-IDS = [x for x in os.environ.get("F2_AFRICA_SCEN_IDS", "restaurant,weather,travel").split(",") if x]
-PARALLEL = int(os.environ.get("F2_AFRICA_SCEN_PARALLEL", "3"))
+URL = os.environ.get("HYBRID_AFRICA_SCEN_URL", "")
+LANGS = [x for x in os.environ.get("HYBRID_AFRICA_SCEN_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
+IDS = [x for x in os.environ.get("HYBRID_AFRICA_SCEN_IDS", "restaurant,weather,travel").split(",") if x]
+PARALLEL = int(os.environ.get("HYBRID_AFRICA_SCEN_PARALLEL", "3"))
 CASES = [(sc, lang) for sc in IDS for lang in LANGS if SC.SCENARIOS[sc].demo.get(lang)]
 _RESULTS: dict = {}
 
@@ -38,11 +38,11 @@ NEEDS = {"restaurant": {"check_availability", "book_table"}, "weather": {"get_we
 def results():
     if not _RESULTS:
         from hybrid.lab.demo_dialogue_check import run_many
-        out = Path(os.environ.get("F2_AFRICA_SCEN_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-scen-"))
+        out = Path(os.environ.get("HYBRID_AFRICA_SCEN_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-scen-"))
         out.mkdir(parents=True, exist_ok=True)
         jobs = [(lang, SC.SCENARIOS[sc].demo[lang], sc) for sc, lang in CASES]
         from hybrid.lab.demo_dialogue_check import load_recorded
-        smp = os.environ.get("F2_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
+        smp = os.environ.get("HYBRID_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
         rec = load_recorded(smp) if smp else None
         print("AFRICA_CALLER", f"recorded from {smp}" if smp else "spoken by the server's talker", flush=True)
         _RESULTS.update(asyncio.run(run_many(
@@ -54,7 +54,7 @@ def results():
     return _RESULTS
 
 
-@pytest.mark.skipif(not URL, reason="set F2_AFRICA_SCEN_URL to a running African server")
+@pytest.mark.skipif(not URL, reason="set HYBRID_AFRICA_SCEN_URL to a running African server")
 @pytest.mark.parametrize("sc,lang", CASES)
 def test_african_scenario(sc, lang):
     r = results()[f"{sc}:{lang}"]

@@ -79,7 +79,7 @@ def main():  # pragma: no cover - GPU
     if a.talker == "africa" and not a.omni_safetensors and not a.omni_size:
         # Omni CTC v2 1B in int4 (0.55 GB, close to 3B in most of the ten languages); 3B only when it is the one
         # configured or asked for (--omni-size 3b)
-        if os.environ.get("F2_OMNI_1B_SAFETENSORS") or not os.environ.get("F2_OMNI_3B_SAFETENSORS"):
+        if os.environ.get("HYBRID_OMNI_1B_SAFETENSORS") or not os.environ.get("HYBRID_OMNI_3B_SAFETENSORS"):
             a.omni_size = "1b"
             if a.omni_precision == "bf16":
                 a.omni_precision = "int4"
@@ -87,10 +87,10 @@ def main():  # pragma: no cover - GPU
             a.omni_size = "3b"
     if a.talker == "africa":
         # Default the African profile to the merged tool LoRA, not the CPT base.
-        # An explicit non-base --qwen-model still wins; F2_QWEN_MODEL / F2_AFRIQUE_QWEN
+        # An explicit non-base --qwen-model still wins; HYBRID_QWEN_MODEL / HYBRID_AFRIQUE_QWEN
         # are treated as the base defaults.
-        lora = os.environ.get("F2_AFRIQUE_QWEN_LORA", "")
-        base = {os.environ.get("F2_QWEN_MODEL", ""), os.environ.get("F2_AFRIQUE_QWEN", "")}
+        lora = os.environ.get("HYBRID_AFRIQUE_QWEN_LORA", "")
+        base = {os.environ.get("HYBRID_QWEN_MODEL", ""), os.environ.get("HYBRID_AFRIQUE_QWEN", "")}
         if lora and (not a.qwen_model or a.qwen_model in base):
             a.qwen_model = lora
     B.resolve_llm(a)

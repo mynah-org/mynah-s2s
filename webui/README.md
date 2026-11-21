@@ -10,7 +10,7 @@ repository's three modes; start the mode you want and open <http://127.0.0.1:878
 | VoiceChat 11B (English) | `make voicechat` (= `make webui-gpu`) | talk, guided samples, tool-call events |
 
 The page adapts to the running server: it lists the languages and voices that server reports. The
-hybrid page is described in [`docs/hybrid.md`](../docs/hybrid.md) ("The web UI").
+hybrid page is described in [`docs/hybrid-multi.md`](../docs/hybrid-multi.md) ("The web UI").
 
 ## Local demo
 
@@ -50,8 +50,8 @@ One start serves one engine; loading takes minutes, so the choice is made with
 | Engine | Start | Languages | Browser |
 |---|---|---|---|
 | Official VoiceChat (default) | `make voicechat` (= `make webui-gpu`) | English only | no language or voice selector |
-| hybrid (recommended, `hybrid/`) | `make hybrid-multi` (= `make hybrid-multi`) | the served languages (15 with the standard setup) | its own page: tap to talk, demo dialogue, Traces tab (see `docs/hybrid.md`, "The web UI"); the lab page stays at `/lab` |
-| african (`hybrid/ --talker africa`) | `make hybrid-african` | the served African languages (ten by default) | the same page as the hybrid-multi profile (see `docs/frankenstein3.md`) |
+| hybrid (recommended, `hybrid/`) | `make hybrid-multi` (= `make hybrid-multi`) | the served languages (15 with the standard setup) | its own page: tap to talk, demo dialogue, Traces tab (see `docs/hybrid-multi.md`, "The web UI"); the lab page stays at `/lab` |
+| african (`hybrid/ --talker africa`) | `make hybrid-african` | the served African languages (ten by default) | the same page as the hybrid-multi profile (see `docs/hybrid-african.md`) |
 | Frankenstein v1 (experimental, `frankenstein/`) | `make webui-gpu ENGINE=frankenstein FRANK_SERVE_ARGS="…"` | the text-to-speech languages (Italian, English, French, German, Spanish, Portuguese, Russian, Chinese, Japanese, Korean) | LANGUAGE and VOICE selectors |
 
 The bridge reports the engine in `/api/config`, and the page shows the LANGUAGE

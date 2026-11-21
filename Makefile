@@ -8,10 +8,11 @@ WS_ITEM ?= q03
 GROUP ?=
 
 .DEFAULT_GOAL := help
-.PHONY: hybrid-multi-setup hybrid-multi-plan hybrid-multi-serve hybrid hybrid-african-setup hybrid-african-plan hybrid-african-serve african test-engine \
+.PHONY: hybrid-multi-setup hybrid-multi-plan hybrid-multi-serve hybrid-multi hybrid-african-setup hybrid-african-plan hybrid-african-serve hybrid-african test-engine \
 	test-engine-torch test-hybrid-multi-gpu test-hybrid-multi-e2e test-hybrid-african-e2e hybrid-multi-lang-suite traces help setup setup-all setup-tts setup-asr doctor ws-check corpus test-cpu test-gpu demo e2e-fc e2e-corpus multi multi-notools \
         multi-mixed custom serve int4-pack w8-pack client webui webui-gpu asr score reproduce \
-        f2-setup f2-plan f2-serve f2-webui f2-traces f2-lang-suite test-f2 test-f2-torch test-f2-gpu test-f2-e2e e2e-samples
+        f2 f2-setup f2-plan f2-serve f2-webui f2-traces f2-lang-suite test-f2 test-f2-torch test-f2-gpu test-f2-e2e e2e-samples \
+        f3 f3-setup f3-plan f3-serve test-f3-e2e voicechat
 
 help: ## show this list
 	@echo "mynah-s2s (work in progress)"
@@ -40,94 +41,109 @@ test-cpu: ## unit tests, no GPU or weights needed
 test-gpu: ## GPU tests (weights needed)
 	$(M) test-gpu
 
-# ---- Frankenstein v3, multilingual profile (make f2*: the recommended engine; first version: Frankenstein v2) -----------------------------------
-# F2_PYTHON: a Python with hybrid/requirements.txt installed (torch with CUDA for serving; only pytest +
-# numpy for test-f2). F2_ENV: the paths written by f2-setup (it records F2_LLM, read by the server).
-# F2_LLM: qwen4b (recommended: Qwen3.5-4B int8) | moe (Qwen3.6-35B-A3B NVFP4, Blackwell) | moe-awq (same MoE in
-# AWQ int4, any recent GPU) | nano (Nemotron Nano 9B v2, legacy). Sizes and memory: docs/hybrid.md.
-F2_PYTHON ?= python3
-F2_LLM ?= qwen4b
-F2_LANGS ?= it,en,fr
-F2_HF_HOME ?= $(HOME)/mynah-s2s/hf
+# ---- the hybrid engine (hybrid/): profiles hybrid-multi and hybrid-african -----------------------------------------
+# HYBRID_PYTHON: a Python with hybrid/requirements.txt (torch with CUDA for serving; pytest + numpy for test-engine).
+# HYBRID_LLM (hybrid-multi): qwen4b (recommended, Qwen3.5-4B int8) | moe (Qwen3.6-35B-A3B NVFP4, Blackwell) | moe-awq
+# (the same MoE in AWQ int4) | nano (Nemotron Nano 9B v2, legacy). HYBRID_LANGS: the hybrid-multi languages to set up.
+# MULTI_ENV / AFRICAN_ENV: the paths a setup writes (by hand: hybrid/scripts/african.env.example).
+# TALKER=phonemes: the profile's phoneme model (one model for every language); TALKER=delta / africatts: today's.
+# The old names (F2_PYTHON, F2_LLM, F2_LANGS, F2_HF_HOME, F2_ENV, F3_ENV, F2_ARGS, F3_ARGS, F3_OMNI, F2_TALKER_MODE,
+# F3_TALKER_MODE, F2_TRACE_DIR, and F2_* / F3_* in env files) still work.
+HYBRID_LANGS_DEFAULT := it,en,fr
+HYBRID_PYTHON ?= $(or $(F2_PYTHON),python3)
+HYBRID_LLM ?= $(or $(F2_LLM),qwen4b)
+HYBRID_LANGS ?= $(or $(F2_LANGS),$(HYBRID_LANGS_DEFAULT))
+HYBRID_HF_HOME ?= $(or $(F2_HF_HOME),$(HOME)/mynah-s2s/hf)
+HYBRID_TRACE_DIR ?= $(or $(F2_TRACE_DIR),$(CURDIR)/.hybrid-traces)
 # recorded e2e caller lines (HF dataset gabrione/mynah-s2s-e2e-samples): make e2e-samples, or E2E_SAMPLES=1 on a setup
 E2E_DIR ?= $(HOME)/mynah-s2s/e2e-samples
 E2E_SAMPLES ?= 0
-F2_ENV ?= $(F2_HF_HOME)/f2.env
-F2_TRACE_DIR ?= $(CURDIR)/.f2-traces
-F2_ARGS ?=
-# Talker mode (opt-in, default empty = today's delta packages): F2_TALKER_MODE=phonemes-eu runs one phoneme-input
-# Pocket model in its own process (needs F2_PHONEME_PYTHON and F2_PHONEME_EU_MODEL in F2_ENV or the environment).
-# TALKER=phonemes picks the profile's phoneme model (phonemes-eu for hybrid-multi, phonemes-africa for hybrid-african); TALKER=delta /
-# africatts name today's talkers. F2_TALKER_MODE / F3_TALKER_MODE are the per-profile forms.
+# an env file: the new name, else the old one if only that exists
+env_file = $(if $(wildcard $(HYBRID_HF_HOME)/$(1)),$(HYBRID_HF_HOME)/$(1),$(if $(wildcard $(HYBRID_HF_HOME)/$(2)),$(HYBRID_HF_HOME)/$(2),$(HYBRID_HF_HOME)/$(1)))
+MULTI_ENV ?= $(or $(F2_ENV),$(call env_file,hybrid-multi.env,f2.env))
+AFRICAN_ENV ?= $(or $(F3_ENV),$(call env_file,hybrid-african.env,f3.env))
+MULTI_ARGS ?= $(F2_ARGS)
+AFRICAN_ARGS ?= $(F3_ARGS)
+AFRICAN_OMNI ?= $(or $(F3_OMNI),1b)
 TALKER ?=
-F2_TALKER_MODE ?= $(if $(filter phonemes,$(TALKER)),phonemes-eu,$(filter-out africatts,$(TALKER)))
-F2_TALKER_ARGS = $(if $(F2_TALKER_MODE),--talker-mode $(F2_TALKER_MODE) --runtime procs --qwen-src $(CURDIR) \
-	--qwen-python $(F2_PYTHON) --ears-python "$${F2_EARS_PYTHON:-$(F2_PYTHON)}")
-f2-setup: # multilingual profile: download ears + the F2_LLM brain + Pocket TTS packages for F2_LANGS (it,en,fr); F2_TALKER_MODE=phonemes-eu adds the phoneme talker
-	$(F2_PYTHON) hybrid/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) \
-		$(if $(filter phonemes-eu,$(F2_TALKER_MODE)),--phonemes)
-	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part v2 --out "$(E2E_DIR)"; fi
-f2-plan: # multilingual profile: what f2-setup would download for F2_LLM / F2_LANGS, with sizes (nothing downloaded)
-	$(F2_PYTHON) hybrid/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) --dry-run \
-		$(if $(filter phonemes-eu,$(F2_TALKER_MODE)),--phonemes)
-f2-serve: # multilingual profile WebSocket server on :8772 (paths from F2_ENV, extra flags in F2_ARGS)
-	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) \
-		hybrid/server/serve.py --port 8772 --trace-dir "$(F2_TRACE_DIR)" --pocket-preload "$$F2_LANGS" $(F2_TALKER_ARGS) $(F2_ARGS)
-f2-webui: # multilingual profile: server + web UI (http://127.0.0.1:8787): talk, demo dialogue, Traces tab
-	set -a; . "$(F2_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(F2_PYTHON)" \
-		HYBRID_SERVE_ARGS="--pocket-preload $$F2_LANGS $(F2_TALKER_ARGS) $(F2_ARGS)" \
-		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
-f2: f2-webui # the old name of: make hybrid-multi
-# ---- Frankenstein v3, African profile (make f3*: ten African languages) -----------------------------------------------
-# F3_ENV: the African models' paths, written by f3-setup (by hand: hybrid/scripts/f3.env.example).
-F3_ENV ?= $(F2_HF_HOME)/f3.env
-F3_OMNI ?= 1b
-F3_ARGS ?=
-# Talker of the African profile: empty = AfricaTTS (default); phonemes-africa = one phoneme-input Pocket model
-# (needs F2_PHONEME_PYTHON and F2_PHONEME_AFRICA_MODEL in F3_ENV or the environment).
-F3_TALKER_MODE ?= $(if $(filter phonemes,$(TALKER)),phonemes-africa,$(filter-out delta,$(TALKER)))
-F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(F2_PYTHON) \
-	--ears-python "$$F3_EARS_PYTHON" --africa-python "$$F2_AFRICA_PYTHON" --africa-device cuda --omni-device cuda \
-	--voice caller="$$F3_CALLER_VOICE" $(if $(F3_TALKER_MODE),--talker-mode $(F3_TALKER_MODE)) $(F3_ARGS)
-f3-setup: # African profile: download ears, Omni CTC v2 (F3_OMNI=3b|1b|300m), the AfriqueQwen tool model, AfricaTTS; F3_TALKER_MODE=phonemes-africa adds the phoneme talker
-	$(F2_PYTHON) hybrid/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --env-file $(F3_ENV) \
-		$(if $(filter phonemes-africa,$(F3_TALKER_MODE)),--phonemes)
-	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part v3 --out "$(E2E_DIR)"; fi
-f3-plan: # African profile: what f3-setup would download, with sizes (nothing downloaded)
-	$(F2_PYTHON) hybrid/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --dry-run \
-		$(if $(filter phonemes-africa,$(F3_TALKER_MODE)),--phonemes)
-f3-serve: # African profile: WebSocket server on :8773 (paths from F3_ENV, extra flags in F3_ARGS)
-	set -a; . "$(F3_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" $(F2_PYTHON) hybrid/server/serve.py \
-		--port 8773 --trace-dir "$(F2_TRACE_DIR)" $(F3_SERVE_ARGS)
-f3: # the old name of: make hybrid-african
-	set -a; . "$(F3_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(F2_PYTHON)" \
-		HYBRID_SERVE_ARGS="$(F3_SERVE_ARGS)" \
-		WEBUI_ARGS="--trace-db $(FRANK_DIR)/.f2-traces/f2_traces.sqlite $(WEBUI_ARGS)"
-test-f3-e2e: # African profile: store dialogue + restaurant / weather / travel scenarios against a running f3-serve (recorded callers from E2E_DIR when downloaded)
-	A="$${F2_AFRICA_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v3-african/manifest.json" && echo "$(E2E_DIR)/frankenstein-v3-african")}"; \
-	U="$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session}"; \
-	F2_AFRICA_SAMPLES="$$A" F2_AFRICA_E2E_URL="$$U" F2_AFRICA_SCEN_URL="$$U" $(F2_PYTHON) -m pytest -q -s \
+MULTI_TALKER_MODE ?= $(or $(F2_TALKER_MODE),$(if $(filter phonemes,$(TALKER)),phonemes-eu,$(filter-out africatts,$(TALKER))))
+AFRICAN_TALKER_MODE ?= $(or $(F3_TALKER_MODE),$(if $(filter phonemes,$(TALKER)),phonemes-africa,$(filter-out delta,$(TALKER))))
+# a value from the sourced env file, under its new or old name
+envv = $${HYBRID_$(1):-$${F2_$(1):-$$F3_$(1)}}
+MULTI_SERVE_ARGS = --pocket-preload "$(call envv,LANGS)" $(if $(MULTI_TALKER_MODE),--talker-mode $(MULTI_TALKER_MODE) \
+	--runtime procs --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) --ears-python "$(call envv,EARS_PYTHON)") \
+	$(MULTI_ARGS)
+AFRICAN_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) \
+	--ears-python "$(call envv,EARS_PYTHON)" --africa-python "$(call envv,AFRICA_PYTHON)" --africa-device cuda --omni-device cuda \
+	--voice caller="$(call envv,CALLER_VOICE)" $(if $(AFRICAN_TALKER_MODE),--talker-mode $(AFRICAN_TALKER_MODE)) $(AFRICAN_ARGS)
+TRACE_DB = --trace-db $(HYBRID_TRACE_DIR)/f2_traces.sqlite
+hybrid-multi-setup: ## hybrid-multi profile: download ears, the HYBRID_LLM brain (Qwen3.5 4B), Pocket TTS for HYBRID_LANGS (it,en,fr); TALKER=phonemes: + the 14-language phoneme talker
+	$(HYBRID_PYTHON) hybrid/scripts/setup_multi.py --llm $(HYBRID_LLM) --langs $(HYBRID_LANGS) --hf-home $(HYBRID_HF_HOME) \
+		--env-file $(MULTI_ENV) $(if $(filter phonemes-eu,$(MULTI_TALKER_MODE)),--phonemes)
+	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part v2 --out "$(E2E_DIR)"; fi
+hybrid-multi-plan: ## hybrid-multi profile: what hybrid-multi-setup would download, with sizes (nothing downloaded)
+	$(HYBRID_PYTHON) hybrid/scripts/setup_multi.py --llm $(HYBRID_LLM) --langs $(HYBRID_LANGS) --hf-home $(HYBRID_HF_HOME) --dry-run \
+		$(if $(filter phonemes-eu,$(MULTI_TALKER_MODE)),--phonemes)
+hybrid-multi-serve: ## hybrid-multi profile: WebSocket server on :8772 (paths from MULTI_ENV, extra server flags in MULTI_ARGS)
+	set -a; . "$(MULTI_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) \
+		hybrid/server/serve.py --port 8772 --trace-dir "$(HYBRID_TRACE_DIR)" $(MULTI_SERVE_ARGS)
+hybrid-multi: ## hybrid-multi profile (15 languages, recommended): server + web UI on http://127.0.0.1:8787
+	set -a; . "$(MULTI_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
+		HYBRID_SERVE_ARGS="$(MULTI_SERVE_ARGS)" WEBUI_ARGS="$(TRACE_DB) $(WEBUI_ARGS)"
+hybrid-african-setup: ## hybrid-african profile: download ears, Omni CTC v2 (AFRICAN_OMNI=1b|3b|300m), AfriqueQwen + tool LoRA, AfricaTTS; TALKER=phonemes: + the phoneme talker
+	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --env-file $(AFRICAN_ENV) \
+		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)
+	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part v3 --out "$(E2E_DIR)"; fi
+hybrid-african-plan: ## hybrid-african profile: what hybrid-african-setup would download, with sizes (nothing downloaded)
+	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --dry-run \
+		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)
+hybrid-african-serve: ## hybrid-african profile: WebSocket server on :8773 (paths from AFRICAN_ENV, extra server flags in AFRICAN_ARGS)
+	set -a; . "$(AFRICAN_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" $(HYBRID_PYTHON) hybrid/server/serve.py \
+		--port 8773 --trace-dir "$(HYBRID_TRACE_DIR)" $(AFRICAN_SERVE_ARGS)
+hybrid-african: ## hybrid-african profile (10 African languages): server + web UI on http://127.0.0.1:8787
+	set -a; . "$(AFRICAN_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
+		HYBRID_SERVE_ARGS="$(AFRICAN_SERVE_ARGS)" WEBUI_ARGS="$(TRACE_DB) $(WEBUI_ARGS)"
+test-hybrid-african-e2e: ## hybrid-african profile: store dialogue + scenarios against a running hybrid-african-serve (recorded callers from E2E_DIR when downloaded)
+	A="$${HYBRID_AFRICA_SAMPLES:-$${F2_AFRICA_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v3-african/manifest.json" && echo "$(E2E_DIR)/frankenstein-v3-african")}}"; \
+	U="$${HYBRID_AFRICA_E2E_URL:-$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session}}"; \
+	HYBRID_AFRICA_SAMPLES="$$A" HYBRID_AFRICA_E2E_URL="$$U" HYBRID_AFRICA_SCEN_URL="$$U" $(HYBRID_PYTHON) -m pytest -q -s \
 		hybrid/tests/gpu/test_africa_dialogue_e2e.py hybrid/tests/gpu/test_africa_scenarios_e2e.py --gpu
-e2e-samples: ## download the recorded e2e caller lines (PART=v2|v3|all) to E2E_DIR: same audio on every machine
-	$(F2_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part $${PART:-all} --out "$(E2E_DIR)"
-f2-traces: # multilingual profile: trace store: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations
-	$(F2_PYTHON) -m hybrid.obs "$(F2_TRACE_DIR)/f2_traces.sqlite" $(if $(SESSION),--session $(SESSION)) \
+e2e-samples: ## download the recorded e2e caller lines (PART=v2|v3|all: hybrid-multi / hybrid-african / both) to E2E_DIR
+	$(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part $${PART:-all} --out "$(E2E_DIR)"
+traces: ## the hybrid server's trace store: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations
+	$(HYBRID_PYTHON) -m hybrid.obs "$(HYBRID_TRACE_DIR)/f2_traces.sqlite" $(if $(SESSION),--session $(SESSION)) \
 		$(if $(SPANS),--spans)
-test-f2: # engine unit tests (both profiles): pure Python + numpy, no torch / GPU / weights (what CI runs)
-	$(F2_PYTHON) -m pytest -q hybrid/tests
-test-f2-torch: # multilingual profile: unit tests + the torch CPU tests on tiny random weights
-	$(F2_PYTHON) -m pytest -q hybrid/tests --torch
-f2-lang-suite: # multilingual profile: language suite (opt-in, GPU): talker, LLM and e2e per language in F2_LANGS
-	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) hybrid/lab/lang_suite.py \
-		--langs "$(F2_LANGS)" --out "$(F2_TRACE_DIR)/lang-suite-$$(date +%Y%m%d-%H%M%S)" $(F2_ARGS)
-test-f2-gpu: # multilingual profile: unit tests + GPU smoke tests on the real models (after f2-setup)
-	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) -m pytest -q \
+test-engine: ## unit tests of the hybrid engine (both profiles): pure Python + numpy, no torch / GPU / weights (what CI runs)
+	$(HYBRID_PYTHON) -m pytest -q hybrid/tests
+test-engine-torch: ## the same + the torch CPU tests on tiny random weights
+	$(HYBRID_PYTHON) -m pytest -q hybrid/tests --torch
+hybrid-multi-lang-suite: ## hybrid-multi profile language suite (opt-in, GPU): talker, LLM and e2e per language in HYBRID_LANGS
+	set -a; . "$(MULTI_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) hybrid/lab/lang_suite.py \
+		--langs "$(HYBRID_LANGS)" --out "$(HYBRID_TRACE_DIR)/lang-suite-$$(date +%Y%m%d-%H%M%S)" $(MULTI_ARGS)
+test-hybrid-multi-gpu: ## hybrid-multi profile: unit tests + GPU smoke tests on the real models (after hybrid-multi-setup)
+	set -a; . "$(MULTI_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) -m pytest -q \
 		hybrid/tests --gpu
-test-f2-e2e: # multilingual profile: end-to-end per downloaded language (F2_LANGS; F2_E2E_LANGS=it,de to pick) from the recorded samples (E2E_DIR, else webui/f2/samples)
-	set -a; . "$(F2_ENV)"; set +a; F2_E2E_LANGS="$${F2_E2E_LANGS:-$$F2_LANGS}" F2_E2E=1 PYTHONPATH="$(CURDIR)/v2/src" \
-		F2_SAMPLES="$${F2_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v2/manifest.json" && echo "$(E2E_DIR)/frankenstein-v2")}" \
-		HF_HUB_OFFLINE=1 $(F2_PYTHON) -m pytest -q -s \
-		hybrid/tests/gpu/test_e2e_samples.py --gpu
+test-hybrid-multi-e2e: ## hybrid-multi profile end to end per language from the recorded callers (HYBRID_E2E_LANGS=it,de to pick)
+	set -a; . "$(MULTI_ENV)"; set +a; HYBRID_E2E_LANGS="$${HYBRID_E2E_LANGS:-$${F2_E2E_LANGS:-$(call envv,LANGS)}}" HYBRID_E2E=1 \
+		PYTHONPATH="$(CURDIR)/v2/src" \
+		HYBRID_SAMPLES="$${HYBRID_SAMPLES:-$${F2_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v2/manifest.json" && echo "$(E2E_DIR)/frankenstein-v2")}}" \
+		HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) -m pytest -q -s hybrid/tests/gpu/test_e2e_samples.py --gpu
+# the old names (Frankenstein v2 = hybrid-multi, v3 = hybrid-african)
+f2-setup: hybrid-multi-setup
+f2-plan: hybrid-multi-plan
+f2-serve: hybrid-multi-serve
+f2-webui f2: hybrid-multi
+f3-setup: hybrid-african-setup
+f3-plan: hybrid-african-plan
+f3-serve: hybrid-african-serve
+f3: hybrid-african
+test-f3-e2e: test-hybrid-african-e2e
+f2-traces: traces
+test-f2: test-engine
+test-f2-torch: test-engine-torch
+f2-lang-suite: hybrid-multi-lang-suite
+test-f2-gpu: test-hybrid-multi-gpu
+test-f2-e2e: test-hybrid-multi-e2e
 
 demo: ## one session, one item (ITEM=t02 order lookup; try q03, t13, s05): agent text, tool calls, ASR, combined.wav
 	$(M) demo $(ITEM)
@@ -199,22 +215,6 @@ webui-gpu: ## start the V2 GPU server and the web UI together; stop both with Ct
 	done; \
 	if command -v uv >/dev/null 2>&1; then uv run --project webui --extra gpu python webui/server.py --v2-ws $(WEBUI_V2_WS) --engine $(ENGINE) --profile $(WEBUI_GPU_PROFILE) --audio-root "$(WEBUI_AUDIO_ROOT)" $(WEBUI_ARGS); else $(WEBUI_PYTHON) webui/server.py --v2-ws $(WEBUI_V2_WS) --engine $(ENGINE) --profile $(WEBUI_GPU_PROFILE) --audio-root "$(WEBUI_AUDIO_ROOT)" $(WEBUI_ARGS); fi
 voicechat: webui-gpu ## voicechat profile (English, one 11B model): GPU server + web UI, same as webui-gpu
-# ---- profile names (the f2* / f3* targets are the same, under their old names) ------------------------------------
-hybrid-multi-setup: f2-setup ## hybrid-multi profile: download ears, the F2_LLM brain (Qwen3.5 4B), Pocket TTS for F2_LANGS (it,en,fr); TALKER=phonemes: + the 14-language phoneme talker
-hybrid-multi-plan: f2-plan ## hybrid-multi profile: what hybrid-multi-setup would download, with sizes (nothing downloaded)
-hybrid-multi-serve: f2-serve ## hybrid-multi profile: WebSocket server on :8772 (paths from F2_ENV, extra flags in F2_ARGS)
-hybrid-multi: f2-webui ## hybrid-multi profile (15 languages, recommended): server + web UI on http://127.0.0.1:8787
-hybrid-african-setup: f3-setup ## hybrid-african profile: download ears, Omni CTC v2 (F3_OMNI=1b|3b|300m), AfriqueQwen + tool LoRA, AfricaTTS; TALKER=phonemes: + the phoneme talker
-hybrid-african-plan: f3-plan ## hybrid-african profile: what hybrid-african-setup would download, with sizes (nothing downloaded)
-hybrid-african-serve: f3-serve ## hybrid-african profile: WebSocket server on :8773 (paths from F3_ENV, extra flags in F3_ARGS)
-hybrid-african: f3 ## hybrid-african profile (10 African languages): server + web UI on http://127.0.0.1:8787
-test-engine: test-f2 ## unit tests of the hybrid engine (both profiles): pure Python + numpy, no torch / GPU / weights (what CI runs)
-test-engine-torch: test-f2-torch ## the same + the torch CPU tests on tiny random weights
-test-hybrid-multi-gpu: test-f2-gpu ## hybrid-multi profile: unit tests + GPU smoke tests on the real models (after hybrid-multi-setup)
-test-hybrid-multi-e2e: test-f2-e2e ## hybrid-multi profile end to end per language from the recorded callers (F2_E2E_LANGS=it,de to pick)
-test-hybrid-african-e2e: test-f3-e2e ## hybrid-african profile: store dialogue + scenarios against a running hybrid-african-serve
-hybrid-multi-lang-suite: f2-lang-suite ## hybrid-multi profile language suite (opt-in, GPU): talker, LLM and e2e per language in F2_LANGS
-traces: f2-traces ## the trace store of the hybrid server: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations
 client: ## stream a WAV to the server at real-time pace: make client WAV=path/to.wav
 	$(M) client $(WAV)
 ws-check: ## non-interactive server + client round trip on one corpus item (WS_ITEM=q03 by default); fails on dropped audio / no answer

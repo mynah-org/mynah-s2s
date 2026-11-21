@@ -1,4 +1,4 @@
-"""Download and set up Frankenstein v3, the African profile (docs/frankenstein3.md), and write its env file.
+"""Download and set up Frankenstein v3, the African profile (docs/hybrid-african.md), and write its env file.
 
   ears    nineninesix/tyger                                    turn-taking (the same bundle as Frankenstein v2)
   ASR     gabrione/omniasr-ctc-v2-safetensors                  Omni CTC v2, one size (3b / 1b / 300m), bf16 or int4
@@ -11,7 +11,7 @@
 The talker runs in its own Python (its pocket-tts must not meet the engine's Pocket loader): a venv that sees the
 engine's packages (torch) and adds africa-tts and librosa; the ears use it too (--runtime procs).
 
-    python hybrid/scripts/setup_f3.py [--omni 3b|1b|300m] [--omni-precision bf16|int4] [--phonemes] [--dry-run]
+    python hybrid/scripts/setup_african.py [--omni 3b|1b|300m] [--omni-precision bf16|int4] [--phonemes] [--dry-run]
     make hybrid-african
 """
 
@@ -31,7 +31,7 @@ TTS = "AfriSpeech/africa-tts"
 PHONEMES = "gabrione/pocket-tts-phonemes-africa"
 PHONEME_PIP = ["phonemizer==3.6.0", "soundfile", "pyyaml"]   # phonemizer and espeak-ng are GPL-3.0: installed, never bundled
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
-ENV_KEY = {"3b": "F2_OMNI_3B_SAFETENSORS", "1b": "F2_OMNI_1B_SAFETENSORS", "300m": "F2_OMNI_300_SAFETENSORS"}
+ENV_KEY = {"3b": "HYBRID_OMNI_3B_SAFETENSORS", "1b": "HYBRID_OMNI_1B_SAFETENSORS", "300m": "HYBRID_OMNI_300_SAFETENSORS"}
 TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
 TTS_FILES = ["config.yaml", "model.safetensors", "tokenizer.json", "voices/*", "README.md"]   # not the mobile G2P
 CALLER = "kin.wav"                     # a voice of another language as the demo caller, so it differs from the agent's
@@ -51,13 +51,13 @@ def plan(size: str, precision: str, phonemes: bool = False) -> list:
 
 def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home: str, langs: str) -> dict:
     omni = Path(paths[OMNI])
-    return {"F2_EARS_BUNDLE": paths[EARS], "F3_EARS_PYTHON": venv_python,
-            ENV_KEY[size]: str(omni / omni_files(size, precision)[0]), "F2_OMNI_TOKENS": str(omni / "omni_v2_tokens.txt"),
-            "F2_AFRIQUE_QWEN": paths[LLM], "F2_AFRIQUE_QWEN_LORA": paths[LLM],
-            "F2_AFRICA_PYTHON": venv_python, "F2_AFRICA_HF_HOME": hf_home, "F2_AFRICA_LANGS": langs,
-            "F3_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home,
-            "F3_AGENT_VOICES": str(Path(paths[TTS]) / "voices"),       # <lang3>.wav per language, the agent's
-            **({"F2_PHONEME_PYTHON": venv_python, "F2_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
+    return {"HYBRID_EARS_BUNDLE": paths[EARS], "HYBRID_EARS_PYTHON": venv_python,
+            ENV_KEY[size]: str(omni / omni_files(size, precision)[0]), "HYBRID_OMNI_TOKENS": str(omni / "omni_v2_tokens.txt"),
+            "HYBRID_AFRIQUE_QWEN": paths[LLM], "HYBRID_AFRIQUE_QWEN_LORA": paths[LLM],
+            "HYBRID_AFRICA_PYTHON": venv_python, "HYBRID_AFRICA_HF_HOME": hf_home, "HYBRID_AFRICA_LANGS": langs,
+            "HYBRID_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home,
+            "HYBRID_AGENT_VOICES": str(Path(paths[TTS]) / "voices"),       # <lang3>.wav per language, the agent's
+            **({"HYBRID_PHONEME_PYTHON": venv_python, "HYBRID_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
 
 
 def espeak_ng() -> str:  # pragma: no cover - system library
@@ -93,7 +93,7 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
                     help="default: bf16 for 3b, int4 for 1b / 300m")
     ap.add_argument("--langs", default="sw,sn,lg,zu,xh,ha,ig,yo,rw,am")
     ap.add_argument("--venv", default=str(home / "f3-venv"), help="the talker's (and ears') Python environment")
-    ap.add_argument("--env-file", default="", help="default <hf-home>/f3.env")
+    ap.add_argument("--env-file", default="", help="default <hf-home>/hybrid-african.env")
     ap.add_argument("--dry-run", action="store_true", help="list what would be downloaded and its size")
     ap.add_argument("--phonemes", action="store_true",
                     help="also our phoneme-input Pocket talker (make hybrid-african TALKER=phonemes)")
@@ -115,17 +115,17 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
         return 0
     paths = {}
     for repo, pats, role in steps:
-        print(f"[f3-setup] {role}: {repo}", flush=True)
+        print(f"[african-setup] {role}: {repo}", flush=True)
         paths[repo] = snapshot_download(repo, allow_patterns=pats, cache_dir=str(cache), token=token)
-    print(f"[f3-setup] talker / ears Python: {a.venv}", flush=True)
+    print(f"[african-setup] talker / ears Python: {a.venv}", flush=True)
     py = make_venv(Path(a.venv), sys.executable, TALKER_PIP + (PHONEME_PIP if a.phonemes else []),
                    "africa_tts, librosa, torch" + (", phonemizer" if a.phonemes else ""))
     if a.phonemes and not espeak_ng():
-        print("[f3-setup] WARNING: libespeak-ng not found (Swahili, Amharic): sudo apt install espeak-ng (1.51)", flush=True)
+        print("[african-setup] WARNING: libespeak-ng not found (Swahili, Amharic): sudo apt install espeak-ng (1.51)", flush=True)
     env = env_lines(paths, a.omni, precision, py, a.hf_home, a.langs)
-    out = Path(a.env_file or Path(a.hf_home) / "f3.env")
+    out = Path(a.env_file or Path(a.hf_home) / "hybrid-african.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
-    print(f"[f3-setup] wrote {out}\n\nNext:\n  make hybrid-african     # server + web UI on http://127.0.0.1:8787"
+    print(f"[african-setup] wrote {out}\n\nNext:\n  make hybrid-african     # server + web UI on http://127.0.0.1:8787"
           + ("\n  make hybrid-african TALKER=phonemes   # the phoneme talker" if a.phonemes else ""))
     return 0
 

@@ -4,7 +4,7 @@
     python hybrid/scripts/build_packages.py --out pkgs --langs it,fr --families 24l
     python hybrid/scripts/build_packages.py --out pocket-tts-deltas --upload USER/pocket-tts-deltas
 
-Layout written (the engine scans it; docs/hybrid-languages.md):
+Layout written (the engine scans it; docs/hybrid-multi-languages.md):
 
     <out>/<code>/language.json
     <out>/<code>/<family>/<precision>/      precision int4 / int8 / bf16: the language's FlowLM backbone as a delta

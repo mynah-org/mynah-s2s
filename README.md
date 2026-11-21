@@ -139,16 +139,16 @@ What this repository trains, and where:
 |---|---|---|
 | phoneme-input Pocket TTS | a staged recipe on Kyutai's trainer (MIT): data (FLEURS, MLS, Common Voice), IPA, stages per profile, FLEURS evaluation, freeze; a new language = a G2P and a stage | [`labs/phoneme_tts/README.md`](labs/phoneme_tts/README.md) |
 | our African G2P tables | spelling -> IPA rules, checked word by word against the IPA the model was trained on | [`labs/phoneme_tts/g2p/README.md`](labs/phoneme_tts/g2p/README.md) |
-| tool LoRA for AfriqueQwen | synthetic multi-turn tool dialogues, LoRA merged into a full snapshot | `scripts/train_africa_tools_lora.py`, [`docs/frankenstein3.md`](docs/frankenstein3.md) |
-| Pocket delta packages | the language model minus the English base, 4-bit | `hybrid/scripts/build_packages.py`, [`docs/hybrid-languages.md`](docs/hybrid-languages.md) |
+| tool LoRA for AfriqueQwen | synthetic multi-turn tool dialogues, LoRA merged into a full snapshot | `scripts/train_africa_tools_lora.py`, [`docs/hybrid-african.md`](docs/hybrid-african.md) |
+| Pocket delta packages | the language model minus the English base, 4-bit | `hybrid/scripts/build_packages.py`, [`docs/hybrid-multi-languages.md`](docs/hybrid-multi-languages.md) |
 
 ## Documentation
 
 | | pages |
 |---|---|
 | all profiles | [`docs/modes.md`](docs/modes.md): comparison, how a turn flows, GPU memory, talker modes |
-| hybrid-multi profile | [`docs/hybrid.md`](docs/hybrid.md) (setup, LLM choice, tools, tracing, tests, limits), [`docs/hybrid-languages.md`](docs/hybrid-languages.md) (languages, delta packages) |
-| hybrid-african profile | [`docs/frankenstein3.md`](docs/frankenstein3.md) (models, setup, measurements, limits) |
+| hybrid-multi profile | [`docs/hybrid-multi.md`](docs/hybrid-multi.md) (setup, LLM choice, tools, tracing, tests, limits), [`docs/hybrid-multi-languages.md`](docs/hybrid-multi-languages.md) (languages, delta packages) |
+| hybrid-african profile | [`docs/hybrid-african.md`](docs/hybrid-african.md) (models, setup, measurements, limits) |
 | voicechat profile | [`docs/voicechat.md`](docs/voicechat.md), [`docs/running.md`](docs/running.md), [`docs/architecture.md`](docs/architecture.md), [`docs/benchmarks.md`](docs/benchmarks.md), [`docs/q8-quantization.md`](docs/q8-quantization.md), [`docs/limitations.md`](docs/limitations.md) |
 | web UI | [`webui/README.md`](webui/README.md) |
 

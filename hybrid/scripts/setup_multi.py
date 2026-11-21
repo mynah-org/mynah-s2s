@@ -1,10 +1,10 @@
 """Download the Frankenstein v2 models from Hugging Face for a set of languages, and write the paths to an env file.
 
-    python hybrid/scripts/setup_models.py --langs it,en,fr            # the tested languages (default)
-    python hybrid/scripts/setup_models.py --langs de,es --dry-run    # what would be fetched, and its size
+    python hybrid/scripts/setup_multi.py --langs it,en,fr            # the tested languages (default)
+    python hybrid/scripts/setup_multi.py --langs de,es --dry-run    # what would be fetched, and its size
 
-    python hybrid/scripts/setup_models.py --phonemes                  # + the phoneme talker (14 languages)
-    python hybrid/scripts/setup_models.py --llm moe                   # the MoE brain instead of Qwen3.5-4B
+    python hybrid/scripts/setup_multi.py --phonemes                  # + the phoneme talker (14 languages)
+    python hybrid/scripts/setup_multi.py --llm moe                   # the MoE brain instead of Qwen3.5-4B
 
 What it fetches:
   ears    nineninesix/tyger                 Nemotron 3.5 ASR streaming 0.6B + turn-taking GRU (OpenMDW-1.1)
@@ -33,7 +33,7 @@ What it fetches:
 
 Languages with an official Pocket TTS model: it, en, fr, de, es, pt, nl (the 24-layer variants are used). it/en/fr
 are the ones wired and tested end to end; the others download and load, but the engine's per-language pieces
-(normaliser, holding phrases, prompts) are not written for them yet: see docs/hybrid-languages.md.
+(normaliser, holding phrases, prompts) are not written for them yet: see docs/hybrid-multi-languages.md.
 
 Weights go to <hf-home>/hub (a normal Hugging Face cache; HF_HOME=<hf-home> reuses it). The env file holds F2_*
 variables that the server command line and the opt-in GPU tests read.
@@ -52,7 +52,7 @@ TESTED = ("it", "en", "fr")
 EARS = "nineninesix/tyger"
 POCKET_CLONE = "kyutai/pocket-tts"
 BASE = "english_2026-09_24l"
-PACKAGES_REPO = os.environ.get("F2_PACKAGES_REPO", "gabrione/pocket-tts-deltas")
+PACKAGES_REPO = os.environ.get("HYBRID_PACKAGES_REPO", "gabrione/pocket-tts-deltas")
 LLMS = {"qwen4b": ("Qwen/Qwen3.5-4B", "qwen"), "moe": ("nvidia/Qwen3.6-35B-A3B-NVFP4", "qwen"),
         "moe-awq": ("cyankiwi/Qwen3.6-35B-A3B-AWQ-4bit", "qwen"),
         "nano": ("nvidia/NVIDIA-Nemotron-Nano-9B-v2", "nano")}
@@ -116,7 +116,7 @@ def check_langs(raw: str, talker: str = "packages") -> list:
     ok = LG.known() if talker == "packages" else list(POCKET)
     bad = [x for x in codes if x not in ok]
     if bad:
-        sys.exit(f"no talker language for {bad}; available: {sorted(ok)} (docs/hybrid-languages.md: a new "
+        sys.exit(f"no talker language for {bad}; available: {sorted(ok)} (docs/hybrid-multi-languages.md: a new "
                  "language is a folder in the packages layout)")
     return codes
 
@@ -146,7 +146,7 @@ def main(argv=None) -> int:
     ap.add_argument("--voice", default="alba-mackenna/casual.wav", help=f"reference WAV inside {VOICES}")
     ap.add_argument("--caller-voice", default="voice-donations/Selfie.wav",
                     help=f"second reference WAV inside {VOICES}: the web UI's demo-dialogue caller ('' = none)")
-    ap.add_argument("--env-file", default="", help="where to write the F2_* paths (default <hf-home>/f2.env)")
+    ap.add_argument("--env-file", default="", help="where to write the F2_* paths (default <hf-home>/hybrid-multi.env)")
     ap.add_argument("--dry-run", action="store_true", help="only list what would be downloaded and its size")
     ap.add_argument("--phonemes", action="store_true",
                     help="also the phoneme-input Pocket talker (make hybrid-multi TALKER=phonemes)")
@@ -156,7 +156,7 @@ def main(argv=None) -> int:
     langs = check_langs(a.langs, a.talker)
     untested = [x for x in langs if x not in TESTED]
     if untested:
-        print(f"NOTE: {untested} are not tested end to end yet (docs/hybrid-languages.md).")
+        print(f"NOTE: {untested} are not tested end to end yet (docs/hybrid-multi-languages.md).")
     try:
         from huggingface_hub import HfApi, snapshot_download
     except ImportError:
@@ -188,37 +188,37 @@ def main(argv=None) -> int:
         return 0
     paths = {}
     for repo, pats, role in steps:
-        print(f"[setup] {role}: {repo}", flush=True)
+        print(f"[multi-setup] {role}: {repo}", flush=True)
         try:
             paths[repo] = snapshot_download(repo, allow_patterns=pats, cache_dir=str(cache), token=token)
         except Exception as e:  # noqa: BLE001
             hint = (" (gated: open https://huggingface.co/kyutai/pocket-tts, accept the terms, then export "
                     "HF_TOKEN=<a read token>)") if repo == POCKET_CLONE else ""
             sys.exit(f"download failed for {repo}: {type(e).__name__}: {e}{hint}")
-    env = {"F2_EARS_BUNDLE": paths[EARS], "F2_LLM": a.llm, "F2_LLM_BACKEND": backend,
-           ("F2_NANO_DIR" if backend == "nano" else "F2_QWEN_MODEL"): paths[llm],
-           "F2_POCKET_WEIGHTS": paths[POCKET_CLONE], "F2_VOICE": str(Path(paths[VOICES]) / a.voice),
-           "F2_LANGS": ",".join(langs), "HF_HOME": a.hf_home}
+    env = {"HYBRID_EARS_BUNDLE": paths[EARS], "HYBRID_LLM": a.llm, "HYBRID_LLM_BACKEND": backend,
+           ("HYBRID_NANO_DIR" if backend == "nano" else "HYBRID_QWEN_MODEL"): paths[llm],
+           "HYBRID_POCKET_WEIGHTS": paths[POCKET_CLONE], "HYBRID_VOICE": str(Path(paths[VOICES]) / a.voice),
+           "HYBRID_LANGS": ",".join(langs), "HF_HOME": a.hf_home}
     if a.caller_voice:
-        env["F2_CALLER_VOICE"] = str(Path(paths[VOICES]) / a.caller_voice)
+        env["HYBRID_CALLER_VOICE"] = str(Path(paths[VOICES]) / a.caller_voice)
     if a.talker == "packages":
-        env["F2_POCKET_PACKAGES"] = str(Path(paths[a.packages_repo]))
-        env["F2_POCKET_PRECISION"] = a.precision
-        env["F2_POCKET_BASE"] = str(Path(paths[POCKET_CLONE]) / "languages" / BASE / "model.safetensors")
+        env["HYBRID_POCKET_PACKAGES"] = str(Path(paths[a.packages_repo]))
+        env["HYBRID_POCKET_PRECISION"] = a.precision
+        env["HYBRID_POCKET_BASE"] = str(Path(paths[POCKET_CLONE]) / "languages" / BASE / "model.safetensors")
     else:
-        env["F2_POCKET_TOKENIZERS"] = paths[POCKET_TOK]
+        env["HYBRID_POCKET_TOKENIZERS"] = paths[POCKET_TOK]
     if a.phonemes:
-        from hybrid.scripts.setup_f3 import espeak_ng, make_venv
-        print(f"[setup] phoneme talker Python: {a.phoneme_venv}", flush=True)
-        env["F2_PHONEME_PYTHON"] = make_venv(Path(a.phoneme_venv), sys.executable, PHONEME_PIP,
+        from hybrid.scripts.setup_african import espeak_ng, make_venv
+        print(f"[multi-setup] phoneme talker Python: {a.phoneme_venv}", flush=True)
+        env["HYBRID_PHONEME_PYTHON"] = make_venv(Path(a.phoneme_venv), sys.executable, PHONEME_PIP,
                                              "pocket_tts, phonemizer, soundfile, yaml, librosa, torch")
-        env["F2_EARS_PYTHON"] = env["F2_PHONEME_PYTHON"]   # the talker mode runs the ears in their own process too
-        env["F2_PHONEME_EU_MODEL"] = paths[PHONEMES_EU]
+        env["HYBRID_EARS_PYTHON"] = env["HYBRID_PHONEME_PYTHON"]   # the talker mode runs the ears in their own process too
+        env["HYBRID_PHONEME_EU_MODEL"] = paths[PHONEMES_EU]
         if not espeak_ng():
-            print("[setup] WARNING: libespeak-ng not found: sudo apt install espeak-ng (1.51)", flush=True)
-    out = Path(a.env_file or Path(a.hf_home) / "f2.env")
+            print("[multi-setup] WARNING: libespeak-ng not found: sudo apt install espeak-ng (1.51)", flush=True)
+    out = Path(a.env_file or Path(a.hf_home) / "hybrid-multi.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
-    print(f"[setup] wrote {out}\n\nNext:\n  source {out}\n  make hybrid-multi         # server + web UI on http://127.0.0.1:8787 (make hybrid-multi-serve: the server alone)"
+    print(f"[multi-setup] wrote {out}\n\nNext:\n  source {out}\n  make hybrid-multi         # server + web UI on http://127.0.0.1:8787 (make hybrid-multi-serve: the server alone)"
           + ("\n  make hybrid-multi TALKER=phonemes   # the phoneme talker" if a.phonemes else ""))
     return 0
 

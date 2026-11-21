@@ -976,7 +976,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
     langs = TalkerLangs(fetch, build, vram_langs=int(getattr(a, "talker_vram_langs", 4)),
                         host_langs=int(getattr(a, "talker_host_langs", 8)))
     talker = InProcTalker(sched, langs, default_voice=dv, names=names)
-    talker.native_root = getattr(a, "pocket_voices", "") or os.environ.get("F2_POCKET_VOICES", "")
+    talker.native_root = getattr(a, "pocket_voices", "") or os.environ.get("HYBRID_POCKET_VOICES", "")
     sched.talker = talker
     for lang in [x for x in getattr(a, "pocket_preload", "").split(",") if x]:   # models + default voice, now
         t0 = time.monotonic()

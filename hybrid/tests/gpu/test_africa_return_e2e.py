@@ -6,7 +6,7 @@ The caller lines are the translated store sentences (hybrid/lab/data/africa_text
 return.q.0, yes.q.0). AfricaTTS does not read digits, so the postcode is said in English, digit by digit, as callers
 often do ("one zero one two one"). The server's talker speaks the caller. Needs a running African server:
 
-    F2_AFRICA_RET_URL=ws://127.0.0.1:8773/v1/session [F2_AFRICA_RET_LANGS=sw,zu,...] [F2_AFRICA_RET_OUT=dir] \\
+    HYBRID_AFRICA_RET_URL=ws://127.0.0.1:8773/v1/session [HYBRID_AFRICA_RET_LANGS=sw,zu,...] [HYBRID_AFRICA_RET_OUT=dir] \\
         python -m pytest -q -s hybrid/tests/gpu/test_africa_return_e2e.py --gpu
 """
 
@@ -22,9 +22,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-URL = os.environ.get("F2_AFRICA_RET_URL", "")
-LANGS = [x for x in os.environ.get("F2_AFRICA_RET_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
-PARALLEL = int(os.environ.get("F2_AFRICA_RET_PARALLEL", "3"))
+URL = os.environ.get("HYBRID_AFRICA_RET_URL", "")
+LANGS = [x for x in os.environ.get("HYBRID_AFRICA_RET_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am").split(",") if x]
+PARALLEL = int(os.environ.get("HYBRID_AFRICA_RET_PARALLEL", "3"))
 DIGITS = "one zero one two one"
 _RESULTS: dict = {}
 
@@ -44,7 +44,7 @@ CASES = [lang for lang in LANGS if lines(lang)]
 def results():
     if not _RESULTS:
         from hybrid.lab.demo_dialogue_check import run_many
-        out = Path(os.environ.get("F2_AFRICA_RET_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-ret-"))
+        out = Path(os.environ.get("HYBRID_AFRICA_RET_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-ret-"))
         out.mkdir(parents=True, exist_ok=True)
         jobs = [(lang, lines(lang), None) for lang in CASES]
         _RESULTS.update(asyncio.run(run_many(
@@ -56,7 +56,7 @@ def results():
     return _RESULTS
 
 
-@pytest.mark.skipif(not URL, reason="set F2_AFRICA_RET_URL to a running African server")
+@pytest.mark.skipif(not URL, reason="set HYBRID_AFRICA_RET_URL to a running African server")
 @pytest.mark.parametrize("lang", CASES)
 def test_african_return_flow(lang):
     r = results()[f"store:{lang}"]

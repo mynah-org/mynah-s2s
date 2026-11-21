@@ -1,6 +1,6 @@
 """The talker's language folder: which languages exist and where their packages are, found by scanning (no config).
 
-Layout (docs/hybrid-languages.md):
+Layout (docs/hybrid-multi-languages.md):
 
     <root>/
       en/

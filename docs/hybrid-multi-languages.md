@@ -117,8 +117,8 @@ pocket-tts-deltas/
   English checkpoint, which is gated: accept Kyutai's terms on the model page.
 
 **Download.** The packages are published at
-[pocket-tts-deltas](https://huggingface.co/gabrione/pocket-tts-deltas); `F2_PACKAGES_REPO` uses another repo.
-`make hybrid-multi-setup F2_LANGS=it,en,fr,ko` fetches the languages you list in their best family, the needed English bases,
+[pocket-tts-deltas](https://huggingface.co/gabrione/pocket-tts-deltas); `HYBRID_PACKAGES_REPO` uses another repo.
+`make hybrid-multi-setup HYBRID_LANGS=it,en,fr,ko` fetches the languages you list in their best family, the needed English bases,
 and the gated Mimi checkpoint. `make hybrid-multi-plan ...` shows the sizes first.
 
 **Build it yourself.** `python hybrid/scripts/build_packages.py --out pocket-tts-deltas` rebuilds the whole

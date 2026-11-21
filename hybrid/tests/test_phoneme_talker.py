@@ -253,8 +253,8 @@ def test_voices():
 # ------------------------------------------------------------------------------------------------ wiring
 
 def _parse(monkeypatch, *argv, env=None):
-    for k in ("F2_TALKER_MODE", "F2_PHONEME_EU_MODEL", "F2_PHONEME_AFRICA_MODEL", "F2_PHONEME_PYTHON", "F2_VOICE",
-              "F2_PHONEME_LANGS", "F2_PHONEME_G2P"):
+    for k in ("HYBRID_TALKER_MODE", "HYBRID_PHONEME_EU_MODEL", "HYBRID_PHONEME_AFRICA_MODEL", "HYBRID_PHONEME_PYTHON", "HYBRID_VOICE",
+              "HYBRID_PHONEME_LANGS", "HYBRID_PHONEME_G2P"):
         monkeypatch.delenv(k, raising=False)
     for k, v in (env or {}).items():
         monkeypatch.setenv(k, v)
@@ -281,13 +281,13 @@ def test_talker_mode_checks_the_profile_and_runtime(monkeypatch):
         build.talker_mode(_parse(monkeypatch, "--talker-mode", "phonemes-eu"), check_runtime=True)
     a = _parse(monkeypatch, "--talker-mode", "phonemes-eu", "--runtime", "procs")
     assert build.talker_mode(a, check_runtime=True) == "phonemes-eu"
-    assert build.talker_mode(_parse(monkeypatch, env={"F2_TALKER_MODE": "phonemes-eu"})) == "phonemes-eu"
+    assert build.talker_mode(_parse(monkeypatch, env={"HYBRID_TALKER_MODE": "phonemes-eu"})) == "phonemes-eu"
 
 
 def test_phoneme_argv_eu(monkeypatch):
     a = _parse(monkeypatch, "--talker-mode", "phonemes-eu", "--runtime", "procs", "--voice", "anna=/v/anna.wav",
                "--voice", "caller=/v/caller.wav", "--phoneme-langs", "it,es", "--phoneme-cfg", "1.0",
-               env={"F2_PHONEME_PYTHON": "/py/bin/python", "F2_PHONEME_EU_MODEL": "/m/eu14-s7-12000"})
+               env={"HYBRID_PHONEME_PYTHON": "/py/bin/python", "HYBRID_PHONEME_EU_MODEL": "/m/eu14-s7-12000"})
     argv = build.phoneme_argv(a, "phonemes-eu")
     assert argv[0] == "/py/bin/python" and argv[1].endswith("hybrid/tts/phonemes/server.py")
     s = " ".join(argv)
@@ -317,18 +317,18 @@ def test_phoneme_argv_africa_and_missing_paths(monkeypatch):
         build.talker_languages(d)
 
 
-def test_setup_f3_phonemes_adds_the_repo_and_the_env_paths():
+def test_setup_african_phonemes_adds_the_repo_and_the_env_paths():
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-    import setup_f3 as S
+    import setup_african as S
     assert S.PHONEMES not in [r for r, *_ in S.plan("1b", "int4")]
     assert [r for r, *_ in S.plan("1b", "int4", True)][-1] == S.PHONEMES
     paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.TTS: "/t", S.PHONEMES: "/p"}
     env = S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
-    assert env["F2_PHONEME_AFRICA_MODEL"] == "/p" and env["F2_PHONEME_PYTHON"] == "/v/bin/python"
+    assert env["HYBRID_PHONEME_AFRICA_MODEL"] == "/p" and env["HYBRID_PHONEME_PYTHON"] == "/v/bin/python"
     del paths[S.PHONEMES]
-    assert "F2_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
+    assert "HYBRID_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
 
 
 def test_phoneme_argv_africa_agent_voices_from_the_setup(monkeypatch, tmp_path):
@@ -336,7 +336,7 @@ def test_phoneme_argv_africa_agent_voices_from_the_setup(monkeypatch, tmp_path):
         (tmp_path / f).write_bytes(b"")
     a = _parse(monkeypatch, "--talker", "africa", "--talker-mode", "phonemes-africa", "--runtime", "procs",
                "--voice", f"caller={tmp_path / 'kin.wav'}", "--phoneme-model", "/m", "--phoneme-python", "/py",
-               "--phoneme-voice", "zu=/v/zu.wav", env={"F3_AGENT_VOICES": str(tmp_path)})
+               "--phoneme-voice", "zu=/v/zu.wav", env={"HYBRID_AGENT_VOICES": str(tmp_path)})
     s = " ".join(build.phoneme_argv(a, "phonemes-africa"))
     assert f"--voice sw={tmp_path / 'swh.wav'}" in s and f"--voice rw={tmp_path / 'kin.wav'}" in s
     assert "--voice zu=/v/zu.wav" in s and "zul.wav" not in s            # an explicit voice wins

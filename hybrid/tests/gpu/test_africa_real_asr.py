@@ -1,11 +1,11 @@
 """Opt-in real-Waxal ASR regression for sw/sn/lg (1B int4 default candidate).
 
-    F2_OMNI_1B_SAFETENSORS=... F2_OMNI_TOKENS=... \
+    HYBRID_OMNI_1B_SAFETENSORS=... HYBRID_OMNI_TOKENS=... \
     python -m pytest -q hybrid/tests/gpu/test_africa_real_asr.py --gpu
 
 The references are checked in (labs/omni_duplex/real_clips/clips.json); the audio is not:
 fetch it once with labs/omni_duplex/fetch_real_clips.py --out DIR (Waxal test split: swa_tts /
-sna_asr / lug_asr, three clips per language) and point F2_AFRICA_CLIPS at DIR.
+sna_asr / lug_asr, three clips per language) and point HYBRID_AFRICA_CLIPS at DIR.
 """
 from __future__ import annotations
 import json, os, string, sys
@@ -16,7 +16,7 @@ import pytest
 pytestmark = pytest.mark.gpu
 ROOT = Path(__file__).resolve().parents[3]
 CLIPS = ROOT / "labs" / "omni_duplex" / "real_clips" / "clips.json"
-AUDIO = Path(os.environ.get("F2_AFRICA_CLIPS", "") or CLIPS.parent)
+AUDIO = Path(os.environ.get("HYBRID_AFRICA_CLIPS", "") or CLIPS.parent)
 
 
 def norm(s): return " ".join(s.lower().translate(str.maketrans("", "", string.punctuation)).split())
@@ -32,15 +32,15 @@ def wer(r, h): return lev(norm(r).split(), norm(h).split()) / max(1, len(norm(r)
 def cer(r, h): return lev(norm(r).replace(" ", ""), norm(h).replace(" ", "")) / max(1, len(norm(r).replace(" ", "")))
 
 
-@pytest.mark.skipif(not (os.environ.get("F2_OMNI_1B_SAFETENSORS") and os.environ.get("F2_OMNI_TOKENS")),
-                    reason="set F2_OMNI_1B_SAFETENSORS and F2_OMNI_TOKENS")
-@pytest.mark.skipif(not (AUDIO / "sw_00.wav").exists(), reason="fetch the clips, set F2_AFRICA_CLIPS")
+@pytest.mark.skipif(not (os.environ.get("HYBRID_OMNI_1B_SAFETENSORS") and os.environ.get("HYBRID_OMNI_TOKENS")),
+                    reason="set HYBRID_OMNI_1B_SAFETENSORS and HYBRID_OMNI_TOKENS")
+@pytest.mark.skipif(not (AUDIO / "sw_00.wav").exists(), reason="fetch the clips, set HYBRID_AFRICA_CLIPS")
 def test_real_waxal_asr_thresholds():
     import soundfile as sf
     from math import gcd
     from scipy.signal import resample_poly
     from hybrid.asr.omni.torch_asr import OmniTorchASR
-    asr = OmniTorchASR(os.environ["F2_OMNI_1B_SAFETENSORS"], os.environ["F2_OMNI_TOKENS"],
+    asr = OmniTorchASR(os.environ["HYBRID_OMNI_1B_SAFETENSORS"], os.environ["HYBRID_OMNI_TOKENS"],
                        device="cuda", precision="int4", batch_size=4)
     rows = json.loads(CLIPS.read_text())
     per = {}

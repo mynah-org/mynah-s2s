@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.scripts.setup_models import POCKET, TESTED, check_langs, llm_repo, pick_families, plan  # noqa: E402
+from hybrid.scripts.setup_multi import POCKET, TESTED, check_langs, llm_repo, pick_families, plan  # noqa: E402
 
 
 def test_plan_packages_fetches_each_language_in_its_family_and_the_family_bases():
@@ -83,7 +83,7 @@ def test_package_card_rows_come_from_the_folders_manifests(tmp_path):
 
 
 def test_plan_phonemes_adds_the_multilang_repo():
-    from hybrid.scripts.setup_models import PHONEMES_EU
+    from hybrid.scripts.setup_multi import PHONEMES_EU
     assert not any(r == PHONEMES_EU for r, _, _ in plan(["it"], "qwen4b", "v.wav"))
     steps = plan(["it"], "qwen4b", "v.wav", phonemes=True)
     assert (PHONEMES_EU, None, "talker phoneme Pocket (opt-in)") in steps

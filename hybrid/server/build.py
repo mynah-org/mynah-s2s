@@ -28,7 +28,7 @@ PHONEME_REPOS = {"phonemes-eu": "gabrione/pocket-tts-phonemes-multilang",
                  "phonemes-africa": "gabrione/pocket-tts-phonemes-africa"}
 PHONEME_SETUP = {"phonemes-eu": "make hybrid-multi-setup TALKER=phonemes",
                  "phonemes-africa": "make hybrid-african-setup TALKER=phonemes"}
-PHONEME_ENV = {"phonemes-eu": "F2_PHONEME_EU_MODEL", "phonemes-africa": "F2_PHONEME_AFRICA_MODEL"}
+PHONEME_ENV = {"phonemes-eu": "HYBRID_PHONEME_EU_MODEL", "phonemes-africa": "HYBRID_PHONEME_AFRICA_MODEL"}
 
 
 def add_args(ap) -> None:
@@ -36,10 +36,10 @@ def add_args(ap) -> None:
     ap.add_argument("--lab-scripts", default=str(ROOT / "labs" / "multilingual" / "scripts"),
                     help="agentbench + multilingual lab scripts (tenant tools; default: this repository's copy)")
     ap.add_argument("--tenant", default="tenant_furniture.json")
-    ap.add_argument("--nano-dir", default=env("F2_NANO_DIR", ""))
-    ap.add_argument("--llm-preset", dest="llm_choice", default=env("F2_LLM", "qwen4b"),
+    ap.add_argument("--nano-dir", default=env("HYBRID_NANO_DIR", ""))
+    ap.add_argument("--llm-preset", dest="llm_choice", default=env("HYBRID_LLM", "qwen4b"),
                     choices=["qwen4b", "moe", "moe-awq", "nano", "afrique"],
-                    help="the brain (env F2_LLM): qwen4b = Qwen3.5-4B int8 (recommended), moe = Qwen3.6-35B-A3B "
+                    help="the brain (env HYBRID_LLM): qwen4b = Qwen3.5-4B int8 (recommended), moe = Qwen3.6-35B-A3B "
                          "(NVFP4 or AWQ checkpoint), nano = Nemotron Nano 9B v2 (legacy); sets --llm-backend and "
                          "--qwen-mode unless they are given")
     ap.add_argument("--llm-backend", default="", choices=["", "nano", "qwen"],
@@ -47,15 +47,15 @@ def add_args(ap) -> None:
                          "if --qwen-src points at it, else HF generate)")
     ap.add_argument("--qwen-python", default="")
     ap.add_argument("--qwen-src", default="", help="root that contains hybrid.llm.qwen_own (own engine)")
-    ap.add_argument("--qwen-model", default=env("F2_QWEN_MODEL", ""), help="Qwen3.5 snapshot dir (env F2_QWEN_MODEL)")
+    ap.add_argument("--qwen-model", default=env("HYBRID_QWEN_MODEL", ""), help="Qwen3.5 snapshot dir (env HYBRID_QWEN_MODEL)")
     ap.add_argument("--qwen-mode", default="", help="own engine weights: int8 | bf16 (quantised checkpoints such as "
                     "NVFP4 / AWQ are detected); default from --llm-preset")
     ap.add_argument("--qwen-slots", type=int, default=8)
-    ap.add_argument("--pocket-voices", default=os.environ.get("F2_POCKET_VOICES", ""),
+    ap.add_argument("--pocket-voices", default=os.environ.get("HYBRID_POCKET_VOICES", ""),
                     help="a snapshot of kyutai/pocket-tts(-without-voice-cloning) with languages/<lang>/embeddings: "
                          "voices named native:<name> (--voice giovanni=native:giovanni) use Kyutai's predefined voice "
                          "of each session's language (community languages fall back to the default voice)")
-    ap.add_argument("--asr-second-pass", default=os.environ.get("F2_ASR_SECOND_PASS", "on"), choices=("on", "off"),
+    ap.add_argument("--asr-second-pass", default=os.environ.get("HYBRID_ASR_SECOND_PASS", "on"), choices=("on", "off"),
                     help="an uncertain user turn (voice before the first transcribed word, or voice and no text) is "
                          "transcribed again offline before the LLM gets it (hybrid/control/second_pass.py)")
     ap.add_argument("--ears-thread", default="off", choices=("on", "off"),
@@ -64,8 +64,8 @@ def add_args(ap) -> None:
     ap.add_argument("--nano-precision", default="int4-decode", choices=["bf16", "int4-decode"])
     ap.add_argument("--nano-graph", action="store_true", help="decode CUDA graph for the spoken reply (v1 G8)")
     ap.add_argument("--ears-python", default=sys.executable, help="procs runtime: the ears process's Python")
-    ap.add_argument("--ears-bundle", default=env("F2_EARS_BUNDLE", ""),
-                    help="nineninesix/tyger snapshot dir (env F2_EARS_BUNDLE)")
+    ap.add_argument("--ears-bundle", default=env("HYBRID_EARS_BUNDLE", ""),
+                    help="nineninesix/tyger snapshot dir (env HYBRID_EARS_BUNDLE)")
     ap.add_argument("--ears-device", default="cuda")
     ap.add_argument("--ears-procs", type=int, default=1, help="ears processes; sessions are spread across them")
     ap.add_argument("--talker", default="swap", choices=["pocket", "swap", "flash", "africa"],
@@ -85,7 +85,7 @@ def add_args(ap) -> None:
     ap.add_argument("--flash-harness", default="")
     ap.add_argument("--flash-root", default="")
     ap.add_argument("--voice", action="append", default=[], help="NAME=reference.wav (first = default)")
-    ap.add_argument("--voice-map", default=os.environ.get("F2_VOICE_MAP", ""),
+    ap.add_argument("--voice-map", default=os.environ.get("HYBRID_VOICE_MAP", ""),
                     help="JSON file {lang: {NAME: reference.wav | native:<name>}}: per-language voices (a native "
                          "speaker's reference, or Kyutai's predefined voice) that override --voice for that "
                          "language; relative paths are resolved from the file's folder")
@@ -95,8 +95,8 @@ def add_args(ap) -> None:
     ap.add_argument("--omni-safetensors", default="", help="Omni .safetensors (our Torch model)")
     ap.add_argument("--omni-tokens", default="", help="Omni token table (official tokenizer-derived)")
     ap.add_argument("--omni-size", default="", choices=["", "300m", "1b", "3b"],
-                    help="named Omni model; uses F2_OMNI_300_SAFETENSORS / F2_OMNI_1B_SAFETENSORS / "
-                         "F2_OMNI_3B_SAFETENSORS and F2_OMNI_TOKENS (one release: v1 or v2). "
+                    help="named Omni model; uses HYBRID_OMNI_300_SAFETENSORS / HYBRID_OMNI_1B_SAFETENSORS / "
+                         "HYBRID_OMNI_3B_SAFETENSORS and HYBRID_OMNI_TOKENS (one release: v1 or v2). "
                          "For --talker africa the default is 1b + int4.")
     ap.add_argument("--omni-device", default="cuda", choices=["cpu", "cuda"], help="Torch Omni device")
     ap.add_argument("--omni-precision", default="bf16", choices=["bf16", "int8", "int4"],
@@ -106,14 +106,14 @@ def add_args(ap) -> None:
     ap.add_argument("--omni-chunk-s", type=float, default=8.0, help="0 = transcribe the whole endpoint segment")
     ap.add_argument("--omni-overlap-s", type=float, default=1.0)
     ap.add_argument("--omni-max-seconds", type=float, default=40.0)
-    ap.add_argument("--africa-python", default=env("F2_AFRICA_PYTHON", ""),
+    ap.add_argument("--africa-python", default=env("HYBRID_AFRICA_PYTHON", ""),
                     help="interpreter with africa-tts + africa-g2p + pocket-tts (--talker africa)")
-    ap.add_argument("--africa-hf-home", default=env("F2_AFRICA_HF_HOME", ""),
+    ap.add_argument("--africa-hf-home", default=env("HYBRID_AFRICA_HF_HOME", ""),
                     help="HF cache for the Africa TTS process (fallback: --pocket-hf-home)")
-    ap.add_argument("--africa-model", default=env("F2_AFRICA_MODEL", "africa-tts"),
+    ap.add_argument("--africa-model", default=env("HYBRID_AFRICA_MODEL", "africa-tts"),
                     help="Africa TTS model repo id or local folder")
-    ap.add_argument("--africa-device", default=env("F2_AFRICA_DEVICE", "cpu"), choices=["cpu", "cuda"])
-    ap.add_argument("--africa-langs", default=env("F2_AFRICA_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"),
+    ap.add_argument("--africa-device", default=env("HYBRID_AFRICA_DEVICE", "cpu"), choices=["cpu", "cuda"])
+    ap.add_argument("--africa-langs", default=env("HYBRID_AFRICA_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"),
                     help="comma-separated session languages served by the African profile")
     ap.add_argument("--africa-temperature", type=float, default=0.3)
     ap.add_argument("--africa-emit-ms", type=float, default=160.0)
@@ -133,28 +133,28 @@ def add_args(ap) -> None:
                     help="use AfricaBatchTTS true tensor batching (one model, multiple rows)")
     ap.add_argument("--africa-batch-size", type=int, default=4)
     ap.add_argument("--africa-batch-wait-ms", type=float, default=12.0)
-    ap.add_argument("--talker-mode", default=env("F2_TALKER_MODE", "auto"), choices=TALKER_MODES,
+    ap.add_argument("--talker-mode", default=env("HYBRID_TALKER_MODE", "auto"), choices=TALKER_MODES,
                     help="auto = today's talker of the profile (delta packages, or AfricaTTS with --talker africa); "
                          "phonemes-eu = one phoneme-input Pocket model for 14 European/Asian languages; "
                          "phonemes-africa = one phoneme-input Pocket model for the African profile (with --talker "
                          "africa); delta / africatts name today's talkers explicitly. Phoneme modes need --runtime "
-                         "procs and --phoneme-python (env F2_TALKER_MODE)")
-    ap.add_argument("--phoneme-python", default=env("F2_PHONEME_PYTHON", ""),
+                         "procs and --phoneme-python (env HYBRID_TALKER_MODE)")
+    ap.add_argument("--phoneme-python", default=env("HYBRID_PHONEME_PYTHON", ""),
                     help="interpreter with torch + pocket-tts>=4.0.1 + phonemizer/libespeak-ng (written by the setup "
-                         "with the talker mode); env F2_PHONEME_PYTHON")
+                         "with the talker mode); env HYBRID_PHONEME_PYTHON")
     ap.add_argument("--phoneme-model", default="",
-                    help="frozen phoneme model folder (default: env F2_PHONEME_EU_MODEL / F2_PHONEME_AFRICA_MODEL; "
+                    help="frozen phoneme model folder (default: env HYBRID_PHONEME_EU_MODEL / HYBRID_PHONEME_AFRICA_MODEL; "
                          "downloaded from " + ", ".join(PHONEME_REPOS.values()) + " by the setup)")
-    ap.add_argument("--phoneme-tokenizer", default=env("F2_PHONEME_TOKENIZER", ""),
+    ap.add_argument("--phoneme-tokenizer", default=env("HYBRID_PHONEME_TOKENIZER", ""),
                     help="the IPA tokenizer (default: found in the model folder or named by its smoke.yaml)")
-    ap.add_argument("--phoneme-langs", default=env("F2_PHONEME_LANGS", ""),
+    ap.add_argument("--phoneme-langs", default=env("HYBRID_PHONEME_LANGS", ""),
                     help="served codes (default: every language of the mode's profile)")
-    ap.add_argument("--phoneme-g2p", default=env("F2_PHONEME_G2P", ""),
+    ap.add_argument("--phoneme-g2p", default=env("HYBRID_PHONEME_G2P", ""),
                     help="G2P overrides LANG=espeak|rules|africa-g2p, comma-separated (default: the profile's map)")
     ap.add_argument("--phoneme-voice", action="append", default=[],
                     help="LANG=reference.wav or default=reference.wav (repeatable); sessions whose voice is an "
                          "audio file use it (default: --voice's default voice)")
-    ap.add_argument("--phoneme-device", default=env("F2_PHONEME_DEVICE", "cuda"), choices=["cpu", "cuda"])
+    ap.add_argument("--phoneme-device", default=env("HYBRID_PHONEME_DEVICE", "cuda"), choices=["cpu", "cuda"])
     ap.add_argument("--phoneme-temperature", type=float, default=0.3)
     ap.add_argument("--phoneme-cfg", type=float, default=2.0, help="classifier-free guidance (1 = off, half the work)")
     ap.add_argument("--phoneme-eos-threshold", type=float, default=-1.0)
@@ -181,22 +181,22 @@ def add_args(ap) -> None:
     ap.add_argument("--runtime", default="single", choices=["procs", "single"],
                     help="single = ONE process owns the GPU: our own ears, Qwen and Pocket runtimes under one scheduler "
                          "(hybrid/runtime.py); procs = the ears / talker / Qwen processes")
-    ap.add_argument("--pocket-weights", default=env("F2_POCKET_WEIGHTS", ""),
-                    help="single: the Pocket cloning snapshot (languages/<lang>/model.safetensors; env F2_POCKET_WEIGHTS)")
-    ap.add_argument("--pocket-tokenizers", default=env("F2_POCKET_TOKENIZERS", ""),
-                    help="single: where languages/<lang>/tokenizer.json are (env F2_POCKET_TOKENIZERS)")
+    ap.add_argument("--pocket-weights", default=env("HYBRID_POCKET_WEIGHTS", ""),
+                    help="single: the Pocket cloning snapshot (languages/<lang>/model.safetensors; env HYBRID_POCKET_WEIGHTS)")
+    ap.add_argument("--pocket-tokenizers", default=env("HYBRID_POCKET_TOKENIZERS", ""),
+                    help="single: where languages/<lang>/tokenizer.json are (env HYBRID_POCKET_TOKENIZERS)")
     ap.add_argument("--pocket-preload", default="it,en,fr", help="single: talker languages loaded at start")
-    ap.add_argument("--pocket-packages", default=env("F2_POCKET_PACKAGES", ""),
-                    help="single: the talker language folder <root>/<code>/<precision>/ (env F2_POCKET_PACKAGES; "
-                         "docs/hybrid-languages.md); without it each language loads from its full checkpoint")
-    ap.add_argument("--pocket-precision", default=env("F2_POCKET_PRECISION", "int4"),
+    ap.add_argument("--pocket-packages", default=env("HYBRID_POCKET_PACKAGES", ""),
+                    help="single: the talker language folder <root>/<code>/<precision>/ (env HYBRID_POCKET_PACKAGES; "
+                         "docs/hybrid-multi-languages.md); without it each language loads from its full checkpoint")
+    ap.add_argument("--pocket-precision", default=env("HYBRID_POCKET_PRECISION", "int4"),
                     help="which package of each language: int4 / int8 / bf16 (deltas on the English base, default "
                          "int4) or w4 / w8 (weight-only)")
-    ap.add_argument("--pocket-families", default=env("F2_POCKET_FAMILIES", "24l,6l"),
+    ap.add_argument("--pocket-families", default=env("HYBRID_POCKET_FAMILIES", "24l,6l"),
                     help="model families in order of preference (24-layer, then 6-layer)")
     ap.add_argument("--pocket-base-precision", default="bf16", choices=["bf16", "int8", "int4"],
                     help="the shared base backbone of the delta packages: bf16 (exact) or quantised once")
-    ap.add_argument("--pocket-base", default=env("F2_POCKET_BASE", ""),
+    ap.add_argument("--pocket-base", default=env("HYBRID_POCKET_BASE", ""),
                     help="single + packages: the checkpoint whose Mimi (codec + voice-cloning encoder) every language "
                          "shares (default: the English checkpoint under --pocket-weights)")
     ap.add_argument("--talker-vram-langs", type=int, default=4,
@@ -232,7 +232,7 @@ def resolve_llm(a) -> None:
     if ch in ("qwen4b", "afrique"):
         os.environ.setdefault("QWEN_OWN_LMHEAD", "int8")      # the measured default: int8 lm_head too
     if ch == "afrique":
-        a.qwen_model = getattr(a, "qwen_model", "") or os.environ.get("F2_AFRIQUE_QWEN", "")   # explicit / LoRA first
+        a.qwen_model = getattr(a, "qwen_model", "") or os.environ.get("HYBRID_AFRIQUE_QWEN", "")   # explicit / LoRA first
 
 
 def stack(a, talker_ready: dict | None = None) -> dict:
@@ -402,7 +402,7 @@ def phoneme_argv(a, mode: str) -> list:
         vs = voices(a)                                   # --voice "default", else its first non-caller voice
         default = vs.get("default") or next((v for k, v in vs.items() if k != "caller"), "")
         given = {v.split("=", 1)[0] for v in pv}
-        folder = os.environ.get("F3_AGENT_VOICES", "") if profile == "africa" else ""
+        folder = os.environ.get("HYBRID_AGENT_VOICES", "") if profile == "africa" else ""
         if folder and not default:                       # f3-setup: the AfricaTTS reference voice of each language
             from hybrid.tts.africatts.langs import MAP
             for code in phoneme_languages(a, mode):
@@ -625,15 +625,15 @@ def omni_paths(a) -> tuple[str, str]:
     size = (getattr(a, "omni_size", "") or "").lower()
     env = os.environ.get
     if size == "300m":
-        model = model or env("F2_OMNI_300_SAFETENSORS", "")
+        model = model or env("HYBRID_OMNI_300_SAFETENSORS", "")
     elif size == "1b":
-        model = model or env("F2_OMNI_1B_SAFETENSORS", "")
+        model = model or env("HYBRID_OMNI_1B_SAFETENSORS", "")
     elif size == "3b":
-        model = model or env("F2_OMNI_3B_SAFETENSORS", "")
-    tokens = tokens or env("F2_OMNI_TOKENS", "")
+        model = model or env("HYBRID_OMNI_3B_SAFETENSORS", "")
+    tokens = tokens or env("HYBRID_OMNI_TOKENS", "")
     if not model or not tokens:
-        raise SystemExit(f"--omni-size {size or '<empty>'} needs F2_OMNI_300_SAFETENSORS/"
-                         "F2_OMNI_1B_SAFETENSORS/F2_OMNI_3B_SAFETENSORS and F2_OMNI_TOKENS, or explicit --omni-safetensors/--omni-tokens")
+        raise SystemExit(f"--omni-size {size or '<empty>'} needs HYBRID_OMNI_300_SAFETENSORS/"
+                         "HYBRID_OMNI_1B_SAFETENSORS/HYBRID_OMNI_3B_SAFETENSORS and HYBRID_OMNI_TOKENS, or explicit --omni-safetensors/--omni-tokens")
     return model, tokens
 
 
@@ -678,10 +678,10 @@ def voice_map(a) -> dict:
 
 
 def voices(a) -> dict:
-    """--voice NAME=wav (repeatable); without any, the reference WAV of setup_models.py (env F2_VOICE) as "default"."""
+    """--voice NAME=wav (repeatable); without any, the reference WAV of setup_multi.py (env HYBRID_VOICE) as "default"."""
     vs = dict(x.split("=", 1) for x in a.voice)
-    if not vs and os.environ.get("F2_VOICE"):
-        vs["default"] = os.environ["F2_VOICE"]
-        if os.environ.get("F2_CALLER_VOICE"):             # setup's second voice: the demo dialogue's caller
-            vs["caller"] = os.environ["F2_CALLER_VOICE"]
+    if not vs and os.environ.get("HYBRID_VOICE"):
+        vs["default"] = os.environ["HYBRID_VOICE"]
+        if os.environ.get("HYBRID_CALLER_VOICE"):             # setup's second voice: the demo dialogue's caller
+            vs["caller"] = os.environ["HYBRID_CALLER_VOICE"]
     return vs

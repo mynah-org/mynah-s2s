@@ -17,7 +17,7 @@ model mixes; the third is a single duplex model.
 | GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB | 19.1 GiB (24.4 with Omni 3B bf16) | 46 GB or more |
 | licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
 | web UI | http://127.0.0.1:8787 | the same page | the same page |
-| details | [hybrid.md](hybrid.md), [languages](hybrid-languages.md) | [frankenstein3.md](frankenstein3.md) | [voicechat.md](voicechat.md) |
+| details | [hybrid-multi.md](hybrid-multi.md), [languages](hybrid-multi-languages.md) | [hybrid-african.md](hybrid-african.md) | [voicechat.md](voicechat.md) |
 
 ## How a turn flows
 
@@ -102,8 +102,8 @@ make hybrid-african TALKER=phonemes
 #   [--phoneme-langs it,es] [--phoneme-g2p yo=espeak] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2]
 ```
 
-The setup writes `F2_PHONEME_PYTHON` and `F2_PHONEME_EU_MODEL` / `F2_PHONEME_AFRICA_MODEL` (and, for the
-hybrid-multi profile, `F2_EARS_PYTHON`) into the env file. A model folder holds `model.safetensors`, `model.yaml`,
+The setup writes `HYBRID_PHONEME_PYTHON` and `HYBRID_PHONEME_EU_MODEL` / `HYBRID_PHONEME_AFRICA_MODEL` (and, for the
+hybrid-multi profile, `HYBRID_EARS_PYTHON`) into the env file. A model folder holds `model.safetensors`, `model.yaml`,
 `tokenizer.json` (the IPA tokenizer), `manifest.json` (languages, G2P, `keep_stress`) and, for the African model,
 `g2p/`. Install libespeak-ng 1.51 on the system (`apt install espeak-ng`).
 

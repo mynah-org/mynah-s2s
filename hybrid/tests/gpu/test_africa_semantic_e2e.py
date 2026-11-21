@@ -2,8 +2,8 @@
 
 Start the African server (prefer lora4) then:
 
-    F2_AFRICA_SEMANTIC_URL=ws://127.0.0.1:8891/v1/session \
-    F2_AFRICA_SEMANTIC_SAMPLES=/path/to/e2e_samples/samples.json \
+    HYBRID_AFRICA_SEMANTIC_URL=ws://127.0.0.1:8891/v1/session \
+    HYBRID_AFRICA_SEMANTIC_SAMPLES=/path/to/e2e_samples/samples.json \
     python -m pytest -q hybrid/tests/gpu/test_africa_semantic_e2e.py --gpu
 
 Unlike test_africa_e2e.py this asserts what was said, not only that events arrived.
@@ -20,7 +20,7 @@ from africa_semantic_check import CASES, assess  # noqa: E402
 
 
 def _env():
-    return os.environ.get("F2_AFRICA_SEMANTIC_URL", ""), os.environ.get("F2_AFRICA_SEMANTIC_SAMPLES", "")
+    return os.environ.get("HYBRID_AFRICA_SEMANTIC_URL", ""), os.environ.get("HYBRID_AFRICA_SEMANTIC_SAMPLES", "")
 
 
 async def _one(url, lang, wav):
@@ -59,7 +59,7 @@ async def _one(url, lang, wav):
     return assess(lang, events, require_audio=True, audio_bytes=len(audio))
 
 
-@pytest.mark.skipif(not all(_env()), reason="set F2_AFRICA_SEMANTIC_URL and F2_AFRICA_SEMANTIC_SAMPLES")
+@pytest.mark.skipif(not all(_env()), reason="set HYBRID_AFRICA_SEMANTIC_URL and HYBRID_AFRICA_SEMANTIC_SAMPLES")
 @pytest.mark.parametrize("lang", list(CASES))
 def test_african_semantic_session(lang):
     url, samples_path = _env(); samples = json.loads(Path(samples_path).read_text())

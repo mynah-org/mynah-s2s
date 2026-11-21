@@ -2,8 +2,8 @@
 
 The second profile of the hybrid engine, for African languages (first called Frankenstein v3; `make f3` still works): Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
-(`F2_AFRICA_LANGS` picks a subset). The hybrid-multi profile
-(the 15 languages of `docs/hybrid-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
+(`HYBRID_AFRICA_LANGS` picks a subset). The hybrid-multi profile
+(the 15 languages of `docs/hybrid-multi-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
 stays the default; the hybrid-african profile is selected with `--talker africa`.
 
 ## How it differs from the hybrid-multi profile
@@ -50,14 +50,14 @@ planned.
 ## Setup and launch
 
 ```bash
-make hybrid-african-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (F3_OMNI=3b: about 17 GB)
+make hybrid-african-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (AFRICAN_OMNI=3b: about 17 GB)
 make hybrid-african-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
 make hybrid-african               # server + web UI on http://127.0.0.1:8787 (make hybrid-african-serve: the server alone, on :8773)
 make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes   # our phoneme talker instead
 make test-hybrid-african-e2e      # the store dialogue in the served languages against a running f3-serve
 ```
 
-`make hybrid-african-setup` (`hybrid/scripts/setup_f3.py`) downloads:
+`make hybrid-african-setup` (`hybrid/scripts/setup_african.py`) downloads:
 
 | part | repository |
 |---|---|
@@ -68,11 +68,11 @@ make test-hybrid-african-e2e      # the store dialogue in the served languages a
 
 AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the hybrid-multi profile's Pocket loader: setup
 makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
-need it too, in their own process). It writes the paths to `f3.env` (by hand: `hybrid/scripts/f3.env.example`).
+need it too, in their own process). It writes the paths to `f3.env` (by hand: `hybrid/scripts/african.env.example`).
 
-Defaults with `--talker africa`: Omni 1B int4 (3B bf16 only when it is the one set up, `F3_OMNI=3b`, or asked
+Defaults with `--talker africa`: Omni 1B int4 (3B bf16 only when it is the one set up, `AFRICAN_OMNI=3b`, or asked
 for with `--omni-size 3b`); the LoRA when
-`F2_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
+`HYBRID_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
 router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tensor batch on
 (`--no-africa-tensor-batch` falls back to `--africa-workers` model copies). The profile needs `--runtime procs`.
 
@@ -266,7 +266,7 @@ when the microphone had voice around it (`core.py`, `_voiced_near`).
 
 ```bash
 python -m pytest -q hybrid/tests                    # includes the African unit tests (no models)
-python -m pytest -q hybrid/tests/gpu/test_africa_real_asr.py --gpu        # F2_OMNI_*, F2_AFRICA_CLIPS
+python -m pytest -q hybrid/tests/gpu/test_africa_real_asr.py --gpu        # HYBRID_OMNI_*, HYBRID_AFRICA_CLIPS
 python -m pytest -q hybrid/tests/gpu/test_africa_semantic_e2e.py --gpu    # a running African server
 make e2e-samples PART=v3                                                         # the recorded African caller lines (HF dataset)
 make test-hybrid-african-e2e                                                                 # store dialogue + scenarios, served languages

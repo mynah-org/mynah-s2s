@@ -1,7 +1,7 @@
 # Limitations of the VoiceChat engine
 
 This page covers the voicechat profile (`make voicechat`). The hybrid profiles have their own limits:
-[`hybrid.md`](hybrid.md) ("Limits") and [`frankenstein3.md`](frankenstein3.md) ("Limits").
+[`hybrid-multi.md`](hybrid-multi.md) ("Limits") and [`hybrid-african.md`](hybrid-african.md) ("Limits").
 
 - **Experimental.** Not production-ready; APIs and flags change.
 - **English only** for VoiceChat; multilingual adaptation of the model is an open research question. For other

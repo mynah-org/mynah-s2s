@@ -1,7 +1,7 @@
 """GPU smoke tests on the real models (opt-in: ``pytest hybrid/tests --gpu`` or ``make test-f2-gpu``).
 
-Paths come from the env file written by ``hybrid/scripts/setup_models.py`` (F2_EARS_BUNDLE, F2_QWEN_MODEL,
-F2_POCKET_WEIGHTS, F2_POCKET_TOKENIZERS, F2_VOICE, F2_LANGS). Each check is a round trip with an independent judge:
+Paths come from the env file written by ``hybrid/scripts/setup_multi.py`` (HYBRID_EARS_BUNDLE, HYBRID_QWEN_MODEL,
+HYBRID_POCKET_WEIGHTS, HYBRID_POCKET_TOKENIZERS, HYBRID_VOICE, HYBRID_LANGS). Each check is a round trip with an independent judge:
   * talker -> ears: Pocket speaks a sentence in each language; the ears' own ASR must hear most of its words;
   * brain: Qwen3.5 (own engine, int8) answers a tool request with a well-formed call of the right tool.
 About 2-4 minutes on one GPU, ~12 GB of device memory.
@@ -16,15 +16,15 @@ import pytest
 torch = pytest.importorskip("torch")
 if not torch.cuda.is_available():
     pytest.skip("no CUDA device", allow_module_level=True)
-NEED = ("F2_EARS_BUNDLE", "F2_QWEN_MODEL", "F2_POCKET_WEIGHTS", "F2_POCKET_TOKENIZERS", "F2_VOICE")
+NEED = ("HYBRID_EARS_BUNDLE", "HYBRID_QWEN_MODEL", "HYBRID_POCKET_WEIGHTS", "HYBRID_POCKET_TOKENIZERS", "HYBRID_VOICE")
 missing = [k for k in NEED if not os.environ.get(k)]
 if missing:
-    pytest.skip(f"{missing} not set: run hybrid/scripts/setup_models.py and source its env file",
+    pytest.skip(f"{missing} not set: run hybrid/scripts/setup_multi.py and source its env file",
                 allow_module_level=True)
 
-from hybrid.scripts.setup_models import POCKET  # noqa: E402
+from hybrid.scripts.setup_multi import POCKET  # noqa: E402
 
-LANGS = [x for x in os.environ.get("F2_LANGS", "it,en,fr").split(",") if x in POCKET]
+LANGS = [x for x in os.environ.get("HYBRID_LANGS", "it,en,fr").split(",") if x in POCKET]
 SAY = {"it": "Buongiorno, il suo ordine arriverà domani mattina.",
        "en": "Good morning, your order will arrive tomorrow morning.",
        "fr": "Bonjour, votre commande arrivera demain matin.",
@@ -57,7 +57,7 @@ def words(s):
 def ears():
     from hybrid.ears.own import OwnEars
     torch.set_grad_enabled(False)
-    return OwnEars(os.environ["F2_EARS_BUNDLE"], device="cuda", slots=2, window_precision="bf16")
+    return OwnEars(os.environ["HYBRID_EARS_BUNDLE"], device="cuda", slots=2, window_precision="bf16")
 
 
 @pytest.mark.gpu
@@ -68,13 +68,13 @@ def test_pocket_speaks_and_the_ears_hear_it(ears, lang):
     from hybrid.tts.pocket.own import PocketOwn
     name = POCKET[lang]
     try:
-        w = find(os.environ["F2_POCKET_WEIGHTS"], f"languages/{name}/model.safetensors")
-        tk = find(os.environ["F2_POCKET_TOKENIZERS"], f"languages/{name}/tokenizer.json")
+        w = find(os.environ["HYBRID_POCKET_WEIGHTS"], f"languages/{name}/model.safetensors")
+        tk = find(os.environ["HYBRID_POCKET_TOKENIZERS"], f"languages/{name}/tokenizer.json")
     except AssertionError:
         pytest.skip(f"no full checkpoint for {name} (packages only)")
     m = PocketOwn(w, tk, lang=lang, device="cuda", dtype=torch.bfloat16, wq="w4")
     torch.manual_seed(0)
-    voice = m.voice_from_file(os.environ["F2_VOICE"])
+    voice = m.voice_from_file(os.environ["HYBRID_VOICE"])
     x = torch.cat(list(m.stream(voice, SAY[lang]))).float().cpu().numpy()
     dur = len(x) / 24000
     assert np.isfinite(x).all() and 1.0 < dur < 10.0, dur
@@ -88,7 +88,7 @@ def test_pocket_speaks_and_the_ears_hear_it(ears, lang):
 def test_qwen_calls_the_right_tool():
     from hybrid.llm.qwen import parse_calls
     from hybrid.llm.qwen_own.engine import QwenOwn
-    q = QwenOwn(os.environ["F2_QWEN_MODEL"], device="cuda", mode="int8", slots=2, max_len=4096)
+    q = QwenOwn(os.environ["HYBRID_QWEN_MODEL"], device="cuda", mode="int8", slots=2, max_len=4096)
     tools = [{"type": "function", "function": {
         "name": "find_customer", "description": "Find a customer by full name and postcode.",
         "parameters": {"type": "object", "properties": {"full_name": {"type": "string"},
@@ -115,8 +115,8 @@ SAY.update({"ko": "안녕하세요, 주문하신 상품은 내일 아침에 도�
             "pl": "Dzień dobry, pana zamówienie dotrze jutro rano.",
             "ru": "Доброе утро, ваш заказ прибудет завтра утром.",
             "et": "Tere hommikust, teie tellimus saabub homme hommikul."})
-PKG_ROOT = os.environ.get("F2_POCKET_PACKAGES", "")
-PKG_LANGS = [x for x in os.environ.get("F2_PKG_LANGS", "").split(",") if x] or (
+PKG_ROOT = os.environ.get("HYBRID_POCKET_PACKAGES", "")
+PKG_LANGS = [x for x in os.environ.get("HYBRID_PKG_LANGS", "").split(",") if x] or (
     sorted(p.name for p in Path(PKG_ROOT).iterdir() if p.is_dir() and "@" not in p.name) if PKG_ROOT and
     Path(PKG_ROOT).is_dir() else [])
 _BASES: dict = {}
@@ -125,7 +125,7 @@ _BASES: dict = {}
 @pytest.mark.gpu
 @pytest.mark.parametrize("lang", PKG_LANGS or ["none"])
 def test_language_package_speaks_and_the_ears_hear_it(ears, lang):
-    """A language from the talker folder (F2_POCKET_PACKAGES, F2_POCKET_PRECISION), as the engine loads it: its
+    """A language from the talker folder (HYBRID_POCKET_PACKAGES, HYBRID_POCKET_PRECISION), as the engine loads it: its
     delta on the family's shared English base, Mimi from the base checkpoint. The ears must understand it."""
     import numpy as np
     from scipy.signal import resample_poly
@@ -134,18 +134,18 @@ def test_language_package_speaks_and_the_ears_hear_it(ears, lang):
     _pocket_swap()                                   # puts the repository's pocket_swap on sys.path
     from pocket_swap.package import load_package
     if lang == "none":
-        pytest.skip("no packages (F2_POCKET_PACKAGES)")
-    cat = PackageCatalog(PKG_ROOT, os.environ.get("F2_POCKET_PRECISION", "int4"))
+        pytest.skip("no packages (HYBRID_POCKET_PACKAGES)")
+    cat = PackageCatalog(PKG_ROOT, os.environ.get("HYBRID_POCKET_PRECISION", "int4"))
     d, fam = cat.path(lang), cat.family(lang)
     if d is None:
         pytest.skip(f"no {cat.precision} package for {lang}")
     if fam not in _BASES:
         _BASES[fam] = BaseBackbone.from_package(load_package(cat.base_dir(fam)), device="cuda")
-    mimi = os.environ.get("F2_POCKET_BASE") or find(os.environ["F2_POCKET_WEIGHTS"],
+    mimi = os.environ.get("HYBRID_POCKET_BASE") or find(os.environ["HYBRID_POCKET_WEIGHTS"],
                                                     f"languages/{POCKET['en']}/model.safetensors")
     m = PocketOwn.from_package(load_package(d), lang, mimi, device="cuda", base=_BASES[fam])
     torch.manual_seed(0)
-    voice = m.voice_from_file(os.environ["F2_VOICE"])
+    voice = m.voice_from_file(os.environ["HYBRID_VOICE"])
     x = torch.cat(list(m.stream(voice, SAY[lang]))).float().cpu().numpy()
     assert np.isfinite(x).all() and 1.0 < len(x) / 24000 < 12.0, len(x) / 24000
     heard = ears.transcribe(resample_poly(x, 2, 3).astype(np.float32), lang)
@@ -153,7 +153,7 @@ def test_language_package_speaks_and_the_ears_hear_it(ears, lang):
     assert heard_ok(heard, SAY[lang], 0.6 if lang in ("ja", "ko", "hi") else 0.75), (heard, SAY[lang])
 
 
-XL_LANGS = [x for x in os.environ.get("F2_XL_LANGS", "it,fr,de,es,pt,nl,ko,en").split(",") if x]
+XL_LANGS = [x for x in os.environ.get("HYBRID_XL_LANGS", "it,fr,de,es,pt,nl,ko,en").split(",") if x]
 
 
 @pytest.mark.gpu
@@ -167,14 +167,14 @@ def test_cross_language_step_equals_each_language_alone():
     _pocket_swap()
     from pocket_swap.package import load_package
     if not PKG_ROOT:
-        pytest.skip("no packages (F2_POCKET_PACKAGES)")
-    cat = PackageCatalog(PKG_ROOT, os.environ.get("F2_POCKET_PRECISION", "int4"), families=("24l",))
+        pytest.skip("no packages (HYBRID_POCKET_PACKAGES)")
+    cat = PackageCatalog(PKG_ROOT, os.environ.get("HYBRID_POCKET_PRECISION", "int4"), families=("24l",))
     langs = [x for x in XL_LANGS if cat.family(x) == "24l"]
     if len(langs) < 3:
         pytest.skip(f"fewer than 3 24l languages in {PKG_ROOT}")
     if "24l" not in _BASES:
         _BASES["24l"] = BaseBackbone.from_package(load_package(cat.base_dir("24l")), device="cuda")
-    first = os.environ.get("F2_POCKET_BASE") or find(os.environ["F2_POCKET_WEIGHTS"],
+    first = os.environ.get("HYBRID_POCKET_BASE") or find(os.environ["HYBRID_POCKET_WEIGHTS"],
                                                      f"languages/{POCKET['en']}/model.safetensors")
     models = {}
     for x in langs:
@@ -194,7 +194,7 @@ def test_cross_language_step_equals_each_language_alone():
         for m, a, n in zip(dm, st, cnt):
             ref = fused.fused_linear2(x[a:a + n], m.Q[key][1].shape[0], m.Q[key][:3], m.QB[key], 128)
             assert torch.equal(y[a:a + n], ref), (key, m.lang, (y[a:a + n] - ref).abs().max().item())
-    voices = {x: m.voice_from_file(os.environ["F2_VOICE"]) for x, m in models.items()}
+    voices = {x: m.voice_from_file(os.environ["HYBRID_VOICE"]) for x, m in models.items()}
     text = {x: models[x].chunks(SAY.get(x, SAY["en"]))[0] for x in langs}
 
     def run(cross, rows_per_lang=(2, 1), frames=60, prof=None):
@@ -266,20 +266,20 @@ def _xl_models():
     _pocket_swap()
     from pocket_swap.package import load_package
     if not PKG_ROOT:
-        pytest.skip("no packages (F2_POCKET_PACKAGES)")
-    cat = PackageCatalog(PKG_ROOT, os.environ.get("F2_POCKET_PRECISION", "int4"), families=("24l",))
+        pytest.skip("no packages (HYBRID_POCKET_PACKAGES)")
+    cat = PackageCatalog(PKG_ROOT, os.environ.get("HYBRID_POCKET_PRECISION", "int4"), families=("24l",))
     langs = [x for x in XL_LANGS if cat.family(x) == "24l"]
     if len(langs) < 3:
         pytest.skip(f"fewer than 3 24l languages in {PKG_ROOT}")
     if "24l" not in _BASES:
         _BASES["24l"] = BaseBackbone.from_package(load_package(cat.base_dir("24l")), device="cuda")
-    first = os.environ.get("F2_POCKET_BASE") or find(os.environ["F2_POCKET_WEIGHTS"],
+    first = os.environ.get("HYBRID_POCKET_BASE") or find(os.environ["HYBRID_POCKET_WEIGHTS"],
                                                      f"languages/{POCKET['en']}/model.safetensors")
     models = {}
     for x in langs:
         models[x] = PocketOwn.from_package(load_package(cat.path(x)), x, next(iter(models.values()), None) or first,
                                            device="cuda", base=_BASES["24l"])
-    _XL.update(langs=langs, models=models, voices={x: m.voice_from_file(os.environ["F2_VOICE"])
+    _XL.update(langs=langs, models=models, voices={x: m.voice_from_file(os.environ["HYBRID_VOICE"])
                                                    for x, m in models.items()})
     return _XL
 
