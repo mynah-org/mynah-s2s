@@ -203,7 +203,7 @@ def main() -> None:  # pragma: no cover - GPU
     from hybrid.tts.phonemes.batch import ContinuousPhonemeTTS
 
     def run_continuous(capacity: int, slots: int = 4, graphs: bool = True, every: int = 3):
-        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=capacity, graphs=graphs)
+        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=capacity, graphs=graphs, precision="fp32")  # == singles
         ct.capture = {}
         todo, t = list(range(len(items))), 0
         while todo or ct.busy():
@@ -237,9 +237,10 @@ def main() -> None:  # pragma: no cover - GPU
         thr = tts.eos_threshold
         tts.eos_threshold = 1e9                                   # nobody stops: 8 rows speak for the whole run
         try:
-            for graphs, prec in ((False, "fp32"), (True, "fp32"), (True, "bf16"), (True, "w4"), (True, "w4_16")):
-                slots = 16 if prec == "w4_16" else 8
-                ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=768, graphs=graphs, precision="w4" if prec.startswith("w4") else prec)
+            for graphs, prec in ((False, "fp32"), (True, "fp32"), (True, "bf16"), (True, "w8"), (True, "w4"),
+                                 (True, "w4_16")):
+                slots = 16 if prec.endswith("_16") else 8
+                ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=768, graphs=graphs, precision=prec.split("_")[0])
                 i = 0
                 while i < slots:
                     if ct.can_admit():
@@ -315,7 +316,7 @@ def main() -> None:  # pragma: no cover - GPU
     audio_b = tts.generate(items, seed=a.seed)
     tb = time.monotonic() - t0
     audio_s = [tts.generate([it], seed=a.seed + k)[0] for k, it in enumerate(items)]
-    audio_c = {p: continuous_audio(precision=p) for p in ("fp32", "bf16", "w4")}
+    audio_c = {p: continuous_audio(precision=p) for p in ("fp32", "bf16", "w8", "w4")}
     for k, (lang, i, _, _) in enumerate(rows):
         write_wav(out / "wav" / "batch" / lang / f"{i}.wav", audio_b[k], tts.sr)
         write_wav(out / "wav" / "single" / lang / f"{i}.wav", audio_s[k], tts.sr)
@@ -344,7 +345,7 @@ def main() -> None:  # pragma: no cover - GPU
         from hybrid.asr.omni.torch_asr import OmniTorchASR
         asr = OmniTorchASR(a.omni, a.omni_tokens, device=a.device, precision="bf16")
         res = []
-        for mode in ("batch", "single", "continuous", "continuous_bf16", "continuous_w4", "server"):
+        for mode in ("batch", "single", "continuous", "continuous_bf16", "continuous_w8", "continuous_w4", "server"):
             for lang, i, text, _ in rows:
                 p = out / "wav" / mode / lang / f"{i}.wav"
                 if not p.exists():
@@ -355,12 +356,16 @@ def main() -> None:  # pragma: no cover - GPU
                 res.append({"mode": mode, "lang": lang, "i": i, "ref": text, "hyp": h, "wer": wer(text, h),
                             "cer": cer(text, h)})
         report["asr"] = res
-        for mode in ("batch", "single", "continuous", "continuous_bf16", "continuous_w4", "server"):
+        for mode in ("batch", "single", "continuous", "continuous_bf16", "continuous_w8", "continuous_w4", "server"):
             for lang in a.langs_list:
                 r = [x for x in res if x["mode"] == mode and x["lang"] == lang]
                 if r:
                     print("RESULT", mode, lang, "WER", round(sum(x["wer"] for x in r) / len(r), 3),
                           "CER", round(sum(x["cer"] for x in r) / len(r), 3), "n", len(r), flush=True)
+            r = [x for x in res if x["mode"] == mode]
+            if r:                                   # all languages pooled: the line to compare precisions on
+                print("RESULT_MEAN", mode, "WER", round(sum(x["wer"] for x in r) / len(r), 3),
+                      "CER", round(sum(x["cer"] for x in r) / len(r), 3), "n", len(r), flush=True)
     else:
         check(report, "asr", None, note="no --omni / --omni-tokens")
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str))

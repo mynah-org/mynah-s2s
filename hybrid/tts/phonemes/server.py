@@ -100,8 +100,9 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--batching", default="continuous", choices=["continuous", "batch"])
     ap.add_argument("--kv-capacity", type=int, default=768, help="continuous: FlowLM positions held (rebased when full)")
     ap.add_argument("--graphs", default="on", choices=["on", "off"], help="continuous: the decode step as a CUDA graph")
-    ap.add_argument("--precision", default="fp32", choices=["fp32", "bf16", "w4"],
-                    help="continuous: transformer linears + KV in fp32, bf16, or int4 weights with bf16 (w4)")
+    ap.add_argument("--precision", default="w4", choices=["w4", "w8", "bf16", "fp32"],
+                    help="continuous: transformer weights int4 (w4, default) / int8 (w8) with bf16 activations and KV, "
+                         "or bf16, or fp32 as trained")
     ap.add_argument("--batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--emit-ms", type=float, default=160.0)
     ap.add_argument("--espeak-require", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old command lines

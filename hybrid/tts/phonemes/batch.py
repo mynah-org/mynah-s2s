@@ -444,6 +444,10 @@ def admit_plan(offset: int, w: int, max_frames: int, capacity: int, live_pads: l
 
 # ------------------------------------------------------------------------------- continuous batching (model)
 
+PRECISIONS = ("w4", "w8", "bf16", "fp32")             # the continuous talker's transformer; w4 is the default
+WEIGHT_BITS = {"w4": "int4", "w8": "int8"}            # weight-only codes (group 128) for pocket_swap's fused kernel
+
+
 class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
     """``slots`` rows that sessions join and leave between two steps (no waiting for a batch to finish).
 
@@ -460,12 +464,13 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
     The decode step has fixed shapes (attention over the whole cache with a mask from each row's pad and the shared
     position, the new key written with index_copy, RoPE from a position tensor), so on CUDA it is captured once as a
     CUDA graph and replayed every frame (``graphs=False``: the same step, eager). ``precision``: the transformer's
-    linears and KV cache in fp32 (as trained), bf16, or w4 = int4 weights (group 128, pocket_swap's fused kernel, as
-    the delta talker) with bf16 activations and KV; norms, the flow head and the EOS head stay fp32. Each slot keeps
+    linears and KV cache in w4 = int4 weights (the default: group 128, pocket_swap's fused kernel, as the delta talker),
+    w8 = int8 weights the same way, bf16, or fp32 (as trained); the quantised ones run bf16 activations and KV; norms,
+    the flow head and the EOS head stay fp32. Each slot keeps
     its own session, language, IPA and voice; ``stop(key)`` ends one row."""
 
     def __init__(self, tts, slots: int = 8, capacity: int = 768, reserve: int = 256, graphs: bool = True,
-                 precision: str = "fp32"):
+                 precision: str = "w4"):
         import numpy as np
         import torch
         from pocket_tts.modules.stateful_module import init_states
@@ -484,8 +489,8 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
                 if "cache" in s:
                     s["cache"].zero_()                 # masked slots must be finite (0 x NaN = NaN in attention)
         self.mctx = self._mimi_context()
-        if precision not in ("fp32", "bf16", "w4"):
-            raise ValueError(f"precision {precision!r}: fp32 | bf16 | w4")
+        if precision not in PRECISIONS:
+            raise ValueError(f"precision {precision!r}: {' | '.join(PRECISIONS)}")
         self.precision = precision
         self.adt = torch.float32 if precision == "fp32" else torch.bfloat16      # activations into linears, KV
         self.layers = []
@@ -501,9 +506,10 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
             for ly, _ in self.layers:
                 for m in (ly.self_attn.in_proj, ly.self_attn.out_proj, ly.linear1, ly.linear2):
                     w = m.weight.detach()
-                    if precision == "w4" and fused.available(w, ("int4",)):
-                        q, sc = quant.quantize_any(w.float(), "int4", 128)
-                        self.lin[m] = ("int4", q, sc, w.shape[0])
+                    qp = WEIGHT_BITS.get(precision)
+                    if qp and fused.available(w, (qp,)):
+                        q, sc = quant.quantize_any(w.float(), qp, 128)
+                        self.lin[m] = (qp, q, sc, w.shape[0])
                     else:
                         self.lin[m] = ("bf16", w.to(torch.bfloat16), None, w.shape[0])
             self.fused = fused

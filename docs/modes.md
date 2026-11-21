@@ -145,6 +145,10 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_se
   position and the shared one; the new key written with `index_copy`; RoPE from a position tensor), so it is captured
   once and replayed every frame (`--phoneme-graphs off`: the same step, eager). Only Mimi's decode (every
   `--phoneme-emit-ms`) and a joining row's prefill run eagerly.
+- **Precision.** `--phoneme-precision w4` (the default, as every other part of the server): the transformer's
+  weights in int4 (group 128) on pocket_swap's fused kernel, the same as the delta talker, with bf16 activations and
+  KV cache; `w8` is int8 the same way, `bf16` and `fp32` (as trained) are the references. Norms, the flow head and the
+  EOS head stay fp32. The fixed batches of `--phoneme-batching batch` run in fp32.
 - **Voices.** A reference recording per language (`--phoneme-voice LANG=wav`) or one for all (`default=wav`; else the
   server's default `--voice`); a session whose voice is an audio file uses it. Kyutai's predefined `native:` voices are
   states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
