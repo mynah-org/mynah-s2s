@@ -21,10 +21,13 @@ import time
 
 import torch
 
+from frankenstein2.llm.qwen_own.repeat import repeat_state
+
 
 class BatchRunner:
-    def __init__(self, eng, prefill_budget: int = 256, stop=("</tool_call>",)):
+    def __init__(self, eng, prefill_budget: int = 256, stop=("</tool_call>",), repeat_guard: bool = False):
         self.eng, self.budget, self.stop = eng, prefill_budget, tuple(stop)
+        self.repeat_guard = repeat_guard        # opt-in (the African LLM preset): never on the v2 path
         self.slot: dict = {}                    # key -> engine slot
         self.job: dict = {}                     # key -> request state
 
@@ -82,18 +85,21 @@ class BatchRunner:
         j["out"].append(t)
         j["t_first"] = j["t_first"] or time.perf_counter() - j["t0"]
         j["text"] = self.eng.tok.decode(j["out"], skip_special_tokens=False)
-        # Some CPT finals repeat the whole sentence before EOS. Stop as soon as the
-        # output is exactly two copies; the first copy has already been emitted.
-        n = len(j["text"])
-        if "<tool_call>" not in j["text"] and n >= 20 and j["text"][:n // 2] == j["text"][n // 2:]:
-            j["text"] = j["text"][:n // 2]
-            j["sent"] = len(j["text"])
-            j.pop("next", None)
-            return [self._done(key, "repeat")]
+        upto = len(j["text"])
+        if self.repeat_guard:
+            st, v = repeat_state(j["text"])
+            if st == "repeat":                  # the copy was held back: nothing of it went out
+                j["text"] = v
+                j.pop("next", None)
+                ev = [{"key": key, "text": v[j["sent"]:]}] if len(v) > j["sent"] else []
+                j["sent"] = len(v)
+                return ev + [self._done(key, "repeat")]
+            if st == "hold":
+                upto = v
         ev = []
-        if not j["text"].endswith("�") and len(j["text"]) > j["sent"]:
-            ev.append({"key": key, "text": j["text"][j["sent"]:]})
-            j["sent"] = len(j["text"])
+        if not j["text"][:upto].endswith("�") and upto > j["sent"]:
+            ev.append({"key": key, "text": j["text"][j["sent"]:upto]})
+            j["sent"] = upto
         if any(x in j["text"] for x in j["stop"]):
             j.pop("next", None)
             ev.append(self._done(key, "stop"))
@@ -104,8 +110,8 @@ class BatchRunner:
 
     def _done(self, key, reason) -> dict:
         j = self.job.pop(key)
-        if j.get("next") is not None and reason == "cancel":
-            pass
+        if self.repeat_guard and repeat_state(j["text"])[0] == "hold":
+            j["text"] = j["text"][:j["sent"]]   # ended inside a held copy: the answer is what was streamed
         return {"key": key, "done": True, "ids": j["out"], "text": j["text"], "reason": reason,
                 "first_token_s": j["t_first"], "total_s": time.perf_counter() - j["t0"], "n": len(j["out"]),
                 "prompt_n": j["prompt_n"]}

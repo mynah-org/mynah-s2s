@@ -470,7 +470,7 @@ def start_qwen(a, log_dir: Path):  # pragma: no cover - process
     from frankenstein2.tts.procs import PocketProc               # generic JSON-lines process, replies routed by "ss"
     if a.qwen_src:
         argv = [a.qwen_python, "-m", "frankenstein2.llm.qwen_own.server", "--model", a.qwen_model, "--mode",
-                a.qwen_mode, "--slots", str(a.qwen_slots)]
+                a.qwen_mode, "--slots", str(a.qwen_slots)] + (["--repeat-guard"] if a.llm_choice == "afrique" else [])
         env = child_env(a, {"PYTHONPATH": a.qwen_src})
     else:
         argv = [a.qwen_python, str(ROOT / "frankenstein2" / "llm" / "qwen_server.py"), "--model", a.qwen_model]
