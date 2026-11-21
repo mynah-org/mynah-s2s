@@ -36,6 +36,29 @@ CER .046); more data and steps are the next step. Lessons from the runs:
   reader of another language), which sounds foreign; `say_voice.py` and `fleurs_eval.py` take a chosen prompt.
 - **No digits.** The model reads phonemes; numbers need a normaliser before the talker.
 
+## Environment
+
+The versions the recipes ran with are pinned in `labs/phoneme_tts/pyproject.toml` (a uv project):
+
+```bash
+sudo apt install espeak-ng            # libespeak-ng 1.51 (Ubuntu 24.04); NOT the old "espeak" 1.48
+cd labs/phoneme_tts && uv sync --extra eval [--extra africa]
+export PHONEMIZER_ESPEAK_LIBRARY=/usr/lib/$(uname -m)-linux-gnu/libespeak-ng.so.1
+python -c "from phonemizer.backend import EspeakBackend as E; print(E.version())"   # (1, 51)
+```
+
+- **G2P = part of the model.** The IPA a model was trained on comes from espeak-ng 1.51 through phonemizer 3.6.0
+  (stress marks dropped, affricates with tie bars, `ipa_words.py`), and from africa-g2p 0.3.5 for zu, yo, ha, lg,
+  rw. Serving must give the same IPA: another espeak-ng version can change it. If the old `espeak` is installed too,
+  set `PHONEMIZER_ESPEAK_LIBRARY` or phonemizer may load the wrong library.
+- **Trainer**: Kyutai's Pocket TTS training code as vendored in `AfriSpeech/africa-tts` (MIT), commit `b4508ae`; its
+  IPA SentencePiece tokenizer `recipes/africa/tokenizer/ipa_sp4000.json`. Base model: `kyutai/pocket-tts`
+  `languages/english_2026-09_24l` (CC-BY-4.0).
+- **Hardware / CUDA**: torch 2.13.0 with CUDA 13.0 wheels, Python 3.12, bf16; one GPU.
+- **Licences of the tools**: phonemizer and espeak-ng are GPL-3.0 (used as installed tools, nothing of them is in
+  this repository); africa-g2p code Apache-2.0, its rule tables "for research and language-technology use"
+  (`DATA_LICENSE.md` of africa-g2p); Epitran maps (if used for our own tables) MIT.
+
 ## The recipe
 
 `recipe.py` runs a profile's stages; a profile (JSON) names the languages, their data, aligner and G2P, and the

@@ -1,0 +1,42 @@
+[project]
+name = "mynah-phoneme-tts"
+version = "0.1.0"
+description = "Recipe and tools to train, evaluate and freeze phoneme-input (IPA) Pocket TTS models"
+requires-python = ">=3.12,<3.13"
+# The versions the published recipes ran with (training, evaluation, freezing). Other versions may work, but the
+# IPA must come from the same espeak-ng (see README "Environment"): a different G2P version changes the input.
+dependencies = [
+    "torch==2.13.0",
+    "numpy==2.3.5",
+    "scipy==1.18.1",
+    "soundfile==0.14.0",
+    "sphn==0.2.1",
+    "safetensors==0.8.0",
+    "sentencepiece==0.2.3",
+    "tokenizers==0.22.2",
+    "einops==0.8.2",
+    "pyyaml==6.0.3",
+    "tqdm==4.70.1",
+    "huggingface_hub==1.33.0",
+    "phonemizer==3.6.0",
+    "dlinfo==2.0.0",
+    "pocket-tts==4.0.1",
+]
+
+[project.optional-dependencies]
+# evaluation: WER / CER (the Omni CTC ASR comes from the engine's own requirements)
+eval = ["jiwer==4.0.0", "transformers==5.14.1"]
+# the G2P of the African languages espeak-ng does not read (until our own rule tables replace it)
+africa = ["africa-g2p==0.3.5"]
+
+[tool.uv]
+package = false
+
+# CUDA 13.0 wheels of torch (also for aarch64); change the index for another CUDA version
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu130" }
