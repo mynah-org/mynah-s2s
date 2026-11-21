@@ -32,6 +32,7 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--max-len", type=int, default=8192)
     ap.add_argument("--max-new", type=int, default=160)
     ap.add_argument("--prefill-budget", type=int, default=256)
+    ap.add_argument("--repeat-guard", action="store_true", help="stop an answer that repeats its first sentence")
     a = ap.parse_args()
     out = os.fdopen(os.dup(sys.stdout.fileno()), "w", buffering=1)
     sys.stdout = sys.stderr
@@ -45,7 +46,7 @@ def main():  # pragma: no cover - model process
     from .engine import QwenOwn
     from .batch import BatchRunner
     eng = QwenOwn(a.model, device=a.device, mode=a.mode, slots=a.slots, max_len=a.max_len)
-    run = BatchRunner(eng, prefill_budget=a.prefill_budget)
+    run = BatchRunner(eng, prefill_budget=a.prefill_budget, repeat_guard=a.repeat_guard)
     emit({"ev": "ready", "load_s": eng.load_s, "batching": True, "slots": a.slots, **eng.footprint()})
 
     jobs: queue.Queue = queue.Queue()
@@ -67,11 +68,12 @@ def main():  # pragma: no cover - model process
               "first_ms": first_ms, "text": text, **extra})
         active.pop(ss, None)
 
+    pending: list = []          # a command taken while idle: handled first, so commands keep their order
     while True:
         # Drain all queued protocol commands without blocking an active batch.
         while True:
             try:
-                c = jobs.get_nowait()
+                c = pending.pop(0) if pending else jobs.get_nowait()
             except queue.Empty:
                 break
             op = c.get("op")
@@ -139,10 +141,9 @@ def main():  # pragma: no cover - model process
         else:
             # No active generation: block for the next command, but wake on cancel/close.
             try:
-                c = jobs.get(timeout=0.25)
+                pending.append(jobs.get(timeout=0.25))
             except queue.Empty:
                 continue
-            jobs.put(c)
 
 
 if __name__ == "__main__":
