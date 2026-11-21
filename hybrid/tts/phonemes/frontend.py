@@ -159,8 +159,9 @@ class LexiconG2P:
     def lookup(self, w: str):
         t = self.t
         p = t.get(w) or t.get(w.lower()) or t.get(w.capitalize())
-        if p is None and "-" in w.strip("-"):              # a hyphenated compound: its parts (clean() drops "-")
-            parts = [self.lookup(x) for x in w.split("-") if x]
+        if p is None and any(c in w.strip(".,;:!?-/") for c in ".,;:!?-/"):   # "three-seater", "euro.Le": its parts
+            import re
+            parts = [self.lookup(x) for x in re.split(r"[.,;:!?/-]+", w) if x]
             if parts and all(parts):
                 p = "".join(parts)
         if p is None and w.isalnum() and w.upper() == w and any(c.isalpha() for c in w) and len(w) <= 12:

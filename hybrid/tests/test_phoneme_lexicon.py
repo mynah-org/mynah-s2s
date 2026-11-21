@@ -73,3 +73,8 @@ def test_lexicon_spells_codes_and_acronyms():
     lex = PF.LexiconG2P({"M": "ˈɛm", "H": "ˈeɪt͡ʃ", "2002": "tˈuːθˈaʊzənd", "Smith": "smˈɪθ"})
     assert lex.phonemize(["MH", "MH2002", "MH-2002", "Smith", "Mx"]) == \
         ["ˈɛmˈeɪt͡ʃ", "ˈɛmˈeɪt͡ʃtˈuːθˈaʊzənd", "ˈɛmˈeɪt͡ʃtˈuːθˈaʊzənd", "smˈɪθ", ""]
+
+
+def test_lexicon_splits_a_word_on_inner_punctuation():
+    lex = PF.LexiconG2P({"euro": "ˈeuro", "le": "le"})
+    assert lex.phonemize(["euro.Le", "euro,le"]) == ["ˈeurole", "ˈeurole"]
