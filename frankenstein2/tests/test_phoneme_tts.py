@@ -136,3 +136,11 @@ def test_recipe_polish_stage_weights_extra_data_and_lr(tmp_path):
     assert cfg[cfg.index("--lr") + 1] == "5e-05"
     assert len(R.weighted(["a", "b"], 2.0, random.Random(0))) == 4
     assert len(R.weighted(["a"] * 1000, 0.5, random.Random(0))) in range(400, 600)
+
+
+def test_freeze_manifest_and_checksum(tmp_path):
+    import freeze as Z
+    f = tmp_path / "x.bin"; f.write_bytes(b"abc")
+    assert Z.sha256(f) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    m = Z.manifest("eu8", ["it", "es"], 8000, {"x.bin": "h"}, "n", {"run": "r"})
+    assert m["step"] == 8000 and m["languages"] == ["it", "es"] and "MIT" in m["licences"]["trainer"]
