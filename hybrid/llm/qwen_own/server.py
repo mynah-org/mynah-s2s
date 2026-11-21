@@ -32,6 +32,8 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--max-len", type=int, default=8192)
     ap.add_argument("--max-new", type=int, default=160)
     ap.add_argument("--prefill-budget", type=int, default=256)
+    ap.add_argument("--no-warm-graphs", action="store_true",
+                    help="capture CUDA graphs lazily, under traffic (default: all before ready, as the one-process runtime)")
     ap.add_argument("--repeat-guard", action="store_true", help="stop an answer that repeats its first sentence")
     a = ap.parse_args()
     out = os.fdopen(os.dup(sys.stdout.fileno()), "w", buffering=1)
@@ -47,7 +49,12 @@ def main():  # pragma: no cover - model process
     from .batch import BatchRunner
     eng = QwenOwn(a.model, device=a.device, mode=a.mode, slots=a.slots, max_len=a.max_len)
     run = BatchRunner(eng, prefill_budget=a.prefill_budget, repeat_guard=a.repeat_guard)
-    emit({"ev": "ready", "load_s": eng.load_s, "batching": True, "slots": a.slots, **eng.footprint()})
+    warm = {}
+    if not a.no_warm_graphs and getattr(eng, "use_graphs", False) and str(a.device).startswith("cuda"):
+        import time
+        t0 = time.monotonic()
+        warm = {"graphs_captured": eng.warm_graphs(a.max_len), "graphs_s": round(time.monotonic() - t0, 1)}
+    emit({"ev": "ready", "load_s": eng.load_s, "batching": True, "slots": a.slots, **warm, **eng.footprint()})
 
     jobs: queue.Queue = queue.Queue()
     active: dict[str, dict] = {}          # ss -> {"rid", "cancelled"}
