@@ -121,6 +121,10 @@ def data_cmds(lang: str, L: dict, d: Path, python: str, omni: str, omni_tokenize
     elif L["source"] == "fleurs":
         cmds.append(("prepare " + lang, [python, str(HERE / "prepare_fleurs.py"), "--lang", lang, "--out", str(d),
                                          "--hours", str(L.get("hours", 10)), "--valid", "100"]))
+    elif L["source"] == "cv":                  # Common Voice 17 (CC0), --lang is its locale (default: ours)
+        cmds.append(("prepare " + lang, [python, str(HERE / "prepare_cv.py"), "--lang", L.get("cv", lang), "--out",
+                                         str(d), "--hours", str(L.get("hours", 20)), "--per-speaker-min",
+                                         str(L.get("per_speaker_min", 15)), "--valid", "100"]))
     else:
         raise ValueError(f"{lang}: unknown source {L['source']}")
     for split in ("train", "valid"):

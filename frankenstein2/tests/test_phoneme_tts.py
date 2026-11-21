@@ -184,3 +184,12 @@ def test_cv_rows_filter_and_choose_round_robin_with_speaker_cap():
     assert [r["clip"] for r in CV.choose(rows, 100, 6.0)] == ["a.mp3", "c.mp3"]
     assert [r["clip"] for r in CV.choose(rows, 6.0, 0)] == ["a.mp3", "c.mp3"]
     assert CV.rows_of("", dur, 15.0) == []
+
+
+def test_recipe_cv_source_prepares_with_prepare_cv():
+    import recipe as R
+    cmds = R.data_cmds("lg", {"source": "cv", "hours": 20, "aligner": "omni", "g2p": "africa-g2p"}, Path("/d/lg"),
+                       "py", "o.st", "o.txt")
+    what, argv = cmds[0]
+    assert what == "prepare lg" and argv[1].endswith("prepare_cv.py") and argv[argv.index("--lang") + 1] == "lg"
+    assert [w for w, _ in cmds][1:] == ["align lg train", "ipa lg train", "align lg valid", "ipa lg valid"]

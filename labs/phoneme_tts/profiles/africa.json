@@ -37,6 +37,18 @@
    "hours": 10,
    "aligner": "omni",
    "g2p": "africa-g2p"
+  },
+  "lg": {
+   "source": "cv",
+   "hours": 20,
+   "aligner": "omni",
+   "g2p": "africa-g2p"
+  },
+  "rw": {
+   "source": "cv",
+   "hours": 20,
+   "aligner": "omni",
+   "g2p": "africa-g2p"
   }
  },
  "stages": [
@@ -86,6 +98,22 @@
     "am": 1.5
    },
    "_note": "polish, as eu s5: lower learning rate, the first two languages weighted up after the three new ones pulled them down"
+  },
+  {
+   "name": "a5",
+   "add": [
+    "lg",
+    "rw"
+   ],
+   "to_step": 10500,
+   "from": "a4@8500",
+   "extra": {
+    "sw": {
+     "source": "cv",
+     "hours": 20
+    }
+   },
+   "_note": "more and different data: Common Voice 17 (CC0, many speakers, own microphones): 20 h more Swahili, Luganda and Kinyarwanda new (africa-g2p lug / kin rule tables: research use, ours before a release). rw is not in FLEURS: scored on Common Voice test"
   }
  ]
 }
