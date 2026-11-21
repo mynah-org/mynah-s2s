@@ -157,3 +157,10 @@ def test_recipe_reports_missing_paths_before_running(tmp_path):
     cmds = R.selected(R.plan(eu, tmp_path, "s6"), "align,ipa,mix,config,resume,train")
     assert len(R.missing_paths(cmds, "OMNI", "OMNI_SPM", "BASE")) == 2
     assert R.missing_paths(cmds, "/o.safetensors", "/o.model", "/b.safetensors") == []
+
+
+def test_compare_prompts_take_the_next_sentence_of_the_same_language():
+    import compare_say as Q
+    items = [{"lang": "sw", "i": 0, "text": "a", "real": "a.wav"}, {"lang": "sw", "i": 1, "text": "b", "real": "b.wav"},
+             {"lang": "am", "i": 0, "text": "c", "real": "c.wav"}]
+    assert Q.prompts(items) == [("b.wav", "b"), ("a.wav", "a"), ("c.wav", "c")]
