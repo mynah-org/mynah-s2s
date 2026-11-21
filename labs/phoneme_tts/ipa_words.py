@@ -22,7 +22,8 @@ ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it"
 # africa-g2p (Apache-2.0 code; its rule tables are "for research and language-technology use", check each language
 # file's source before a commercial release) takes ISO 639-3 codes.
 AFRICA_G2P = {"sw": "swh", "zu": "zul", "xh": "xho", "yo": "yor", "ha": "hau", "ig": "ibo", "rw": "kin", "lg": "lug",
-              "sn": "sna", "am": "amh"}
+              "sn": "sna", "am": "amh", "ny": "nya", "wo": "wol", "ln": "lin", "nso": "nso", "ff": "fuc", "kam": "kam",
+              "umb": "umb"}
 TIES = [("tʃ", "t͡ʃ"), ("dʒ", "d͡ʒ"), ("ts", "t͡s"), ("dz", "d͡z")]
 STRESS = re.compile("[ˈˌ]")
 

@@ -92,15 +92,20 @@ def agreement(pairs: list, rules: dict, rewrites: list | None = None, top: int =
 def main() -> None:  # pragma: no cover - files
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=["compare"])
-    ap.add_argument("--map", required=True); ap.add_argument("--pairs", required=True)
+    ap.add_argument("--map", required=True); ap.add_argument("--pairs", default="")
+    ap.add_argument("--pairs-json", default="", help="[[word, reference IPA, count], ...] instead of --pairs")
     ap.add_argument("--rewrites", default="", help="JSON [[from, to], ...] applied after the rules")
     ap.add_argument("--top", type=int, default=30); ap.add_argument("--max-entries", type=int, default=3000)
     a = ap.parse_args()
     rules = load_map(Path(a.map).read_text(encoding="utf-8"))
     rw = json.loads(Path(a.rewrites).read_text()) if a.rewrites else []
-    d = Path(a.pairs)
-    read = lambda p: [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()[:a.max_entries] if x.strip()]  # noqa: E731
-    pairs = word_pairs(read(d / "train_aligned.jsonl"), read(d / "train_ipa.jsonl"))
+    if a.pairs_json:
+        d = Path(a.pairs_json)
+        pairs = [(w, r) for w, r, n in json.loads(d.read_text(encoding="utf-8")) for _ in range(int(n))]
+    else:
+        d = Path(a.pairs)
+        read = lambda p: [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()[:a.max_entries] if x.strip()]  # noqa: E731
+        pairs = word_pairs(read(d / "train_aligned.jsonl"), read(d / "train_ipa.jsonl"))
     r = agreement(pairs, rules, rw, a.top)
     print("AGREEMENT", d.name, r["agreement"], "words", r["words"], flush=True)
     for (ref, ours), n in r["top"]:
