@@ -54,6 +54,7 @@ def main() -> None:  # pragma: no cover - model runs
     ap.add_argument("--system", required=True, choices=["africatts", "voxcpm", "omnivoice"])
     ap.add_argument("--langs", default="")
     ap.add_argument("--voice-sec", type=float, default=5.0)
+    ap.add_argument("--africa-model", default="africa-tts", help="AfricaTTS model name or a local snapshot folder")
     a = ap.parse_args()
     out = Path(a.out)
     items = json.loads((out / "texts.json").read_text())
@@ -66,7 +67,7 @@ def main() -> None:  # pragma: no cover - model runs
         from africa_tts import AfricaTTS
         from africa_tts.frontend import to_ipa
         from frankenstein2.tts.africa_langs import lang3
-        tts = AfricaTTS.load(name="africa-tts", device="cuda", download=False)
+        tts = AfricaTTS.load(name=a.africa_model, device="cuda", download=False)
         sr = int(tts.sample_rate)
 
         def say(x, wav, text):
