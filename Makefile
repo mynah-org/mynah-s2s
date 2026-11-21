@@ -59,10 +59,12 @@ F2_TALKER_MODE ?=
 F2_TALKER_ARGS = $(if $(F2_TALKER_MODE),--talker-mode $(F2_TALKER_MODE) --runtime procs --qwen-src $(CURDIR) \
 	--qwen-python $(F2_PYTHON))
 f2-setup: ## Frankenstein v2: download ears + the F2_LLM brain + Pocket TTS packages for F2_LANGS (it,en,fr)
-	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME)
+	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) \
+		$(if $(filter phonemes-eu,$(F2_TALKER_MODE)),--phonemes)
 	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part v2 --out "$(E2E_DIR)"; fi
 f2-plan: ## Frankenstein v2: what f2-setup would download for F2_LLM / F2_LANGS, with sizes (nothing downloaded)
-	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) --dry-run
+	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) --dry-run \
+		$(if $(filter phonemes-eu,$(F2_TALKER_MODE)),--phonemes)
 f2-serve: ## Frankenstein v2 WebSocket server on :8772 (paths from F2_ENV, extra flags in F2_ARGS)
 	set -a; . "$(F2_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(F2_PYTHON) \
 		frankenstein2/server/serve.py --port 8772 --trace-dir "$(F2_TRACE_DIR)" --pocket-preload "$$F2_LANGS" $(F2_TALKER_ARGS) $(F2_ARGS)

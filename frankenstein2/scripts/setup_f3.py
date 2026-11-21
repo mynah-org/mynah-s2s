@@ -66,7 +66,7 @@ def espeak_ng() -> str:  # pragma: no cover - system library
     return lib
 
 
-def make_venv(venv: Path, base_python: str, phonemes: bool = False) -> str:  # pragma: no cover - installs packages
+def make_venv(venv: Path, base_python: str, pip: list, imports: str) -> str:  # pragma: no cover - installs packages
     """A venv whose own packages come first and that also sees the engine's (torch, transformers): a .pth file with
     the engine's site-packages (``--system-site-packages`` would only give the base interpreter's, not a venv's)."""
     py = venv / "bin" / "python"
@@ -77,8 +77,8 @@ def make_venv(venv: Path, base_python: str, phonemes: bool = False) -> str:  # p
     own = subprocess.run([str(py), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
                          check=True, capture_output=True, text=True).stdout.strip()
     Path(own, "zz_engine_packages.pth").write_text(engine + "\n")
-    subprocess.run([str(py), "-m", "pip", "install", "-q", *TALKER_PIP, *(PHONEME_PIP if phonemes else [])], check=True)
-    subprocess.run([str(py), "-c", "import africa_tts, librosa, torch" + (", phonemizer" if phonemes else "")], check=True)
+    subprocess.run([str(py), "-m", "pip", "install", "-q", *pip], check=True)
+    subprocess.run([str(py), "-c", "import " + imports], check=True)
     return str(py)
 
 
@@ -117,7 +117,8 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
         print(f"[f3-setup] {role}: {repo}", flush=True)
         paths[repo] = snapshot_download(repo, allow_patterns=pats, cache_dir=str(cache), token=token)
     print(f"[f3-setup] talker / ears Python: {a.venv}", flush=True)
-    py = make_venv(Path(a.venv), sys.executable, a.phonemes)
+    py = make_venv(Path(a.venv), sys.executable, TALKER_PIP + (PHONEME_PIP if a.phonemes else []),
+                   "africa_tts, librosa, torch" + (", phonemizer" if a.phonemes else ""))
     if a.phonemes and not espeak_ng():
         print("[f3-setup] WARNING: libespeak-ng not found (Swahili, Amharic): sudo apt install espeak-ng (1.51)", flush=True)
     env = env_lines(paths, a.omni, precision, py, a.hf_home, a.langs)

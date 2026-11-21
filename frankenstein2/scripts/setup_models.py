@@ -3,6 +3,7 @@
     python frankenstein2/scripts/setup_models.py --langs it,en,fr            # the tested languages (default)
     python frankenstein2/scripts/setup_models.py --langs de,es --dry-run    # what would be fetched, and its size
 
+    python frankenstein2/scripts/setup_models.py --phonemes                  # + the phoneme talker (14 languages)
     python frankenstein2/scripts/setup_models.py --llm moe                   # the MoE brain instead of Qwen3.5-4B
 
 What it fetches:
@@ -21,6 +22,10 @@ What it fetches:
           --talker full:
             kyutai/pocket-tts               languages/<lang>/model.safetensors per language (gated, as above)
             kyutai/pocket-tts-without-voice-cloning   languages/<lang>/tokenizer.* (not gated)
+  phonemes --phonemes (opt-in, make f2 F2_TALKER_MODE=phonemes-eu):
+            gabrione/pocket-tts-phonemes-multilang   one phoneme-input Pocket model for 14 languages (CC-BY-4.0), and
+                                            a Python environment for its talker process (pocket-tts, phonemizer:
+                                            GPL-3.0, installed, never bundled); needs libespeak-ng 1.51 on the system
   voice   kyutai/tts-voices                 reference WAVs for cloning: the agent (default alba-mackenna/casual.wav)
                                             and the web UI's demo caller (voice-donations/Selfie.wav): CC-BY-4.0
                                             and CC0; other folders there have other licences (some non-commercial)
@@ -53,6 +58,8 @@ LLMS = {"qwen4b": ("Qwen/Qwen3.5-4B", "qwen"), "moe": ("nvidia/Qwen3.6-35B-A3B-N
 POCKET_TOK = "kyutai/pocket-tts-without-voice-cloning"
 VOICES = "kyutai/tts-voices"
 LLM_DEFAULT = "qwen4b"
+PHONEMES_EU = "gabrione/pocket-tts-phonemes-multilang"
+PHONEME_PIP = ["pocket-tts>=4.0.1,<5", "phonemizer==3.6.0", "soundfile", "pyyaml"]
 
 
 def llm_repo(llm: str) -> tuple:
@@ -76,7 +83,7 @@ def pick_families(files: list, langs: list, families=("24l", "6l"), precision: s
 
 
 def plan(langs: list, llm: str, voice: str, talker: str = "packages", packages_repo: str = PACKAGES_REPO,
-         precision: str = "int4", families: dict | None = None, caller_voice: str = "") -> list:
+         precision: str = "int4", families: dict | None = None, caller_voice: str = "", phonemes: bool = False) -> list:
     """[(repo, allow_patterns or None = whole repo, role)]. ``families``: code -> family (pick_families); without
     it every family of each language is fetched."""
     repo, _ = llm_repo(llm)
@@ -95,6 +102,8 @@ def plan(langs: list, llm: str, voice: str, talker: str = "packages", packages_r
     else:
         steps += [(POCKET_CLONE, [f"languages/{POCKET[x]}/model.safetensors" for x in langs], "talker weights (gated)"),
                   (POCKET_TOK, [f"languages/{POCKET[x]}/tokenizer*" for x in langs], "talker tokenizers")]
+    if phonemes:
+        steps.append((PHONEMES_EU, None, "talker phoneme Pocket (opt-in)"))
     return steps + [(VOICES, [voice] + ([caller_voice] if caller_voice and caller_voice != voice else []),
                      "reference voices (agent, demo caller)")]
 
@@ -138,6 +147,10 @@ def main(argv=None) -> int:
                     help=f"second reference WAV inside {VOICES}: the web UI's demo-dialogue caller ('' = none)")
     ap.add_argument("--env-file", default="", help="where to write the F2_* paths (default <hf-home>/f2.env)")
     ap.add_argument("--dry-run", action="store_true", help="only list what would be downloaded and its size")
+    ap.add_argument("--phonemes", action="store_true",
+                    help="also the phoneme-input Pocket talker (make f2 F2_TALKER_MODE=phonemes-eu)")
+    ap.add_argument("--phoneme-venv", default=str(Path(os.environ.get("MYNAH_HOME", Path.home() / "mynah-s2s"))
+                                                  / "phoneme-venv"), help="the phoneme talker's Python environment")
     a = ap.parse_args(argv)
     langs = check_langs(a.langs, a.talker)
     untested = [x for x in langs if x not in TESTED]
@@ -158,7 +171,7 @@ def main(argv=None) -> int:
                 print(f"NOTE: {a.packages_repo} has no {a.precision} package for {missing}")
         except Exception as e:  # noqa: BLE001 - listing failed: fetch every family
             print(f"NOTE: could not list {a.packages_repo} ({type(e).__name__}); fetching every family")
-    steps = plan(langs, a.llm, a.voice, a.talker, a.packages_repo, a.precision, fams, a.caller_voice)
+    steps = plan(langs, a.llm, a.voice, a.talker, a.packages_repo, a.precision, fams, a.caller_voice, a.phonemes)
     llm, backend = llm_repo(a.llm)
     if a.dry_run:
         api = HfApi()
@@ -193,9 +206,18 @@ def main(argv=None) -> int:
         env["F2_POCKET_BASE"] = str(Path(paths[POCKET_CLONE]) / "languages" / BASE / "model.safetensors")
     else:
         env["F2_POCKET_TOKENIZERS"] = paths[POCKET_TOK]
+    if a.phonemes:
+        from frankenstein2.scripts.setup_f3 import espeak_ng, make_venv
+        print(f"[setup] phoneme talker Python: {a.phoneme_venv}", flush=True)
+        env["F2_PHONEME_PYTHON"] = make_venv(Path(a.phoneme_venv), sys.executable, PHONEME_PIP,
+                                             "pocket_tts, phonemizer, soundfile, yaml, torch")
+        env["F2_PHONEME_EU_MODEL"] = paths[PHONEMES_EU]
+        if not espeak_ng():
+            print("[setup] WARNING: libespeak-ng not found: sudo apt install espeak-ng (1.51)", flush=True)
     out = Path(a.env_file or Path(a.hf_home) / "f2.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
-    print(f"[setup] wrote {out}\n\nNext:\n  source {out}\n  make f2-serve        # or: make webui-gpu ENGINE=frankenstein2")
+    print(f"[setup] wrote {out}\n\nNext:\n  source {out}\n  make f2-serve        # or: make webui-gpu ENGINE=frankenstein2"
+          + ("\n  make f2 F2_TALKER_MODE=phonemes-eu   # the phoneme talker" if a.phonemes else ""))
     return 0
 
 

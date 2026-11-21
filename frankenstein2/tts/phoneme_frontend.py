@@ -1,15 +1,15 @@
 """Text -> IPA for the phoneme-input Pocket TTS talkers, exactly as their training data was made.
 
 The phoneme models (labs/phoneme_tts) were trained on manifests written by ``labs/phoneme_tts/ipa_words.py``: every
-word phonemized on its own (espeak-ng through phonemizer's EspeakBackend, ``with_stress=True``, or africa-g2p), then
-``clean()``: no stress marks, tie-bar affricates, liaison hyphens and inner spaces dropped; punctuation stripped from
+word phonemized on its own (espeak-ng through phonemizer's EspeakBackend, ``with_stress=True``, or our rule tables), then
+``clean()``: stress marks removed (kept for models trained with them, ``keep_stress``), tie-bar affricates, liaison hyphens and inner spaces dropped; punctuation stripped from
 both ends of each word; words joined by one space. The trainer tokenizes that string as is (no capital, no terminal
 period, no leading spaces). This module calls the same functions of ``ipa_words`` (imported, never copied), so serving
 cannot drift from training; it only adds what a server needs on top:
 
   * one cached backend per (language, G2P) instead of a new one per sentence;
-  * a pluggable G2P registry (``register_backend``): "espeak" and "africa-g2p" are built in, our own tables can be
-    added under a new name and selected per language without touching the talker;
+  * a pluggable G2P registry (``register_backend``): "espeak", "rules" (our tables, labs/phoneme_tts/g2p) and
+    "africa-g2p" are built in; another backend can be added under a new name and selected per language;
   * espeak-ng selection and version check: the models were trained with libespeak-ng 1.51. ``espeak_library`` honours
     PHONEMIZER_ESPEAK_LIBRARY, else finds a libespeak-ng (never the old libespeak 1.48, whose IPA differs), and
     ``check_espeak_version`` warns (or refuses, ``require=True``) when another version is loaded.
@@ -66,7 +66,7 @@ def served(langs: str, g2p: dict) -> tuple:
     codes = tuple(x.strip() for x in (langs or "").split(",") if x.strip()) or tuple(g2p)
     missing = [c for c in codes if c not in g2p]
     if missing:
-        raise ValueError(f"no G2P for {missing}: add LANG=espeak|africa-g2p to the G2P map")
+        raise ValueError(f"no G2P for {missing}: add LANG=espeak|rules to the G2P map")
     return codes
 
 

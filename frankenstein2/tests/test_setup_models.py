@@ -80,3 +80,10 @@ def test_package_card_rows_come_from_the_folders_manifests(tmp_path):
     write_card(tmp_path, rows)
     card = (tmp_path / "README.md").read_text()
     assert "| ko | tested end to end (recorded samples: heard, answered, tool called) |" in card and "it@03" not in card
+
+
+def test_plan_phonemes_adds_the_multilang_repo():
+    from frankenstein2.scripts.setup_models import PHONEMES_EU
+    assert not any(r == PHONEMES_EU for r, _, _ in plan(["it"], "qwen4b", "v.wav"))
+    steps = plan(["it"], "qwen4b", "v.wav", phonemes=True)
+    assert (PHONEMES_EU, None, "talker phoneme Pocket (opt-in)") in steps

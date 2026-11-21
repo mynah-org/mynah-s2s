@@ -23,8 +23,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 TALKER_MODES = ("auto", "delta", "phonemes-eu", "africatts", "phonemes-africa")
-# Planned Hugging Face repositories of the phoneme models (placeholders: not uploaded yet; pass --phoneme-model DIR).
-PHONEME_REPOS = {"phonemes-eu": "pocket-tts-phonemes-multilang-eu", "phonemes-africa": "pocket-tts-phonemes-africa"}
+# Hugging Face repositories of the phoneme models (make f2-setup / f3-setup with the talker mode download them).
+PHONEME_REPOS = {"phonemes-eu": "gabrione/pocket-tts-phonemes-multilang",
+                 "phonemes-africa": "gabrione/pocket-tts-phonemes-africa"}
+PHONEME_SETUP = {"phonemes-eu": "make f2-setup F2_TALKER_MODE=phonemes-eu",
+                 "phonemes-africa": "make f3-setup F3_TALKER_MODE=phonemes-africa"}
 PHONEME_ENV = {"phonemes-eu": "F2_PHONEME_EU_MODEL", "phonemes-africa": "F2_PHONEME_AFRICA_MODEL"}
 
 
@@ -137,17 +140,17 @@ def add_args(ap) -> None:
                          "africa); delta / africatts name today's talkers explicitly. Phoneme modes need --runtime "
                          "procs and --phoneme-python (env F2_TALKER_MODE)")
     ap.add_argument("--phoneme-python", default=env("F2_PHONEME_PYTHON", ""),
-                    help="interpreter with torch + the trainer's pocket-tts + phonemizer/libespeak-ng (+ africa-g2p "
-                         "for the African model); env F2_PHONEME_PYTHON")
+                    help="interpreter with torch + pocket-tts>=4.0.1 + phonemizer/libespeak-ng (written by the setup "
+                         "with the talker mode); env F2_PHONEME_PYTHON")
     ap.add_argument("--phoneme-model", default="",
                     help="frozen phoneme model folder (default: env F2_PHONEME_EU_MODEL / F2_PHONEME_AFRICA_MODEL; "
-                         "planned repos: " + ", ".join(PHONEME_REPOS.values()) + ", not published yet)")
+                         "downloaded from " + ", ".join(PHONEME_REPOS.values()) + " by the setup)")
     ap.add_argument("--phoneme-tokenizer", default=env("F2_PHONEME_TOKENIZER", ""),
                     help="the IPA tokenizer (default: found in the model folder or named by its smoke.yaml)")
     ap.add_argument("--phoneme-langs", default=env("F2_PHONEME_LANGS", ""),
                     help="served codes (default: every language of the mode's profile)")
     ap.add_argument("--phoneme-g2p", default=env("F2_PHONEME_G2P", ""),
-                    help="G2P overrides LANG=espeak|africa-g2p, comma-separated (default: the profile's map)")
+                    help="G2P overrides LANG=espeak|rules|africa-g2p, comma-separated (default: the profile's map)")
     ap.add_argument("--phoneme-voice", action="append", default=[],
                     help="LANG=reference.wav or default=reference.wav (repeatable); sessions whose voice is an "
                          "audio file use it (default: --voice's default voice)")
@@ -379,12 +382,12 @@ def talker_mode(a, check_runtime: bool = False) -> str:
 def phoneme_argv(a, mode: str) -> list:
     """The phoneme talker process's command line (pure: paths are not checked here)."""
     if not a.phoneme_python:
-        raise SystemExit(f"--talker-mode {mode} needs --phoneme-python (torch + the trainer's pocket-tts + phonemizer "
-                         "with libespeak-ng; africa-g2p for the African model)")
+        raise SystemExit(f"--talker-mode {mode} needs --phoneme-python (torch + pocket-tts>=4.0.1 + phonemizer "
+                         f"with libespeak-ng): run {PHONEME_SETUP[mode]}")
     model = a.phoneme_model or os.environ.get(PHONEME_ENV[mode], "")
     if not model:
         raise SystemExit(f"--talker-mode {mode} needs --phoneme-model DIR (a frozen model folder) or "
-                         f"{PHONEME_ENV[mode]}; the Hugging Face repo {PHONEME_REPOS[mode]} is not published yet")
+                         f"{PHONEME_ENV[mode]}: run {PHONEME_SETUP[mode]} (downloads {PHONEME_REPOS[mode]})")
     profile = "africa" if mode == "phonemes-africa" else "eu"
     argv = [a.phoneme_python, str(ROOT / "frankenstein2" / "tts" / "phoneme_server.py"), "--model", model,
             "--profile", profile, "--device", a.phoneme_device,
