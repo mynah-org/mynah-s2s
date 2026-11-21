@@ -69,8 +69,15 @@ def load_recorded(samples_dir) -> dict:  # pragma: no cover - audio files
     return out
 
 
+def _base(s: str) -> str:
+    """Lower case, diacritics off (the ASR may write Yoruba tones the reference text leaves out), letters only."""
+    import unicodedata
+    s = "".join(c for c in unicodedata.normalize("NFD", s.lower()) if unicodedata.category(c) != "Mn")
+    return "".join(re.findall(r"\w", s))
+
+
 def ratio(a: str, b: str) -> float:
-    a, b = "".join(re.findall(r"\w", a.lower())), "".join(re.findall(r"\w", b.lower()))
+    a, b = _base(a), _base(b)
     return round(difflib.SequenceMatcher(None, a, b).ratio(), 3)
 
 

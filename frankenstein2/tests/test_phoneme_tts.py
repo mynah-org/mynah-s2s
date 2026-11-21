@@ -264,3 +264,10 @@ def test_stress_suite_focus_words_are_in_their_sentences():
             assert all(w.lower() in low for w in focus), (lang, s)
     items = SS.texts(["it", "es"])
     assert {x["lang"] for x in items} == {"it", "es"} and all(x["real"] == "" for x in items)
+
+
+def test_dialogue_ratio_ignores_diacritics_the_asr_adds():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from frankenstein2.lab.demo_dialogue_check import ratio
+    assert ratio("bàwó ṣé o ní àga", "Bawo, ṣe o ni aga") == 1.0
+    assert ratio("habari", "kwaheri") < 0.7
