@@ -58,7 +58,7 @@ def test_stack_tells_the_web_ui_what_runs(monkeypatch):
                "--omni-size", "3b", "--omni-precision", "bf16")
     build.resolve_llm(a)
     s = build.stack(a)
-    assert s["mode"] == "Frankenstein v3 (African profile)"
+    assert s["mode"] == "hybrid-african"
     assert s["asr"].startswith("Omni CTC v2 3B bf16") and "AfriqueQwen" in s["llm"] and "AfricaTTS" in s["talker"]
     assert s["llm_model"] == "tools-v5"
     h = _parse(monkeypatch, "--talker", "africa", "--llm-preset", "afrique",
@@ -70,5 +70,5 @@ def test_stack_tells_the_web_ui_what_runs(monkeypatch):
     v2 = _parse(monkeypatch)
     build.resolve_llm(v2)
     s2 = build.stack(v2)
-    assert s2["mode"] == "Frankenstein v2" and "Nemotron" in s2["asr"] and "Pocket" in s2["talker"]
+    assert s2["mode"] == "hybrid-multi" and "Nemotron" in s2["asr"] and "Pocket" in s2["talker"]
     assert s2["llm"].startswith("Qwen3.5 4B")

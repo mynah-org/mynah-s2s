@@ -1,4 +1,4 @@
-// Frankenstein v2 page: talk to the engine (microphone), or play a demo dialogue (the engine speaks a caller's lines
+// hybrid engine page (hybrid-multi / hybrid-african): talk to the engine (microphone), or play a demo dialogue (the engine speaks a caller's lines
 // with another voice; the page plays them and streams them in as the session's input, like a microphone), and a
 // Traces tab over the engine's SQLite store. The page talks to the bridge (webui/server.py), which relays to the engine.
 "use strict";

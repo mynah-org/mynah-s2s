@@ -68,7 +68,7 @@ SCENARIOS = {
 }
 
 
-# Frankenstein v2 demo dialogue: what the simulated caller says, per language (the engine speaks it with a caller
+# hybrid engine demo dialogue: what the simulated caller says, per language (the engine speaks it with a caller
 # voice; the page plays it and streams it in as the session's input). The store is the fictional "Mynah Home".
 # One sentence per line, no full stop or question mark inside: the talker pauses there and the turn-taking model ends
 # the caller's turn (the rest lands in the next turn), and some community talkers stop speaking at the first full
@@ -257,7 +257,7 @@ class StaticHandler(SimpleHTTPRequestHandler):
             self._json(found)
             return
         if path == "/" or path == "":
-            # Frankenstein v2: its own page (talk + demo dialogue, traces); the original lab page stays at /lab
+            # hybrid engine: its own page (talk + demo dialogue, traces); the original lab page stays at /lab
             self.path = "/f2/index.html" if getattr(self.server, "engine", "") == "frankenstein2" else "/index.html"
         elif path == "/lab":
             self.path = "/index.html"
@@ -592,13 +592,13 @@ def main():
     parser.add_argument("--advertise-host", default=None, help="host printed as the LAN URL (e.g. 192.0.2.20)")
     parser.add_argument("--port", type=int, default=8787, help="static UI port")
     parser.add_argument("--engine", choices=["voicechat", "frankenstein", "frankenstein2"], default="voicechat",
-                        help="which S2S server the GPU backend talks to: the official English VoiceChat engine or the multilingual Frankenstein engine (language and voice selectors)")
+                        help="which S2S server the GPU backend talks to: the official English VoiceChat engine or the multilingual hybrid engine (frankenstein2 = hybrid-multi / hybrid-african) (language and voice selectors)")
     parser.add_argument("--ws-port", type=int, default=8788, help="browser WebSocket port")
     parser.add_argument("--v2-ws", default=None, help="GPU server URL, e.g. ws://127.0.0.1:8765/v1/session")
     parser.add_argument("--profile", choices=["int4", "q8", "bf16", "demo"], default=None,
                         help="runtime profile label shown in the UI; it must match the V2 server flags")
     parser.add_argument("--trace-db", default=os.environ.get("F2_TRACE_DB", ""),
-                        help="Frankenstein v2 SQLite trace store, for the Traces tab (the engine's TRACE_DIR/f2_traces.sqlite)")
+                        help="hybrid engine SQLite trace store, for the Traces tab (the engine's TRACE_DIR/f2_traces.sqlite)")
     parser.add_argument("--audio-root", default=os.environ.get("MYNAH_AUDIO_ROOT", str(Path.home() / "mynah-s2s" / "data" / "agent")),
                         help="directory containing corpus_v1/ WAVs for guided real-audio input")
     args = parser.parse_args()

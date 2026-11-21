@@ -256,7 +256,7 @@ def stack(a, talker_ready: dict | None = None) -> dict:
            "nano": "Nemotron Nano 9B v2"}.get(ch, "AfriqueQwen3.5 4B 50Langs Instruct + tool LoRA")
     if ch in ("qwen4b", "afrique"):
         llm += f", {getattr(a, 'qwen_mode', '') or 'int8'}"
-    return {"mode": "Frankenstein v3 (African profile)" if africa else "Frankenstein v2",
+    return {"mode": "hybrid-african" if africa else "hybrid-multi",
             "turns": "Tyger GRU" + (" + energy guard" if africa and getattr(a, "africa_guard", False) else ""),
             "asr": asr, "llm": llm, **({"llm_model": model} if model else {}),
             "talker": talker_label(a, talker_ready)}
