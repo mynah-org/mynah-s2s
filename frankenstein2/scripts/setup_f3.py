@@ -29,7 +29,7 @@ OMNI = "gabrione/omniasr-ctc-v2-safetensors"
 LLM = "gabrione/afriqueqwen3.5-4b-50langs-instruct-tools"
 TTS = "AfriSpeech/africa-tts"
 PHONEMES = "gabrione/pocket-tts-phonemes-africa"
-PHONEME_PIP = ["phonemizer==3.6.0", "soundfile"]   # phonemizer and espeak-ng are GPL-3.0: installed, never bundled
+PHONEME_PIP = ["phonemizer==3.6.0", "soundfile", "pyyaml"]   # phonemizer and espeak-ng are GPL-3.0: installed, never bundled
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
 ENV_KEY = {"3b": "F2_OMNI_3B_SAFETENSORS", "1b": "F2_OMNI_1B_SAFETENSORS", "300m": "F2_OMNI_300_SAFETENSORS"}
 TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
@@ -56,6 +56,7 @@ def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home:
             "F2_AFRIQUE_QWEN": paths[LLM], "F2_AFRIQUE_QWEN_LORA": paths[LLM],
             "F2_AFRICA_PYTHON": venv_python, "F2_AFRICA_HF_HOME": hf_home, "F2_AFRICA_LANGS": langs,
             "F3_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home,
+            "F3_AGENT_VOICES": str(Path(paths[TTS]) / "voices"),       # <lang3>.wav per language, the agent's
             **({"F2_PHONEME_PYTHON": venv_python, "F2_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
 
 

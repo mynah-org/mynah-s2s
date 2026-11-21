@@ -12,9 +12,8 @@ row's audio is sent every ``--emit-ms`` while the batch runs, and a ``cancel`` s
 steps. Jobs arriving during a batch wait for the next one (no joining mid-batch yet).
 
 Text -> IPA: phoneme_frontend.PhonemeFrontend (= labs/phoneme_tts/ipa_words.py, the training conversion), G2P per
-language from the profile (eu: espeak-ng; africa: espeak-ng for sw/am, africa-g2p for the others) or --g2p. Needs
-phonemizer + libespeak-ng (GPL-3.0, installed by the user in this process's environment, never bundled) and, for the
-African languages, africa-g2p.
+language from the profile (eu: espeak-ng; africa: espeak-ng for sw/am, our rule tables, labs/phoneme_tts/g2p, for the others) or --g2p.
+Needs phonemizer + libespeak-ng (GPL-3.0, installed by the user in this process's environment, never bundled).
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GPU check of the phoneme-input Pocket TTS talker (frankenstein2/tts/phoneme_batch.py + phoneme_server.py).
 
-    PYTHONPATH=. PHONEMIZER_ESPEAK_LIBRARY=/path/libespeak-ng.so.1 PHONEPY scripts/test_phoneme_batch.py \
+    PYTHONPATH=. PHONEMIZER_ESPEAK_LIBRARY=/path/libespeak-ng.so.1 PHONEME_PYTHON scripts/test_phoneme_batch.py \
         --model MODEL_DIR --profile eu --voice default=voice.wav [--voice it=it.wav ...] --out NEW_DIR \
         [--langs it,es] [--n 3] [--omni OMNI.safetensors --omni-tokens TOKENS] [--trainer-run RUN_DIR:CKPT]
 

@@ -401,6 +401,15 @@ def phoneme_argv(a, mode: str) -> list:
     if not any(v.startswith("default=") for v in pv):
         vs = voices(a)                                   # --voice "default", else its first non-caller voice
         default = vs.get("default") or next((v for k, v in vs.items() if k != "caller"), "")
+        given = {v.split("=", 1)[0] for v in pv}
+        folder = os.environ.get("F3_AGENT_VOICES", "") if profile == "africa" else ""
+        if folder and not default:                       # f3-setup: the AfricaTTS reference voice of each language
+            from frankenstein2.tts.africa_langs import MAP
+            for code in phoneme_languages(a, mode):
+                wav = Path(folder) / f"{MAP.get(code, code)}.wav"
+                if code not in given and wav.exists():
+                    pv.append(f"{code}={wav}")
+        default = default or vs.get("caller", "")        # never a session without a voice
         if default:
             pv.append(f"default={default}")
     for v in pv:

@@ -329,3 +329,15 @@ def test_setup_f3_phonemes_adds_the_repo_and_the_env_paths():
     assert env["F2_PHONEME_AFRICA_MODEL"] == "/p" and env["F2_PHONEME_PYTHON"] == "/v/bin/python"
     del paths[S.PHONEMES]
     assert "F2_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
+
+
+def test_phoneme_argv_africa_agent_voices_from_the_setup(monkeypatch, tmp_path):
+    for f in ("swh.wav", "zul.wav", "kin.wav"):
+        (tmp_path / f).write_bytes(b"")
+    a = _parse(monkeypatch, "--talker", "africa", "--talker-mode", "phonemes-africa", "--runtime", "procs",
+               "--voice", f"caller={tmp_path / 'kin.wav'}", "--phoneme-model", "/m", "--phoneme-python", "/py",
+               "--phoneme-voice", "zu=/v/zu.wav", env={"F3_AGENT_VOICES": str(tmp_path)})
+    s = " ".join(build.phoneme_argv(a, "phonemes-africa"))
+    assert f"--voice sw={tmp_path / 'swh.wav'}" in s and f"--voice rw={tmp_path / 'kin.wav'}" in s
+    assert "--voice zu=/v/zu.wav" in s and "zul.wav" not in s            # an explicit voice wins
+    assert f"--voice default={tmp_path / 'kin.wav'}" in s                  # no session without a voice
