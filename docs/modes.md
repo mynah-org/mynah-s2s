@@ -67,11 +67,15 @@ every dialogue was answered unless noted:
 | hybrid-multi, delta | it, en, fr, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
 | hybrid-multi, delta | all 15 languages in VRAM, 8 LLM slots | 16.3 | 17.2 | 18.0 | **18.8** |
 | hybrid-multi, phonemes | 14 languages (one model, int4, 16 slots), 8 LLM slots, one process | **19.8** | 20.2 | 20.8 | **21.6** |
-| hybrid-african, AfricaTTS (default) | Omni 1B int4, 8 LLM slots | **19.1** | 19.6 | 16.4 | 16.8 |
+| hybrid-african, AfricaTTS (default) | Omni 1B int4, 8 LLM slots, one process (AfricaTTS on the continuous sampler, 16 slots, int4) | **18.9** | 22.6 | 22.6 (3 of 4 answered) | **23.4** |
+| hybrid-african, AfricaTTS | Omni 1B int4, 8 LLM slots, separate processes (`--runtime procs`) | 19.1 | 19.6 | 16.4 | 16.8 |
 | hybrid-african, AfricaTTS | Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
 | hybrid-african, AfricaTTS | Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
 | hybrid-african, phonemes | 7 languages (one model, int4, 16 slots), Omni 1B int4, 8 LLM slots, one process | **20.1** | 22.7 | 22.8 | **23.5** (idle 22.7 after the e2e run) |
 
+In one process AfricaTTS's model runs on the same continuous sampler as the phoneme models (its own text prompt,
+EOS and decoding settings): `make test-hybrid-african-e2e` passed 34 of 40 in 8.9 min (separate processes: 31 and 25
+of 40, 10.5 min). The one-process rows after the e2e run hold about 3.7 GiB more than at READY (allocator caches).
 The phoneme rows run everything in one process (the single runtime: ears, LLM and the phoneme model under one
 scheduler, Omni in the same process for hybrid-african); every dialogue was answered at 8 sessions, with the ears
 2 to 3 steps (160 to 240 ms) behind real time at the median. The first version ran the phoneme talker and the ears as

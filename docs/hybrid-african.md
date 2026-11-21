@@ -13,7 +13,7 @@ stays the default; the hybrid-african profile is selected with `--profile hybrid
 | turn-taking | Tyger ears (streaming ASR + GRU endpoint) | the same Tyger GRU, wrapped by an energy / hangover guard (`ears/guard.py`) |
 | user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC v2** (`omni/`): the whole turn transcribed when the ears end it |
 | LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v8)**, native tool calls |
-| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), its own process, true tensor batch; opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`TALKER=phonemes`: the whole server in one process, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
+| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), in the engine's process on our continuous sampler (16 slots, CUDA graph, int4, audio as it is made); opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`TALKER=phonemes`: the whole server in one process, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
 
 The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
 (`ears/server.py`, `LANG_ALIASES`): the ears only decide when the turn ends, and Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
