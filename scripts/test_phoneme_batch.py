@@ -202,8 +202,8 @@ def main() -> None:  # pragma: no cover - GPU
     #     the same with a small KV capacity, so the cache is rebased (shifted, keys rotated back) while rows speak
     from hybrid.tts.phonemes.batch import ContinuousPhonemeTTS
 
-    def run_continuous(capacity: int, slots: int = 4):
-        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=capacity)
+    def run_continuous(capacity: int, slots: int = 4, graphs: bool = True):
+        ct = ContinuousPhonemeTTS(tts, slots=slots, capacity=capacity, graphs=graphs)
         ct.capture = {}
         todo, t, rebased0 = list(range(len(items))), 0, ct.P
         while todo or ct.busy():
@@ -214,9 +214,10 @@ def main() -> None:  # pragma: no cover - GPU
             t += 1
         return [ct.capture.get(i, []) for i in range(len(items))], t
 
-    for name, cap in (("continuous", 768), ("continuous_rebase", 400)):
+    for name, cap, graphs in (("continuous_eager", 768, False), ("continuous", 768, True),
+                              ("continuous_rebase", 400, True)):
         try:
-            cont, steps = run_continuous(cap)
+            cont, steps = run_continuous(cap, graphs=graphs)
         except Exception as e:  # noqa: BLE001
             check(report, f"parity_{name}", False, error=f"{type(e).__name__}: {e}"[:300], capacity=cap)
             continue
@@ -226,6 +227,32 @@ def main() -> None:  # pragma: no cover - GPU
         check(report, f"parity_first5_{name}", max(e5) <= a.tol, max_abs=max(e5), capacity=cap, steps=steps)
         check(report, f"parity_{name}", parity_ok(dd, fr, a.tol), max_abs=max(dd), capacity=cap,
               length_flips=[i for i, (x, y) in enumerate(fr) if x != y], tol=a.tol)
+
+    # 2c. speed: ms per decode step with 8 busy slots, eager vs CUDA graph (one step = 80 ms of audio for every row)
+    if str(a.device).startswith("cuda"):
+        thr = tts.eos_threshold
+        tts.eos_threshold = 1e9                                   # nobody stops: 8 rows speak for the whole run
+        try:
+            for graphs in (False, True):
+                ct = ContinuousPhonemeTTS(tts, slots=8, capacity=768, graphs=graphs)
+                i = 0
+                while i < 8:
+                    if ct.can_admit():
+                        ct.admit(("bench", i), *items[i % len(items)])
+                        i += 1
+                    ct.step()
+                for _ in range(10):
+                    ct.step()
+                torch.cuda.synchronize()
+                t0 = time.perf_counter()
+                for _ in range(100):
+                    ct.step()
+                torch.cuda.synchronize()
+                ms = (time.perf_counter() - t0) * 10
+                check(report, f"step_ms_{'graph' if graphs else 'eager'}", ms < 80, ms_per_step=round(ms, 2),
+                      slots=8, cfg=a.cfg, realtime_x=round(80 / ms, 1))
+        finally:
+            tts.eos_threshold = thr
 
     # 3. against the trainer's sampler
     if a.trainer_run:

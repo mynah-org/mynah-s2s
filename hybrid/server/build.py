@@ -164,6 +164,8 @@ def add_args(ap) -> None:
     ap.add_argument("--phoneme-batch-size", type=int, default=8)
     ap.add_argument("--phoneme-batching", default="continuous", choices=["continuous", "batch"],
                     help="phoneme talker: rows join a running batch (continuous) or wait for fixed batches")
+    ap.add_argument("--phoneme-graphs", default="on", choices=["on", "off"],
+                    help="phoneme talker (continuous): the decode step captured as a CUDA graph")
     ap.add_argument("--phoneme-batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--phoneme-emit-ms", type=float, default=160.0)
     ap.add_argument("--phoneme-keep-stress", action="store_true",
@@ -403,7 +405,7 @@ def phoneme_argv(a, mode: str) -> list:
             "--profile", profile, "--device", a.phoneme_device,
             "--temperature", str(a.phoneme_temperature), "--cfg", str(a.phoneme_cfg),
             "--eos-threshold", str(a.phoneme_eos_threshold), "--batch-size", str(a.phoneme_batch_size),
-            "--batching", getattr(a, "phoneme_batching", "continuous"),
+            "--batching", getattr(a, "phoneme_batching", "continuous"), "--graphs", getattr(a, "phoneme_graphs", "on"),
             "--batch-wait-ms", str(a.phoneme_batch_wait_ms), "--emit-ms", str(a.phoneme_emit_ms)]
     for flag, v in (("--tokenizer", a.phoneme_tokenizer), ("--langs", a.phoneme_langs), ("--g2p", a.phoneme_g2p)):
         if v:

@@ -141,6 +141,10 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_se
   (`--kv-capacity` in the talker) is rebased when full: shifted left, the keys rotated back by the same amount. Every
   row's audio is decoded by Mimi in one batched streaming state and sent every `--phoneme-emit-ms`; a barge-in stops
   the session's rows between two steps. `--phoneme-batching batch` keeps the earlier fixed batches.
+- **CUDA graph.** The decode step has fixed shapes (attention over the whole cache, masked by each row's first
+  position and the shared one; the new key written with `index_copy`; RoPE from a position tensor), so it is captured
+  once and replayed every frame (`--phoneme-graphs off`: the same step, eager). Only Mimi's decode (every
+  `--phoneme-emit-ms`) and a joining row's prefill run eagerly.
 - **Voices.** A reference recording per language (`--phoneme-voice LANG=wav`) or one for all (`default=wav`; else the
   server's default `--voice`); a session whose voice is an audio file uses it. Kyutai's predefined `native:` voices are
   states of the released weights and are not used with these models. The first 5 s of the recording are encoded once
