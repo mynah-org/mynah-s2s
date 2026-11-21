@@ -105,6 +105,9 @@ def main():  # pragma: no cover - model process
                          "or bf16, or fp32 as trained")
     ap.add_argument("--batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--emit-ms", type=float, default=160.0)
+    ap.add_argument("--lead-s", type=float, default=2.0,
+                    help="continuous: pause stepping while every live row has this much audio ahead of real time "
+                         "(the GPU is shared with the ears and the LLM; 0 = always step)")
     ap.add_argument("--espeak-require", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old command lines
     ap.add_argument("--espeak-any", action="store_true",
                     help="start with another espeak-ng than the training one (1.51): its IPA may differ (warns)")
@@ -375,9 +378,17 @@ def serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, m
                 except ValueError as e:                   # this request alone cannot fit: fail it, keep the rest
                     live.pop(k)
                     emit({"ev": "error", "op": "say", "ss": m["ss"], "sid": m["sid"], "error": str(e)[:300]})
+            stopping = False
             for k, r in live.items():
                 if cancelled(r["m"]):
                     ct.stop(k)
+                    stopping = True
+            if a.lead_s > 0 and live and not stopping and not (waiting and ct.can_admit()):
+                now = time.monotonic()               # audio ahead of playback, the least served row first
+                ahead = min((r["n"] / sr - (now - r["t0a"])) if r.get("t0a") else 0.0 for r in live.values())
+                if ahead > a.lead_s:
+                    time.sleep(min(0.02, ahead - a.lead_s))
+                    continue
             for k, ev, x in ct.step():
                 r = live.get(k)
                 if r is None:
@@ -388,6 +399,7 @@ def serve_continuous(a, tts, front, g2p, langs, voices, sr, jobs, floor, emit, m
                         continue
                     if r["first"] is None:
                         r["first"] = time.monotonic() - m["t_arr"]
+                        r["t0a"] = time.monotonic()
                     r["acc"].append(x)
                     r["n"] += len(x)
                     if sum(len(y) for y in r["acc"]) >= emit_n:
