@@ -84,7 +84,7 @@ hybrid-multi-plan: ## hybrid-multi profile: what hybrid-multi-setup would downlo
 	$(HYBRID_PYTHON) hybrid/scripts/setup_multi.py --llm $(HYBRID_LLM) --langs $(HYBRID_LANGS) --hf-home $(HYBRID_HF_HOME) --dry-run \
 		$(if $(filter phonemes-eu,$(MULTI_TALKER_MODE)),--phonemes)
 hybrid-multi-serve: ## hybrid-multi profile: WebSocket server on :8772 (paths from MULTI_ENV, extra server flags in MULTI_ARGS)
-	set -a; . "$(MULTI_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) \
+	set -a; . "$(MULTI_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src$${PYTHONPATH:+:$$PYTHONPATH}" HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) \
 		hybrid/server/serve.py --port 8772 --trace-dir "$(HYBRID_TRACE_DIR)" $(MULTI_SERVE_ARGS)
 hybrid-multi: ## hybrid-multi profile (15 languages, recommended): server + web UI on http://127.0.0.1:8787
 	set -a; . "$(MULTI_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
@@ -97,7 +97,7 @@ hybrid-african-plan: ## hybrid-african profile: what hybrid-african-setup would 
 	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --dry-run \
 		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)
 hybrid-african-serve: ## hybrid-african profile: WebSocket server on :8773 (paths from AFRICAN_ENV, extra server flags in AFRICAN_ARGS)
-	set -a; . "$(AFRICAN_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" $(HYBRID_PYTHON) hybrid/server/serve.py \
+	set -a; . "$(AFRICAN_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src$${PYTHONPATH:+:$$PYTHONPATH}" $(HYBRID_PYTHON) hybrid/server/serve.py \
 		--port 8773 --trace-dir "$(HYBRID_TRACE_DIR)" $(AFRICAN_SERVE_ARGS)
 hybrid-african: ## hybrid-african profile (10 African languages): server + web UI on http://127.0.0.1:8787
 	set -a; . "$(AFRICAN_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
@@ -196,7 +196,7 @@ ifeq ($(ENGINE),frankenstein)
 WEBUI_SERVE_CMD = cd $(FRANK_DIR) && PYTHONPATH=$(FRANK_DIR)/v2/src $(WEBUI_PYTHON) frankenstein/server/serve.py --port $(FRANK_PORT) $(FRANK_SERVE_ARGS)
 WEBUI_V2_WS = ws://127.0.0.1:$(FRANK_PORT)/v1/session
 else ifneq ($(filter hybrid frankenstein2,$(ENGINE)),)
-WEBUI_SERVE_CMD = cd $(FRANK_DIR) && PYTHONPATH=$(FRANK_DIR)/v2/src $(WEBUI_PYTHON) hybrid/server/serve.py --port $(HYBRID_PORT) --trace-dir $(FRANK_DIR)/.f2-traces $(HYBRID_SERVE_ARGS)
+WEBUI_SERVE_CMD = cd $(FRANK_DIR) && PYTHONPATH=$(FRANK_DIR)/v2/src$${PYTHONPATH:+:$$PYTHONPATH} $(WEBUI_PYTHON) hybrid/server/serve.py --port $(HYBRID_PORT) --trace-dir $(FRANK_DIR)/.f2-traces $(HYBRID_SERVE_ARGS)
 WEBUI_V2_WS = ws://127.0.0.1:$(HYBRID_PORT)/v1/session
 else
 WEBUI_SERVE_CMD = ARGS="$(V2_SERVE_ARGS)" $(M) serve
