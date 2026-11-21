@@ -52,3 +52,9 @@ def test_frontend_over_a_lexicon_folder(tmp_path):
     be = {"lexicon": PF.lexicon_factory(tmp_path)}
     f = PF.PhonemeFrontend({"it": "lexicon"}, backends=be, keep_stress=True)
     assert f.ipa("Buongiorno, Roma!", "it") == "bwond͡ʒˈorno rˈoma"
+
+
+def test_lexicon_reads_a_hyphenated_compound_from_its_parts():
+    lex = PF.LexiconG2P({"three": "θɹˈiː", "seater": "sˈiːɾɚ"})
+    assert lex.phonemize(["three-seater", "three-xyz"]) == ["θɹˈiːsˈiːɾɚ", ""]
+    assert lex.oov == 1
