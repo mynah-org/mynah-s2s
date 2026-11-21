@@ -271,3 +271,13 @@ def test_dialogue_ratio_ignores_diacritics_the_asr_adds():
     from frankenstein2.lab.demo_dialogue_check import ratio
     assert ratio("bàwó ṣé o ní àga", "Bawo, ṣe o ni aga") == 1.0
     assert ratio("habari", "kwaheri") < 0.7
+
+
+def test_pron_eval_phones_alignment_and_per():
+    import pron_eval as PE
+    inv = {"t͡ʃ".replace("͡", ""), "tʃ", "ɛ", "e", "a", "o", "ɔ", "k", "s", "p", "ː"}
+    assert PE.phones("pˈɛska", inv) == ["p", "ɛ", "s", "k", "a"]
+    assert PE.phones("t͡ʃa o", inv) == ["tʃ", "a", "o"]
+    ops = PE.align_ops(["p", "ɛ", "s", "k", "a"], ["p", "e", "s", "a"])
+    assert [o[0] for o in ops] == ["=", "S", "=", "D", "="] and ops[1][1:] == ("ɛ", "e")
+    assert PE.per(ops) == 0.4
