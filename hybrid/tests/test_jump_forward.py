@@ -86,3 +86,19 @@ def test_jump_forward_gives_the_same_call_in_fewer_steps():
     assert plain == CALL and fast == CALL
     assert e1.extends >= 3 and e1.steps < e0.steps - 20          # characters here: markup spans are long
     assert evs[-1]["ev"] == "end"
+
+
+def test_repeat_guard_stops_an_answer_that_repeats_its_first_sentence(monkeypatch):
+    global CALL
+    answer = "Habari, karibu dukani. Habari, karibu dukani. Habari"
+    monkeypatch.setattr(sys.modules[__name__], "CALL", answer)
+    for guard, want in ((True, "Habari, karibu dukani. "), (False, answer)):   # the space went out before the hold
+        eng = Eng()
+        llm = InProcLLM(Sched(), eng, repeat_guard=guard)
+        llm.control({"op": "gen", "ss": "s", "rid": 1, "messages": [{"role": "user", "content": "x"}]})
+        for _ in range(400):
+            if not llm._run_one():
+                break
+        evs = llm.poll("s")
+        assert "".join(e["text"] for e in evs if e["ev"] == "delta") == want
+        assert evs[-1]["ev"] == "end"

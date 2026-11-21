@@ -391,8 +391,9 @@ class InProcLLM:
     """Qwen (qwen_own) for every session: chunked prefill + batched greedy decode; the QwenLLM client protocol."""
     releases_slots = True
 
-    def __init__(self, sched, eng, max_new: int = 160, prefill_chunk: int = 256):
+    def __init__(self, sched, eng, max_new: int = 160, prefill_chunk: int = 256, repeat_guard: bool = False):
         self.s, self.eng = sched, eng
+        self.repeat_guard = repeat_guard   # opt-in (the African LLM preset), as qwen_own's BatchRunner
         self.max_new, self.chunk = max_new, prefill_chunk
         self.box = _Boxes()
         self.slots: dict = {}
@@ -536,9 +537,23 @@ class InProcLLM:
         a["n"] += 1
         a["next"] = tok
         text = self.eng.tok.decode(a["out"], skip_special_tokens=False)
-        if not text.endswith("�") and len(text) > a["sent"]:
-            self.box.put(key[0], {"ev": "delta", "ss": key[0], "rid": key[1], "text": text[a["sent"]:]})
-            a["sent"] = len(text)
+        upto = len(text)
+        if self.repeat_guard and "<tool_call>" not in text:
+            from .llm.qwen_own.repeat import repeat_state
+            st, v = repeat_state(text)
+            if st == "repeat":                            # the copy was held back: nothing of it went out
+                if len(v) > a["sent"]:
+                    self.box.put(key[0], {"ev": "delta", "ss": key[0], "rid": key[1], "text": v[a["sent"]:]})
+                a["sent"] = len(v)
+                self._log_end(a, "repeat")
+                self.box.put(key[0], {"ev": "end", "ss": key[0], "rid": key[1], "n": a["n"], "first_ms": a.get("first_ms")})
+                del self.active[key]
+                return
+            if st == "hold":
+                upto = v
+        if not text[:upto].endswith("�") and upto > a["sent"]:
+            self.box.put(key[0], {"ev": "delta", "ss": key[0], "rid": key[1], "text": text[a["sent"]:upto]})
+            a["sent"] = upto
         if "<tool_call>" in text and "</tool_call>" not in text:
             forced, end_now = self._jump(key, text)
             if end_now:                                   # the call is complete: write its fixed closing, stop
@@ -1007,7 +1022,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
             q = QwenOwn(a.qwen_model, device=dev, mode=a.qwen_mode, slots=max(slots, int(getattr(a, "qwen_slots", 0))), max_len=getattr(a, "qwen_max_len", 8192))
             return q, {"load_s": round(time.monotonic() - t0, 1), **q.footprint(), **sched.mem(), "rss_peak_gb": rss()}
         q, ready["llm"] = sched.call(load_llm, timeout=1800)
-        inner = InProcLLM(sched, q)
+        inner = InProcLLM(sched, q, repeat_guard=getattr(a, "llm_choice", "") == "afrique")
         if str(getattr(a, "llm_thread", "on")) != "off":
             t0 = time.monotonic()
             n = sched.call(lambda: q.warm_graphs(), timeout=1800)     # all captures before any session runs
