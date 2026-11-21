@@ -26,11 +26,12 @@ def word_targets(ipa_stressed: str, inventory: set) -> list:
     """[(phones, vowel indexes in phones, stressed vowel ordinal or None)] per word of an IPA sentence with stress
     marks (pure). Phones the recogniser does not know are dropped."""
     from pron_eval import phones
+    import re
     out = []
-    for w in ipa_stressed.split():
+    for w in re.sub(r"\([a-z-]+\)", "", ipa_stressed).split():     # espeak's language switch marks, "(en)"
         ph, stressed, mark = [], None, False
         for chunk in w.replace("ˌ", "").split("ˈ"):
-            ps = phones(chunk, inventory)
+            ps = [p for p in phones(chunk, inventory) if p in inventory]
             if mark:
                 first = next((k for k, p in enumerate(ps) if p[0] in VOWELS), None)
                 if first is not None:

@@ -293,3 +293,11 @@ def test_stress_eval_expected_vowel_and_heard_vowel():
     spans = [(k * 2, k * 2 + 1) for k in range(len(w[0][0]))]
     energy = np.ones(20); energy[2:4] = 5.0                # the vowel of phone 1 (e) is loud
     assert SE.heard_stress(spans, w[0][1], energy, 0) == 0
+
+
+def test_stress_eval_drops_language_marks_and_unknown_phones():
+    import stress_eval as SE
+    inv = {"h", "ɛ", "l", "o", "k", "a", "z", "e", "n"}
+    w = SE.word_targets("(en)hɛlˈo(it) ˈka(za", inv)
+    assert w[0][0] == ["h", "ɛ", "l", "o"] and w[0][2] == 1   # no "e n" from the "(en)" mark
+    assert w[1][0] == ["k", "a", "z", "a"]                    # a stray "(" is not a phone
