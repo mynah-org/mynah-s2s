@@ -110,6 +110,16 @@ def test_no_offline_answer_falls_back_to_the_stream_after_the_deadline():
     assert sp["timed_out"] and sp["used"] == "streaming" and sp["wait_ms"] >= 480
 
 
+def test_an_empty_stream_waits_longer_for_the_offline_text():
+    # voice but no streaming piece at all (the stream fell behind under load): the offline text is all there is
+    script = {1: {"frames": voiced(4, 8)}, 2: {"frames": voiced(8, 12)},
+              3: {"frames": voiced(12, 16), "events": [{"kind": "ENDPOINT", "k": 16}]}}
+    p, be, llm, tr = make(script, lambda sid, pcm, lang: None)
+    _run(p, 70)
+    sp = [e for e in tr.events if e["ev"] == "asr.second_pass"][0]
+    assert sp["reason"] == "empty_with_voice" and sp["timed_out"] and sp["wait_ms"] >= 3000
+
+
 def test_second_pass_can_be_switched_off():
     from hybrid.control.second_pass import SecondPassConfig as C
     script = {1: {"frames": voiced(4, 8)}, 2: {"frames": voiced(8, 12)},

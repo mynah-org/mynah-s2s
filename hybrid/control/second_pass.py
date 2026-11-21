@@ -30,6 +30,8 @@ class SecondPassConfig:
     min_unheard_frames: int = 5              # voiced frames before the first piece (minus the lag) = suspicious
     min_voiced_empty: int = 6                # an empty transcript after this many voiced frames = suspicious
     timeout_steps: int = 6                   # the longest the endpoint waits for the offline transcript (480 ms)
+    empty_timeout_steps: int = 38            # the same when the stream heard nothing (3 s): there is no text to fall
+                                             # back on, so giving up early drops the user's turn (seen under load)
     pre_frames: int = 4                      # audio kept before the voiced onset
     keep_s: float = 30.0                     # user audio kept in memory
 

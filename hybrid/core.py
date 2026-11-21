@@ -311,7 +311,8 @@ class Pipeline:
     def _second_pass_check(self, k: int) -> None:
         w = self.sp_wait
         got = getattr(self.ears, "transcripts", {}).pop(w["id"], None)
-        if got is None and k - w["k"] < self.cfg.second_pass.timeout_steps:
+        c = self.cfg.second_pass
+        if got is None and k - w["k"] < (c.timeout_steps if (w["text"] or "").strip() else c.empty_timeout_steps):
             return
         self.sp_wait = None
         text, which = choose(w["text"], got)
