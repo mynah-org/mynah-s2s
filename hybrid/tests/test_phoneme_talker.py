@@ -326,7 +326,7 @@ def test_setup_african_phonemes_adds_the_repo_and_the_env_paths():
     assert [r for r, *_ in S.plan("1b", "int4", True)][-1] == S.PHONEMES
     paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.TTS: "/t", S.PHONEMES: "/p"}
     env = S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
-    assert env["HYBRID_PHONEME_AFRICA_MODEL"] == "/p" and env["HYBRID_PHONEME_PYTHON"] == "/v/bin/python"
+    assert env["HYBRID_PHONEME_AFRICA_MODEL"] == "/p" and "HYBRID_PHONEME_PYTHON" not in env   # in the engine
     del paths[S.PHONEMES]
     assert "HYBRID_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
 

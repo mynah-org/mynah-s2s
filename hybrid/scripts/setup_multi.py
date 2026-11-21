@@ -23,10 +23,9 @@ What it fetches:
             kyutai/pocket-tts               languages/<lang>/model.safetensors per language (gated, as above)
             kyutai/pocket-tts-without-voice-cloning   languages/<lang>/tokenizer.* (not gated)
   phonemes --phonemes (opt-in, make hybrid-multi-setup TALKER=phonemes):
-            gabrione/pocket-tts-phonemes-multilang   one phoneme-input Pocket model for 14 languages (CC-BY-4.0), and
-                                            a Python environment for its talker and ears processes (pocket-tts,
-                                            librosa, phonemizer: GPL-3.0, installed, never bundled); needs
-                                            libespeak-ng 1.51 on the system
+            gabrione/pocket-tts-phonemes-multilang   one phoneme-input Pocket model for 14 languages (CC-BY-4.0) with
+                                            its word -> IPA tables (lexicon/); pocket-tts (MIT) is installed into
+                                            the engine's environment: the talker runs in the engine's process
   voice   kyutai/tts-voices                 reference WAVs for cloning: the agent (default alba-mackenna/casual.wav)
                                             and the web UI's demo caller (voice-donations/Selfie.wav): CC-BY-4.0
                                             and CC0; other folders there have other licences (some non-commercial)
@@ -60,7 +59,6 @@ POCKET_TOK = "kyutai/pocket-tts-without-voice-cloning"
 VOICES = "kyutai/tts-voices"
 LLM_DEFAULT = "qwen4b"
 PHONEMES_EU = "gabrione/pocket-tts-phonemes-multilang"
-PHONEME_PIP = ["pocket-tts>=4.0.1,<5", "phonemizer==3.6.0", "soundfile", "pyyaml", "librosa"]   # + the ears process
 
 
 def llm_repo(llm: str) -> tuple:
@@ -150,8 +148,6 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="only list what would be downloaded and its size")
     ap.add_argument("--phonemes", action="store_true",
                     help="also the phoneme-input Pocket talker (make hybrid-multi TALKER=phonemes)")
-    ap.add_argument("--phoneme-venv", default=str(Path(os.environ.get("MYNAH_HOME", Path.home() / "mynah-s2s"))
-                                                  / "phoneme-venv"), help="the phoneme talker's Python environment")
     a = ap.parse_args(argv)
     langs = check_langs(a.langs, a.talker)
     untested = [x for x in langs if x not in TESTED]
@@ -207,15 +203,11 @@ def main(argv=None) -> int:
         env["HYBRID_POCKET_BASE"] = str(Path(paths[POCKET_CLONE]) / "languages" / BASE / "model.safetensors")
     else:
         env["HYBRID_POCKET_TOKENIZERS"] = paths[POCKET_TOK]
-    if a.phonemes:
-        from hybrid.scripts.setup_african import espeak_ng, make_venv
-        print(f"[multi-setup] phoneme talker Python: {a.phoneme_venv}", flush=True)
-        env["HYBRID_PHONEME_PYTHON"] = make_venv(Path(a.phoneme_venv), sys.executable, PHONEME_PIP,
-                                             "pocket_tts, phonemizer, soundfile, yaml, librosa, torch")
-        env["HYBRID_EARS_PYTHON"] = env["HYBRID_PHONEME_PYTHON"]   # the talker mode runs the ears in their own process too
+    if a.phonemes:                                     # the phoneme model runs in the engine (its word tables as G2P)
+        from hybrid.scripts.setup_african import engine_phoneme_pip
+        print("[multi-setup] phoneme talker: pocket-tts into the engine's environment", flush=True)
+        engine_phoneme_pip(sys.executable)
         env["HYBRID_PHONEME_EU_MODEL"] = paths[PHONEMES_EU]
-        if not espeak_ng():
-            print("[multi-setup] WARNING: libespeak-ng not found: sudo apt install espeak-ng (1.51)", flush=True)
     out = Path(a.env_file or Path(a.hf_home) / "hybrid-multi.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
     print(f"[multi-setup] wrote {out}\n\nNext:\n  source {out}\n  make hybrid-multi         # server + web UI on http://127.0.0.1:8787 (make hybrid-multi-serve: the server alone)"

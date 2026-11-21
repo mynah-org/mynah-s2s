@@ -6,9 +6,11 @@
                                                                (without it the model never calls the store's tools)
   talker  AfriSpeech/africa-tts                                AfricaTTS (weights CC-BY-NC-4.0: non-commercial)
   talker  gabrione/pocket-tts-phonemes-africa                  with --phonemes: our phoneme-input Pocket (CC-BY-4.0,
-                                                               sw am zu yo ha lg rw; needs libespeak-ng 1.51)
+                                                               sw am zu yo ha lg rw) with its word -> IPA tables;
+                                                               it runs in the engine's process (pocket-tts, MIT,
+                                                               is installed there without touching torch)
 
-The talker runs in its own Python (its pocket-tts must not meet the engine's Pocket loader): a venv that sees the
+AfricaTTS runs in its own Python (its pocket-tts must not meet the engine's Pocket loader): a venv that sees the
 engine's packages (torch) and adds africa-tts and librosa; the ears use it too (--runtime procs).
 
     python hybrid/scripts/setup_african.py [--omni 3b|1b|300m] [--omni-precision bf16|int4] [--phonemes] [--dry-run]
@@ -29,7 +31,6 @@ OMNI = "gabrione/omniasr-ctc-v2-safetensors"
 LLM = "gabrione/afriqueqwen3.5-4b-50langs-instruct-tools"
 TTS = "AfriSpeech/africa-tts"
 PHONEMES = "gabrione/pocket-tts-phonemes-africa"
-PHONEME_PIP = ["phonemizer==3.6.0", "soundfile", "pyyaml"]   # phonemizer and espeak-ng are GPL-3.0: installed, never bundled
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
 ENV_KEY = {"3b": "HYBRID_OMNI_3B_SAFETENSORS", "1b": "HYBRID_OMNI_1B_SAFETENSORS", "300m": "HYBRID_OMNI_300_SAFETENSORS"}
 TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
@@ -57,7 +58,7 @@ def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home:
             "HYBRID_AFRICA_PYTHON": venv_python, "HYBRID_AFRICA_HF_HOME": hf_home, "HYBRID_AFRICA_LANGS": langs,
             "HYBRID_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home,
             "HYBRID_AGENT_VOICES": str(Path(paths[TTS]) / "voices"),       # <lang3>.wav per language, the agent's
-            **({"HYBRID_PHONEME_PYTHON": venv_python, "HYBRID_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
+            **({"HYBRID_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
 
 
 def espeak_ng() -> str:  # pragma: no cover - system library
@@ -65,6 +66,19 @@ def espeak_ng() -> str:  # pragma: no cover - system library
     import ctypes.util
     lib = os.environ.get("PHONEMIZER_ESPEAK_LIBRARY") or ctypes.util.find_library("espeak-ng") or ""
     return lib
+
+
+# The phoneme talker runs in the engine's own process (single runtime): pocket-tts (MIT) goes into the engine's
+# environment without its dependencies (they would replace the engine's torch), plus the light ones it imports.
+ENGINE_PHONEME_PIP = ["einops", "sentencepiece", "tokenizers", "safetensors", "scipy", "pyyaml", "soundfile"]
+ENGINE_PHONEME_NODEPS = ["pocket-tts>=4.0.1,<5"]
+
+
+def engine_phoneme_pip(base_python: str) -> None:  # pragma: no cover - installs packages
+    """pocket-tts into the engine's environment for the in-process phoneme talker (torch untouched)."""
+    subprocess.run([base_python, "-m", "pip", "install", "-q", "--no-deps", *ENGINE_PHONEME_NODEPS], check=True)
+    subprocess.run([base_python, "-m", "pip", "install", "-q", *ENGINE_PHONEME_PIP], check=True)
+    subprocess.run([base_python, "-c", "import pocket_tts, torch, yaml, soundfile"], check=True)
 
 
 def make_venv(venv: Path, base_python: str, pip: list, imports: str) -> str:  # pragma: no cover - installs packages
@@ -118,10 +132,10 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
         print(f"[african-setup] {role}: {repo}", flush=True)
         paths[repo] = snapshot_download(repo, allow_patterns=pats, cache_dir=str(cache), token=token)
     print(f"[african-setup] talker / ears Python: {a.venv}", flush=True)
-    py = make_venv(Path(a.venv), sys.executable, TALKER_PIP + (PHONEME_PIP if a.phonemes else []),
-                   "africa_tts, librosa, torch" + (", phonemizer" if a.phonemes else ""))
-    if a.phonemes and not espeak_ng():
-        print("[african-setup] WARNING: libespeak-ng not found (Swahili, Amharic): sudo apt install espeak-ng (1.51)", flush=True)
+    py = make_venv(Path(a.venv), sys.executable, TALKER_PIP, "africa_tts, librosa, torch")
+    if a.phonemes:                                     # the phoneme model runs in the engine (its word tables as G2P)
+        print("[african-setup] phoneme talker: pocket-tts into the engine's environment", flush=True)
+        engine_phoneme_pip(sys.executable)
     env = env_lines(paths, a.omni, precision, py, a.hf_home, a.langs)
     out = Path(a.env_file or Path(a.hf_home) / "hybrid-african.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
