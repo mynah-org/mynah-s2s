@@ -437,3 +437,22 @@ def test_inproc_g2p_plan_falls_back_to_our_rules_for_espeak_languages():
     from hybrid.tts.phonemes.inproc_build import g2p_plan
     plan, _ = g2p_plan({"sw": "espeak", "am": "espeak", "zu": "rules"}, {"sw", "am", "zu"}, {"sw", "zu"})
     assert plan == {"sw": ("lexicon", "rules"), "am": ("lexicon", None), "zu": ("lexicon", "rules")}
+
+
+def test_phoneme_voices_take_the_setups_native_voice_per_language(monkeypatch):
+    a = _parse(monkeypatch, "--talker-mode", "phonemes-eu", "--voice", "anna=/v/anna.wav",
+               "--phoneme-voice", "it=/v/mine.wav",
+               env={"HYBRID_PHONEME_VOICES": "it=/d/it.wav,de=/d/de.wav", "HYBRID_PHONEME_EU_MODEL": "/m"})
+    pv = build.phoneme_voices(a, "phonemes-eu")
+    assert "it=/v/mine.wav" in pv and "it=/d/it.wav" not in pv            # an explicit voice wins
+    assert "de=/d/de.wav" in pv and "default=/v/anna.wav" in pv
+
+
+def test_multi_setup_downloads_the_phoneme_voices():
+    import sys as _s
+    from pathlib import Path as _P
+    _s.path.insert(0, str(_P(__file__).resolve().parents[1] / "scripts"))
+    import setup_multi as SM
+    steps = SM.plan(["it"], "qwen4b", "alba-mackenna/casual.wav", phonemes=True)
+    voices = [p for r, p, _ in steps if r == SM.VOICES][0]
+    assert set(SM.PHONEME_VOICES.values()) <= set(voices) and voices[0] == "alba-mackenna/casual.wav"

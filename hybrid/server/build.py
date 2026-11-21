@@ -435,6 +435,11 @@ def phoneme_voices(a, mode: str) -> list:
     """The phoneme talker's reference voices, ["LANG=wav", ..., "default=wav"] (pure: paths are not checked)."""
     profile = "africa" if mode == "phonemes-africa" else "eu"
     pv = list(a.phoneme_voice or [])
+    given = {v.split("=", 1)[0] for v in pv}
+    for v in (os.environ.get("HYBRID_PHONEME_VOICES", "") or "").split(","):   # the setup's native voice per language
+        code = v.split("=", 1)[0].strip()
+        if "=" in v and code and code not in given:
+            pv.append(v.strip())
     if not any(v.startswith("default=") for v in pv):
         vs = voices(a)                                   # --voice "default", else its first non-caller voice
         default = vs.get("default") or next((v for k, v in vs.items() if k != "caller"), "")

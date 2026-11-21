@@ -59,6 +59,15 @@ POCKET_TOK = "kyutai/pocket-tts-without-voice-cloning"
 VOICES = "kyutai/tts-voices"
 LLM_DEFAULT = "qwen4b"
 PHONEMES_EU = "gabrione/pocket-tts-phonemes-multilang"
+# The phoneme model speaks with the accent of its reference voice: a native voice per language from Kyutai's voice
+# donations (CC0), each the lowest Omni WER of the demo lines among the donations heard in that language
+# (scripts/pick_phoneme_voices.py). Languages without a native donation keep the agent's voice.
+PHONEME_VOICES = {"it": "voice-donations/6148_enhanced.wav", "es": "voice-donations/Breaking_1_enhanced.wav",
+                  "fr": "voice-donations/Arjun_Z_enhanced.wav", "de": "voice-donations/willbas_enhanced.wav",
+                  "en": "voice-donations/29da_enhanced.wav", "nl": "voice-donations/Dil_enhanced.wav",
+                  "pt": "voice-donations/Alejandro_espanol_latino_enhanced.wav",
+                  "cs": "voice-donations/7909_enhanced.wav", "ru": "voice-donations/amazon_box_enhanced.wav",
+                  "hi": "voice-donations/Rup_enhanced.wav"}
 
 
 def llm_repo(llm: str) -> tuple:
@@ -103,8 +112,11 @@ def plan(langs: list, llm: str, voice: str, talker: str = "packages", packages_r
                   (POCKET_TOK, [f"languages/{POCKET[x]}/tokenizer*" for x in langs], "talker tokenizers")]
     if phonemes:
         steps.append((PHONEMES_EU, None, "talker phoneme Pocket (opt-in)"))
-    return steps + [(VOICES, [voice] + ([caller_voice] if caller_voice and caller_voice != voice else []),
-                     "reference voices (agent, demo caller)")]
+    vs = [voice] + ([caller_voice] if caller_voice and caller_voice != voice else [])
+    if phonemes:
+        vs += [v for v in PHONEME_VOICES.values() if v not in vs]
+    return steps + [(VOICES, vs, "reference voices (agent, demo caller" + (", phoneme talker per language)" if phonemes
+                                                                         else ")"))]
 
 
 def check_langs(raw: str, talker: str = "packages") -> list:
@@ -208,6 +220,7 @@ def main(argv=None) -> int:
         print("[multi-setup] phoneme talker: pocket-tts into the engine's environment", flush=True)
         engine_phoneme_pip(sys.executable)
         env["HYBRID_PHONEME_EU_MODEL"] = paths[PHONEMES_EU]
+        env["HYBRID_PHONEME_VOICES"] = ",".join(f"{c}={Path(paths[VOICES]) / v}" for c, v in PHONEME_VOICES.items())
     out = Path(a.env_file or Path(a.hf_home) / "hybrid-multi.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
     print(f"[multi-setup] wrote {out}\n\nNext:\n  source {out}\n  make hybrid-multi         # server + web UI on http://127.0.0.1:8787 (make hybrid-multi-serve: the server alone)"
