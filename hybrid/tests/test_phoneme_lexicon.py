@@ -1,0 +1,54 @@
+"""The precomputed word -> IPA tables: the lexicon builder's pure parts and the frontend's lexicon backend."""
+import json
+import sys
+from pathlib import Path
+
+from hybrid.tts.phonemes import frontend as PF
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "labs" / "phoneme_tts"))
+import build_lexicon as BL  # noqa: E402
+
+
+def test_vocabulary_counts_words_and_adds_numbers(tmp_path):
+    p = tmp_path / "a.jsonl"
+    p.write_text("\n".join(json.dumps(x) for x in [{"transcript_orig": "Ciao, ciao amico!", "transcript": "x"},
+                                                   {"text": "Amico mio."}, {"other": 1}]) + "\nnot json\n")
+    q = tmp_path / "b.txt"
+    q.write_text("ciao\n\n")
+    texts = [s for f in (p, q) for s in BL.sentences(f)]
+    assert texts == ["Ciao, ciao amico!", "Amico mio.", "ciao"]
+    v = BL.vocabulary(texts, PF.words_of, numbers=2)
+    assert v[0] == "ciao" and set(v) == {"Ciao", "ciao", "amico", "Amico", "mio", "0", "1", "2"}
+
+
+def test_table_round_trip(tmp_path):
+    BL.write_table(tmp_path / "it.tsv", {"ciao": "t͡ʃˈao", "amico": "amˈiko"})
+    assert (tmp_path / "it.tsv").read_text(encoding="utf-8") == "amico\tamˈiko\nciao\tt͡ʃˈao\n"
+    assert PF.read_lexicon(tmp_path / "it.tsv") == {"amico": "amˈiko", "ciao": "t͡ʃˈao"}
+
+
+class _Fallback:
+    def __init__(self):
+        self.asked = []
+
+    def phonemize(self, words):
+        self.asked += words
+        return [w.upper() if w != "zzz" else "" for w in words]
+
+
+def test_lexicon_lookup_case_stress_and_oov():
+    lex = PF.LexiconG2P({"ciao": "t͡ʃˈao", "Roma": "rˈoma"}, keep_stress=True)
+    assert lex.phonemize(["Ciao", "roma", "xyz"]) == ["t͡ʃˈao", "rˈoma", ""]
+    assert lex.oov == 1 and lex.oov_words == ["xyz"] and lex.hits == 2
+    plain = PF.LexiconG2P({"ciao": "t͡ʃˈao"}, keep_stress=False)
+    assert plain.phonemize(["ciao"]) == ["t͡ʃao"]
+    fb = _Fallback()
+    lex = PF.LexiconG2P({"ciao": "t͡ʃˈao"}, fallback=fb)
+    assert lex.phonemize(["ciao", "abc", "zzz"]) == ["t͡ʃˈao", "ABC", ""] and fb.asked == ["abc", "zzz"]
+
+
+def test_frontend_over_a_lexicon_folder(tmp_path):
+    BL.write_table(tmp_path / "it.tsv", {"buongiorno": "bwond͡ʒˈorno", "Roma": "rˈoma"})
+    be = {"lexicon": PF.lexicon_factory(tmp_path)}
+    f = PF.PhonemeFrontend({"it": "lexicon"}, backends=be, keep_stress=True)
+    assert f.ipa("Buongiorno, Roma!", "it") == "bwond͡ʒˈorno rˈoma"

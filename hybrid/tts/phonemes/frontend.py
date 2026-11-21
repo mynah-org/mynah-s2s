@@ -133,6 +133,63 @@ def _rules_factory(lang, keep_stress=False):  # pragma: no cover - files
     return _LabBackend(lang, "rules", keep_stress)
 
 
+STRESS_MARKS = ("ˈ", "ˌ")
+
+
+def read_lexicon(path) -> dict:
+    """A lexicon TSV (labs/phoneme_tts/build_lexicon.py: ``word<TAB>ipa``, IPA with stress) -> {word: ipa} (pure)."""
+    out = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            w, sep, ipa = line.rstrip("\n").partition("\t")
+            if sep and w and ipa:
+                out[w] = ipa
+    return out
+
+
+class LexiconG2P:
+    """Word -> IPA from a precomputed table (the training G2P's output for each word, so the same IPA): no G2P
+    program at serving time, pure Python. A word not in the table goes to ``fallback`` (another word G2P) when
+    given, else it is dropped; ``oov`` counts them and ``oov_words`` keeps the last ones (for the traces)."""
+
+    def __init__(self, table: dict, keep_stress: bool = True, fallback=None, keep_oov: int = 50):
+        self.t, self.keep_stress, self.fallback = table, keep_stress, fallback
+        self.oov, self.hits, self.oov_words, self.keep_oov = 0, 0, [], keep_oov
+
+    def lookup(self, w: str):
+        t = self.t
+        return t.get(w) or t.get(w.lower()) or t.get(w.capitalize())
+
+    def phonemize(self, words: list) -> list:
+        out, miss = [], []
+        for i, w in enumerate(words):
+            p = self.lookup(w)
+            if p is None:
+                miss.append(i)
+                out.append("")
+            else:
+                self.hits += 1
+                out.append(p)
+        if miss:
+            self.oov += len(miss)
+            self.oov_words = (self.oov_words + [words[i] for i in miss])[-self.keep_oov:]
+            if self.fallback is not None:
+                for i, p in zip(miss, self.fallback.phonemize([words[i] for i in miss])):
+                    out[i] = p or ""
+        if not self.keep_stress:
+            out = ["".join(ch for ch in p if ch not in STRESS_MARKS) for p in out]
+        return out
+
+
+def lexicon_factory(root, fallback=None):
+    """A backend factory over ``root/<lang>.tsv`` (the model folder's lexicon/); ``fallback``: a backend name used for
+    the words a table lacks (e.g. "rules" for the African languages), or None."""
+    def make(lang, keep_stress=False):
+        fb = BACKENDS[fallback](lang, keep_stress) if fallback else None
+        return LexiconG2P(read_lexicon(Path(root) / f"{lang}.tsv"), keep_stress, fb)
+    return make
+
+
 # name -> factory(lang, keep_stress) -> object with .phonemize(words) -> list of IPA strings (one per word, "" = none)
 BACKENDS: dict = {"espeak": _espeak_factory, "africa-g2p": _africa_g2p_factory, "rules": _rules_factory}
 
