@@ -63,10 +63,15 @@ class RuleG2P:
         from rule_g2p import load_map
         d = Path(tables) if tables else Path(__file__).resolve().parent / "g2p"
         self.rules = load_map((d / f"{lang}.csv").read_text(encoding="utf-8"))
+        rw = d / f"{lang}.rewrites.json"               # optional [[regex, replacement], ...] after the rules
+        self.rewrites = [(re.compile(a), b) for a, b in json.loads(rw.read_text(encoding="utf-8"))] if rw.exists() else []
 
     def phonemize(self, words, separator=None, strip=True):
         from rule_g2p import apply_rules
-        return [apply_rules(w, self.rules) for w in words]
+        out = [apply_rules(w, self.rules) for w in words]
+        for rx, b in self.rewrites:
+            out = [rx.sub(b, x) for x in out]
+        return out
 
 
 def backend(lang: str, g2p: str = "espeak"):  # pragma: no cover - espeak / africa-g2p
