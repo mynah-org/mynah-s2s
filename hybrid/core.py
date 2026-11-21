@@ -285,7 +285,7 @@ class Pipeline:
 
     def _endpoint_now(self, k: int, frame: int) -> None:
         """Post the endpoint, or first re-hear the turn offline when it looks uncertain (control/second_pass.py).
-        With Omni the whole turn is transcribed offline anyway: the endpoint waits for its text (omni/bridge.py)."""
+        With Omni the whole turn is transcribed offline anyway: the endpoint waits for its text (asr/omni/bridge.py)."""
         if self.omni is not None:
             self.omni.endpoint(frame, k)
             return

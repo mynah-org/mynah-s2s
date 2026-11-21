@@ -39,7 +39,7 @@ def main() -> None:  # pragma: no cover - model run
     import soundfile as sf
     from scipy.signal import resample_poly
     from hybrid.lab.asr_bench import cer, wer
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True); ap.add_argument("--samples", required=True)
     ap.add_argument("--omni", required=True); ap.add_argument("--omni-tokens", required=True)

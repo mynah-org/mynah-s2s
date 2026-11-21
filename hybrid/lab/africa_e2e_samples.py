@@ -45,7 +45,7 @@ def tts_main(a) -> None:  # pragma: no cover - model run
     import soundfile as sf
     from africa_tts import AfricaTTS
     from africa_tts.frontend import to_ipa
-    from hybrid.tts.africa_langs import lang3
+    from hybrid.tts.africatts.langs import lang3
     tts = AfricaTTS.load(name=a.model, device="cuda", download=False)
     sr = int(tts.sample_rate)
     out = Path(a.out)
@@ -78,7 +78,7 @@ def check_main(a) -> None:  # pragma: no cover - model run
     import soundfile as sf
     from scipy.signal import resample_poly
     from hybrid.lab.demo_dialogue_check import ratio
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     out = Path(a.out)
     t = json.loads((out / "tts.json").read_text())
     asr = OmniTorchASR(a.omni, a.omni_tokens, device="cuda", precision="bf16")

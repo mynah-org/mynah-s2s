@@ -65,7 +65,7 @@ def ears():
 def test_pocket_speaks_and_the_ears_hear_it(ears, lang):
     import numpy as np
     from scipy.signal import resample_poly
-    from hybrid.tts.pocket_own import PocketOwn
+    from hybrid.tts.pocket.own import PocketOwn
     name = POCKET[lang]
     try:
         w = find(os.environ["F2_POCKET_WEIGHTS"], f"languages/{name}/model.safetensors")
@@ -129,8 +129,8 @@ def test_language_package_speaks_and_the_ears_hear_it(ears, lang):
     delta on the family's shared English base, Mimi from the base checkpoint. The ears must understand it."""
     import numpy as np
     from scipy.signal import resample_poly
-    from hybrid.tts.catalog import PackageCatalog
-    from hybrid.tts.pocket_own import BaseBackbone, PocketOwn, _pocket_swap
+    from hybrid.tts.pocket.catalog import PackageCatalog
+    from hybrid.tts.pocket.own import BaseBackbone, PocketOwn, _pocket_swap
     _pocket_swap()                                   # puts the repository's pocket_swap on sys.path
     from pocket_swap.package import load_package
     if lang == "none":
@@ -162,8 +162,8 @@ def test_cross_language_step_equals_each_language_alone():
     one batched Mimi decode) give, row by row, the same latents as each language's own batch, and audio equal up to
     float rounding. Also prints the time per frame of both ways (TIMING)."""
     import time as _t
-    from hybrid.tts.catalog import PackageCatalog
-    from hybrid.tts.pocket_own import BaseBackbone, PocketBatch, PocketOwn, SlotPool, _pocket_swap, step_many
+    from hybrid.tts.pocket.catalog import PackageCatalog
+    from hybrid.tts.pocket.own import BaseBackbone, PocketBatch, PocketOwn, SlotPool, _pocket_swap, step_many
     _pocket_swap()
     from pocket_swap.package import load_package
     if not PKG_ROOT:
@@ -261,8 +261,8 @@ def _xl_models():
     """The 24l languages of XL_LANGS loaded once (delta packages on the shared base, Mimi shared), their voices."""
     if _XL:
         return _XL
-    from hybrid.tts.catalog import PackageCatalog
-    from hybrid.tts.pocket_own import BaseBackbone, PocketOwn, _pocket_swap
+    from hybrid.tts.pocket.catalog import PackageCatalog
+    from hybrid.tts.pocket.own import BaseBackbone, PocketOwn, _pocket_swap
     _pocket_swap()
     from pocket_swap.package import load_package
     if not PKG_ROOT:
@@ -287,7 +287,7 @@ def _xl_models():
 def _drive(step, langs, models, voices, texts, rows=1, frames=400, seed=0):
     """Rows of every language on a fresh pool, stepped by ``step(groups)`` until done -> (latents, audio, ms/frame)."""
     import time as _t
-    from hybrid.tts.pocket_own import PocketBatch, SlotPool
+    from hybrid.tts.pocket.own import PocketBatch, SlotPool
     pool = SlotPool(models[langs[0]], slots=len(langs) * rows + 2, max_len=512)
     bs = {x: PocketBatch(models[x], pool=pool) for x in langs}
     keys = {x: [f"{x}{j}" for j in range(rows)] for x in langs}
@@ -320,12 +320,12 @@ def _drive(step, langs, models, voices, texts, rows=1, frames=400, seed=0):
 
 @pytest.mark.gpu
 def test_cross_step_table_and_graphs(ears):
-    """tts/cross_step.py: graph == eager (up to float rounding); close to the per-language step on the first frames; what it
+    """tts/pocket/cross_step.py: graph == eager (up to float rounding); close to the per-language step on the first frames; what it
     says in several languages at once is understood by the ears; and the time per frame of every way (TIMING)."""
     import numpy as np
     from scipy.signal import resample_poly
-    from hybrid.tts import cross_step as CS
-    from hybrid.tts.pocket_own import step_many
+    from hybrid.tts.pocket import cross_step as CS
+    from hybrid.tts.pocket.own import step_many
     xl = _xl_models()
     langs, models, voices = xl["langs"], xl["models"], xl["voices"]
     texts = {x: models[x].chunks(SAY.get(x, SAY["en"]))[0] for x in langs}

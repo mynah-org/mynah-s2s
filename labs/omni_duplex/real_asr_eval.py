@@ -28,7 +28,7 @@ def main():
     import torch
     from math import gcd
     from scipy.signal import resample_poly
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     clips=json.loads(Path(a.clips).read_text()); models={}
     audio=Path(a.audio_dir) if a.audio_dir else Path(a.clips).parent
     for spec in a.model:

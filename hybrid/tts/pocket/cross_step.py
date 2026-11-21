@@ -30,7 +30,7 @@ import weakref
 import torch
 import torch.nn.functional as F
 
-from . import pocket_own as P
+from . import own as P
 
 GRAPHS = os.environ.get("POCKET_CROSS_GRAPHS", "1") != "0"
 BUCKETS = (2, 4, 8, 16)
@@ -164,7 +164,7 @@ class CrossStep:
     def _core(self, lat_in, gid, slots, offs, r0, rc, noise):
         """lat_in [B, ldim] (NaN = BOS), gid / slots / offs [B], r0 / rc [G], noise [B, ldim]
         -> (latent [B, ldim], de-normalised latent [B, ldim], eos [B] bool). No host sync."""
-        from ..llm.qwen_own.kernels import decode_attention
+        from ...llm.qwen_own.kernels import decode_attention
         T, B, d, nh = self.T, lat_in.shape[0], self.d, self.nh
         kv = self.pool.kv
         bos = T["flow_lm.bos_emb"][gid]

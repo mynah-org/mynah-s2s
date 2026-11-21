@@ -87,8 +87,8 @@ def main() -> None:  # pragma: no cover - model run
     import torch
     from math import gcd
     from scipy.signal import resample_poly
-    from hybrid.omni.torch_asr import normalize
-    from hybrid.omni.torch_model import load_model
+    from hybrid.asr.omni.torch_asr import normalize
+    from hybrid.asr.omni.torch_model import load_model
     ap = argparse.ArgumentParser()
     ap.add_argument("inp"); ap.add_argument("out")
     ap.add_argument("--omni", required=True); ap.add_argument("--tokenizer", required=True)

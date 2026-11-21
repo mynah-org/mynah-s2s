@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.tts.lang_cache import TalkerLangs  # noqa: E402
+from hybrid.tts.pocket.lang_cache import TalkerLangs  # noqa: E402
 
 
 class Obj:

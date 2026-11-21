@@ -107,7 +107,7 @@ hybrid-multi profile, `F2_EARS_PYTHON`) into the env file. A model folder holds 
 `tokenizer.json` (the IPA tokenizer), `manifest.json` (languages, G2P, `keep_stress`) and, for the African model,
 `g2p/`. Install libespeak-ng 1.51 on the system (`apt install espeak-ng`).
 
-How it works (`hybrid/tts/phoneme_frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
+How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_server.py`):
 
 - **Text to IPA exactly as in training.** The engine's text normaliser runs first, as for every talker (numbers,
   prices, times in words for it / fr / en; other languages get the text as written). Then every word is phonemized

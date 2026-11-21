@@ -17,7 +17,7 @@ stays the default; the hybrid-african profile is selected with `--talker africa`
 
 The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
 (`ears/server.py`, `LANG_ALIASES`): the ears only decide when the turn ends, and Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
-the controller (`omni/bridge.py`), which replaces the hybrid-multi profile's second ASR pass.
+the controller (`asr/omni/bridge.py`), which replaces the hybrid-multi profile's second ASR pass.
 
 ## Models
 
@@ -30,8 +30,8 @@ the controller (`omni/bridge.py`), which replaces the hybrid-multi profile's sec
 The Hugging Face repos `facebook/omniASR-CTC-300M` / `-1B` hold the older v1 checkpoints (9812-token tokenizer):
 use the v2 files above (`gabrione/omniasr-ctc-v2-safetensors` holds them converted). The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
 no ONNX anywhere in the runtime or in the preparation) and optionally pre-quantised by
-`scripts/quantize_omni_safetensors.py`. The model is our own Torch implementation (`omni/torch_model.py`), bf16 /
-int8 / int4 weight-only linears, batched across sessions (`omni/torch_asr.py`).
+`scripts/quantize_omni_safetensors.py`. The model is our own Torch implementation (`asr/omni/torch_model.py`), bf16 /
+int8 / int4 weight-only linears, batched across sessions (`asr/omni/torch_asr.py`).
 
 The tool LoRA is trained by `scripts/train_africa_tools_lora.py` and merged into a full snapshot. The published one (v5)
 starts from `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` with the data of `hybrid/lab/africa_sft_data.py`:

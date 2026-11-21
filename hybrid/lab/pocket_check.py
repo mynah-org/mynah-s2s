@@ -1,4 +1,4 @@
-"""Our Pocket runtime (tts/pocket_own.py) against the pocket-tts package (test reference only): voice prompt state,
+"""Our Pocket runtime (tts/pocket/own.py) against the pocket-tts package (test reference only): voice prompt state,
 generated latents and audio with the same seeds, per language (it / fr / en 24-layer cloning checkpoints).
 usage: python pocket_check.py --hf-home DIR --ref-wav aria.wav [--device cpu] [--langs it,fr,en] --out out.json
 """
@@ -37,7 +37,7 @@ def main():  # pragma: no cover - model run
     from pocket_tts.utils.utils import download_if_necessary
     from pocket_tts.utils.config import load_config
     from pocket_tts.models.tts_model import CONFIGS_DIR
-    from hybrid.tts.pocket_own import PocketOwn, resample_poly
+    from hybrid.tts.pocket.own import PocketOwn, resample_poly
     res = {}
     w = wave.open(a.ref_wav)
     sr = w.getframerate()

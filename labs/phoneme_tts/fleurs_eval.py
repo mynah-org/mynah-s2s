@@ -164,7 +164,7 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     import soundfile as sf
     from scipy.signal import resample_poly
     from hybrid.lab.asr_bench import cer, wer
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     out = Path(a.out)
     items = json.loads((out / "texts.json").read_text())
     asr = OmniTorchASR(a.omni, a.omni_tokens, device="cuda", precision="bf16")

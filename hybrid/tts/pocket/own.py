@@ -31,7 +31,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from ..gpu import host
+from ...gpu import host
 
 # Mimi latents of the voice files seen, keyed by (file, mtime, size, Mimi weights): Mimi is identical in every language,
 # so a voice is encoded once and each language only runs its own (cheap) FlowLM prompt over the latents.
@@ -72,7 +72,7 @@ def prepare_text(text: str, remove_semicolons: bool) -> tuple[str, int]:
 
 def _opts(lang: str) -> dict:
     """Text options of a language (langs.py: built-in or a package's language.json)."""
-    from .. import langs
+    from ... import langs
     if lang in LANG_OPTS:
         return LANG_OPTS[lang]
     return {"remove_semicolons": langs.get(lang).remove_semicolons}
@@ -207,7 +207,7 @@ def _pocket_swap():
     except ImportError:          # the repo root's pocket_swap/ dir shadows the package as a namespace: use the inner one
         for k in [k for k in sys.modules if k == "pocket_swap" or k.startswith("pocket_swap.")]:
             del sys.modules[k]
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pocket_swap"))
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "pocket_swap"))
         from pocket_swap import fused, quant
     return fused, quant
 
@@ -919,7 +919,7 @@ class PocketBatch:
         Lmax = int(offs.max()) + 1
         fused = m.tdtype == torch.bfloat16 and x.is_cuda and FUSED_ATTN
         if fused:
-            from ..llm.qwen_own.kernels import HAVE_TRITON, decode_attention
+            from ...llm.qwen_own.kernels import HAVE_TRITON, decode_attention
             fused = HAVE_TRITON
         for li in range(m.n_layers):
             p = f"flow_lm.transformer.layers.{li}"
@@ -1151,7 +1151,7 @@ def step_many(groups: list, prof: dict | None = None) -> dict:
     Lmax = int(offs.max()) + 1
     fa = m0.tdtype == torch.bfloat16 and x.is_cuda and FUSED_ATTN
     if fa:
-        from ..llm.qwen_own.kernels import HAVE_TRITON, decode_attention
+        from ...llm.qwen_own.kernels import HAVE_TRITON, decode_attention
         fa = HAVE_TRITON
     d, nh = m0.d, m0.nh
     pf.mark("input")

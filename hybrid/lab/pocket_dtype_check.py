@@ -64,7 +64,7 @@ def main():  # pragma: no cover - model run
     import torch
     from scipy.signal import resample_poly
     from hybrid.ears.own import OwnEars
-    from hybrid.tts.pocket_own import PocketBatch, PocketOwn
+    from hybrid.tts.pocket.own import PocketBatch, PocketOwn
     torch.set_grad_enabled(False)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=False)

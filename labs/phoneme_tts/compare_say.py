@@ -66,7 +66,7 @@ def main() -> None:  # pragma: no cover - model runs
         import threading
         from africa_tts import AfricaTTS
         from africa_tts.frontend import to_ipa
-        from hybrid.tts.africa_langs import lang3
+        from hybrid.tts.africatts.langs import lang3
         tts = AfricaTTS.load(name=a.africa_model, device="cuda", download=False)
         sr = int(tts.sample_rate)
 

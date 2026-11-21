@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--tokens300", required=True); ap.add_argument("--tokens1b", required=True)
     a = ap.parse_args()
     import torch
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     samples = json.loads(Path(a.samples).read_text())
     configs = [
         ("300m_int4", a.omni300, a.tokens300, "int4"),

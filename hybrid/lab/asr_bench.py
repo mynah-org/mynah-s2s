@@ -130,7 +130,7 @@ def main():  # pragma: no cover - model run
     import soundfile as sf
     from math import gcd
     from scipy.signal import resample_poly
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", action="append", required=True, help="TAG=weights.safetensors:tokens.txt:precision")
     ap.add_argument("--fleurs", type=int, default=0, help="FLEURS test utterances per language (0 = none)")

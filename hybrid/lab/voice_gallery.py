@@ -27,8 +27,8 @@ def main():  # pragma: no cover - model run
     import numpy as np
     import soundfile as sf
     import torch
-    from hybrid.tts.catalog import PackageCatalog
-    from hybrid.tts.pocket_own import BaseBackbone, PocketOwn, _pocket_swap
+    from hybrid.tts.pocket.catalog import PackageCatalog
+    from hybrid.tts.pocket.own import BaseBackbone, PocketOwn, _pocket_swap
     from hybrid import langs as LG
     _pocket_swap()
     from pocket_swap.package import load_package

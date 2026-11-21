@@ -1,7 +1,7 @@
 """The single-process engine: one GPU thread runs every model for every session, under one scheduler.
 
 Models (all ours, torch): the ears (ears/own.py: Nemotron streaming ASR + window encoder + GRU), the LLM (qwen_own),
-the talker (tts/pocket_own.py, one model per language). Sessions (core.Pipeline) talk to them through in-process
+the talker (tts/pocket/own.py, one model per language). Sessions (core.Pipeline) talk to them through in-process
 backends that keep the interfaces of the old subprocess plugins (EarsLink, QwenLLM, PocketTalker work unchanged):
 
   InProcEars    send/poll like the ears process; hops wait in a queue
@@ -158,7 +158,7 @@ class InProcEars:
 
 class _Lang:
     """A resident talker language: its model, its batch (rows of this language, on the shared slot pool) and its
-    voice states. Built on the loader thread (tts/lang_cache.py), published by the scheduler."""
+    voice states. Built on the loader thread (tts/pocket/lang_cache.py), published by the scheduler."""
 
     def __init__(self, model, batch, voices: dict):
         self.model, self.batch, self.voices = model, batch, voices
@@ -168,7 +168,7 @@ class _Lang:
 
 
 class InProcTalker:
-    """Pocket talker for every session (our runtime, tts/pocket_own.py). Languages live in a ``TalkerLangs`` cache
+    """Pocket talker for every session (our runtime, tts/pocket/own.py). Languages live in a ``TalkerLangs`` cache
     (VRAM / host / disk LRU tiers): a language that is not resident is loaded on the loader thread while every other
     session keeps talking; the session's text waits in its queue (``lang_wait_ms`` in its first segment's ``done``).
     One shared slot pool holds every row's KV, whatever its language. Each session has at most one row; every
@@ -284,18 +284,18 @@ class InProcTalker:
 
     def step_many(self, groups):
         """[(batch, keys)] of the languages sharing one slot pool -> {ss: audio | None}.
-        cross (default): tts/cross_step.py, one launch per op for all rows and a CUDA graph per row bucket;
+        cross (default): tts/pocket/cross_step.py, one launch per op for all rows and a CUDA graph per row bucket;
         many: pocket_own.step_many (grouped backbone kernel, per-language small ops, bit-identical latents);
         own: each language's own PocketBatch.step."""
         if self.step_mode == "cross" and hasattr(groups[0][0], "pool") and getattr(groups[0][0].m, "base", None):
-            from .tts.cross_step import cross_step
+            from .tts.pocket.cross_step import cross_step
             return cross_step(groups)
         if len(groups) == 1 or self.step_mode == "own":
             out = {}
             for b, keys in groups:
                 out.update(b.step(keys))
             return out
-        from .tts.pocket_own import step_many
+        from .tts.pocket.own import step_many
         return step_many(groups)
 
     def _finish(self, ss, c, cancelled=False):
@@ -881,7 +881,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
     pk_root = getattr(a, "pocket_packages", "") or ""
     catalog = None
     if pk_root:
-        from .tts.catalog import PackageCatalog
+        from .tts.pocket.catalog import PackageCatalog
         catalog = PackageCatalog(pk_root, getattr(a, "pocket_precision", "int4"),
                                  families=tuple(x for x in getattr(a, "pocket_families", "24l,6l").split(",") if x))
     st = {"mimi": None, "pool": {}, "base": {}}
@@ -904,7 +904,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
             d = catalog.path(name)
             if d is None:
                 raise FileNotFoundError(f"no package for {name!r} under {pk_root} ({catalog.precision})")
-            from .tts.pocket_own import _pocket_swap
+            from .tts.pocket.own import _pocket_swap
             _pocket_swap()                               # pocket_swap on sys.path
             from pocket_swap.package import load_package
             return load_package(d, pin=bool(getattr(a, "talker_pin", True)) and side is not None)
@@ -914,7 +914,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
         return (find_ckpt(pocket), tk[0])
 
     def build(name, h):                                  # loader thread: host -> GPU on its own stream
-        from .tts.pocket_own import BaseBackbone, PocketBatch, PocketOwn, SlotPool
+        from .tts.pocket.own import BaseBackbone, PocketBatch, PocketOwn, SlotPool
         code = name.split("@")[0]
         wq = getattr(a, "pocket_wq", "w4")
         ctx = torch.cuda.stream(side) if side is not None else contextlib.nullcontext()
@@ -970,7 +970,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
         return f"{base}@{k:02d}"
 
     from .server.build import voices
-    from .tts.lang_cache import TalkerLangs
+    from .tts.pocket.lang_cache import TalkerLangs
     vs = voices(a) if hasattr(a, "voice") else {}
     dv = next(iter(vs.values()), "")
     langs = TalkerLangs(fetch, build, vram_langs=int(getattr(a, "talker_vram_langs", 4)),

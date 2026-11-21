@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 torch = pytest.importorskip("torch")
 
 from hybrid.runtime import InProcTalker, _Lang  # noqa: E402
-from hybrid.tts.lang_cache import TalkerLangs  # noqa: E402
+from hybrid.tts.pocket.lang_cache import TalkerLangs  # noqa: E402
 from hybrid.tts.procs import PocketTalker  # noqa: E402
 
 
@@ -176,7 +176,7 @@ def test_a_chunk_too_long_for_a_slot_is_skipped_not_fatal():
 
 
 def test_split_sentences_cuts_a_text_without_marks_by_tokens():
-    from hybrid.tts import pocket_own as P
+    from hybrid.tts.pocket import own as P
 
     class Tok:                                                   # one token per character
         def __call__(self, s):

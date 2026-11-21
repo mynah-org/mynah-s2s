@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from hybrid import langs  # noqa: E402
-from hybrid.tts.catalog import PackageCatalog  # noqa: E402
+from hybrid.tts.pocket.catalog import PackageCatalog  # noqa: E402
 
 
 def pkg(root, code, fam, prec):

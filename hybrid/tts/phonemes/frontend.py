@@ -24,7 +24,7 @@ import sys
 import threading
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 LAB = ROOT / "labs" / "phoneme_tts"
 
 # The two models' languages and G2P per language (= labs/phoneme_tts/profiles/{eu,africa}.json "g2p").

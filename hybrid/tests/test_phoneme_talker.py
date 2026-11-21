@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 from hybrid.server import build
-from hybrid.tts import phoneme_batch as PB
-from hybrid.tts import phoneme_frontend as PF
-from hybrid.tts import phoneme_server as PS
+from hybrid.tts.phonemes import batch as PB
+from hybrid.tts.phonemes import frontend as PF
+from hybrid.tts.phonemes import server as PS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -131,8 +131,8 @@ def test_frontend_equals_the_training_conversion(monkeypatch):
 def test_core_modules_import_no_gpl_package_or_torch():
     """phonemizer (GPL-3.0) and torch load only inside the phoneme talker's own process."""
     import subprocess
-    code = ("import sys; import hybrid.server.build, hybrid.tts.phoneme_frontend, "
-            "hybrid.tts.phoneme_batch, hybrid.tts.phoneme_server; "
+    code = ("import sys; import hybrid.server.build, hybrid.tts.phonemes.frontend, "
+            "hybrid.tts.phonemes.batch, hybrid.tts.phonemes.server; "
             "bad = [m for m in ('phonemizer', 'torch', 'africa_g2p') if m in sys.modules]; print(bad); "
             "sys.exit(1 if bad else 0)")
     r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
@@ -289,7 +289,7 @@ def test_phoneme_argv_eu(monkeypatch):
                "--voice", "caller=/v/caller.wav", "--phoneme-langs", "it,es", "--phoneme-cfg", "1.0",
                env={"F2_PHONEME_PYTHON": "/py/bin/python", "F2_PHONEME_EU_MODEL": "/m/eu14-s7-12000"})
     argv = build.phoneme_argv(a, "phonemes-eu")
-    assert argv[0] == "/py/bin/python" and argv[1].endswith("hybrid/tts/phoneme_server.py")
+    assert argv[0] == "/py/bin/python" and argv[1].endswith("hybrid/tts/phonemes/server.py")
     s = " ".join(argv)
     assert "--model /m/eu14-s7-12000" in s and "--profile eu" in s and "--langs it,es" in s and "--cfg 1.0" in s
     assert "--voice default=/v/anna.wav" in s and "caller" not in s

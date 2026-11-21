@@ -32,8 +32,8 @@ def main():
     import torch, torchaudio.functional as AF
     from africa_tts import AfricaTTS
     from africa_tts.frontend import to_ipa
-    from hybrid.tts.africa_batch import AfricaBatchTTS
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.tts.africatts.batch import AfricaBatchTTS
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     t=AfricaTTS.load(device="cuda",download=True); b=AfricaBatchTTS(t)
     asr=OmniTorchASR(a.omni,a.tokens,device="cuda",precision="int4",batch_size=4)
     rows=[]

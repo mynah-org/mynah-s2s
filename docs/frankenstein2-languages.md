@@ -134,7 +134,7 @@ folder from the sources in its `SOURCES` table:
   very first one takes longer, because it also encodes the cloning voice, which every later language reuses.
 - The language of an open session is never evicted, also between its replies. The VRAM limit is therefore soft:
   with more concurrent languages than `--talker-vram-langs`, all of them stay loaded until their sessions close.
-- Sessions in different languages share one talker step (`hybrid/tts/cross_step.py`):
+- Sessions in different languages share one talker step (`hybrid/tts/pocket/cross_step.py`):
   - **One launch per op for all rows.** The small per-language tensors (norms, flow head, ...) are copied into
     a language table in VRAM the first time a language speaks. Each row reads its own language's tensors by index.
   - **Backbone.** Each backbone linear is one launch of a grouped kernel: the English base tile is read once for

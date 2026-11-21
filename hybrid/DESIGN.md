@@ -209,7 +209,7 @@ our own torch code:
 - `ears/nemotron.py` + `ears/own.py`: the Nemotron 3.5 streaming encoder (cache-aware, a K/V pool of 56 frames per
   session slot), the RNN-T, the 8 s window encoder for the GRU, and the GRU itself. A hop runs for every waiting
   session in a few batched calls. Checked against the reference implementation: same pieces and events.
-- `tts/pocket_own.py`: the Pocket FlowLM, the flow net, the Mimi encoder/decoder and voice cloning (an MIT port of
+- `tts/pocket/own.py`: the Pocket FlowLM, the flow net, the Mimi encoder/decoder and voice cloning (an MIT port of
   pocket-tts). With the same seeds its audio is bit-exact to the package. `PocketBatch` keeps one KV slot per row
   and steps every speaking session of a language in one call.
 - `llm/qwen_own`: chunked prefill (`prefill_step`) and batched decode (`decode_batch`).

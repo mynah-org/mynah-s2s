@@ -27,7 +27,7 @@ def main():  # pragma: no cover - model run
     from hybrid.ears.client import f32b64
     from hybrid.lab.lang_suite import QUESTION, char_ratio
     from hybrid.server import build as B
-    from hybrid.tts.pocket_own import SR, end_on_pause
+    from hybrid.tts.pocket.own import SR, end_on_pause
     ap = argparse.ArgumentParser()
     B.add_args(ap)
     ap.add_argument("--langs", default="it,cs")

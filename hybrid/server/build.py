@@ -324,7 +324,7 @@ def start_pocket(a, log_dir: Path):  # pragma: no cover - process
                 a.swap_packages, "--mode", a.swap_mode, "--preset", a.swap_preset, "--device", a.talker_device]
         extra = dict(extra, PYTHONPATH=a.swap_root)
     else:
-        argv = [a.pocket_python, str(ROOT / "hybrid" / "tts" / "pocket_server.py"), "--device",
+        argv = [a.pocket_python, str(ROOT / "hybrid" / "tts" / "pocket" / "server.py"), "--device",
                 a.talker_device, "--max-langs", str(a.pocket_max_langs), *thr]
     p = PocketProc(argv, child_env(a, extra), str(log_dir / f"{a.talker}_server.log"))
     p.start()
@@ -341,8 +341,8 @@ def start_africa(a, log_dir: Path):  # pragma: no cover - process
     if not a.africa_python:
         raise SystemExit("--talker africa needs --africa-python (an interpreter with africa-tts + africa-g2p + pocket-tts)")
     from hybrid.tts.procs import PocketProc
-    script = "africa_batch_server.py" if getattr(a, "africa_tensor_batch", True) else "africa_server.py"
-    argv = [a.africa_python, str(ROOT / "hybrid" / "tts" / script),
+    script = "batch_server.py" if getattr(a, "africa_tensor_batch", True) else "server.py"
+    argv = [a.africa_python, str(ROOT / "hybrid" / "tts" / "africatts" / script),
             "--model", a.africa_model, "--device", a.africa_device, "--langs", a.africa_langs,
             "--temperature", str(a.africa_temperature), "--emit-ms", str(a.africa_emit_ms),
             "--codeswitch", a.africa_codeswitch]
@@ -389,7 +389,7 @@ def phoneme_argv(a, mode: str) -> list:
         raise SystemExit(f"--talker-mode {mode} needs --phoneme-model DIR (a frozen model folder) or "
                          f"{PHONEME_ENV[mode]}: run {PHONEME_SETUP[mode]} (downloads {PHONEME_REPOS[mode]})")
     profile = "africa" if mode == "phonemes-africa" else "eu"
-    argv = [a.phoneme_python, str(ROOT / "hybrid" / "tts" / "phoneme_server.py"), "--model", model,
+    argv = [a.phoneme_python, str(ROOT / "hybrid" / "tts" / "phonemes" / "server.py"), "--model", model,
             "--profile", profile, "--device", a.phoneme_device,
             "--temperature", str(a.phoneme_temperature), "--cfg", str(a.phoneme_cfg),
             "--eos-threshold", str(a.phoneme_eos_threshold), "--batch-size", str(a.phoneme_batch_size),
@@ -404,7 +404,7 @@ def phoneme_argv(a, mode: str) -> list:
         given = {v.split("=", 1)[0] for v in pv}
         folder = os.environ.get("F3_AGENT_VOICES", "") if profile == "africa" else ""
         if folder and not default:                       # f3-setup: the AfricaTTS reference voice of each language
-            from hybrid.tts.africa_langs import MAP
+            from hybrid.tts.africatts.langs import MAP
             for code in phoneme_languages(a, mode):
                 wav = Path(folder) / f"{MAP.get(code, code)}.wav"
                 if code not in given and wav.exists():
@@ -425,10 +425,10 @@ def phoneme_argv(a, mode: str) -> list:
 
 def phoneme_languages(a, mode: str) -> tuple:
     """The session languages a phoneme talker serves (pure; the process checks the same list)."""
-    from hybrid.tts.phoneme_frontend import parse_g2p, served
+    from hybrid.tts.phonemes.frontend import parse_g2p, served
     codes = served(a.phoneme_langs, parse_g2p(a.phoneme_g2p, "africa" if mode == "phonemes-africa" else "eu"))
     if mode == "phonemes-africa":
-        from hybrid.tts.africa_langs import session_codes
+        from hybrid.tts.africatts.langs import session_codes
         session_codes(",".join(codes))                # the African profile's language table must know each code
     return codes
 
@@ -439,7 +439,7 @@ def talker_languages(a):
     if mode.startswith("phonemes"):
         return phoneme_languages(a, mode)
     if mode == "africatts":
-        from hybrid.tts.africa_langs import session_codes
+        from hybrid.tts.africatts.langs import session_codes
         return session_codes(a.africa_langs)
     return None
 
@@ -642,8 +642,8 @@ def omni_factory(a):
     if not (getattr(a, "omni_safetensors", "") or getattr(a, "omni_size", "")):
         return None
     model, tokens = omni_paths(a)
-    from hybrid.omni import OmniBridge
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni import OmniBridge
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     asr = OmniTorchASR(model, tokens, device=a.omni_device, precision=a.omni_precision,
                        max_seconds=getattr(a, "omni_max_seconds", 40.0),
                        batch_size=getattr(a, "omni_batch_size", 8),

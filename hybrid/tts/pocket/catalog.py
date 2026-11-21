@@ -24,7 +24,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from .. import langs
+from ... import langs
 
 BASE_CODE = "en"
 

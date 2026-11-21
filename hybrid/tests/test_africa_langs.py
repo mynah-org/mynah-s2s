@@ -1,6 +1,6 @@
 import pytest
 
-from hybrid.tts import africa_langs
+from hybrid.tts.africatts import langs as africa_langs
 
 
 def test_known_codes_and_aliases():

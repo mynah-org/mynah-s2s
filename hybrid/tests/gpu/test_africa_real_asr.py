@@ -39,7 +39,7 @@ def test_real_waxal_asr_thresholds():
     import soundfile as sf
     from math import gcd
     from scipy.signal import resample_poly
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     asr = OmniTorchASR(os.environ["F2_OMNI_1B_SAFETENSORS"], os.environ["F2_OMNI_TOKENS"],
                        device="cuda", precision="int4", batch_size=4)
     rows = json.loads(CLIPS.read_text())

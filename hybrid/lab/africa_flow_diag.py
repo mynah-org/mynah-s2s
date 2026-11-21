@@ -116,7 +116,7 @@ def asr_texts(samples: Path, omni: str, tokens: str, precision: str = "bf16") ->
     import numpy as np
     import soundfile as sf
     from scipy.signal import resample_poly
-    from hybrid.omni.torch_asr import OmniTorchASR
+    from hybrid.asr.omni.torch_asr import OmniTorchASR
     man = json.loads((samples / "manifest.json").read_text())
     asr = OmniTorchASR(omni, tokens, device="cuda", precision=precision)
     out = {}

@@ -147,7 +147,7 @@ def main():  # pragma: no cover - model run
                "cuda_allocated_first_last_max": [alloc[0], alloc[-1], max(alloc)] if alloc else None,
                "rss_first_last_max": [rss[0], rss[-1], max(rss)] if rss else None,
                "scheduler": sched.summary()}
-    from hybrid.tts import cross_step
+    from hybrid.tts.pocket import cross_step as cross_step
     summary["talker_step"] = cross_step.report()
     print("TALKER_STEP", json.dumps(summary["talker_step"]), flush=True)
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str))

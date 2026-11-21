@@ -28,9 +28,9 @@ import threading
 import time
 from pathlib import Path as _P
 
-sys.path.insert(0, str(_P(__file__).resolve().parents[2]))   # run by path in its own Python: find the repo
-from hybrid.tts.phoneme_batch import DEFAULTS, collect_batch                    # noqa: E402
-from hybrid.tts.phoneme_frontend import PhonemeFrontend, parse_g2p, served      # noqa: E402
+sys.path.insert(0, str(_P(__file__).resolve().parents[3]))   # run by path in its own Python: find the repo
+from hybrid.tts.phonemes.batch import DEFAULTS, collect_batch                    # noqa: E402
+from hybrid.tts.phonemes.frontend import PhonemeFrontend, parse_g2p, served      # noqa: E402
 
 AUDIO_EXT = (".wav", ".flac", ".mp3", ".ogg")
 
@@ -119,7 +119,7 @@ def main():  # pragma: no cover - model process
         voices = parse_voices(a.voice)
         espeak = {}
         if "espeak" in g2p.values():
-            from hybrid.tts.phoneme_frontend import setup_espeak
+            from hybrid.tts.phonemes.frontend import setup_espeak
             espeak = setup_espeak(require=a.espeak_require)
         keep_stress = a.keep_stress or manifest_keep_stress(a.model)
         front = PhonemeFrontend(g2p, keep_stress=keep_stress)
@@ -127,7 +127,7 @@ def main():  # pragma: no cover - model process
             front.backend(c)
         import numpy as np
         import torch
-        from hybrid.tts.phoneme_batch import PhonemeBatchTTS
+        from hybrid.tts.phonemes.batch import PhonemeBatchTTS
         if a.threads:
             torch.set_num_threads(a.threads)
         dev = a.device if (a.device == "cpu" or torch.cuda.is_available()) else "cpu"

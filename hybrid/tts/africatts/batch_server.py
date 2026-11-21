@@ -10,9 +10,9 @@ from __future__ import annotations
 import argparse, base64, json, os, queue, sys, threading, time
 import numpy as np
 from pathlib import Path as _P
-sys.path.insert(0, str(_P(__file__).resolve().parents[2]))   # run by path in its own Python: find the repo
-from hybrid.tts.africa_langs import lang3, session_codes
-from hybrid.tts.phoneme_batch import collect_batch
+sys.path.insert(0, str(_P(__file__).resolve().parents[3]))   # run by path in its own Python: find the repo
+from hybrid.tts.africatts.langs import lang3, session_codes
+from hybrid.tts.phonemes.batch import collect_batch
 
 
 def rss_gb(key="VmRSS"):
@@ -39,7 +39,7 @@ def main():  # pragma: no cover - model process
     import torch
     from africa_tts import AfricaTTS
     from africa_tts.frontend import to_ipa
-    from hybrid.tts.africa_batch import AfricaBatchTTS
+    from hybrid.tts.africatts.batch import AfricaBatchTTS
     if a.threads: torch.set_num_threads(a.threads)
     dev = a.device if (a.device == "cpu" or torch.cuda.is_available()) else "cpu"
     allowed = set(session_codes(a.langs)); allowed3 = {lang3(x) for x in allowed}

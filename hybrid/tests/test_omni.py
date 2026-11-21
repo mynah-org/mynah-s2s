@@ -1,6 +1,6 @@
 import numpy as np
-from hybrid.omni.bridge import OmniBridge
-from hybrid.omni.chunking import merge_overlap, transcribe_turn
+from hybrid.asr.omni.bridge import OmniBridge
+from hybrid.asr.omni.chunking import merge_overlap, transcribe_turn
 
 
 def test_merge_overlap():
@@ -84,7 +84,7 @@ def test_pipeline_waits_for_omni_final_text():
 
 
 def test_bridge_reset_keeps_audio_from_the_barge_onset():
-    from hybrid.omni.bridge import OmniBridge
+    from hybrid.asr.omni.bridge import OmniBridge
 
     class Echo:
         def __call__(self, audio):
@@ -102,7 +102,7 @@ def test_bridge_reset_keeps_audio_from_the_barge_onset():
 
 
 def test_omni_input_is_normalized_like_meta_pipeline():
-    from hybrid.omni.torch_asr import normalize
+    from hybrid.asr.omni.torch_asr import normalize
     rng = np.random.default_rng(0)
     x = (rng.standard_normal(16000) * 0.01 + 0.002).astype(np.float32)             # about -40 dBFS, a DC offset
     np.testing.assert_allclose(normalize(x), (x - x.mean()) / np.sqrt(x.var() + 1e-5), rtol=1e-5, atol=1e-6)

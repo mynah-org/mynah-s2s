@@ -34,7 +34,7 @@ def main():  # pragma: no cover - GPU
     import soundfile as sf
     import torch
     from hybrid.ears.own import OwnEars
-    from hybrid.tts.pocket_own import PocketBatch, PocketOwn
+    from hybrid.tts.pocket.own import PocketBatch, PocketOwn
     ns = [int(x) for x in a.ns.split(",")]
     res = {"device": torch.cuda.get_device_name(0), "mem": {}}
 

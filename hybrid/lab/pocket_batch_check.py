@@ -29,7 +29,7 @@ def main():  # pragma: no cover - model run
     import numpy as np
     import torch
     import wave
-    from hybrid.tts.pocket_own import PocketBatch, PocketOwn, resample_poly
+    from hybrid.tts.pocket.own import PocketBatch, PocketOwn, resample_poly
     snap = Path(a.hf_home) / "hub/models--kyutai--pocket-tts/snapshots/3e82814a68665eec246ff649b14c71331f955c06"
     tok = sorted((Path(a.hf_home) / "hub/models--kyutai--pocket-tts-without-voice-cloning/snapshots").glob(
         "*/languages/italian_24l/tokenizer.json"))[0]
