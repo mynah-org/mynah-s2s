@@ -170,6 +170,7 @@ class EarsProc:  # pragma: no cover - process plumbing, exercised on the GPU hos
         self.misc: queue.Queue = queue.Queue()
         self.ready = None
         self.p = None
+        self.eof = False                                 # the process closed its output (it exited or crashed)
 
     def start(self):
         self.log = open(self.log_path, "w")
@@ -189,6 +190,7 @@ class EarsProc:  # pragma: no cover - process plumbing, exercised on the GPU hos
                 continue
             m["t_recv_ns"] = time.monotonic_ns()
             (self._box(m["sid"]) if m.get("sid") is not None else self.misc).put(m)
+        self.eof = True
         self.misc.put({"ev": "eof"})
 
     def wait_misc(self, ev: str, timeout: float):
@@ -221,11 +223,13 @@ class EarsProc:  # pragma: no cover - process plumbing, exercised on the GPU hos
             try:
                 out.append(box.get(timeout=0.05))
             except queue.Empty:
-                return out
+                pass
         while True:
             try:
                 out.append(box.get_nowait())
             except queue.Empty:
+                if not out and self.eof:                 # gone, and nothing left: fail the session, do not hang
+                    raise RuntimeError(f"ears process exited (rc={self.p.poll()}), see {self.log_path}")
                 return out
 
     def request(self, msg: dict, ev: str, timeout: float = 60.0) -> dict:

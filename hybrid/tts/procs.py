@@ -29,6 +29,7 @@ class PocketProc:  # pragma: no cover - process plumbing
         self.lock = threading.Lock()
         self.open_lock = threading.Lock()                # one session open (voice load) at a time
         self.ready = None
+        self.eof = False                                 # the process closed its output (it exited or crashed)
 
     def start(self):
         self.log = open(self.log_path, "w")
@@ -51,6 +52,7 @@ class PocketProc:  # pragma: no cover - process plumbing
             if m.get("ev") == "audio":
                 m["pcm"] = np.frombuffer(base64.b64decode(m.pop("pcm16")), dtype="<i2").astype(np.float32) / 32767
             (self._box(m["ss"]) if m.get("ss") is not None else self.misc).put(m)
+        self.eof = True
         self.misc.put({"ev": "eof"})
 
     def send(self, m):
@@ -80,11 +82,15 @@ class PocketProc:  # pragma: no cover - process plumbing
         return self.ready
 
     def poll(self, ss) -> list:
+        """The session's events; once the process is gone and they are drained, an error (the session ends with
+        an error instead of waiting for audio that will never come)."""
         box, out = self._box(ss), []
         while True:
             try:
                 out.append(box.get_nowait())
             except queue.Empty:
+                if not out and self.eof:
+                    raise RuntimeError(f"talker process exited (rc={self.p.poll()}), see {self.log_path}")
                 return out
 
     def close(self):
@@ -129,6 +135,8 @@ class PocketTalker:  # pragma: no cover - needs the process
             self.proc.send({"op": "close", "ss": self.ss})       # pocket_swap: release the session's slot binding
         except Exception:  # noqa: BLE001
             pass
+        with self.proc.lock:                                     # no box kept for a closed session
+            self.proc.boxes.pop(self.ss, None)
 
 
 class FlashTalker:  # pragma: no cover - needs the v1 talker process

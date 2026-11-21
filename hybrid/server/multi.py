@@ -42,6 +42,7 @@ class SessionRunner(threading.Thread):
         self.stop_kind = None
         self.steps = 0
         self.step_ms: list = []
+        self.error = None
 
     def push(self, pcm16: bytes) -> None:
         self.q.put(pcm16)
@@ -70,6 +71,12 @@ class SessionRunner(threading.Thread):
                     elif len(r["audio"]):
                         y = self.out_rs(r["audio"])
                         self.send(np.zeros(len(y), "<i2").tobytes())
+        except Exception as e:  # noqa: BLE001 - a model process died or a step failed: say so, do not go silent
+            self.error = f"{type(e).__name__}: {e}"
+            try:
+                self.send(json.dumps({"type": "error", "error": self.error[:300]}))
+            except Exception:  # noqa: BLE001
+                pass
         finally:
             self.p.close()
 
