@@ -70,8 +70,7 @@ MULTI_TALKER_MODE ?= $(or $(F2_TALKER_MODE),$(if $(filter phonemes,$(TALKER)),ph
 AFRICAN_TALKER_MODE ?= $(or $(F3_TALKER_MODE),$(if $(filter phonemes,$(TALKER)),phonemes-africa,$(filter-out delta,$(TALKER))))
 # a value from the sourced env file, under its new or old name
 envv = $${HYBRID_$(1):-$${F2_$(1):-$$F3_$(1)}}
-MULTI_SERVE_ARGS = --pocket-preload "$(call envv,LANGS)" $(if $(MULTI_TALKER_MODE),--talker-mode $(MULTI_TALKER_MODE) \
-	--runtime procs --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) --ears-python "$(call envv,EARS_PYTHON)") \
+MULTI_SERVE_ARGS = --pocket-preload "$(call envv,LANGS)" $(if $(MULTI_TALKER_MODE),--talker-mode $(MULTI_TALKER_MODE)) \
 	$(MULTI_ARGS)
 AFRICAN_SERVE_ARGS = --profile hybrid-african --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) \
 	--ears-python "$(call envv,EARS_PYTHON)" --africa-python "$(call envv,AFRICA_PYTHON)" --africa-device cuda --omni-device cuda \

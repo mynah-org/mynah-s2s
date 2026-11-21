@@ -277,8 +277,8 @@ def test_talker_mode_checks_the_profile_and_runtime(monkeypatch):
         build.talker_mode(_parse(monkeypatch, "--talker-mode", "phonemes-africa"))
     with pytest.raises(SystemExit):
         build.talker_mode(_parse(monkeypatch, "--talker", "africa", "--talker-mode", "phonemes-eu"))
-    with pytest.raises(SystemExit):                                     # the default runtime is single
-        build.talker_mode(_parse(monkeypatch, "--talker-mode", "phonemes-eu"), check_runtime=True)
+    # the phoneme talker runs in the single runtime (the default) too: the model in the engine's process
+    assert build.talker_mode(_parse(monkeypatch, "--talker-mode", "phonemes-eu"), check_runtime=True) == "phonemes-eu"
     a = _parse(monkeypatch, "--talker-mode", "phonemes-eu", "--runtime", "procs")
     assert build.talker_mode(a, check_runtime=True) == "phonemes-eu"
     assert build.talker_mode(_parse(monkeypatch, env={"HYBRID_TALKER_MODE": "phonemes-eu"})) == "phonemes-eu"
@@ -412,3 +412,22 @@ def test_admit_plan_with_step_rebases_never_overflows():
                 rows[b][1] -= 1
                 if rows[b][1] == 0:
                     del rows[b]
+
+
+def test_inproc_g2p_plan_needs_a_table_for_espeak_languages():
+    from hybrid.tts.phonemes.inproc_build import g2p_plan
+    plan, missing = g2p_plan({"it": "espeak", "sw": "rules", "yo": "africa-g2p", "de": "espeak"}, {"it", "sw"})
+    assert plan == {"it": ("lexicon", None), "sw": ("lexicon", "rules"), "yo": ("africa-g2p", None)}
+    assert missing == ["de"]
+
+
+def test_profile_keeps_the_single_runtime_for_the_phoneme_talker():
+    from hybrid import profiles
+    a = argparse.Namespace(profile="hybrid-african", talker="swap", llm_choice="qwen4b", runtime="single",
+                           talker_mode="phonemes-africa")
+    profiles.apply(a)
+    assert (a.talker, a.llm_choice, a.runtime) == ("africa", "afrique", "single")
+    a = argparse.Namespace(profile="hybrid-african", talker="swap", llm_choice="qwen4b", runtime="single",
+                           talker_mode="auto")
+    profiles.apply(a)
+    assert a.runtime == "procs"                                  # AfricaTTS: still its own process

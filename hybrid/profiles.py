@@ -34,7 +34,10 @@ def apply(a) -> str:
         return ""
     if name not in PROFILES:
         raise SystemExit(f"unknown --profile {name!r}: {' | '.join(PROFILES)}")
+    phon = str(getattr(a, "talker_mode", "") or "").startswith("phonemes")
     for attr, (server_default, value) in PROFILES[name]["defaults"].items():
+        if attr == "runtime" and phon:                 # the phoneme talker runs in the single runtime
+            continue
         if getattr(a, attr, server_default) == server_default:
             setattr(a, attr, value)
     return name

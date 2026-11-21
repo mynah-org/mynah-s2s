@@ -173,6 +173,10 @@ def add_args(ap) -> None:
                     help="phoneme talker (continuous): the decode step captured as a CUDA graph")
     ap.add_argument("--phoneme-batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--phoneme-emit-ms", type=float, default=160.0)
+    ap.add_argument("--phoneme-lexicon", default=env("HYBRID_PHONEME_LEXICON", ""),
+                    help="single runtime: the word -> IPA tables (<lang>.tsv; default <phoneme model>/lexicon)")
+    ap.add_argument("--phoneme-ahead-s", type=float, default=1.5,
+                    help="single runtime: skip a talker step while every row has this much audio ahead of real time")
     ap.add_argument("--phoneme-keep-stress", action="store_true",
                     help="phoneme talker: IPA with word stress (default: the model's manifest.json keep_stress)")
     ap.add_argument("--phoneme-espeak-require", action="store_true", help=argparse.SUPPRESS)   # now the default
@@ -381,10 +385,9 @@ def start_africa(a, log_dir: Path):  # pragma: no cover - process
 
 def talker_mode(a, check_runtime: bool = False) -> str:
     """--talker-mode resolved and checked against the profile: delta | africatts | phonemes-eu | phonemes-africa.
-    ``check_runtime``: a phoneme talker is its own process, so it needs --runtime procs."""
+    ``check_runtime``: kept for callers; a phoneme talker runs in either runtime (single: in the engine's process,
+    with its word tables)."""
     mode = getattr(a, "talker_mode", "auto") or "auto"
-    if check_runtime and mode.startswith("phonemes") and getattr(a, "runtime", "") != "procs":
-        raise SystemExit(f"--talker-mode {mode} needs --runtime procs (the talker is its own process)")
     africa = getattr(a, "talker", "") == "africa"
     if mode == "auto":
         return "africatts" if africa else "delta"
@@ -417,6 +420,20 @@ def phoneme_argv(a, mode: str) -> list:
     for flag, v in (("--tokenizer", a.phoneme_tokenizer), ("--langs", a.phoneme_langs), ("--g2p", a.phoneme_g2p)):
         if v:
             argv += [flag, v]
+    for v in phoneme_voices(a, mode):
+        argv += ["--voice", v]
+    if getattr(a, "phoneme_espeak_any", False):
+        argv.append("--espeak-any")
+    if getattr(a, "phoneme_keep_stress", False):
+        argv.append("--keep-stress")
+    if a.threads:
+        argv += ["--threads", str(a.threads)]
+    return argv
+
+
+def phoneme_voices(a, mode: str) -> list:
+    """The phoneme talker's reference voices, ["LANG=wav", ..., "default=wav"] (pure: paths are not checked)."""
+    profile = "africa" if mode == "phonemes-africa" else "eu"
     pv = list(a.phoneme_voice or [])
     if not any(v.startswith("default=") for v in pv):
         vs = voices(a)                                   # --voice "default", else its first non-caller voice
@@ -432,15 +449,7 @@ def phoneme_argv(a, mode: str) -> list:
         default = default or vs.get("caller", "")        # never a session without a voice
         if default:
             pv.append(f"default={default}")
-    for v in pv:
-        argv += ["--voice", v]
-    if getattr(a, "phoneme_espeak_any", False):
-        argv.append("--espeak-any")
-    if getattr(a, "phoneme_keep_stress", False):
-        argv.append("--keep-stress")
-    if a.threads:
-        argv += ["--threads", str(a.threads)]
-    return argv
+    return pv
 
 
 def phoneme_languages(a, mode: str) -> tuple:
@@ -465,8 +474,8 @@ def talker_languages(a):
 
 
 def start_phonemes(a, log_dir: Path, mode: str):  # pragma: no cover - process
-    if a.runtime == "single":
-        raise SystemExit(f"--talker-mode {mode} needs --runtime procs (the talker is its own process)")
+    if a.runtime == "single":                         # the model in the engine's process (word tables as G2P)
+        return _single(a, log_dir)["talker"]
     from hybrid.tts.procs import PocketProc
     p = PocketProc(phoneme_argv(a, mode), child_env(a), str(log_dir / "phoneme_server.log"))
     p.start()
