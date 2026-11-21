@@ -302,9 +302,9 @@ def test_phoneme_argv_eu(monkeypatch):
 def test_phoneme_argv_africa_and_missing_paths(monkeypatch):
     a = _parse(monkeypatch, "--talker", "africa", "--talker-mode", "phonemes-africa", "--runtime", "procs",
                "--phoneme-voice", "sw=/v/sw.wav", "--phoneme-model", "/m/africa-a6-11000",
-               "--phoneme-python", "/py", "--phoneme-espeak-require")
+               "--phoneme-python", "/py", "--phoneme-espeak-any")
     s = " ".join(build.phoneme_argv(a, "phonemes-africa"))
-    assert "--profile africa" in s and "--voice sw=/v/sw.wav" in s and "--espeak-require" in s
+    assert "--profile africa" in s and "--voice sw=/v/sw.wav" in s and "--espeak-any" in s
     assert build.talker_languages(a) == ("sw", "am", "zu", "yo", "ha", "lg", "rw")
     b = _parse(monkeypatch, "--talker", "africa", "--talker-mode", "phonemes-africa", "--phoneme-python", "/py")
     with pytest.raises(SystemExit, match="pocket-tts-phonemes-africa"):

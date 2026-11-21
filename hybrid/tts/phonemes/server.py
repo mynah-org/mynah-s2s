@@ -98,7 +98,9 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--emit-ms", type=float, default=160.0)
-    ap.add_argument("--espeak-require", action="store_true", help="refuse to start unless espeak-ng is 1.51")
+    ap.add_argument("--espeak-require", action="store_true", help=argparse.SUPPRESS)   # the default now; kept for old command lines
+    ap.add_argument("--espeak-any", action="store_true",
+                    help="start with another espeak-ng than the training one (1.51): its IPA may differ (warns)")
     ap.add_argument("--keep-stress", action="store_true",
                     help="IPA with word stress (ˈ ˌ); default: the model folder's manifest.json \"keep_stress\"")
     ap.add_argument("--threads", type=int, default=0)
@@ -120,7 +122,7 @@ def main():  # pragma: no cover - model process
         espeak = {}
         if "espeak" in g2p.values():
             from hybrid.tts.phonemes.frontend import setup_espeak
-            espeak = setup_espeak(require=a.espeak_require)
+            espeak = setup_espeak(require=not a.espeak_any)
         keep_stress = a.keep_stress or manifest_keep_stress(a.model)
         front = PhonemeFrontend(g2p, keep_stress=keep_stress)
         for c in langs:                                   # load every G2P now: a missing package fails at start

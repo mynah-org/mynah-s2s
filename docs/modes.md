@@ -117,9 +117,9 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `phoneme_batch.py`, `phoneme_se
   tokenized as is: no capital, no final period, no space padding (the trainer's form). A G2P registry selects the
   backend per language (`espeak`, `rules` = our tables; `--phoneme-g2p LANG=NAME`).
 - **espeak-ng version.** The models were trained on IPA from libespeak-ng 1.51. The talker honours
-  `PHONEMIZER_ESPEAK_LIBRARY`, else looks for a libespeak-ng (never the older libespeak), logs a warning when the
-  loaded version is not 1.51 (`--phoneme-espeak-require` refuses to start), and reports the library and version in
-  its ready event and in the web UI's talker line.
+  `PHONEMIZER_ESPEAK_LIBRARY`, else looks for a libespeak-ng (never the older libespeak), refuses to start when the
+  loaded version is not 1.51 (`--phoneme-espeak-any` starts anyway, with a warning), and reports the library and
+  version in its ready event and in the web UI's talker line.
 - **Sampler.** The trainer's evaluation sampler on pocket-tts's inference modules: per row the prefix
   [voice-start token, the reference voice's Mimi latents, the IPA tokens], rows right-aligned in one batch with the
   padding masked, classifier-free guidance as extra rows of the same batch (`--phoneme-cfg`, default 2 as evaluated;
