@@ -185,6 +185,40 @@
    "to_step": 11000,
    "from": "s5@8000",
    "_note": "the other v2 languages but Japanese (espeak-ng reads no kana / kanji: Japanese needs its own G2P); FLEURS data, our Omni aligner"
+  },
+  {
+   "name": "s7",
+   "add": [],
+   "to_step": 12500,
+   "from": "s6@11000",
+   "lr": 5e-05,
+   "extra": {
+    "cs": {
+     "source": "cv",
+     "hours": 10
+    },
+    "ru": {
+     "source": "cv",
+     "hours": 10
+    },
+    "tr": {
+     "source": "cv",
+     "hours": 10
+    },
+    "et": {
+     "source": "cv",
+     "hours": 10
+    }
+   },
+   "weights": {
+    "et": 2.0,
+    "ko": 2.0,
+    "cs": 1.5,
+    "ru": 1.5,
+    "tr": 1.5,
+    "hi": 1.5
+   },
+   "_note": "polish of the 14-language model as s5: lower learning rate, more data (Common Voice 17, CC0) for cs ru tr et and more weight for the six new languages (et and ko the weakest); the first eight keep the s5 weights"
   }
  ]
 }
