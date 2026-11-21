@@ -74,13 +74,36 @@ def word_pairs(aligned: list, ipa: list) -> list:
     return out
 
 
-def agreement(pairs: list, rules: dict, rewrites: list | None = None, top: int = 20) -> dict:
+COARSE = str.maketrans({"ɛ": "e", "ɔ": "o", "ä": "a", "ɡ": "g", "ɓ": "b", "ɗ": "d", "ʄ": "j", "ɠ": "g", "ŋ": "n",
+                        "ɲ": "n", "ɾ": "r", "ɽ": "r", "β": "b", "ɟ": "j", "c": "k", "ʃ": "s", "ʒ": "z", "ɬ": "l",
+                        "ɮ": "l", "ɦ": "h", "ɸ": "f", "ʔ": None, "ʼ": None, "ʰ": None, "ʱ": None, "ʲ": None,
+                        "ʷ": None, "ː": None, "ˑ": None, "˥": None, "˦": None, "˧": None, "˨": None, "˩": None,
+                        "͡": None, "ᵑ": None, "ᶢ": None, "ⁿ": None, "ᵐ": None, "ɹ": "r", "ɐ": "a", "ɑ": "a",
+                        "ɪ": "i", "ʊ": "u", "ə": "e", "ʋ": "v", "ᵝ": None, "ᶲ": None, "ɣ": "g", "x": "h", "ð": "z"})
+
+
+def coarse(ipa: str) -> str:
+    """A broad form for cross-checking against another G2P with other conventions (pure): diacritics, tone, length,
+    aspiration, ejective and tie marks dropped, close symbols merged, a k before a click dropped."""
+    s = "".join(c for c in unicodedata.normalize("NFD", ipa) if unicodedata.category(c) != "Mn").translate(COARSE)
+    for click in "ǀǁǃǂ":
+        s = s.replace("k" + click, click).replace("n" + click, click).replace("g" + click, click)
+    s = s.replace("y", "j").replace("dj", "j").replace("tsh", "ts").replace("sh", "s")
+    for a, b in (("mb", "b"), ("mp", "p"), ("nd", "d"), ("nt", "t"), ("ng", "g"), ("nk", "k"), ("nj", "j"),
+                 ("nz", "z"), ("ns", "s"), ("mv", "v"), ("mf", "f")):
+        s = s.replace(a, b)                    # prenasalised stops: written with or without the nasal
+    return "".join(c for i, c in enumerate(s) if i == 0 or c != s[i - 1])     # length / gemination as one
+
+
+def agreement(pairs: list, rules: dict, rewrites: list | None = None, top: int = 20, broad: bool = False) -> dict:
     """Word agreement of the rules with the trained IPA, and the most frequent differing (trained, ours) pairs
     (pure). Words are compared after stripping punctuation the trained IPA kept."""
     strip = lambda s: "".join(c for c in s if unicodedata.category(c)[0] != "P")  # noqa: E731
     same, diff = 0, Counter()
     for w, ref in pairs:
         ours, ref = strip(apply_rules(w, rules, rewrites)), strip(unicodedata.normalize("NFC", ref))
+        if broad:
+            ours, ref = coarse(ours), coarse(ref)
         if ours == ref:
             same += 1
         else:
@@ -96,6 +119,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--pairs-json", default="", help="[[word, reference IPA, count], ...] instead of --pairs")
     ap.add_argument("--rewrites", default="", help="JSON [[from, to], ...] applied after the rules")
     ap.add_argument("--top", type=int, default=30); ap.add_argument("--max-entries", type=int, default=3000)
+    ap.add_argument("--broad", action="store_true", help="compare broad forms (another G2P's conventions)")
     a = ap.parse_args()
     rules = load_map(Path(a.map).read_text(encoding="utf-8"))
     rw = json.loads(Path(a.rewrites).read_text()) if a.rewrites else []
@@ -106,7 +130,7 @@ def main() -> None:  # pragma: no cover - files
         d = Path(a.pairs)
         read = lambda p: [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()[:a.max_entries] if x.strip()]  # noqa: E731
         pairs = word_pairs(read(d / "train_aligned.jsonl"), read(d / "train_ipa.jsonl"))
-    r = agreement(pairs, rules, rw, a.top)
+    r = agreement(pairs, rules, rw, a.top, a.broad)
     print("AGREEMENT", d.name, r["agreement"], "words", r["words"], flush=True)
     for (ref, ours), n in r["top"]:
         print(f"DIFF {n:6d}  trained {ref!r:28} ours {ours!r}", flush=True)

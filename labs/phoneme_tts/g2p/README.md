@@ -15,3 +15,25 @@ python labs/phoneme_tts/rule_g2p.py compare --map labs/phoneme_tts/g2p/zu.csv --
 
 Word agreement with the training IPA on the training text: zu 0.9999, ha 0.9999, rw 0.9999, lg 0.9997, yo 0.998
 (the Yoruba rest is mostly doubled tone marks in the source text).
+
+## Tables for languages no model was trained on yet
+
+`xh`, `sn`, `ny`, `ig`, `wo`, `ln`, `nso`, `ff`, `kam`, `umb`: same symbol conventions, written from each language's
+spelling. They are cross-checked on the words of the language's FLEURS transcripts against another G2P
+(`g2p_reference.py`, then `rule_g2p.py compare --pairs-json ... --broad`: a broad comparison, since another G2P
+writes other conventions). Broad word agreement and the open points:
+
+| lang | broad agreement | open points (where the reference differs; ours kept unless noted) |
+|---|---|---|
+| xh | 0.85 | `ng` = ŋɡ (reference ŋ); `x` = ǁ (lateral click, correct for Xhosa) |
+| sn | 0.89 | `ng` = ŋɡ (reference ŋ): to check with a native speaker |
+| ny | 0.97 | loanword `c` |
+| ig | 0.94 | reference drops `gb` / `kp` after `m`; tones as Yoruba (˥ ˩) |
+| wo | 0.9997 | |
+| ln | 0.98 | loanword `c`, `j` |
+| nso | 0.53 | plain `e` / `o`: reference reads them as i / u; ours e / o (ê ô = ɛ ɔ): to check |
+| ff | 0.86 | `j` = ɟ (reference dz) |
+| kam | 0.72 | reference partly drafted by a language model; `ĩ ũ` = e o, `ky` `sy`: low confidence |
+| umb | 0.96 | `j` |
+
+A table is final for a language only after a model trained with it is scored on held-out audio (FLEURS WER).
