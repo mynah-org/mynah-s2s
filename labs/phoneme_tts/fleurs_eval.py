@@ -44,7 +44,8 @@ def distinct(rows: list, n: int) -> list:
 
 def longs(items: list, k: int) -> list:
     """Long items: every k consecutive sentences of a language joined into one text (pure). The first sentence's
-    real recording stays as "real" (the next item's clone prompt) but is not scored ("long": True)."""
+    real recording stays as "real" (the next item's clone prompt); the real reference of a long item is its parts'
+    recordings one after the other ("reals"), so the ASR's own loss on long audio is measured too."""
     by: dict = {}
     for x in items:
         by.setdefault(x["lang"], []).append(x)
@@ -53,7 +54,7 @@ def longs(items: list, k: int) -> list:
         for j in range(0, len(li) - k + 1, k):
             g = li[j:j + k]
             out.append({"lang": lang, "i": j // k, "text": " ".join(x["text"].strip() for x in g), "real": g[0]["real"],
-                        "long": True, "parts": [x["text"] for x in g]})
+                        "long": True, "parts": [x["text"] for x in g], "reals": [x["real"] for x in g]})
     return out
 
 
@@ -167,18 +168,29 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     items = json.loads((out / "texts.json").read_text())
     asr = OmniTorchASR(a.omni, a.omni_tokens, device="cuda", precision="bf16")
 
-    def hear(path):
+    def load(path):
         x, sr = sf.read(str(path), dtype="float32")
-        x = x if x.ndim == 1 else x.mean(1)
+        return (x if x.ndim == 1 else x.mean(1)), sr
+
+    def hear(path):
+        if isinstance(path, list):             # a long item's real parts, 0.25 s apart, at the first one's rate
+            parts = [load(p) for p in path]
+            sr = parts[0][1]
+            gap = np.zeros(int(0.25 * sr), np.float32)
+            x = np.concatenate([q for a, r in parts for q in (resample_poly(a, sr // gcd(sr, r), r // gcd(sr, r))
+                                                               if r != sr else a, gap)]).astype(np.float32)
+        else:
+            x, sr = load(path)
         g = gcd(16000, sr)
         return asr(resample_poly(x, 16000 // g, sr // g).astype(np.float32)).strip()
     rows = []
     tags = sorted(p.name for p in (out / "wav").iterdir()) if (out / "wav").exists() else []
     for x in items:
-        srcs = ([] if x.get("long") else [("real", "real", x["real"])]) + [(t, v, out / "wav" / t / x["lang"] / f"{x['i']}.{v}.wav")
+        real_src = x.get("reals") if x.get("long") else x["real"]
+        srcs = ([("real", "real", real_src)] if real_src else []) + [(t, v, out / "wav" / t / x["lang"] / f"{x['i']}.{v}.wav")
                                                 for t in tags for v in ("native", "clone")]
         for tag, v, p in srcs:
-            if not Path(p).exists():
+            if not all(Path(q).exists() for q in (p if isinstance(p, list) else [p])):
                 continue
             h = hear(p)
             rows.append({"tag": tag, "lang": x["lang"], "i": x["i"], "voice": v, "ref": x["text"], "hyp": h,
@@ -189,7 +201,7 @@ def asr_main(a) -> None:  # pragma: no cover - model run
     for tag, L in sorted(s.items()):
         for lang, V in sorted(L.items()):
             real = s.get("real", {}).get(lang, {}).get("real", {}).get("wer")
-            real = a.real_wer.get(lang, real)
+            real = real if real is not None else a.real_wer.get(lang)
             for v, g in V.items():
                 gap = "" if real is None or tag == "real" else f" gap {round(g['wer'] - real, 3)}"
                 print("RESULT", tag, lang, v, "WER", g["wer"], "CER", g["cer"], "n", g["n"], gap, flush=True)
