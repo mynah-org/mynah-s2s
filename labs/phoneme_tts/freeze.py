@@ -45,6 +45,7 @@ def main() -> None:  # pragma: no cover - files, torch
     ap.add_argument("--out", required=True); ap.add_argument("--name", required=True)
     ap.add_argument("--langs", required=True); ap.add_argument("--report", default="")
     ap.add_argument("--note", default=""); ap.add_argument("--device", default="cpu")
+    ap.add_argument("--tokenizer", default="", help="the IPA tokenizer json, copied as tokenizer.json (serving needs it)")
     a = ap.parse_args()
     out = Path(a.out)
     if out.exists():
@@ -61,6 +62,8 @@ def main() -> None:  # pragma: no cover - files, torch
     for extra in ("model.yaml", "smoke.yaml", "samples.json"):
         if (stage / extra).exists():
             shutil.copy2(stage / extra, out / extra)
+    if a.tokenizer:
+        shutil.copy2(a.tokenizer, out / "tokenizer.json")
     if a.report:
         shutil.copy2(a.report, out / "fleurs_report.json")
     files = {p.name: sha256(p) for p in sorted(out.iterdir()) if p.is_file()}
