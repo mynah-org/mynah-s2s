@@ -115,3 +115,28 @@ def test_merge_overlap_any_script_and_tone_marks():
     assert merge_overlap("ሰላም እንዴት ነህ", "እንዴት ነህ ዛሬ") == "ሰላም እንዴት ነህ ዛሬ"
     assert merge_overlap("mo fẹ́ ra ọjà", "ra ọjà lónìí ní ọjà") == "mo fẹ́ ra ọjà lónìí ní ọjà"
     assert merge_overlap("Habari yako,", "yako. Nzuri sana") == "Habari yako, Nzuri sana"
+
+
+def test_bridge_drops_a_transcript_of_a_turn_reset_while_it_ran():
+    import threading
+    import time
+    gate = threading.Event()
+
+    def slow(x):
+        gate.wait(2)
+        return "old turn"
+    b = OmniBridge(slow, max_chunk_s=0)
+    b.push(np.ones(1600, np.float32), 1)
+    b.endpoint(1, 1)                                  # the job runs...
+    time.sleep(0.05)
+    b.reset()                                         # ...and the turn is reset (a cancel) before it lands
+    gate.set()
+    deadline = time.time() + 2
+    while b.jobs.unfinished_tasks and time.time() < deadline:
+        time.sleep(0.01)
+    assert b.poll() == []                             # no stale ENDPOINT
+    b.push(np.ones(1600, np.float32), 5)
+    b.endpoint(5, 5)
+    b.jobs.join()
+    assert [o["text"] for o in b.poll()] == ["old turn"]   # the next turn's own result comes through
+    b.close()
