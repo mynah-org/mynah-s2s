@@ -37,3 +37,12 @@ writes other conventions). Broad word agreement and the open points:
 | umb | 0.96 | `j` |
 
 A table is final for a language only after a model trained with it is scored on held-out audio (FLEURS WER).
+
+## Check against WikiPron (Wiktionary pronunciations)
+
+`rule_g2p.py compare --pairs-tsv <wikipron>.tsv --broad` scores a table on WikiPron's word pronunciations (an
+independent reference; WikiPron code Apache-2.0, its data under Wiktionary's terms: used to measure, never copied
+into the tables). Broad word agreement: zu 0.83, xh 0.80, ha 0.87, yo 0.90, ny 0.59. Most differences are
+allophones the spelling does not write (Zulu intervocalic k as a voiced stop, Chichewa l / r) or narrow-vs-broad
+conventions. One real error found: the Yoruba table nasalises a vowel before n + vowel (o-ni read as õ-i), as the
+IPA the model was trained on does; keep it for that model, fix it (n + vowel = n) before the next training run.

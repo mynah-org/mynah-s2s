@@ -117,13 +117,18 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("step", choices=["compare"])
     ap.add_argument("--map", required=True); ap.add_argument("--pairs", default="")
     ap.add_argument("--pairs-json", default="", help="[[word, reference IPA, count], ...] instead of --pairs")
+    ap.add_argument("--pairs-tsv", default="", help="a WikiPron-style TSV (word, IPA with spaces between phones)")
     ap.add_argument("--rewrites", default="", help="JSON [[from, to], ...] applied after the rules")
     ap.add_argument("--top", type=int, default=30); ap.add_argument("--max-entries", type=int, default=3000)
     ap.add_argument("--broad", action="store_true", help="compare broad forms (another G2P's conventions)")
     a = ap.parse_args()
     rules = load_map(Path(a.map).read_text(encoding="utf-8"))
     rw = json.loads(Path(a.rewrites).read_text()) if a.rewrites else []
-    if a.pairs_json:
+    if a.pairs_tsv:
+        d = Path(a.pairs_tsv)
+        pairs = [(r[0], r[1].replace(" ", "")) for r in (x.split("\t") for x in d.read_text(encoding="utf-8").splitlines())
+                 if len(r) >= 2 and " " not in r[0].strip()]
+    elif a.pairs_json:
         d = Path(a.pairs_json)
         pairs = [(w, r) for w, r, n in json.loads(d.read_text(encoding="utf-8")) for _ in range(int(n))]
     else:
