@@ -83,10 +83,12 @@ F3_SERVE_ARGS = --runtime procs --talker africa --llm-preset afrique --qwen-src 
 	--ears-python "$$F3_EARS_PYTHON" --africa-python "$$F2_AFRICA_PYTHON" --africa-device cuda --omni-device cuda \
 	--voice caller="$$F3_CALLER_VOICE" $(if $(F3_TALKER_MODE),--talker-mode $(F3_TALKER_MODE)) $(F3_ARGS)
 f3-setup: ## Frankenstein v3: download ears, Omni CTC v2 (F3_OMNI=3b|1b|300m), the AfriqueQwen tool model, AfricaTTS
-	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --env-file $(F3_ENV)
+	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --env-file $(F3_ENV) \
+		$(if $(filter phonemes-africa,$(F3_TALKER_MODE)),--phonemes)
 	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(F2_PYTHON) frankenstein2/scripts/fetch_e2e_samples.py --part v3 --out "$(E2E_DIR)"; fi
 f3-plan: ## Frankenstein v3: what f3-setup would download, with sizes (nothing downloaded)
-	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --dry-run
+	$(F2_PYTHON) frankenstein2/scripts/setup_f3.py --omni $(F3_OMNI) --hf-home $(F2_HF_HOME) --dry-run \
+		$(if $(filter phonemes-africa,$(F3_TALKER_MODE)),--phonemes)
 f3-serve: ## Frankenstein v3 WebSocket server on :8773 (paths from F3_ENV, extra flags in F3_ARGS)
 	set -a; . "$(F3_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" $(F2_PYTHON) frankenstein2/server/serve.py \
 		--port 8773 --trace-dir "$(F2_TRACE_DIR)" $(F3_SERVE_ARGS)

@@ -5,11 +5,13 @@
   LLM     gabrione/afriqueqwen3.5-4b-50langs-instruct-tools    AfriqueQwen 4B 50Langs Instruct + our tool LoRA, merged
                                                                (without it the model never calls the store's tools)
   talker  AfriSpeech/africa-tts                                AfricaTTS (weights CC-BY-NC-4.0: non-commercial)
+  talker  gabrione/pocket-tts-phonemes-africa                  with --phonemes: our phoneme-input Pocket (CC-BY-4.0,
+                                                               sw am zu yo ha lg rw; needs libespeak-ng 1.51)
 
 The talker runs in its own Python (its pocket-tts must not meet the engine's Pocket loader): a venv that sees the
 engine's packages (torch) and adds africa-tts and librosa; the ears use it too (--runtime procs).
 
-    python frankenstein2/scripts/setup_f3.py [--omni 3b|1b|300m] [--omni-precision bf16|int4] [--dry-run]
+    python frankenstein2/scripts/setup_f3.py [--omni 3b|1b|300m] [--omni-precision bf16|int4] [--phonemes] [--dry-run]
     make f3
 """
 
@@ -26,6 +28,8 @@ EARS = "nineninesix/tyger"
 OMNI = "gabrione/omniasr-ctc-v2-safetensors"
 LLM = "gabrione/afriqueqwen3.5-4b-50langs-instruct-tools"
 TTS = "AfriSpeech/africa-tts"
+PHONEMES = "gabrione/pocket-tts-phonemes-africa"
+PHONEME_PIP = ["phonemizer==3.6.0", "soundfile"]   # phonemizer and espeak-ng are GPL-3.0: installed, never bundled
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
 ENV_KEY = {"3b": "F2_OMNI_3B_SAFETENSORS", "1b": "F2_OMNI_1B_SAFETENSORS", "300m": "F2_OMNI_300_SAFETENSORS"}
 TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
@@ -38,10 +42,11 @@ def omni_files(size: str, precision: str) -> list:
     return [f"{name}.safetensors", "omni_v2_tokens.txt", "README.md"]
 
 
-def plan(size: str, precision: str) -> list:
+def plan(size: str, precision: str, phonemes: bool = False) -> list:
     """(repo, allow_patterns or None, role) in download order."""
-    return [(EARS, None, "ears"), (OMNI, omni_files(size, precision), f"ASR Omni CTC v2 {size} {precision}"),
-            (LLM, None, "LLM with the store tools"), (TTS, TTS_FILES, "talker AfricaTTS")]
+    out = [(EARS, None, "ears"), (OMNI, omni_files(size, precision), f"ASR Omni CTC v2 {size} {precision}"),
+           (LLM, None, "LLM with the store tools"), (TTS, TTS_FILES, "talker AfricaTTS")]
+    return out + ([(PHONEMES, None, "talker phoneme Pocket (opt-in)")] if phonemes else [])
 
 
 def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home: str, langs: str) -> dict:
@@ -50,10 +55,18 @@ def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home:
             ENV_KEY[size]: str(omni / omni_files(size, precision)[0]), "F2_OMNI_TOKENS": str(omni / "omni_v2_tokens.txt"),
             "F2_AFRIQUE_QWEN": paths[LLM], "F2_AFRIQUE_QWEN_LORA": paths[LLM],
             "F2_AFRICA_PYTHON": venv_python, "F2_AFRICA_HF_HOME": hf_home, "F2_AFRICA_LANGS": langs,
-            "F3_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home}
+            "F3_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home,
+            **({"F2_PHONEME_PYTHON": venv_python, "F2_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
 
 
-def make_venv(venv: Path, base_python: str) -> str:  # pragma: no cover - installs packages
+def espeak_ng() -> str:  # pragma: no cover - system library
+    """The libespeak-ng the phoneme talker will load, or "" (never the old libespeak 1.48)."""
+    import ctypes.util
+    lib = os.environ.get("PHONEMIZER_ESPEAK_LIBRARY") or ctypes.util.find_library("espeak-ng") or ""
+    return lib
+
+
+def make_venv(venv: Path, base_python: str, phonemes: bool = False) -> str:  # pragma: no cover - installs packages
     """A venv whose own packages come first and that also sees the engine's (torch, transformers): a .pth file with
     the engine's site-packages (``--system-site-packages`` would only give the base interpreter's, not a venv's)."""
     py = venv / "bin" / "python"
@@ -64,8 +77,8 @@ def make_venv(venv: Path, base_python: str) -> str:  # pragma: no cover - instal
     own = subprocess.run([str(py), "-c", "import sysconfig; print(sysconfig.get_paths()['purelib'])"],
                          check=True, capture_output=True, text=True).stdout.strip()
     Path(own, "zz_engine_packages.pth").write_text(engine + "\n")
-    subprocess.run([str(py), "-m", "pip", "install", "-q", *TALKER_PIP], check=True)
-    subprocess.run([str(py), "-c", "import africa_tts, librosa, torch"], check=True)
+    subprocess.run([str(py), "-m", "pip", "install", "-q", *TALKER_PIP, *(PHONEME_PIP if phonemes else [])], check=True)
+    subprocess.run([str(py), "-c", "import africa_tts, librosa, torch" + (", phonemizer" if phonemes else "")], check=True)
     return str(py)
 
 
@@ -81,12 +94,14 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
     ap.add_argument("--venv", default=str(home / "f3-venv"), help="the talker's (and ears') Python environment")
     ap.add_argument("--env-file", default="", help="default <hf-home>/f3.env")
     ap.add_argument("--dry-run", action="store_true", help="list what would be downloaded and its size")
+    ap.add_argument("--phonemes", action="store_true",
+                    help="also our phoneme-input Pocket talker (make f3 F3_TALKER_MODE=phonemes-africa)")
     a = ap.parse_args(argv)
     precision = a.omni_precision or ("bf16" if a.omni == "3b" else "int4")
     from huggingface_hub import HfApi, snapshot_download
     token = os.environ.get("HF_TOKEN") or None
     cache = Path(a.hf_home) / "hub"
-    steps = plan(a.omni, precision)
+    steps = plan(a.omni, precision, a.phonemes)
     if a.dry_run:
         api, total = HfApi(), 0
         for repo, pats, role in steps:
@@ -102,11 +117,14 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
         print(f"[f3-setup] {role}: {repo}", flush=True)
         paths[repo] = snapshot_download(repo, allow_patterns=pats, cache_dir=str(cache), token=token)
     print(f"[f3-setup] talker / ears Python: {a.venv}", flush=True)
-    py = make_venv(Path(a.venv), sys.executable)
+    py = make_venv(Path(a.venv), sys.executable, a.phonemes)
+    if a.phonemes and not espeak_ng():
+        print("[f3-setup] WARNING: libespeak-ng not found (Swahili, Amharic): sudo apt install espeak-ng (1.51)", flush=True)
     env = env_lines(paths, a.omni, precision, py, a.hf_home, a.langs)
     out = Path(a.env_file or Path(a.hf_home) / "f3.env")
     out.write_text("".join(f"export {k}={v}\n" for k, v in env.items()))
-    print(f"[f3-setup] wrote {out}\n\nNext:\n  make f3          # server + web UI on http://127.0.0.1:8787")
+    print(f"[f3-setup] wrote {out}\n\nNext:\n  make f3          # server + web UI on http://127.0.0.1:8787"
+          + ("\n  make f3 F3_TALKER_MODE=phonemes-africa   # the phoneme talker" if a.phonemes else ""))
     return 0
 
 

@@ -315,3 +315,17 @@ def test_phoneme_argv_africa_and_missing_paths(monkeypatch):
     d = _parse(monkeypatch, "--talker", "africa", "--talker-mode", "phonemes-africa", "--phoneme-langs", "sw,xx")
     with pytest.raises(ValueError):
         build.talker_languages(d)
+
+
+def test_setup_f3_phonemes_adds_the_repo_and_the_env_paths():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import setup_f3 as S
+    assert S.PHONEMES not in [r for r, *_ in S.plan("1b", "int4")]
+    assert [r for r, *_ in S.plan("1b", "int4", True)][-1] == S.PHONEMES
+    paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.TTS: "/t", S.PHONEMES: "/p"}
+    env = S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
+    assert env["F2_PHONEME_AFRICA_MODEL"] == "/p" and env["F2_PHONEME_PYTHON"] == "/v/bin/python"
+    del paths[S.PHONEMES]
+    assert "F2_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
