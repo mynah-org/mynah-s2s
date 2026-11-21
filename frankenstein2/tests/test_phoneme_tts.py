@@ -149,3 +149,11 @@ def test_freeze_manifest_and_checksum(tmp_path):
 def test_words_of_keeps_combining_marks_inside_words():
     assert I.words_of("नमस्ते, मैं एक टेबल।") == ["नमस्ते", "मैं", "एक", "टेबल"]
     assert I.words_of("L'incidente, «avvenuto» in alta-montagna!") == ["L'incidente", "avvenuto", "in", "alta-montagna"]
+
+
+def test_recipe_reports_missing_paths_before_running(tmp_path):
+    import recipe as R
+    eu = R.load_profile(Path(__file__).resolve().parents[2] / "labs/phoneme_tts/profiles/eu.json")
+    cmds = R.selected(R.plan(eu, tmp_path, "s6"), "align,ipa,mix,config,resume,train")
+    assert len(R.missing_paths(cmds, "OMNI", "OMNI_SPM", "BASE")) == 2
+    assert R.missing_paths(cmds, "/o.safetensors", "/o.model", "/b.safetensors") == []

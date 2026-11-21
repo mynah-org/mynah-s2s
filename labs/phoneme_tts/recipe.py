@@ -189,6 +189,17 @@ def output_of(what: str, argv: list) -> str | None:
     return None
 
 
+def missing_paths(cmds: list, omni: str, omni_tokenizer: str, base_weights: str) -> list:
+    """What a stage would need but was not given (pure): the Omni model and tokenizer for "aligner": "omni"
+    languages, the base weights for the config step. Checked before anything runs."""
+    out = []
+    if any("omni_align.py" in " ".join(c[1]) for c in cmds) and "OMNI" in (omni, omni_tokenizer):
+        out.append("--omni and --omni-tokenizer (a language uses the Omni aligner)")
+    if any(c[0] == "config" for c in cmds) and base_weights == "BASE":
+        out.append("--base-weights")
+    return out
+
+
 def selected(cmds: list, only: str) -> list:
     """The commands whose kind (the first word: prepare, align, ipa, mix, config, resume, train) is in ``only``
     (comma list; empty = all), e.g. only=prepare to download the data without the GPU (pure)."""
@@ -235,6 +246,8 @@ def main() -> None:  # pragma: no cover - CLI
     stages = [a.stage] if a.stage else [s["name"] for s in p["stages"]]
     for st in stages:
         cmds = plan(p, work, st, a.trainer_repo, a.base_weights, sys.executable, a.resume, a.omni, a.omni_tokenizer)
+        if a.cmd == "run" and missing_paths(selected(cmds, a.only), a.omni, a.omni_tokenizer, a.base_weights):
+            raise SystemExit(f"stage {st}: {missing_paths(selected(cmds, a.only), a.omni, a.omni_tokenizer, a.base_weights)}")
         if a.cmd == "plan":
             print(f"== {st}: languages {languages_until(p, st)}")
             for what, argv in cmds:
