@@ -83,7 +83,7 @@ def start_africa_talker(a, sched):  # pragma: no cover - torch / weights
     front = AfricaFront(to_ipa, codeswitch=a.africa_codeswitch == "on")
     t = InProcPhonemeTalker(sched, tts, front, langs, voices, resolve_voice,
                             slots=int(getattr(a, "phoneme_batch_size", 8) or 8),
-                            capacity=int(getattr(a, "phoneme_kv_capacity", 768)),
+                            capacity=max(1024, int(getattr(a, "phoneme_kv_capacity", 768))),   # 512 frames + prompt
                             graphs=getattr(a, "phoneme_graphs", "on") == "on",
                             precision=getattr(a, "phoneme_precision", "w4"),
                             ahead_s=float(getattr(a, "phoneme_ahead_s", 1.5)))

@@ -4,7 +4,7 @@ The second profile of the hybrid engine, for African languages (first called Fra
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
 (`HYBRID_AFRICA_LANGS` picks a subset). The hybrid-multi profile
 (the 15 languages of `docs/hybrid-multi-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
-stays the default; the hybrid-african profile is selected with `--profile hybrid-african` (`hybrid/profiles.py`: `--talker africa --llm-preset afrique --runtime procs`; `make hybrid-african` passes it).
+stays the default; the hybrid-african profile is selected with `--profile hybrid-african` (`hybrid/profiles.py`: `--talker africa --llm-preset afrique`, one process; `make hybrid-african` passes it).
 
 ## How it differs from the hybrid-multi profile
 
@@ -72,15 +72,18 @@ yo, ha, lg, rw (sn, xh, ig need AfricaTTS). On those seven, `make test-hybrid-af
 | LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v8`); without it the model never calls the store's tools |
 | talker | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) |
 
-AfricaTTS runs in its own Python, so that its `pocket_tts` never meets the hybrid-multi profile's Pocket loader: setup
-makes a venv that sees the engine's packages (torch) and adds `africa-tts`, `pocket-tts>=4.0.1` and `librosa` (the ears
-need it too, in their own process). It writes the paths to `f3.env` (by hand: `hybrid/scripts/african.env.example`).
+The whole server is one process: the setup installs `pocket-tts`, `africa-tts` and `africa-g2p` into the engine's
+environment without their dependencies (the engine's torch stays), and AfricaTTS's model runs on the engine's
+continuous sampler (`hybrid/tts/africatts/inproc.py`). It also makes a venv for `--runtime procs`, where AfricaTTS and
+the ears run as separate processes. It writes the paths to `hybrid-african.env` (by hand:
+`hybrid/scripts/african.env.example`).
 
 Defaults of the profile: Omni 1B int4 (3B bf16 only when it is the one set up, `AFRICAN_OMNI=3b`, or asked
 for with `--omni-size 3b`); the LoRA when
 `HYBRID_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
-router off (`--africa-tool-router` turns it on, see below); AfricaTTS true tensor batch on
-(`--no-africa-tensor-batch` falls back to `--africa-workers` model copies). The profile needs `--runtime procs`.
+router off (`--africa-tool-router` turns it on, see below); AfricaTTS on the continuous sampler (`--phoneme-batch-size` slots, `--phoneme-kv-capacity`; 1024 fits its
+512-frame limit); with `--runtime procs` its own process with a true tensor batch (`--no-africa-tensor-batch` falls
+back to `--africa-workers` model copies).
 
 ## Runtime guards specific to the profile
 
