@@ -57,7 +57,7 @@ F2_ARGS ?=
 # Pocket model in its own process (needs F2_PHONEME_PYTHON and F2_PHONEME_EU_MODEL in F2_ENV or the environment).
 F2_TALKER_MODE ?=
 F2_TALKER_ARGS = $(if $(F2_TALKER_MODE),--talker-mode $(F2_TALKER_MODE) --runtime procs --qwen-src $(CURDIR) \
-	--qwen-python $(F2_PYTHON))
+	--qwen-python $(F2_PYTHON) --ears-python "$${F2_EARS_PYTHON:-$(F2_PYTHON)}")
 f2-setup: ## Frankenstein v2: download ears + the F2_LLM brain + Pocket TTS packages for F2_LANGS (it,en,fr)
 	$(F2_PYTHON) frankenstein2/scripts/setup_models.py --llm $(F2_LLM) --langs $(F2_LANGS) --hf-home $(F2_HF_HOME) \
 		$(if $(filter phonemes-eu,$(F2_TALKER_MODE)),--phonemes)

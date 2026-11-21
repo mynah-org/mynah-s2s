@@ -24,8 +24,9 @@ What it fetches:
             kyutai/pocket-tts-without-voice-cloning   languages/<lang>/tokenizer.* (not gated)
   phonemes --phonemes (opt-in, make f2 F2_TALKER_MODE=phonemes-eu):
             gabrione/pocket-tts-phonemes-multilang   one phoneme-input Pocket model for 14 languages (CC-BY-4.0), and
-                                            a Python environment for its talker process (pocket-tts, phonemizer:
-                                            GPL-3.0, installed, never bundled); needs libespeak-ng 1.51 on the system
+                                            a Python environment for its talker and ears processes (pocket-tts,
+                                            librosa, phonemizer: GPL-3.0, installed, never bundled); needs
+                                            libespeak-ng 1.51 on the system
   voice   kyutai/tts-voices                 reference WAVs for cloning: the agent (default alba-mackenna/casual.wav)
                                             and the web UI's demo caller (voice-donations/Selfie.wav): CC-BY-4.0
                                             and CC0; other folders there have other licences (some non-commercial)
@@ -59,7 +60,7 @@ POCKET_TOK = "kyutai/pocket-tts-without-voice-cloning"
 VOICES = "kyutai/tts-voices"
 LLM_DEFAULT = "qwen4b"
 PHONEMES_EU = "gabrione/pocket-tts-phonemes-multilang"
-PHONEME_PIP = ["pocket-tts>=4.0.1,<5", "phonemizer==3.6.0", "soundfile", "pyyaml"]
+PHONEME_PIP = ["pocket-tts>=4.0.1,<5", "phonemizer==3.6.0", "soundfile", "pyyaml", "librosa"]   # + the ears process
 
 
 def llm_repo(llm: str) -> tuple:
@@ -210,7 +211,8 @@ def main(argv=None) -> int:
         from frankenstein2.scripts.setup_f3 import espeak_ng, make_venv
         print(f"[setup] phoneme talker Python: {a.phoneme_venv}", flush=True)
         env["F2_PHONEME_PYTHON"] = make_venv(Path(a.phoneme_venv), sys.executable, PHONEME_PIP,
-                                             "pocket_tts, phonemizer, soundfile, yaml, torch")
+                                             "pocket_tts, phonemizer, soundfile, yaml, librosa, torch")
+        env["F2_EARS_PYTHON"] = env["F2_PHONEME_PYTHON"]   # the talker mode runs the ears in their own process too
         env["F2_PHONEME_EU_MODEL"] = paths[PHONEMES_EU]
         if not espeak_ng():
             print("[setup] WARNING: libespeak-ng not found: sudo apt install espeak-ng (1.51)", flush=True)
