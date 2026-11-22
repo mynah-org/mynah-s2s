@@ -124,15 +124,20 @@ African model, `g2p/`. No G2P program is needed to serve.
 How it works (`hybrid/tts/phonemes/frontend.py`, `batch.py`, `inproc.py`):
 
 - **Text to IPA exactly as in training, from tables.** The engine's text normaliser runs first, as for every talker
-  (numbers, prices, times in words for it / fr / en; other languages get the text as written). Training phonemized
+  (numbers, dates, times, prices, units and codes in words, in every language: `hybrid/text/normalize.py` over
+  Unicode CLDR number rules). Training phonemized
   every word on its own (`labs/phoneme_tts/ipa_words.py`), so a table of words made once with the same conversion
   gives the same IPA: `labs/phoneme_tts/build_lexicon.py` runs the training G2P (espeak-ng 1.51 with stress, or our
   rule tables) offline over the training transcripts, FLEURS, the agent's replies, wordfreq's most frequent words
   (EU), the numbers 0 to 10,000 and the letters A to Z; the model repos ship the tables (`lexicon/<lang>.tsv`, about
   310,000 words for the large EU languages). The talker looks each word up (case-insensitive); a word missing from
-  the table is read from its parts when hyphenated or split by punctuation, a code or an acronym is spelled from the
-  letters with its numbers read, and the rest goes to our rule tables where the language has one (MIT: zu, ha, rw,
-  lg, yo, and sw / am written to espeak-ng's conventions, 0.98 / 0.99 word agreement with it). The stress marks are
+  the table is read from its parts when hyphenated or split by punctuation, a compound from the table words it is
+  made of (number words such as "cinquecentoventiseimila"), a code or an acronym is spelled from the letters with
+  its numbers read, and the rest goes to our rule tables where the language has one (MIT: zu, ha, rw, lg, yo, and
+  sw / am written to espeak-ng's conventions, 0.98 / 0.99 word agreement with it) or else to letter-to-sound rules
+  learned from the language's own table (`rules/<lang>.json`, `hybrid/tts/phonemes/context_g2p.py`; on held-out
+  words 0.58 to 0.94 of the EU words come out exactly, 0.88 to 1.0 of the African ones), then to the English table
+  (a word in another script) and last to its letters. A text whose words none can read is an error, never silence. The stress marks are
   kept for a model trained with them (its manifest's `keep_stress`) and removed otherwise. With 8 hybrid-multi
   dialogues the tables held 694 of the agent's 697 words; the rest were words the ASR had mis-heard and the LLM
   repeated.
