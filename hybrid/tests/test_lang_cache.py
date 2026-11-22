@@ -184,8 +184,17 @@ def test_talker_captures_its_graphs_at_start_for_every_resident_family(monkeypat
     class FakeCross:
         def __init__(self, pool, m):
             made.append(m)
+            self.frozen, self.slots = False, []
+
+        def fits(self, m):
+            return True
+
+        def slot(self, m):
+            self.slots.append(m)
 
         def capture_all(self):
+            assert self.slots                        # weights in the table before the capture
+            self.frozen = True
             return 4
     monkeypatch.setitem(sys.modules, "hybrid.tts.pocket.cross_step", types.SimpleNamespace(CrossStep=FakeCross))
     pool = NS(cross=None)
@@ -193,6 +202,6 @@ def test_talker_captures_its_graphs_at_start_for_every_resident_family(monkeypat
     res = {"it": NS(batch=NS(pool=pool, m=m)), "fr": NS(batch=NS(pool=pool, m=m)),
            "xx": NS(batch=NS(pool=None, m=m))}
     t = NS(step_mode="cross", langs=NS(resident=res))
-    assert InProcTalker.warm_graphs(t) == 8 and len(made) == 1     # one table per shared pool, built once
+    assert InProcTalker.warm_graphs(t) == 4 and len(made) == 1     # one table per shared pool, captured once
     t.step_mode = "own"
     assert InProcTalker.warm_graphs(t) == 0

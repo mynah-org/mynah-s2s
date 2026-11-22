@@ -257,7 +257,13 @@ class InProcTalker:
                 continue
             if getattr(pool, "cross", None) is None:
                 pool.cross = CrossStep(pool, b.m)
-            n += pool.cross.capture_all()
+            if pool.cross.fits(b.m):
+                pool.cross.slot(b.m)                    # the table holds its weights before anything is captured
+        for name in list(self.langs.resident):
+            pool = getattr(getattr(self.langs.resident[name], "batch", None), "pool", None)
+            cs = getattr(pool, "cross", None)
+            if cs is not None and not cs.frozen:
+                n += cs.capture_all()
         return n
 
     def _speaking(self, name):
