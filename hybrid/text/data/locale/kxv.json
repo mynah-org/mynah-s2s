@@ -1,0 +1,86 @@
+{
+ "lang": "kxv",
+ "months": [
+  "pusu lenju",
+  "maha lenju",
+  "pagu lenju",
+  "hire lenju",
+  "bese lenju",
+  "jaṭṭa lenju",
+  "aasaḍi lenju",
+  "srabĩ lenju",
+  "bado lenju",
+  "dasara lenju",
+  "divi lenju",
+  "pande lenju"
+ ],
+ "months_abbr": [
+  "pusu",
+  "maha",
+  "pagu",
+  "hire",
+  "bese",
+  "jaṭṭa",
+  "aasaḍi",
+  "srabĩ",
+  "bado",
+  "dasara",
+  "divi",
+  "pande"
+ ],
+ "days": [
+  "smbara",
+  "mangaḍa",
+  "pudara",
+  "laki vara",
+  "sukru vara",
+  "sani vara",
+  "aadi vara"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "aḍe",
+ "currencies": {
+  "EUR": {
+   "name": "yuro",
+   "count": {
+    "other": "yuro"
+   }
+  },
+  "USD": {
+   "name": "iūes ḍalār",
+   "count": {
+    "other": "iūes ḍalār"
+   }
+  },
+  "GBP": {
+   "name": "briṭis pāunḍ",
+   "count": {
+    "other": "briṭis pāunḍ"
+   }
+  },
+  "JPY": {
+   "name": "jāpān ti yēn",
+   "count": {
+    "other": "jāpān ti yēn"
+   }
+  },
+  "INR": {
+   "name": "bārat ti ṭnkā",
+   "count": {
+    "other": "bārat ti ṭnkā"
+   }
+  },
+  "RUB": {
+   "name": "rūs ti rūbel",
+   "count": {
+    "other": "rūs ti rūbel"
+   }
+  }
+ },
+ "units": {}
+}

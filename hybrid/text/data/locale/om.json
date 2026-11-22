@@ -1,0 +1,74 @@
+{
+ "lang": "om",
+ "months": [
+  "Amajjii",
+  "Guraandhala",
+  "Bitootessa",
+  "Eebila",
+  "Caamsaa",
+  "Waxabajjii",
+  "Adoolessa",
+  "Hagayya",
+  "Fulbaana",
+  "Onkoloolessa",
+  "Sadaasa",
+  "Mudde"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "Bitootessa",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Sadaasa",
+  ""
+ ],
+ "days": [
+  "Wiixata",
+  "Kibxata",
+  "Roobii",
+  "Kamisa",
+  "Jimaata",
+  "Sanbata",
+  "Dilbata"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Euro"
+  },
+  "USD": {
+   "name": "Doolaara Ameerikaa",
+   "count": {
+    "one": "Doolaara Ameerikaa",
+    "other": "Doolarota Ameerikaa"
+   }
+  },
+  "GBP": {
+   "name": "British Pound"
+  },
+  "JPY": {
+   "name": "Japanese Yen"
+  },
+  "INR": {
+   "name": "Indian Rupee"
+  },
+  "RUB": {
+   "name": "Russian Ruble"
+  },
+  "ETB": {
+   "name": "Itoophiyaa Birrii"
+  }
+ },
+ "units": {}
+}

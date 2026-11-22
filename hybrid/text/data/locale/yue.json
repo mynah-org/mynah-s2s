@@ -1,0 +1,177 @@
+{
+ "lang": "yue",
+ "months": [
+  "1月",
+  "2月",
+  "3月",
+  "4月",
+  "5月",
+  "6月",
+  "7月",
+  "8月",
+  "9月",
+  "10月",
+  "11月",
+  "12月"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "星期一",
+  "星期二",
+  "星期三",
+  "星期四",
+  "星期五",
+  "星期六",
+  "星期日"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "同",
+ "currencies": {
+  "EUR": {
+   "name": "歐元",
+   "count": {
+    "other": "歐元"
+   }
+  },
+  "USD": {
+   "name": "美元",
+   "count": {
+    "other": "美元"
+   }
+  },
+  "GBP": {
+   "name": "英鎊",
+   "count": {
+    "other": "英鎊"
+   }
+  },
+  "CHF": {
+   "name": "瑞士法郎",
+   "count": {
+    "other": "瑞士法郎"
+   }
+  },
+  "JPY": {
+   "name": "日圓",
+   "count": {
+    "other": "日圓"
+   }
+  },
+  "KRW": {
+   "name": "韓圓",
+   "count": {
+    "other": "韓圓"
+   }
+  },
+  "INR": {
+   "name": "印度盧比",
+   "count": {
+    "other": "印度盧比"
+   }
+  },
+  "RUB": {
+   "name": "俄羅斯盧布",
+   "count": {
+    "other": "俄羅斯盧布"
+   }
+  },
+  "PLN": {
+   "name": "波蘭茲羅提",
+   "count": {
+    "other": "波蘭茲羅提"
+   }
+  },
+  "CZK": {
+   "name": "捷克克朗",
+   "count": {
+    "other": "捷克克朗"
+   }
+  },
+  "TRY": {
+   "name": "新土耳其里拉",
+   "count": {
+    "other": "新土耳其里拉"
+   }
+  },
+  "KES": {
+   "name": "肯尼亞先令",
+   "count": {
+    "other": "肯尼亞先令"
+   }
+  },
+  "TZS": {
+   "name": "坦尚尼亞先令",
+   "count": {
+    "other": "坦尚尼亞先令"
+   }
+  },
+  "UGX": {
+   "name": "烏干達先令",
+   "count": {
+    "other": "烏干達先令"
+   }
+  },
+  "RWF": {
+   "name": "盧安達法郎",
+   "count": {
+    "other": "盧安達法郎"
+   }
+  },
+  "NGN": {
+   "name": "奈及利亞奈拉",
+   "count": {
+    "other": "奈及利亞奈拉"
+   }
+  },
+  "ZAR": {
+   "name": "南非蘭特",
+   "count": {
+    "other": "南非蘭特"
+   }
+  },
+  "ETB": {
+   "name": "衣索比亞比爾",
+   "count": {
+    "other": "衣索比亞比爾"
+   }
+  },
+  "GHS": {
+   "name": "迦納塞地",
+   "count": {
+    "other": "迦納塞地"
+   }
+  },
+  "XOF": {
+   "name": "法郎 (CFA–BCEAO)",
+   "count": {
+    "other": "法郎 (CFA–BCEAO)"
+   }
+  }
+ },
+ "units": {
+  "°C": {
+   "other": "攝氏 {0} 度"
+  },
+  "km/h": {
+   "other": "每小時 {0} 公里"
+  }
+ }
+}

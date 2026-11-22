@@ -1,6 +1,9 @@
 {
 "source": "cldr",
 "lang": "ja",
+"words": {
+"minus": "マイナス"
+},
 "rulesets": {
 "spellout-numbering-year-latn": [
 [

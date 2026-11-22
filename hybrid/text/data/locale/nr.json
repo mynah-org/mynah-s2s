@@ -1,0 +1,52 @@
+{
+ "lang": "nr",
+ "months": [
+  "Janabari",
+  "uFeberbari",
+  "uMatjhi",
+  "u-Apreli",
+  "Meyi",
+  "Juni",
+  "Julayi",
+  "Arhostosi",
+  "Septemba",
+  "Oktoba",
+  "Usinyikhaba",
+  "Disemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mat",
+  "Apr",
+  "Mey",
+  "Jun",
+  "Jul",
+  "Arh",
+  "Sep",
+  "Okt",
+  "Usi",
+  "Dis"
+ ],
+ "days": [
+  "uMvulo",
+  "uLesibili",
+  "Lesithathu",
+  "uLesine",
+  "ngoLesihlanu",
+  "umGqibelo",
+  "uSonto"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "ZAR": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

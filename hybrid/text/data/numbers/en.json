@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "en",
+"words": {
+"minus": "minus",
+"point": "point"
+},
 "rulesets": {
 "%2d-year": [
 [

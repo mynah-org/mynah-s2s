@@ -100,3 +100,29 @@ CURRENCY_SIGNS = {"€": "EUR", "$": "USD", "US$": "USD", "£": "GBP", "¥": "JP
                   "FRw": "RWF", "RF": "RWF", "₦": "NGN", "R": "ZAR", "Br": "ETB", "GH₵": "GHS", "₵": "GHS",
                   "FCFA": "XOF", "CFA": "XOF", "CHF": "CHF", "Fr.": "CHF"}
 CURRENCY_CODES = "EUR USD GBP CHF JPY KRW INR RUB PLN CZK TRY KES TZS UGX RWF NGN ZAR ETB GHS XOF".split()
+
+
+def spec(lang: str) -> dict:
+    """The spoken patterns of ``lang``: the table above, else a generic one for any language with number rules
+    (minus / decimal-point words from its own CLDR rules, times as "{h} {m}", dates as "{d} {month} {y}"), marked
+    ``verified="generic"`` so the server's start report names it."""
+    if lang in SPEC:
+        return SPEC[lang]
+    return _generic(lang)
+
+
+_GENERIC: dict = {}
+
+
+def _generic(lang: str) -> dict:
+    if lang not in _GENERIC:
+        import json
+        from pathlib import Path
+        p = Path(__file__).resolve().parent / "data" / "numbers" / f"{lang}.json"
+        words = json.loads(p.read_text(encoding="utf-8")).get("words", {}) if p.is_file() else {}
+        q = Path(__file__).resolve().parent / "data" / "locale" / f"{lang}.json"
+        and_ = (json.loads(q.read_text(encoding="utf-8")).get("and") if q.is_file() else None) or "and"
+        _GENERIC[lang] = dict(point=words.get("point", "point"), minus=words.get("minus", "minus"), plus="plus",
+                              at="at", dot="dot", and_=and_, time=dict(hm="{h} {m}", h0="{h}"),
+                              date="{d} {month} {y}", day="numbering", verified="generic")
+    return _GENERIC[lang]

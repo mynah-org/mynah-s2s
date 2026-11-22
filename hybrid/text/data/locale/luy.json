@@ -1,0 +1,91 @@
+{
+ "lang": "luy",
+ "months": [
+  "Januari",
+  "Februari",
+  "Machi",
+  "Aprili",
+  "Mei",
+  "Juni",
+  "Julai",
+  "Agosti",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Desemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des"
+ ],
+ "days": [
+  "Jumatatu",
+  "Jumanne",
+  "Jumatano",
+  "Murwa wa Kanne",
+  "Murwa wa Katano",
+  "Jumamosi",
+  "Jumapiri"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Dola ya Marekani"
+  },
+  "GBP": {
+   "name": "Pauni ya Uingereza"
+  },
+  "CHF": {
+   "name": "Faranga ya Uswisi"
+  },
+  "JPY": {
+   "name": "Sarafu ya Kijapani"
+  },
+  "INR": {
+   "name": "Rupia ya India"
+  },
+  "KES": {
+   "name": "Sirinji ya Kenya"
+  },
+  "TZS": {
+   "name": "Sirinji ya Tanzania"
+  },
+  "UGX": {
+   "name": "Sirinji ya Uganda"
+  },
+  "RWF": {
+   "name": "Faranga ya Rwanda"
+  },
+  "NGN": {
+   "name": "Naira ya Nijeria"
+  },
+  "ZAR": {
+   "name": "Randi ya Afrika Kusini"
+  },
+  "ETB": {
+   "name": "Bir ya Uhabeshi"
+  },
+  "XOF": {
+   "name": "Faranga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

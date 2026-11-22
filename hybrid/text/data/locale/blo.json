@@ -1,0 +1,266 @@
+{
+ "lang": "blo",
+ "months": [
+  "ɩjikawǝrka kaŋɔrɔ",
+  "ɩjikpaka kaŋɔrɔ",
+  "arɛ́cika kaŋɔrɔ",
+  "njɩbɔ nɖʊka kaŋɔrɔ",
+  "acafʊnɖuka kaŋɔrɔ",
+  "anɔɔɖuka kaŋɔrɔ",
+  "alàlaka kaŋɔrɔ",
+  "ɩjikǝuka kaŋɔrɔ",
+  "abofʊmka kaŋɔrɔ",
+  "ɩjicimka kaŋɔrɔ",
+  "acapomka kaŋɔrɔ",
+  "anɔɔbʊnka kaŋɔrɔ"
+ ],
+ "months_abbr": [
+  "kaw",
+  "kpa",
+  "ci",
+  "ɖʊ",
+  "ɖu5",
+  "ɖu6",
+  "la",
+  "kǝu",
+  "fʊm",
+  "cim",
+  "pom",
+  "bʊn"
+ ],
+ "days": [
+  "aɖɩtɛnɛɛ",
+  "atalaata",
+  "alaarba",
+  "alaamɩshɩ",
+  "arɩsǝma",
+  "asiibi",
+  "alahaɖɩ"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "na",
+ "currencies": {
+  "EUR": {
+   "name": "eroo",
+   "count": {
+    "zero": "baa eroo",
+    "one": "eroo",
+    "other": "eroo mána"
+   }
+  },
+  "USD": {
+   "name": "Amalɩka kaɖala",
+   "count": {
+    "zero": "baa Amalɩka kaɖala",
+    "one": "Amalɩka kaɖala",
+    "other": "Amalɩka kɩɖala"
+   }
+  },
+  "GBP": {
+   "name": "Gagɛɛshɩtǝna kapɔŋ",
+   "count": {
+    "zero": "baa Gagɛɛshɩtǝna kapɔŋ",
+    "one": "Gagɛɛshɩtǝna kapɔŋ",
+    "other": "Gagɛɛshɩtǝna kɩpɔŋ"
+   }
+  },
+  "CHF": {
+   "name": "Suwis kafaraŋ",
+   "count": {
+    "zero": "baa Suwis kafaraŋ",
+    "one": "Suwis kafaraŋ",
+    "other": "Suwis kɩfaraŋ"
+   }
+  },
+  "JPY": {
+   "name": "Japaŋ kayɛn",
+   "count": {
+    "zero": "baa Japaŋ kayɛn",
+    "one": "Japaŋ kayɛn",
+    "other": "Japaŋ kɩyɛn"
+   }
+  },
+  "KRW": {
+   "name": "Koree gʊnyɩsonolaŋ kawɔn",
+   "count": {
+    "zero": "baa Koree gʊnyɩsonolaŋ kawɔn",
+    "one": "Koree gʊnyɩsonolaŋ kawɔn",
+    "other": "Koree gʊnyɩsonolaŋ kɩwɔn"
+   }
+  },
+  "INR": {
+   "name": "Inɖiya karupii",
+   "count": {
+    "zero": "baa Inɖiya karupii",
+    "one": "Inɖiya karupii",
+    "other": "Inɖiya kɩrupii"
+   }
+  },
+  "RUB": {
+   "name": "Rɔɔshɩya karubǝl",
+   "count": {
+    "zero": "baa Rɔɔshɩya karubǝl",
+    "one": "Rɔɔshɩya karubǝl",
+    "other": "Rɔɔshɩya kɩrubǝl"
+   }
+  },
+  "PLN": {
+   "name": "Polanɖ kasǝlɔɔtɩ",
+   "count": {
+    "zero": "baa Polanɖ kasǝlɔɔtɩ",
+    "one": "Polanɖ kasǝlɔɔtɩ",
+    "other": "Polanɖ kɩsǝlɔɔtɩ"
+   }
+  },
+  "CZK": {
+   "name": "Cɛk kakrona",
+   "count": {
+    "zero": "baa Cɛk kakrona",
+    "one": "Cɛk kakrona",
+    "other": "Cɛk kɩkrona"
+   }
+  },
+  "TRY": {
+   "name": "Turkii kalira",
+   "count": {
+    "zero": "baa Turkii kalira",
+    "one": "Turkii kalira",
+    "other": "Turkii kɩlira"
+   }
+  },
+  "KES": {
+   "name": "Keniya kashílè",
+   "count": {
+    "zero": "baa Keniya kashílè",
+    "one": "Keniya kashílè",
+    "other": "Keniya kɩshílè"
+   }
+  },
+  "TZS": {
+   "name": "Taŋsanii kashílè",
+   "count": {
+    "zero": "baa Taŋsanii kashílè",
+    "one": "Taŋsanii kashílè",
+    "other": "Taŋsanii kɩshílè"
+   }
+  },
+  "UGX": {
+   "name": "Uganɖaa kashílè",
+   "count": {
+    "zero": "baa Uganɖaa kashílè",
+    "one": "Uganɖaa kashílè",
+    "other": "Uganɖaa kɩshílè"
+   }
+  },
+  "RWF": {
+   "name": "Rʊwanɖaa kafaraŋ",
+   "count": {
+    "zero": "baa Rʊwanɖaa kafaraŋ",
+    "one": "Rʊwanɖaa kafaraŋ",
+    "other": "Rʊwanɖaa kɩfaraŋ"
+   }
+  },
+  "NGN": {
+   "name": "Nanjiiriya kanɛɛra",
+   "count": {
+    "zero": "baa Nanjiiriya kanɛɛra",
+    "one": "Nanjiiriya kanɛɛra",
+    "other": "Nanjiiriya kɩnɛɛra"
+   }
+  },
+  "ZAR": {
+   "name": "Sautafrika karanɖɩ",
+   "count": {
+    "zero": "baa Sautafrika karanɖɩ",
+    "one": "Sautafrika karanɖɩ",
+    "other": "Sautafrika kɩranɖɩ"
+   }
+  },
+  "ETB": {
+   "name": "Etiyopii kabiir",
+   "count": {
+    "zero": "baa Etiyopii kabiir",
+    "one": "Etiyopii kabiir",
+    "other": "Etiyopii kɩbiir"
+   }
+  },
+  "GHS": {
+   "name": "Gana kasiɖi",
+   "count": {
+    "zero": "baa Gana kasiɖi",
+    "one": "Gana kasiɖi",
+    "other": "Gana kɩsiɖi"
+   }
+  },
+  "XOF": {
+   "name": "Garɩɖontǝna gɩteŋshilelaŋ kasɛɛfa",
+   "count": {
+    "zero": "baa Garɩɖontǝna gɩteŋshilelaŋ kasɛɛfa",
+    "one": "Garɩɖontǝna gɩteŋshilelaŋ kasɛɛfa",
+    "other": "Garɩɖontǝna gɩteŋshilelaŋ kɩsɛɛfa"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "zero": "baa kiloomɛta {0}",
+   "one": "kiloomɛta {0}",
+   "other": "ɩkiloomɛta {0}"
+  },
+  "m": {
+   "zero": "baa mɛta {0}",
+   "one": "mɛta {0}",
+   "other": "ɩmɛta {0}"
+  },
+  "cm": {
+   "zero": "baa sɛntimɛta {0}",
+   "one": "sɛntimɛta {0}",
+   "other": "ɩsɛntimɛta {0}"
+  },
+  "mm": {
+   "zero": "baa milimɛta {0}",
+   "one": "milimɛta {0}",
+   "other": "ɩmilimɛta {0}"
+  },
+  "kg": {
+   "zero": "baa kiloogram {0}",
+   "one": "kiloogram {0}",
+   "other": "ɩkiloogram {0}"
+  },
+  "g": {
+   "zero": "baa gram {0}",
+   "one": "gram {0}",
+   "other": "ɩgram {0}"
+  },
+  "l": {
+   "zero": "baa litri {0}",
+   "one": "litri {0}",
+   "other": "ɩlitri {0}"
+  },
+  "ml": {
+   "zero": "baa mililitri {0}",
+   "one": "mililitri {0}",
+   "other": "ɩmililitri {0}"
+  },
+  "°C": {
+   "zero": "baa ɖegre Sɛlsus {0}",
+   "one": "ɖegre Sɛlsus {0}",
+   "other": "ɩɖegre Sɛlsus {0}"
+  },
+  "%": {
+   "zero": "ɩshɩnʊn nɩ {0}",
+   "one": "ɩshɩnʊn nɩ {0}",
+   "other": "ɩshɩnʊn nɩ {0}"
+  },
+  "km/h": {
+   "zero": "baa kiloomɛta gakɔŋkɔŋɔ̀ nɩ {0}",
+   "one": "kiloomɛta gakɔŋkɔŋɔ̀ nɩ {0}",
+   "other": "ɩkiloomɛta gakɔŋkɔŋɔ̀ nɩ {0}"
+  }
+ }
+}

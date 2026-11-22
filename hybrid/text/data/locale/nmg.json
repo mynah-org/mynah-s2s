@@ -1,0 +1,91 @@
+{
+ "lang": "nmg",
+ "months": [
+  "ngwɛn matáhra",
+  "ngwɛn ńmba",
+  "ngwɛn ńlal",
+  "ngwɛn ńna",
+  "ngwɛn ńtan",
+  "ngwɛn ńtuó",
+  "ngwɛn hɛmbuɛrí",
+  "ngwɛn lɔmbi",
+  "ngwɛn rɛbvuâ",
+  "ngwɛn wum",
+  "ngwɛn wum navǔr",
+  "krísimin"
+ ],
+ "months_abbr": [
+  "ng1",
+  "ng2",
+  "ng3",
+  "ng4",
+  "ng5",
+  "ng6",
+  "ng7",
+  "ng8",
+  "ng9",
+  "ng10",
+  "ng11",
+  "kris"
+ ],
+ "days": [
+  "mɔ́ndɔ",
+  "sɔ́ndɔ mafú mába",
+  "sɔ́ndɔ mafú málal",
+  "sɔ́ndɔ mafú mána",
+  "mabágá má sukul",
+  "sásadi",
+  "sɔ́ndɔ"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Euro"
+  },
+  "USD": {
+   "name": "Dɔ́llɔ Amɛŕka"
+  },
+  "GBP": {
+   "name": "Mɔn Ngɛ̄lɛ̄n"
+  },
+  "CHF": {
+   "name": "Fraŋ Suisse"
+  },
+  "JPY": {
+   "name": "Mɔn Japɔn"
+  },
+  "INR": {
+   "name": "Mɔn India"
+  },
+  "KES": {
+   "name": "Mɔn Kɛnya"
+  },
+  "TZS": {
+   "name": "Mɔn Tanzania"
+  },
+  "UGX": {
+   "name": "Mɔn Uganda"
+  },
+  "RWF": {
+   "name": "Fraŋ Rwanda"
+  },
+  "NGN": {
+   "name": "Naïra Nigeria"
+  },
+  "ZAR": {
+   "name": "Mɔn Afrik yí sí"
+  },
+  "ETB": {
+   "name": "Mɔn Ethiopia"
+  },
+  "XOF": {
+   "name": "Fraŋ CFA BCEAO"
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "ksb",
+ "months": [
+  "Januali",
+  "Febluali",
+  "Machi",
+  "Aplili",
+  "Mei",
+  "Juni",
+  "Julai",
+  "Agosti",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Desemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mac",
+  "Apr",
+  "",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des"
+ ],
+ "days": [
+  "Jumaatatu",
+  "Jumaane",
+  "Jumaatano",
+  "Alhamisi",
+  "Ijumaa",
+  "Jumaamosi",
+  "Jumaapii"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "yulo"
+  },
+  "USD": {
+   "name": "dola ya Malekani"
+  },
+  "GBP": {
+   "name": "pauni ya Uingeeza"
+  },
+  "CHF": {
+   "name": "falanga ya Uswisi"
+  },
+  "JPY": {
+   "name": "salafu ya Kijapani"
+  },
+  "INR": {
+   "name": "lupia ya India"
+  },
+  "KES": {
+   "name": "shilingi ya Kenya"
+  },
+  "TZS": {
+   "name": "shilingi ya Tanzania"
+  },
+  "UGX": {
+   "name": "shilingi ya Uganda"
+  },
+  "RWF": {
+   "name": "falanga ya Lwanda"
+  },
+  "NGN": {
+   "name": "naila ya Naijelia"
+  },
+  "ZAR": {
+   "name": "landi ya Aflika Kusini"
+  },
+  "ETB": {
+   "name": "bil ya Uhabeshi"
+  },
+  "XOF": {
+   "name": "falanga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

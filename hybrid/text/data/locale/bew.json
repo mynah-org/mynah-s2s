@@ -1,0 +1,213 @@
+{
+ "lang": "bew",
+ "months": [
+  "Januari",
+  "Pèbruari",
+  "Maret",
+  "April",
+  "Méi",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "Sèptèmber",
+  "Oktober",
+  "Nopèmber",
+  "Désèmber"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Senèn",
+  "Selasa",
+  "Rebo",
+  "Kemis",
+  "Juma’at",
+  "Saptu",
+  "Minggu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "èn",
+ "currencies": {
+  "EUR": {
+   "name": "Èuro",
+   "count": {
+    "other": "èuro"
+   }
+  },
+  "USD": {
+   "name": "Dolar Amrik Serèkat",
+   "count": {
+    "other": "dolar Amrik Serèkat"
+   }
+  },
+  "GBP": {
+   "name": "Pon Britani",
+   "count": {
+    "other": "pon Britani"
+   }
+  },
+  "CHF": {
+   "name": "Prang Switserlan",
+   "count": {
+    "other": "prang Switserlan"
+   }
+  },
+  "JPY": {
+   "name": "Yèn Jepang",
+   "count": {
+    "other": "yèn Jepang"
+   }
+  },
+  "KRW": {
+   "name": "Won Koréa Kidul",
+   "count": {
+    "other": "won Koréa Kidul"
+   }
+  },
+  "INR": {
+   "name": "Rupiah Hindi",
+   "count": {
+    "other": "rupiah Hindi"
+   }
+  },
+  "RUB": {
+   "name": "Rubel Ruslan",
+   "count": {
+    "other": "rubel Ruslan"
+   }
+  },
+  "PLN": {
+   "name": "Złoty Polen",
+   "count": {
+    "other": "złoty Polen"
+   }
+  },
+  "CZK": {
+   "name": "Kron Cèko",
+   "count": {
+    "other": "kron Cèko"
+   }
+  },
+  "TRY": {
+   "name": "Lira Turki",
+   "count": {
+    "other": "lira Turki"
+   }
+  },
+  "KES": {
+   "name": "Siling Kénia",
+   "count": {
+    "other": "siling Kénia"
+   }
+  },
+  "TZS": {
+   "name": "Siling Tansania",
+   "count": {
+    "other": "siling Tansania"
+   }
+  },
+  "UGX": {
+   "name": "Siling Uganda",
+   "count": {
+    "other": "siling Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Prang Ruanda",
+   "count": {
+    "other": "prang Ruanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira Nigéria",
+   "count": {
+    "other": "naira Nigéria"
+   }
+  },
+  "ZAR": {
+   "name": "Ran Aprika Kidul",
+   "count": {
+    "other": "ran Aprika Kidul"
+   }
+  },
+  "ETB": {
+   "name": "Bir Habsi",
+   "count": {
+    "other": "bir Habsi"
+   }
+  },
+  "GHS": {
+   "name": "Sédi Gana",
+   "count": {
+    "other": "sédi Gana"
+   }
+  },
+  "XOF": {
+   "name": "Prang CFA Aprika Kulon",
+   "count": {
+    "other": "prang CFA Aprika Kulon"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} kilomèter"
+  },
+  "m": {
+   "other": "{0} mèter"
+  },
+  "cm": {
+   "other": "{0} sèntimèter"
+  },
+  "mm": {
+   "other": "{0} milimèter"
+  },
+  "kg": {
+   "other": "{0} kilogram"
+  },
+  "g": {
+   "other": "{0} gram"
+  },
+  "l": {
+   "other": "{0} lèter"
+  },
+  "ml": {
+   "other": "{0} mililèter"
+  },
+  "°C": {
+   "other": "{0} derajat Celsius"
+  },
+  "%": {
+   "other": "{0} prosèn"
+  },
+  "min": {
+   "other": "{0} menit"
+  },
+  "km/h": {
+   "other": "{0} kilomèter per jem"
+  },
+  "GB": {
+   "other": "{0} gigabèt"
+  },
+  "MB": {
+   "other": "{0} mègabèt"
+  }
+ }
+}

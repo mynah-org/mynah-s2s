@@ -1,0 +1,48 @@
+{
+ "lang": "vo",
+ "months": [
+  "yanul",
+  "febul",
+  "mäzul",
+  "prilul",
+  "mayul",
+  "yunul",
+  "yulul",
+  "gustul",
+  "setul",
+  "tobul",
+  "novul",
+  "dekul"
+ ],
+ "months_abbr": [
+  "yan",
+  "feb",
+  "mäz",
+  "prl",
+  "may",
+  "yun",
+  "yul",
+  "gst",
+  "set",
+  "ton",
+  "nov",
+  "dek"
+ ],
+ "days": [
+  "mudel",
+  "tudel",
+  "vedel",
+  "dödel",
+  "fridel",
+  "zädel",
+  "sudel"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

@@ -1,0 +1,284 @@
+{
+ "lang": "ro",
+ "months": [
+  "ianuarie",
+  "februarie",
+  "martie",
+  "aprilie",
+  "mai",
+  "iunie",
+  "iulie",
+  "august",
+  "septembrie",
+  "octombrie",
+  "noiembrie",
+  "decembrie"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "luni",
+  "marți",
+  "miercuri",
+  "joi",
+  "vineri",
+  "sâmbătă",
+  "duminică"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "și",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "few": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dolar american",
+   "count": {
+    "one": "dolar american",
+    "few": "dolar american",
+    "other": "dolari americani"
+   }
+  },
+  "GBP": {
+   "name": "liră sterlină",
+   "count": {
+    "one": "liră sterlină",
+    "few": "liră sterlină",
+    "other": "lire sterline"
+   }
+  },
+  "CHF": {
+   "name": "franc elvețian",
+   "count": {
+    "one": "franc elvețian",
+    "few": "franc elvețian",
+    "other": "franci elvețieni"
+   }
+  },
+  "JPY": {
+   "name": "yen japonez",
+   "count": {
+    "one": "yen japonez",
+    "few": "yen japonez",
+    "other": "yeni japonezi"
+   }
+  },
+  "KRW": {
+   "name": "won sud-coreean",
+   "count": {
+    "one": "won sud-coreean",
+    "few": "won sud-coreean",
+    "other": "woni sud-coreeni"
+   }
+  },
+  "INR": {
+   "name": "rupie indiană",
+   "count": {
+    "one": "rupie indiană",
+    "few": "rupie indiană",
+    "other": "rupii indiene"
+   }
+  },
+  "RUB": {
+   "name": "rublă rusească",
+   "count": {
+    "one": "rublă rusească",
+    "few": "rublă rusească",
+    "other": "ruble rusești"
+   }
+  },
+  "PLN": {
+   "name": "zlot",
+   "count": {
+    "one": "zlot",
+    "few": "zlot",
+    "other": "zloți"
+   }
+  },
+  "CZK": {
+   "name": "coroană cehă",
+   "count": {
+    "one": "coroană cehă",
+    "few": "coroană cehă",
+    "other": "coroane cehe"
+   }
+  },
+  "TRY": {
+   "name": "liră turcească",
+   "count": {
+    "one": "liră turcească",
+    "few": "liră turcească",
+    "other": "lire turcești"
+   }
+  },
+  "KES": {
+   "name": "șiling kenyan",
+   "count": {
+    "one": "șiling kenyan",
+    "few": "șiling kenyan",
+    "other": "șilingi kenyeni"
+   }
+  },
+  "TZS": {
+   "name": "șiling tanzanian",
+   "count": {
+    "one": "șiling tanzanian",
+    "few": "șiling tanzanian",
+    "other": "șilingi tanzanieni"
+   }
+  },
+  "UGX": {
+   "name": "șiling ugandez",
+   "count": {
+    "one": "șiling ugandez",
+    "few": "șiling ugandez",
+    "other": "șilingi ugandezi"
+   }
+  },
+  "RWF": {
+   "name": "franc rwandez",
+   "count": {
+    "one": "franc rwandez",
+    "few": "franc rwandez",
+    "other": "franci rwandezi"
+   }
+  },
+  "NGN": {
+   "name": "naira nigeriană",
+   "count": {
+    "one": "naira nigeriană",
+    "few": "naira nigeriană",
+    "other": "naire nigeriene"
+   }
+  },
+  "ZAR": {
+   "name": "rand sud-african",
+   "count": {
+    "one": "rand sud-african",
+    "few": "rand sud-african",
+    "other": "ranzi sud-africani"
+   }
+  },
+  "ETB": {
+   "name": "birr etiopian",
+   "count": {
+    "one": "birr etiopian",
+    "few": "birr etiopian",
+    "other": "birri etiopieni"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghanez",
+   "count": {
+    "one": "cedi ghanez",
+    "few": "cedi ghanez",
+    "other": "cedi ghanezi"
+   }
+  },
+  "XOF": {
+   "name": "franc CFA BCEAO",
+   "count": {
+    "one": "franc CFA BCEAO",
+    "few": "franc CFA BCEAO",
+    "other": "franci CFA BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometru",
+   "few": "{0} kilometri",
+   "other": "{0} de kilometri"
+  },
+  "m": {
+   "one": "{0} metru",
+   "few": "{0} metri",
+   "other": "{0} de metri"
+  },
+  "cm": {
+   "one": "{0} centimetru",
+   "few": "{0} centimetri",
+   "other": "{0} de centimetri"
+  },
+  "mm": {
+   "one": "{0} milimetru",
+   "few": "{0} milimetri",
+   "other": "{0} de milimetri"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "few": "{0} kilograme",
+   "other": "{0} de kilograme"
+  },
+  "g": {
+   "one": "{0} gram",
+   "few": "{0} grame",
+   "other": "{0} de grame"
+  },
+  "l": {
+   "one": "{0} litru",
+   "few": "{0} litri",
+   "other": "{0} de litri"
+  },
+  "ml": {
+   "one": "{0} mililitru",
+   "few": "{0} mililitri",
+   "other": "{0} de mililitri"
+  },
+  "°C": {
+   "one": "{0} grad Celsius",
+   "few": "{0} grade Celsius",
+   "other": "{0} de grade Celsius"
+  },
+  "%": {
+   "one": "{0} procent",
+   "few": "{0} procente",
+   "other": "{0} de procente"
+  },
+  "h": {
+   "other": "{0} de ore"
+  },
+  "min": {
+   "one": "{0} minut",
+   "few": "{0} minute",
+   "other": "{0} de minute"
+  },
+  "km/h": {
+   "one": "{0} kilometru pe oră",
+   "few": "{0} kilometri pe oră",
+   "other": "{0} de kilometri pe oră"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "few": "{0} gigabyți",
+   "other": "{0} de gigabyți"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "few": "{0} megabyți",
+   "other": "{0} de megabyți"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "lang": "bgn",
+ "months": [],
+ "months_abbr": [],
+ "days": [],
+ "symbols": {
+  "decimal": "٫",
+  "group": "،",
+  "percentSign": "٪",
+  "minusSign": "-"
+ },
+ "and": "و",
+ "currencies": {
+  "INR": {
+   "name": "هندوستانئ روپی",
+   "count": {
+    "other": "هندوستانئ روپی"
+   }
+  },
+  "RUB": {
+   "name": "روسین روبل"
+  }
+ },
+ "units": {}
+}

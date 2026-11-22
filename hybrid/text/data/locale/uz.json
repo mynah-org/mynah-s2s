@@ -1,0 +1,243 @@
+{
+ "lang": "uz",
+ "months": [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr"
+ ],
+ "months_abbr": [
+  "Yan",
+  "Fev",
+  "Mar",
+  "Apr",
+  "May",
+  "Iyn",
+  "Iyl",
+  "Avg",
+  "Sen",
+  "Okt",
+  "Noy",
+  "Dek"
+ ],
+ "days": [
+  "dushanba",
+  "seshanba",
+  "chorshanba",
+  "payshanba",
+  "juma",
+  "shanba",
+  "yakshanba"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "va",
+ "currencies": {
+  "EUR": {
+   "name": "Yevro",
+   "count": {
+    "one": "Yevro",
+    "other": "yevro"
+   }
+  },
+  "USD": {
+   "name": "AQSH dollari",
+   "count": {
+    "one": "AQSH dollari",
+    "other": "AQSH dollari"
+   }
+  },
+  "GBP": {
+   "name": "Angliya funt sterlingi",
+   "count": {
+    "one": "Angliya funt sterlingi",
+    "other": "Angliya funt sterlingi"
+   }
+  },
+  "CHF": {
+   "name": "Shveytsariya franki",
+   "count": {
+    "one": "Shveytsariya franki",
+    "other": "Shveytsariya franki"
+   }
+  },
+  "JPY": {
+   "name": "Yaponiya iyenasi",
+   "count": {
+    "one": "Yaponiya iyenasi",
+    "other": "Yaponiya iyenasi"
+   }
+  },
+  "KRW": {
+   "name": "Janubiy Koreya voni",
+   "count": {
+    "one": "Janubiy Koreya voni",
+    "other": "Janubiy Koreya voni"
+   }
+  },
+  "INR": {
+   "name": "Hindiston rupiyasi",
+   "count": {
+    "one": "Hindiston rupiyasi",
+    "other": "Hindiston rupiyasi"
+   }
+  },
+  "RUB": {
+   "name": "Rossiya rubli",
+   "count": {
+    "one": "Rossiya rubli",
+    "other": "Rossiya rubli"
+   }
+  },
+  "PLN": {
+   "name": "Polsha zlotiyi",
+   "count": {
+    "one": "Polsha zlotiyi",
+    "other": "Polsha zlotiyi"
+   }
+  },
+  "CZK": {
+   "name": "Chexiya kronasi",
+   "count": {
+    "one": "Chexiya kronasi",
+    "other": "Chexiya kronasi"
+   }
+  },
+  "TRY": {
+   "name": "Turk lirasi",
+   "count": {
+    "one": "Turk lirasi",
+    "other": "Turk lirasi"
+   }
+  },
+  "KES": {
+   "name": "Keniya shillingi",
+   "count": {
+    "one": "Keniya shillingi",
+    "other": "Keniya shillingi"
+   }
+  },
+  "TZS": {
+   "name": "Tanzaniya shillingi",
+   "count": {
+    "one": "Tanzaniya shillingi",
+    "other": "Tanzaniya shillingi"
+   }
+  },
+  "UGX": {
+   "name": "Uganda shillingi",
+   "count": {
+    "one": "Uganda shillingi",
+    "other": "Uganda shillingi"
+   }
+  },
+  "RWF": {
+   "name": "Ruanda franki",
+   "count": {
+    "one": "Ruanda franki",
+    "other": "Ruanda franki"
+   }
+  },
+  "NGN": {
+   "name": "Nigeriya nayrasi",
+   "count": {
+    "one": "Nigeriya nayrasi",
+    "other": "Nigeriya nayrasi"
+   }
+  },
+  "ZAR": {
+   "name": "Janubiy Afrika rendi",
+   "count": {
+    "one": "Janubiy Afrika rendi",
+    "other": "Janubiy Afrika rendi"
+   }
+  },
+  "ETB": {
+   "name": "Efiopiya biri",
+   "count": {
+    "one": "Efiopiya biri",
+    "other": "Efiopiya biri"
+   }
+  },
+  "GHS": {
+   "name": "Gana sedisi",
+   "count": {
+    "one": "Gana sedisi",
+    "other": "Gana sedisi"
+   }
+  },
+  "XOF": {
+   "name": "G‘arbiy Afrika CFA franki",
+   "count": {
+    "one": "G‘arbiy Afrika CFA franki",
+    "other": "G‘arbiy Afrika CFA franki"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometr",
+   "other": "{0} kilometr"
+  },
+  "m": {
+   "one": "{0} metr",
+   "other": "{0} metr"
+  },
+  "cm": {
+   "one": "{0} santimetr",
+   "other": "{0} santimetr"
+  },
+  "mm": {
+   "one": "{0} millimetr",
+   "other": "{0} millimetr"
+  },
+  "kg": {
+   "one": "{0} kilogramm",
+   "other": "{0} kilogramm"
+  },
+  "g": {
+   "one": "{0} gramm",
+   "other": "{0} gramm"
+  },
+  "l": {
+   "one": "{0} litr",
+   "other": "{0} litr"
+  },
+  "ml": {
+   "one": "{0} millilitr",
+   "other": "{0} millilitr"
+  },
+  "°C": {
+   "one": "{0} Selsiy darajasi",
+   "other": "{0} Selsiy darajasi"
+  },
+  "%": {
+   "one": "{0} foiz",
+   "other": "{0} foiz"
+  },
+  "min": {
+   "one": "{0} daqiqa",
+   "other": "{0} daqiqa"
+  },
+  "GB": {
+   "one": "{0} gigabayt",
+   "other": "{0} gigabayt"
+  },
+  "MB": {
+   "one": "{0} megabayt",
+   "other": "{0} megabayt"
+  }
+ }
+}

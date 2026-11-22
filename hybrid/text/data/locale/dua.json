@@ -1,0 +1,48 @@
+{
+ "lang": "dua",
+ "months": [
+  "dimɔ́di",
+  "ŋgɔndɛ",
+  "sɔŋɛ",
+  "diɓáɓá",
+  "emiasele",
+  "esɔpɛsɔpɛ",
+  "madiɓɛ́díɓɛ́",
+  "diŋgindi",
+  "nyɛtɛki",
+  "mayésɛ́",
+  "tiníní",
+  "eláŋgɛ́"
+ ],
+ "months_abbr": [
+  "di",
+  "ŋgɔn",
+  "sɔŋ",
+  "diɓ",
+  "emi",
+  "esɔ",
+  "mad",
+  "diŋ",
+  "nyɛt",
+  "may",
+  "tin",
+  "elá"
+ ],
+ "days": [
+  "mɔ́sú",
+  "kwasú",
+  "mukɔ́sú",
+  "ŋgisú",
+  "ɗónɛsú",
+  "esaɓasú",
+  "éti"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

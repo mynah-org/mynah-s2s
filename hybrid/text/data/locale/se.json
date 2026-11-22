@@ -1,0 +1,123 @@
+{
+ "lang": "se",
+ "months": [
+  "ođđajagemánnu",
+  "guovvamánnu",
+  "njukčamánnu",
+  "cuoŋománnu",
+  "miessemánnu",
+  "geassemánnu",
+  "suoidnemánnu",
+  "borgemánnu",
+  "čakčamánnu",
+  "golggotmánnu",
+  "skábmamánnu",
+  "juovlamánnu"
+ ],
+ "months_abbr": [
+  "ođđj",
+  "guov",
+  "njuk",
+  "cuo",
+  "mies",
+  "geas",
+  "suoi",
+  "borg",
+  "čakč",
+  "golg",
+  "skáb",
+  "juov"
+ ],
+ "days": [
+  "vuossárga",
+  "maŋŋebárga",
+  "gaskavahkku",
+  "duorasdat",
+  "bearjadat",
+  "lávvardat",
+  "sotnabeaivi"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "ja",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "two": "euro",
+    "other": "euro"
+   }
+  },
+  "GBP": {
+   "name": ""
+  },
+  "JPY": {
+   "name": ""
+  },
+  "INR": {
+   "name": ""
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilomehter",
+   "two": "{0} kilomehtera",
+   "other": "{0} kilomehtera"
+  },
+  "m": {
+   "one": "{0} mehter",
+   "two": "{0} mehtera",
+   "other": "{0} mehtera"
+  },
+  "cm": {
+   "one": "{0} sentimehter",
+   "two": "{0} sentimehtera",
+   "other": "{0} sentimehtera"
+  },
+  "mm": {
+   "one": "{0} millimehter",
+   "two": "{0} millimehtera",
+   "other": "{0} millimehtera"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "two": "{0} kilogram",
+   "other": "{0} kilogram"
+  },
+  "g": {
+   "one": "{0} gram",
+   "two": "{0} gram",
+   "other": "{0} gram"
+  },
+  "l": {
+   "one": "{0} lihtar",
+   "two": "{0} lihtara",
+   "other": "{0} lihtara"
+  },
+  "°C": {
+   "one": "{0} grádat Celsius",
+   "two": "{0} grádat Celsius",
+   "other": "{0} grádat Celsius"
+  },
+  "h": {
+   "one": "{0} diibmu",
+   "two": "{0} diimmur",
+   "other": "{0} diibmur"
+  },
+  "min": {
+   "one": "{0} minuhta",
+   "two": "{0} minuhtta",
+   "other": "{0} minuhtta"
+  },
+  "km/h": {
+   "one": "{0} kilomehter kohti diibmu",
+   "two": "{0} kilomehtera kohti diibmu",
+   "other": "{0} kilomehtera kohti diibmu"
+  }
+ }
+}

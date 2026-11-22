@@ -1,0 +1,35 @@
+{
+ "lang": "gn",
+ "months": [
+  "Jasyteĩ",
+  "Jasykõi",
+  "Jasyapy",
+  "Jasyrundy",
+  "Jasypo",
+  "Jasypoteĩ",
+  "Jasypokõi",
+  "Jasypoapy",
+  "Jasyporundy",
+  "Jasypa",
+  "Jasypateĩ",
+  "Jasypakõi"
+ ],
+ "months_abbr": [],
+ "days": [
+  "Arakõi",
+  "Araapy",
+  "Ararundy",
+  "Arapo",
+  "Arapoteĩ",
+  "Arapokõi",
+  "Arateĩ"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

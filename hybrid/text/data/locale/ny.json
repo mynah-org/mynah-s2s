@@ -1,0 +1,48 @@
+{
+ "lang": "ny",
+ "months": [
+  "Januwale",
+  "Febuluwale",
+  "Malichi",
+  "Epulo",
+  "Mei",
+  "Juni",
+  "Julai",
+  "Ogasiti",
+  "Seputemba",
+  "Okutoba",
+  "Novemba",
+  "Disemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mal",
+  "Epu",
+  "",
+  "Jun",
+  "Jul",
+  "Oga",
+  "Sep",
+  "Oku",
+  "Nov",
+  "Dis"
+ ],
+ "days": [
+  "Lolemba",
+  "Lachiwiri",
+  "Lachitatu",
+  "Lachinayi",
+  "Lachisanu",
+  "Loweruka",
+  "Lamulungu"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

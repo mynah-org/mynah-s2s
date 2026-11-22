@@ -1,0 +1,251 @@
+{
+ "lang": "fi",
+ "months": [
+  "tammikuuta",
+  "helmikuuta",
+  "maaliskuuta",
+  "huhtikuuta",
+  "toukokuuta",
+  "kesäkuuta",
+  "heinäkuuta",
+  "elokuuta",
+  "syyskuuta",
+  "lokakuuta",
+  "marraskuuta",
+  "joulukuuta"
+ ],
+ "months_abbr": [
+  "tammi",
+  "helmi",
+  "maalis",
+  "huhti",
+  "touko",
+  "kesä",
+  "heinä",
+  "elo",
+  "syys",
+  "loka",
+  "marras",
+  "joulu"
+ ],
+ "days": [
+  "maanantaina",
+  "tiistaina",
+  "keskiviikkona",
+  "torstaina",
+  "perjantaina",
+  "lauantaina",
+  "sunnuntai"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "ja",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euroa"
+   }
+  },
+  "USD": {
+   "name": "Yhdysvaltain dollari",
+   "count": {
+    "one": "Yhdysvaltain dollari",
+    "other": "Yhdysvaltain dollaria"
+   }
+  },
+  "GBP": {
+   "name": "Englannin punta",
+   "count": {
+    "one": "Englannin punta",
+    "other": "Englannin puntaa"
+   }
+  },
+  "CHF": {
+   "name": "Sveitsin frangi",
+   "count": {
+    "one": "Sveitsin frangi",
+    "other": "Sveitsin frangia"
+   }
+  },
+  "JPY": {
+   "name": "Japanin jeni",
+   "count": {
+    "one": "Japanin jeni",
+    "other": "Japanin jeniä"
+   }
+  },
+  "KRW": {
+   "name": "Etelä-Korean won",
+   "count": {
+    "one": "Etelä-Korean won",
+    "other": "Etelä-Korean wonia"
+   }
+  },
+  "INR": {
+   "name": "Intian rupia",
+   "count": {
+    "one": "Intian rupia",
+    "other": "Intian rupiaa"
+   }
+  },
+  "RUB": {
+   "name": "Venäjän rupla",
+   "count": {
+    "one": "Venäjän rupla",
+    "other": "Venäjän ruplaa"
+   }
+  },
+  "PLN": {
+   "name": "Puolan złoty",
+   "count": {
+    "one": "Puolan złoty",
+    "other": "Puolan złotya"
+   }
+  },
+  "CZK": {
+   "name": "Tšekin koruna",
+   "count": {
+    "one": "Tšekin koruna",
+    "other": "Tšekin korunaa"
+   }
+  },
+  "TRY": {
+   "name": "Turkin liira",
+   "count": {
+    "one": "Turkin liira",
+    "other": "Turkin liiraa"
+   }
+  },
+  "KES": {
+   "name": "Kenian šillinki",
+   "count": {
+    "one": "Kenian šillinki",
+    "other": "Kenian šillinkiä"
+   }
+  },
+  "TZS": {
+   "name": "Tansanian šillinki",
+   "count": {
+    "one": "Tansanian šillinki",
+    "other": "Tansanian šillinkiä"
+   }
+  },
+  "UGX": {
+   "name": "Ugandan šillinki",
+   "count": {
+    "one": "Ugandan šillinki",
+    "other": "Ugandan šillinkiä"
+   }
+  },
+  "RWF": {
+   "name": "Ruandan frangi",
+   "count": {
+    "one": "Ruandan frangi",
+    "other": "Ruandan frangia"
+   }
+  },
+  "NGN": {
+   "name": "Nigerian naira",
+   "count": {
+    "one": "Nigerian naira",
+    "other": "Nigerian nairaa"
+   }
+  },
+  "ZAR": {
+   "name": "Etelä-Afrikan randi",
+   "count": {
+    "one": "Etelä-Afrikan randi",
+    "other": "Etelä-Afrikan randia"
+   }
+  },
+  "ETB": {
+   "name": "Etiopian birr",
+   "count": {
+    "one": "Etiopian birr",
+    "other": "Etiopian birriä"
+   }
+  },
+  "GHS": {
+   "name": "Ghanan cedi",
+   "count": {
+    "one": "Ghanan cedi",
+    "other": "Ghanan cediä"
+   }
+  },
+  "XOF": {
+   "name": "CFA-frangi BCEAO",
+   "count": {
+    "one": "CFA-frangi BCEAO",
+    "other": "CFA-frangia BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometri",
+   "other": "{0} kilometriä"
+  },
+  "m": {
+   "one": "{0} metri",
+   "other": "{0} metriä"
+  },
+  "cm": {
+   "one": "{0} senttimetri",
+   "other": "{0} senttimetriä"
+  },
+  "mm": {
+   "one": "{0} millimetri",
+   "other": "{0} millimetriä"
+  },
+  "kg": {
+   "one": "{0} kilogramma",
+   "other": "{0} kilogrammaa"
+  },
+  "g": {
+   "one": "{0} gramma",
+   "other": "{0} grammaa"
+  },
+  "l": {
+   "one": "{0} litra",
+   "other": "{0} litraa"
+  },
+  "ml": {
+   "one": "{0} millilitra",
+   "other": "{0} millilitraa"
+  },
+  "°C": {
+   "one": "{0} celsiusaste",
+   "other": "{0} celsiusastetta"
+  },
+  "%": {
+   "one": "{0} prosentti",
+   "other": "{0} prosenttia"
+  },
+  "h": {
+   "one": "{0} tunti",
+   "other": "{0} tuntia"
+  },
+  "min": {
+   "one": "{0} minuutti",
+   "other": "{0} minuuttia"
+  },
+  "km/h": {
+   "one": "{0} kilometri tunnissa",
+   "other": "{0} kilometriä tunnissa"
+  },
+  "GB": {
+   "one": "{0} gigatavu",
+   "other": "{0} gigatavua"
+  },
+  "MB": {
+   "one": "{0} megatavu",
+   "other": "{0} megatavua"
+  }
+ }
+}

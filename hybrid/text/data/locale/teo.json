@@ -1,0 +1,91 @@
+{
+ "lang": "teo",
+ "months": [
+  "Orara",
+  "Omuk",
+  "Okwamg’",
+  "Odung’el",
+  "Omaruk",
+  "Omodok’king’ol",
+  "Ojola",
+  "Opedel",
+  "Osokosokoma",
+  "Otibar",
+  "Olabor",
+  "Opoo"
+ ],
+ "months_abbr": [
+  "Rar",
+  "Muk",
+  "Kwa",
+  "Dun",
+  "Mar",
+  "Mod",
+  "Jol",
+  "Ped",
+  "Sok",
+  "Tib",
+  "Lab",
+  "Poo"
+ ],
+ "days": [
+  "Nakaebarasa",
+  "Nakaare",
+  "Nakauni",
+  "Nakaung’on",
+  "Nakakany",
+  "Nakasabiti",
+  "Nakaejuma"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "edola lok’ Amareka"
+  },
+  "GBP": {
+   "name": "Epaunt lok’ Uingereza"
+  },
+  "CHF": {
+   "name": "Ango’otol lok’ Uswisi"
+  },
+  "JPY": {
+   "name": "Ango’otol lok’ Kijapani"
+  },
+  "INR": {
+   "name": "Ango’otol lok’ India"
+  },
+  "KES": {
+   "name": "Ango’otol lok’ Kenya"
+  },
+  "TZS": {
+   "name": "Ango’otol lok’ Tanzania"
+  },
+  "UGX": {
+   "name": "Ango’otol lok’ Uganda"
+  },
+  "RWF": {
+   "name": "Ango’otol lok’ Rwanda"
+  },
+  "NGN": {
+   "name": "Ango’otol lok’ Nijeria"
+  },
+  "ZAR": {
+   "name": "Ango’otol lok’ Afrika Kusini"
+  },
+  "ETB": {
+   "name": "Ango’otol lok’ Uhabeshi"
+  },
+  "XOF": {
+   "name": "Ango’otol lok’ CFA BCEAO"
+  }
+ },
+ "units": {}
+}

@@ -1,6 +1,9 @@
 {
 "source": "cldr",
 "lang": "ru",
+"words": {
+"minus": "минус"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

@@ -1,0 +1,91 @@
+{
+ "lang": "nyn",
+ "months": [
+  "Okwokubanza",
+  "Okwakabiri",
+  "Okwakashatu",
+  "Okwakana",
+  "Okwakataana",
+  "Okwamukaaga",
+  "Okwamushanju",
+  "Okwamunaana",
+  "Okwamwenda",
+  "Okwaikumi",
+  "Okwaikumi na kumwe",
+  "Okwaikumi na ibiri"
+ ],
+ "months_abbr": [
+  "KBZ",
+  "KBR",
+  "KST",
+  "KKN",
+  "KTN",
+  "KMK",
+  "KMS",
+  "KMN",
+  "KMW",
+  "KKM",
+  "KNK",
+  "KNB"
+ ],
+ "days": [
+  "Orwokubanza",
+  "Orwakabiri",
+  "Orwakashatu",
+  "Orwakana",
+  "Orwakataano",
+  "Orwamukaaga",
+  "Sande"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Doora ya America"
+  },
+  "GBP": {
+   "name": "Paundi ya Bungyereza"
+  },
+  "CHF": {
+   "name": "Faranga ya Swisi"
+  },
+  "JPY": {
+   "name": "Yeni ya Japaani"
+  },
+  "INR": {
+   "name": "Rupiya ya India"
+  },
+  "KES": {
+   "name": "Shiringi ya Kenya"
+  },
+  "TZS": {
+   "name": "Eshiringi ya Tanzania"
+  },
+  "UGX": {
+   "name": "Eshiringi ya Uganda"
+  },
+  "RWF": {
+   "name": "Faranga ya Rwanda"
+  },
+  "NGN": {
+   "name": "Naira ya Naigyeriya"
+  },
+  "ZAR": {
+   "name": "Randi ya Sausi Afirika"
+  },
+  "ETB": {
+   "name": "Birr ya Ethiopiya"
+  },
+  "XOF": {
+   "name": "Faranga ya CFA BCEAO"
+  }
+ },
+ "units": {}
+}

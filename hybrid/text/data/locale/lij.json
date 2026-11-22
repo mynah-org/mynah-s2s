@@ -1,0 +1,247 @@
+{
+ "lang": "lij",
+ "months": [
+  "de zenâ",
+  "de frevâ",
+  "de marso",
+  "d’arvî",
+  "de mazzo",
+  "de zugno",
+  "de luggio",
+  "d’agosto",
+  "de settembre",
+  "d’ottobre",
+  "de novembre",
+  "de dexembre"
+ ],
+ "months_abbr": [
+  "de zen.",
+  "de fre.",
+  "de mar.",
+  "d’arv.",
+  "de maz.",
+  "de zug.",
+  "de lug.",
+  "d’ago.",
+  "de set.",
+  "d’ott.",
+  "de nov.",
+  "de dex."
+ ],
+ "days": [
+  "lunesdì",
+  "mätesdì",
+  "mäcordì",
+  "zeuggia",
+  "venardì",
+  "sabbo",
+  "domenega"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "e",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dòllao di Stati Unii",
+   "count": {
+    "one": "dòllao di Stati Unii",
+    "other": "dòllai di Stati Unii"
+   }
+  },
+  "GBP": {
+   "name": "sterliña britannica",
+   "count": {
+    "one": "sterliña britannica",
+    "other": "sterliñe britanniche"
+   }
+  },
+  "CHF": {
+   "name": "franco svissero",
+   "count": {
+    "one": "franco svissero",
+    "other": "franchi svisseri"
+   }
+  },
+  "JPY": {
+   "name": "yie giapponeise",
+   "count": {
+    "one": "yien giapponeise",
+    "other": "yien giapponeixi"
+   }
+  },
+  "KRW": {
+   "name": "won sudcorean",
+   "count": {
+    "one": "won sudcorean",
+    "other": "won sudcoreen"
+   }
+  },
+  "INR": {
+   "name": "rupia indiaña",
+   "count": {
+    "one": "rupia indiaña",
+    "other": "rupie indiañe"
+   }
+  },
+  "RUB": {
+   "name": "rublo ruscio",
+   "count": {
+    "one": "rublo ruscio",
+    "other": "rubli rusci"
+   }
+  },
+  "PLN": {
+   "name": "złoty polacco",
+   "count": {
+    "one": "złoty polacco",
+    "other": "złoty polacchi"
+   }
+  },
+  "CZK": {
+   "name": "coroña ceca",
+   "count": {
+    "one": "coroña ceca",
+    "other": "coroñe ceche"
+   }
+  },
+  "TRY": {
+   "name": "lia turca",
+   "count": {
+    "one": "lia turca",
+    "other": "lie turche"
+   }
+  },
+  "KES": {
+   "name": "scellin Kenyan",
+   "count": {
+    "one": "scellin Kenyan",
+    "other": "scellin Kenyen"
+   }
+  },
+  "TZS": {
+   "name": "scellin da Tanzania",
+   "count": {
+    "one": "scellin da Tanzania",
+    "other": "scellin da Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "scellin de l’Uganda",
+   "count": {
+    "one": "scellin de l’Uganda",
+    "other": "scellin de l’Uganda"
+   }
+  },
+  "RWF": {
+   "name": "franco do Rwanda",
+   "count": {
+    "one": "franco do Rwanda",
+    "other": "franchi do Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "naira nigeriaña",
+   "count": {
+    "one": "naira nigeriaña",
+    "other": "naire nigeriañe"
+   }
+  },
+  "ZAR": {
+   "name": "rand sudafrican",
+   "count": {
+    "one": "rand sudafrican",
+    "other": "rand sudafrichen"
+   }
+  },
+  "ETB": {
+   "name": "birr etiope",
+   "count": {
+    "one": "birr etiope",
+    "other": "birr etiopi"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghaneise",
+   "count": {
+    "one": "cedi ghaneise",
+    "other": "cedi ghaneixi"
+   }
+  },
+  "XOF": {
+   "name": "franco CFA BCEAO",
+   "count": {
+    "one": "franco CFA BCEAO",
+    "other": "franchi CFA BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} chillòmetro",
+   "other": "{0} chillòmetri"
+  },
+  "m": {
+   "one": "{0} metro",
+   "other": "{0} metri"
+  },
+  "cm": {
+   "one": "{0} çentimetro",
+   "other": "{0} çentimetri"
+  },
+  "mm": {
+   "one": "{0} millimetro",
+   "other": "{0} millimetri"
+  },
+  "kg": {
+   "one": "{0} chillogrammo",
+   "other": "{0} chillogrammi"
+  },
+  "g": {
+   "one": "{0} grammo",
+   "other": "{0} grammi"
+  },
+  "l": {
+   "one": "{0} litro",
+   "other": "{0} litri"
+  },
+  "ml": {
+   "one": "{0} millilitro",
+   "other": "{0} millilitri"
+  },
+  "°C": {
+   "one": "{0} graddo Celsius",
+   "other": "{0} graddi Celsius"
+  },
+  "%": {
+   "one": "{0} pe çento",
+   "other": "{0} pe çento"
+  },
+  "min": {
+   "one": "{0} menuto",
+   "other": "{0} menuti"
+  },
+  "km/h": {
+   "one": "{0} chillòmetro à l’oa",
+   "other": "{0} chillòmetri à l’oa"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabyte"
+  }
+ }
+}

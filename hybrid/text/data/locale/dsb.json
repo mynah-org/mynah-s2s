@@ -1,0 +1,321 @@
+{
+ "lang": "dsb",
+ "months": [
+  "januara",
+  "februara",
+  "měrca",
+  "apryla",
+  "maja",
+  "junija",
+  "julija",
+  "awgusta",
+  "septembra",
+  "oktobra",
+  "nowembra",
+  "decembra"
+ ],
+ "months_abbr": [
+  "jan.",
+  "feb.",
+  "měr.",
+  "apr.",
+  "maj.",
+  "jun.",
+  "jul.",
+  "awg.",
+  "sep.",
+  "okt.",
+  "now.",
+  "dec."
+ ],
+ "days": [
+  "pónjeźele",
+  "wałtora",
+  "srjoda",
+  "stwórtk",
+  "pětk",
+  "sobota",
+  "njeźela"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "a",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "two": "euro",
+    "few": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "ameriski dolar",
+   "count": {
+    "one": "ameriski dolar",
+    "two": "ameriskej dolara",
+    "few": "ameriske dolary",
+    "other": "ameriskich dolarow"
+   }
+  },
+  "GBP": {
+   "name": "britiski punt",
+   "count": {
+    "one": "britiski punt",
+    "two": "britiskej punta",
+    "few": "britiske punty",
+    "other": "britiskich puntow"
+   }
+  },
+  "CHF": {
+   "name": "šwicarski frank",
+   "count": {
+    "one": "šwicarski frank",
+    "two": "šwicarskej franka",
+    "few": "šwicarske franki",
+    "other": "šwicarskich frankow"
+   }
+  },
+  "JPY": {
+   "name": "japański yen",
+   "count": {
+    "one": "japański yen",
+    "two": "japańskej yena",
+    "few": "japańske yeny",
+    "other": "japańskich yenow"
+   }
+  },
+  "KRW": {
+   "name": "pódpołdnjowokorejski won",
+   "count": {
+    "one": "pódpołdnjowokorejski won",
+    "two": "pódpołdnjowokorejskej wona",
+    "few": "pódpołdnjowokorejske wony",
+    "other": "pódpołdnjowokorejskich wonow"
+   }
+  },
+  "INR": {
+   "name": "indiska rupija",
+   "count": {
+    "one": "indiska rupija",
+    "two": "indiskej rupiji",
+    "few": "indiske rupije",
+    "other": "indiskich rupijow"
+   }
+  },
+  "RUB": {
+   "name": "ruski rubl",
+   "count": {
+    "one": "ruski rubl",
+    "two": "ruskej rubla",
+    "few": "ruske ruble",
+    "other": "ruskich rublow"
+   }
+  },
+  "PLN": {
+   "name": "pólski złoty",
+   "count": {
+    "one": "pólski złoty",
+    "two": "pólskej złotej",
+    "few": "pólske złote",
+    "other": "pólskich złotych"
+   }
+  },
+  "CZK": {
+   "name": "česka krona",
+   "count": {
+    "one": "česka krona",
+    "two": "českej kronje",
+    "few": "česke krony",
+    "other": "českich kronow"
+   }
+  },
+  "TRY": {
+   "name": "turkojska lira",
+   "count": {
+    "one": "turkojska lira",
+    "two": "turkojskej lirje",
+    "few": "turkojske liry",
+    "other": "turkojskich lirow"
+   }
+  },
+  "KES": {
+   "name": "keniaski šiling",
+   "count": {
+    "one": "keniaski šiling",
+    "two": "keniaskej šilinga",
+    "few": "keniaske šilingi",
+    "other": "keniaskich šilingow"
+   }
+  },
+  "TZS": {
+   "name": "tansaniski šiling",
+   "count": {
+    "one": "tansaniski šiling",
+    "two": "tansaniskej šilinga",
+    "few": "tansaniske šilingi",
+    "other": "tansaniskich šilingow"
+   }
+  },
+  "UGX": {
+   "name": "ugandaski šiling",
+   "count": {
+    "one": "ugandaski šiling",
+    "two": "ugandaskej šilinga",
+    "few": "ugandaske šilingi",
+    "other": "ugandaskich šilingow"
+   }
+  },
+  "RWF": {
+   "name": "ruandiski frank",
+   "count": {
+    "one": "ruandiski frank",
+    "two": "ruandiskej franka",
+    "few": "ruandiske franki",
+    "other": "ruandiskich frankow"
+   }
+  },
+  "NGN": {
+   "name": "nigeriska naira",
+   "count": {
+    "one": "nigeriska naira",
+    "two": "nigeriskej nairje",
+    "few": "nigeriske nairy",
+    "other": "nigeriskich nairow"
+   }
+  },
+  "ZAR": {
+   "name": "pódpołdnjowoafriski rand",
+   "count": {
+    "one": "pódpołdnjowoafriski rand",
+    "two": "pódpołdnjowoafriskej randa",
+    "few": "pódpołdnjowoafriske randy",
+    "other": "pódpołdnjowoafriskich randow"
+   }
+  },
+  "ETB": {
+   "name": "etiopiski birr",
+   "count": {
+    "one": "etiopiski birr",
+    "two": "etiopiskej birra",
+    "few": "etiopiske birry",
+    "other": "etiopiskich birrow"
+   }
+  },
+  "GHS": {
+   "name": "ghanaski cedi",
+   "count": {
+    "one": "ghanaski cedi",
+    "two": "ghanaskej cedi",
+    "few": "ghanaske cedi",
+    "other": "ghanaskich cedi"
+   }
+  },
+  "XOF": {
+   "name": "CFA-frank (BCEAO)",
+   "count": {
+    "one": "CFA-frank (BCEAO)",
+    "two": "CFA-franka (BCEAO)",
+    "few": "CFA-franki (BCEAO)",
+    "other": "CFA-frankow (BCEAO)"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometer",
+   "two": "{0} kilometra",
+   "few": "{0} kilometry",
+   "other": "{0} kilometrow"
+  },
+  "m": {
+   "one": "{0} meter",
+   "two": "{0} metra",
+   "few": "{0} metry",
+   "other": "{0} metrow"
+  },
+  "cm": {
+   "one": "{0} centimeter",
+   "two": "{0} centimetra",
+   "few": "{0} centimetry",
+   "other": "{0} centimetrow"
+  },
+  "mm": {
+   "one": "{0} milimeter",
+   "two": "{0} milimetra",
+   "few": "{0} milimetry",
+   "other": "{0} milimetrow"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "two": "{0} kilograma",
+   "few": "{0} kilogramy",
+   "other": "{0} kilogramow"
+  },
+  "g": {
+   "one": "{0} gram",
+   "two": "{0} grama",
+   "few": "{0} gramy",
+   "other": "{0} gramow"
+  },
+  "l": {
+   "one": "{0} liter",
+   "two": "{0} litra",
+   "few": "{0} litry",
+   "other": "{0} litrow"
+  },
+  "ml": {
+   "one": "{0} mililiter",
+   "two": "{0} mililitra",
+   "few": "{0} mililitry",
+   "other": "{0} mililitrow"
+  },
+  "°C": {
+   "one": "{0} stopjeń celsiusa",
+   "two": "{0} stopnja celsiusa",
+   "few": "{0} stopnje celsiusa",
+   "other": "{0} stopnjow celsiusa"
+  },
+  "%": {
+   "one": "{0} procent",
+   "two": "{0} procenta",
+   "few": "{0} procenty",
+   "other": "{0} procentow"
+  },
+  "h": {
+   "one": "{0} góźina",
+   "two": "{0} góźinje",
+   "few": "{0} góźiny",
+   "other": "{0} góźinow"
+  },
+  "min": {
+   "one": "{0} minuta",
+   "two": "{0} minuśe",
+   "few": "{0} minuty",
+   "other": "{0} minutow"
+  },
+  "km/h": {
+   "one": "{0} kilometer na góźinu",
+   "two": "{0} kilometra na góźinu",
+   "few": "{0} kilometry na góźinu",
+   "other": "{0} kilometrow na góźinu"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "two": "{0} gigabytea",
+   "few": "{0} gigabytey",
+   "other": "{0} gigabyteow"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "two": "{0} megabytea",
+   "few": "{0} megabytey",
+   "other": "{0} megabyteow"
+  }
+ }
+}

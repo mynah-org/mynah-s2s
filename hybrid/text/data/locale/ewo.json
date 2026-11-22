@@ -1,0 +1,91 @@
+{
+ "lang": "ewo",
+ "months": [
+  "ngɔn osú",
+  "ngɔn bɛ̌",
+  "ngɔn lála",
+  "ngɔn nyina",
+  "ngɔn tána",
+  "ngɔn saməna",
+  "ngɔn zamgbála",
+  "ngɔn mwom",
+  "ngɔn ebulú",
+  "ngɔn awóm",
+  "ngɔn awóm ai dziá",
+  "ngɔn awóm ai bɛ̌"
+ ],
+ "months_abbr": [
+  "ngo",
+  "ngb",
+  "ngl",
+  "ngn",
+  "ngt",
+  "ngs",
+  "ngz",
+  "ngm",
+  "nge",
+  "nga",
+  "ngad",
+  "ngab"
+ ],
+ "days": [
+  "mɔ́ndi",
+  "sɔ́ndɔ məlú mə́bɛ̌",
+  "sɔ́ndɔ məlú mə́lɛ́",
+  "sɔ́ndɔ məlú mə́nyi",
+  "fúladé",
+  "séradé",
+  "sɔ́ndɔ"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "əró"
+  },
+  "USD": {
+   "name": "Dolár yá amɛ́rəkə"
+  },
+  "GBP": {
+   "name": "Lívə́lə Sətərəlíŋ"
+  },
+  "CHF": {
+   "name": "Fəláŋ yá Suís"
+  },
+  "JPY": {
+   "name": "Yɛ́n yá Hapɔ́n"
+  },
+  "INR": {
+   "name": "Rupí yá ɛ́ndía"
+  },
+  "KES": {
+   "name": "Silíŋ yá Keniá"
+  },
+  "TZS": {
+   "name": "Silíŋ yá Tanazaní"
+  },
+  "UGX": {
+   "name": "Silíŋ yá Ugandá (1966–1987)"
+  },
+  "RWF": {
+   "name": "Fəláŋ yá Ruwandá"
+  },
+  "NGN": {
+   "name": "Náíra yá Nihéria"
+  },
+  "ZAR": {
+   "name": "Ránədə yá Afiríka"
+  },
+  "ETB": {
+   "name": "Bír yá Etsiópia"
+  },
+  "XOF": {
+   "name": "Fəláŋ CFA (BCEAO)"
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,68 @@
+{
+ "lang": "rif",
+ "months": [
+  "yennayer",
+  "febrayer",
+  "mars",
+  "yebril",
+  "mayyu",
+  "yunyu",
+  "yulyuz",
+  "ɣucct",
+  "cutenber",
+  "kṭuber",
+  "nuwember",
+  "dujember"
+ ],
+ "months_abbr": [
+  "yen",
+  "feb",
+  "mar",
+  "yeb",
+  "may",
+  "yun",
+  "yul",
+  "ɣuc",
+  "cut",
+  "kṭu",
+  "nuw",
+  "duj"
+ ],
+ "days": [
+  "letnayen",
+  "ttlat",
+  "larbeɛ",
+  "lexmis",
+  "jjemɛa",
+  "ssebt",
+  "lḥed"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "d",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "uru"
+   }
+  },
+  "USD": {
+   "name": "US Dollar",
+   "count": {
+    "other": "ddular"
+   }
+  },
+  "GBP": {
+   "name": "British Pound",
+   "count": {
+    "other": "ppaʷndd"
+   }
+  }
+ },
+ "units": {}
+}

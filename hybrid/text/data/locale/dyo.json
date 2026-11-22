@@ -1,0 +1,67 @@
+{
+ "lang": "dyo",
+ "months": [
+  "Sanvie",
+  "Fébirie",
+  "Mars",
+  "Aburil",
+  "Mee",
+  "Sueŋ",
+  "Súuyee",
+  "Ut",
+  "Settembar",
+  "Oktobar",
+  "Novembar",
+  "Disambar"
+ ],
+ "months_abbr": [
+  "Sa",
+  "Fe",
+  "Ma",
+  "Ab",
+  "Me",
+  "Su",
+  "Sú",
+  "",
+  "Se",
+  "Ok",
+  "No",
+  "De"
+ ],
+ "days": [
+  "Teneŋ",
+  "Talata",
+  "Alarbay",
+  "Aramisay",
+  "Arjuma",
+  "Sibiti",
+  "Dimas"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "euro"
+  },
+  "JPY": {
+   "name": "yen yati Sapoŋ"
+  },
+  "INR": {
+   "name": "rupii yati End"
+  },
+  "KES": {
+   "name": "silliŋ yati Keniya"
+  },
+  "ETB": {
+   "name": "birr yati Ecoopi"
+  },
+  "XOF": {
+   "name": "seefa yati BCEAO"
+  }
+ },
+ "units": {}
+}

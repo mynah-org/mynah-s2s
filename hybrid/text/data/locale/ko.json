@@ -43,6 +43,7 @@
   "minusSign": "-",
   "percentSign": "%"
  },
+ "and": "및",
  "currencies": {
   "EUR": {
    "name": "유로",

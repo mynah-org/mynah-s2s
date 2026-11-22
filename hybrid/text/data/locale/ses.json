@@ -1,0 +1,91 @@
+{
+ "lang": "ses",
+ "months": [
+  "Žanwiye",
+  "Feewiriye",
+  "Marsi",
+  "Awiril",
+  "Me",
+  "Žuweŋ",
+  "Žuyye",
+  "Ut",
+  "Sektanbur",
+  "Oktoobur",
+  "Noowanbur",
+  "Deesanbur"
+ ],
+ "months_abbr": [
+  "Žan",
+  "Fee",
+  "Mar",
+  "Awi",
+  "",
+  "Žuw",
+  "Žuy",
+  "",
+  "Sek",
+  "Okt",
+  "Noo",
+  "Dee"
+ ],
+ "days": [
+  "Atinni",
+  "Atalaata",
+  "Alarba",
+  "Alhamiisa",
+  "Alzuma",
+  "Asibti",
+  "Alhadi"
+ ],
+ "symbols": {
+  "group": " ",
+  "decimal": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Eero"
+  },
+  "USD": {
+   "name": "Ameriki Dollar"
+  },
+  "GBP": {
+   "name": "Britin Pund"
+  },
+  "CHF": {
+   "name": "Swisu Fraŋ"
+  },
+  "JPY": {
+   "name": "Jaapoŋ Yen"
+  },
+  "INR": {
+   "name": "Indu Rupii"
+  },
+  "KES": {
+   "name": "Keeniya Šiiliŋ"
+  },
+  "TZS": {
+   "name": "Tanzaani Šiiliŋ"
+  },
+  "UGX": {
+   "name": "Uganda Šiiliŋ"
+  },
+  "RWF": {
+   "name": "Rwanda Fraŋ"
+  },
+  "NGN": {
+   "name": "Naajiriya Neera"
+  },
+  "ZAR": {
+   "name": "Hawasa Afriki Rand"
+  },
+  "ETB": {
+   "name": "Ecioopi Birr"
+  },
+  "XOF": {
+   "name": "CFA Fraŋ (BCEAO)"
+  }
+ },
+ "units": {}
+}

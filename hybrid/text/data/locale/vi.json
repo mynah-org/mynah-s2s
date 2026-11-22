@@ -1,0 +1,207 @@
+{
+ "lang": "vi",
+ "months": [
+  "tháng 1",
+  "tháng 2",
+  "tháng 3",
+  "tháng 4",
+  "tháng 5",
+  "tháng 6",
+  "tháng 7",
+  "tháng 8",
+  "tháng 9",
+  "tháng 10",
+  "tháng 11",
+  "tháng 12"
+ ],
+ "months_abbr": [
+  "thg 1",
+  "thg 2",
+  "thg 3",
+  "thg 4",
+  "thg 5",
+  "thg 6",
+  "thg 7",
+  "thg 8",
+  "thg 9",
+  "thg 10",
+  "thg 11",
+  "thg 12"
+ ],
+ "days": [
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+  "Chủ Nhật"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "và",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Đô la Mỹ",
+   "count": {
+    "other": "đô la Mỹ"
+   }
+  },
+  "GBP": {
+   "name": "Bảng Anh",
+   "count": {
+    "other": "bảng Anh"
+   }
+  },
+  "CHF": {
+   "name": "Franc Thụy sĩ",
+   "count": {
+    "other": "franc Thụy sĩ"
+   }
+  },
+  "JPY": {
+   "name": "Yên Nhật",
+   "count": {
+    "other": "yên Nhật"
+   }
+  },
+  "KRW": {
+   "name": "Won Hàn Quốc",
+   "count": {
+    "other": "won Hàn Quốc"
+   }
+  },
+  "INR": {
+   "name": "Rupee Ấn Độ",
+   "count": {
+    "other": "Rupee Ấn Độ"
+   }
+  },
+  "RUB": {
+   "name": "Rúp Nga",
+   "count": {
+    "other": "rúp Nga"
+   }
+  },
+  "PLN": {
+   "name": "Zloty Ba Lan",
+   "count": {
+    "other": "zloty Ba Lan"
+   }
+  },
+  "CZK": {
+   "name": "Koruna Cộng hòa Séc",
+   "count": {
+    "other": "koruna Cộng hòa Séc"
+   }
+  },
+  "TRY": {
+   "name": "Lia Thổ Nhĩ Kỳ",
+   "count": {
+    "other": "Lia Thổ Nhĩ Kỳ"
+   }
+  },
+  "KES": {
+   "name": "Shilling Kenya",
+   "count": {
+    "other": "shilling Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Shilling Tanzania",
+   "count": {
+    "other": "shilling Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Shilling Uganda",
+   "count": {
+    "other": "shilling Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Franc Rwanda",
+   "count": {
+    "other": "franc Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira Nigeria",
+   "count": {
+    "other": "naira Nigeria"
+   }
+  },
+  "ZAR": {
+   "name": "Rand Nam Phi",
+   "count": {
+    "other": "rand Nam Phi"
+   }
+  },
+  "ETB": {
+   "name": "Birr Ethiopia",
+   "count": {
+    "other": "birr Ethiopia"
+   }
+  },
+  "GHS": {
+   "name": "Cedi Ghana",
+   "count": {
+    "other": "cedi Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Franc CFA Tây Phi",
+   "count": {
+    "other": "franc CFA Tây Phi"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} kilômét"
+  },
+  "m": {
+   "other": "{0} mét"
+  },
+  "cm": {
+   "other": "{0} xentimét"
+  },
+  "mm": {
+   "other": "{0} milimét"
+  },
+  "kg": {
+   "other": "{0} kilôgam"
+  },
+  "g": {
+   "other": "{0} gam"
+  },
+  "l": {
+   "other": "{0} lít"
+  },
+  "ml": {
+   "other": "{0} mililít"
+  },
+  "°C": {
+   "other": "{0} độ C"
+  },
+  "km/h": {
+   "other": "{0} kilômét/giờ"
+  },
+  "GB": {
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "other": "{0} megabyte"
+  }
+ }
+}

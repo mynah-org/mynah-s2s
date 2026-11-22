@@ -1,0 +1,52 @@
+{
+ "lang": "ve",
+ "months": [
+  "Phando",
+  "Luhuhi",
+  "Ṱhafamuhwe",
+  "Lambamai",
+  "Shundunthule",
+  "Fulwi",
+  "Fulwana",
+  "Ṱhangule",
+  "Khubvumedzi",
+  "Tshimedzi",
+  "Ḽara",
+  "Nyendavhusiku"
+ ],
+ "months_abbr": [
+  "Pha",
+  "Luh",
+  "Ṱhf",
+  "Lam",
+  "Shu",
+  "Lwi",
+  "Lwa",
+  "Ṱha",
+  "Khu",
+  "Tsh",
+  "Ḽar",
+  "Nye"
+ ],
+ "days": [
+  "Musumbuluwo",
+  "Ḽavhuvhili",
+  "Ḽavhuraru",
+  "Ḽavhuṋa",
+  "Ḽavhuṱanu",
+  "Mugivhela",
+  "Swondaha"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "ZAR": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

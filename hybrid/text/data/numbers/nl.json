@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "nl",
+"words": {
+"minus": "min",
+"point": "komma"
+},
 "rulesets": {
 "%2d-year": [
 [

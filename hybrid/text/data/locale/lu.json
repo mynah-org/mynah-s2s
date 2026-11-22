@@ -1,0 +1,91 @@
+{
+ "lang": "lu",
+ "months": [
+  "Ciongo",
+  "Lùishi",
+  "Lusòlo",
+  "Mùuyà",
+  "Lumùngùlù",
+  "Lufuimi",
+  "Kabàlàshìpù",
+  "Lùshìkà",
+  "Lutongolo",
+  "Lungùdi",
+  "Kaswèkèsè",
+  "Ciswà"
+ ],
+ "months_abbr": [
+  "Cio",
+  "Lui",
+  "Lus",
+  "Muu",
+  "Lum",
+  "Luf",
+  "Kab",
+  "Lush",
+  "Lut",
+  "Lun",
+  "Kas",
+  "Cis"
+ ],
+ "days": [
+  "Nkodya",
+  "Ndàayà",
+  "Ndangù",
+  "Njòwa",
+  "Ngòvya",
+  "Lubingu",
+  "Lumingu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Iro"
+  },
+  "USD": {
+   "name": "Ndola wa Ameriki"
+  },
+  "GBP": {
+   "name": "Pauni wa Angeletele"
+  },
+  "CHF": {
+   "name": "Nfalanga wa Swise"
+  },
+  "JPY": {
+   "name": "Yeni wa Zapɔ"
+  },
+  "INR": {
+   "name": "Rupi wa Inde"
+  },
+  "KES": {
+   "name": "Nshili wa Kenya"
+  },
+  "TZS": {
+   "name": "Nshili wa Tanzani"
+  },
+  "UGX": {
+   "name": "Nshili wa Uganda"
+  },
+  "RWF": {
+   "name": "Nfalanga wa Rwanda"
+  },
+  "NGN": {
+   "name": "Naira wa Nizerya"
+  },
+  "ZAR": {
+   "name": "Rande wa Afrika wa Mwinshi"
+  },
+  "ETB": {
+   "name": "Bira wa Etshiopi"
+  },
+  "XOF": {
+   "name": "Nfalanga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,98 @@
+{
+ "lang": "prg",
+ "months": [
+  "rags",
+  "wassarins",
+  "pūlis",
+  "sakkis",
+  "zallaws",
+  "sīmenis",
+  "līpa",
+  "daggis",
+  "sillins",
+  "spallins",
+  "lapkrūtis",
+  "sallaws"
+ ],
+ "months_abbr": [
+  "rag",
+  "was",
+  "pūl",
+  "sak",
+  "zal",
+  "sīm",
+  "līp",
+  "dag",
+  "sil",
+  "spa",
+  "lap",
+  "sal"
+ ],
+ "days": [
+  "panadīli",
+  "wisasīdis",
+  "pussisawaiti",
+  "ketwirtiks",
+  "pēntniks",
+  "sabattika",
+  "nadīli"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "be",
+ "currencies": {
+  "EUR": {
+   "name": "eurō",
+   "count": {
+    "zero": "eurō",
+    "one": "eurō",
+    "other": "eurō"
+   }
+  },
+  "USD": {
+   "name": "APW dālars",
+   "count": {
+    "zero": "APW dālaran",
+    "one": "APW dālars",
+    "other": "APW dālarai"
+   }
+  },
+  "GBP": {
+   "name": "punds sterlings",
+   "count": {
+    "zero": "pundan sterlingan",
+    "one": "punds sterlings",
+    "other": "pundai sterlingai"
+   }
+  },
+  "JPY": {
+   "name": "Japānijas jāns",
+   "count": {
+    "zero": "Japānijas jānan",
+    "one": "Japānijas jāns",
+    "other": "Japānijas jānai"
+   }
+  },
+  "INR": {
+   "name": "Īndijas rūpija",
+   "count": {
+    "zero": "Īndijas rūpijan",
+    "one": "Īndijas rūpija",
+    "other": "Īndijas rūpijas"
+   }
+  },
+  "RUB": {
+   "name": "Russis rūbels",
+   "count": {
+    "zero": "Russis rūblin",
+    "one": "Russis rūbels",
+    "other": "Russis rūblai"
+   }
+  }
+ },
+ "units": {}
+}

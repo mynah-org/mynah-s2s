@@ -1,0 +1,190 @@
+{
+ "lang": "scn",
+ "months": [
+  "jinnaru",
+  "frivaru",
+  "marzu",
+  "aprili",
+  "maju",
+  "giugnu",
+  "giugnettu",
+  "agustu",
+  "sittèmmiru",
+  "uttùviru",
+  "nuvèmmiru",
+  "dicèmmiru"
+ ],
+ "months_abbr": [
+  "jin",
+  "fri",
+  "mar",
+  "apr",
+  "maj",
+  "giu",
+  "gnt",
+  "agu",
+  "sit",
+  "utt",
+  "nuv",
+  "dic"
+ ],
+ "days": [
+  "lunnidìa",
+  "martidìa",
+  "mercuridìa",
+  "jovidìa",
+  "venniridìa",
+  "sàbbatu",
+  "dumìnica"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "e",
+ "currencies": {
+  "EUR": {
+   "name": "Euru",
+   "count": {
+    "one": "euru",
+    "other": "euru"
+   }
+  },
+  "USD": {
+   "name": "Dòllaru miricanu",
+   "count": {
+    "one": "dòllaru miricanu",
+    "other": "dòllari miricani"
+   }
+  },
+  "GBP": {
+   "name": "Stirlina Britànnica",
+   "count": {
+    "one": "stirlina Britànnica",
+    "other": "stirlini Britànnica"
+   }
+  },
+  "CHF": {
+   "name": "Francu sbìzziru",
+   "count": {
+    "one": "francu sbìzziru",
+    "other": "franchi sbìzziri"
+   }
+  },
+  "JPY": {
+   "name": "Yen giappunisi",
+   "count": {
+    "one": "yen giappunisi",
+    "other": "yen giappunisi"
+   }
+  },
+  "KRW": {
+   "name": "Won dâ Curìa di Sciroccu",
+   "count": {
+    "one": "won dâ Curìa di Sciroccu",
+    "other": "won dâ Curìa di Sciroccu"
+   }
+  },
+  "INR": {
+   "name": "Rupìa inniana",
+   "count": {
+    "one": "rupìa inniana",
+    "other": "rupìi inniani"
+   }
+  },
+  "RUB": {
+   "name": "Rubblu russu",
+   "count": {
+    "one": "rubblu russu",
+    "other": "rubbli russi"
+   }
+  },
+  "PLN": {
+   "name": "Zloty pulaccu",
+   "count": {
+    "one": "zloty pulaccu",
+    "other": "zloty pulacchi"
+   }
+  },
+  "CZK": {
+   "name": "Curuna ceca",
+   "count": {
+    "one": "curuna ceca",
+    "other": "curuni cechi"
+   }
+  },
+  "TRY": {
+   "name": "Lira turca",
+   "count": {
+    "one": "lira turca",
+    "other": "liri turchi"
+   }
+  },
+  "KES": {
+   "name": "Scillinu dû Kenya",
+   "count": {
+    "one": "scillinu dû Kenya",
+    "other": "scillini dû Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Scillinu dâ Tanzania",
+   "count": {
+    "one": "scillinu dâ Tanzania",
+    "other": "scillini dâ Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Scillinu di l’Uganna",
+   "count": {
+    "one": "scillinu di l’Uganna",
+    "other": "scillini di l’Uganna"
+   }
+  },
+  "RWF": {
+   "name": "Francu dû Ruanna",
+   "count": {
+    "one": "francu dû Ruanna",
+    "other": "franchi dû Ruanna"
+   }
+  },
+  "NGN": {
+   "name": "Naira niggirianu",
+   "count": {
+    "one": "naira niggirianu",
+    "other": "naira niggiriani"
+   }
+  },
+  "ZAR": {
+   "name": "Rand di l’Àfrica di Sciroccu",
+   "count": {
+    "one": "rand di l’Àfrica di Sciroccu",
+    "other": "rand di l’Àfrica di Sciroccu"
+   }
+  },
+  "ETB": {
+   "name": "Birr etiupi",
+   "count": {
+    "one": "birr etiupi",
+    "other": "birr etiupi"
+   }
+  },
+  "GHS": {
+   "name": "Cedi ganisi",
+   "count": {
+    "one": "cedi ganisi",
+    "other": "cedi ganisi"
+   }
+  },
+  "XOF": {
+   "name": "Francu CFA di l’Àfrica di punenti",
+   "count": {
+    "one": "francu CFA di l’Àfrica di punenti",
+    "other": "franchi CFA di l’Àfrica di punenti"
+   }
+  }
+ },
+ "units": {}
+}

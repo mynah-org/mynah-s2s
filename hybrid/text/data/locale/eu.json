@@ -1,0 +1,251 @@
+{
+ "lang": "eu",
+ "months": [
+  "urtarrila",
+  "otsaila",
+  "martxoa",
+  "apirila",
+  "maiatza",
+  "ekaina",
+  "uztaila",
+  "abuztua",
+  "iraila",
+  "urria",
+  "azaroa",
+  "abendua"
+ ],
+ "months_abbr": [
+  "urt.",
+  "ots.",
+  "mar.",
+  "api.",
+  "mai.",
+  "eka.",
+  "uzt.",
+  "abu.",
+  "ira.",
+  "urr.",
+  "aza.",
+  "abe."
+ ],
+ "days": [
+  "astelehena",
+  "asteartea",
+  "asteazkena",
+  "osteguna",
+  "ostirala",
+  "larunbata",
+  "igandea"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "eta",
+ "currencies": {
+  "EUR": {
+   "name": "euroa",
+   "count": {
+    "one": "euroa",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dolar estatubatuarra",
+   "count": {
+    "one": "dolar estatubatuarra",
+    "other": "dolar estatubatuar"
+   }
+  },
+  "GBP": {
+   "name": "libera esterlina",
+   "count": {
+    "one": "libera esterlina",
+    "other": "libera esterlina"
+   }
+  },
+  "CHF": {
+   "name": "franko suitzarra",
+   "count": {
+    "one": "franko suitzarra",
+    "other": "franko suitzar"
+   }
+  },
+  "JPY": {
+   "name": "yen japoniarra",
+   "count": {
+    "one": "yen japoniarra",
+    "other": "yen japoniar"
+   }
+  },
+  "KRW": {
+   "name": "won hegokorearra",
+   "count": {
+    "one": "won hegokorearra",
+    "other": "won hegokorear"
+   }
+  },
+  "INR": {
+   "name": "errupia indiarra",
+   "count": {
+    "one": "errupia indiarra",
+    "other": "errupia indiar"
+   }
+  },
+  "RUB": {
+   "name": "errublo errusiarra",
+   "count": {
+    "one": "errublo errusiarra",
+    "other": "errublo errusiar"
+   }
+  },
+  "PLN": {
+   "name": "zloty poloniarra",
+   "count": {
+    "one": "zloty poloniarra",
+    "other": "zloty poloniar"
+   }
+  },
+  "CZK": {
+   "name": "koroa txekiarra",
+   "count": {
+    "one": "koroa txekiarra",
+    "other": "koroa txekiar"
+   }
+  },
+  "TRY": {
+   "name": "lira turkiarra",
+   "count": {
+    "one": "lira turkiarra",
+    "other": "lira turkiar"
+   }
+  },
+  "KES": {
+   "name": "txelin kenyarra",
+   "count": {
+    "one": "txelin kenyarra",
+    "other": "txelin kenyar"
+   }
+  },
+  "TZS": {
+   "name": "txelin tanzaniarra",
+   "count": {
+    "one": "txelin tanzaniarra",
+    "other": "txelin tanzaniar"
+   }
+  },
+  "UGX": {
+   "name": "txelin ugandarra",
+   "count": {
+    "one": "txelin ugandarra",
+    "other": "txelin ugandar"
+   }
+  },
+  "RWF": {
+   "name": "franko ruandarra",
+   "count": {
+    "one": "franko ruandarra",
+    "other": "franko ruandar"
+   }
+  },
+  "NGN": {
+   "name": "naira nigeriarra",
+   "count": {
+    "one": "naira nigeriarra",
+    "other": "naira nigeriar"
+   }
+  },
+  "ZAR": {
+   "name": "rand hegoafrikarra",
+   "count": {
+    "one": "rand hegoafrikarra",
+    "other": "rand hegoafrikar"
+   }
+  },
+  "ETB": {
+   "name": "birr etiopiarra",
+   "count": {
+    "one": "birr etiopiarra",
+    "other": "birr etiopiar"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghanatarra",
+   "count": {
+    "one": "cedi ghanatarra",
+    "other": "cedi ghanatar"
+   }
+  },
+  "XOF": {
+   "name": "Afrika mendebaldeko CFA frankoa",
+   "count": {
+    "one": "Afrika mendebaldeko CFA frankoa",
+    "other": "Afrika mendebaldeko CFA franko"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometro",
+   "other": "{0} kilometro"
+  },
+  "m": {
+   "one": "{0} metro",
+   "other": "{0} metro"
+  },
+  "cm": {
+   "one": "{0} zentimetro",
+   "other": "{0} zentimetro"
+  },
+  "mm": {
+   "one": "{0} milimetro",
+   "other": "{0} milimetro"
+  },
+  "kg": {
+   "one": "{0} kilogramo",
+   "other": "{0} kilogramo"
+  },
+  "g": {
+   "one": "{0} gramo",
+   "other": "{0} gramo"
+  },
+  "l": {
+   "one": "{0} litro",
+   "other": "{0} litro"
+  },
+  "ml": {
+   "one": "{0} mililitro",
+   "other": "{0} mililitro"
+  },
+  "°C": {
+   "one": "{0} Celsius gradu",
+   "other": "{0} Celsius gradu"
+  },
+  "%": {
+   "one": "ehuneko {0}",
+   "other": "ehuneko {0}"
+  },
+  "h": {
+   "one": "{0} ordu",
+   "other": "{0} ordu"
+  },
+  "min": {
+   "one": "{0} minutu",
+   "other": "{0} minutu"
+  },
+  "km/h": {
+   "one": "{0} kilometro orduko",
+   "other": "{0} kilometro orduko"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabyte"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "agq",
+ "months": [
+  "ndzɔ̀ŋɔ̀nùm",
+  "ndzɔ̀ŋɔ̀kƗ̀zùʔ",
+  "ndzɔ̀ŋɔ̀tƗ̀dʉ̀ghà",
+  "ndzɔ̀ŋɔ̀tǎafʉ̄ghā",
+  "ndzɔ̀ŋèsèe",
+  "ndzɔ̀ŋɔ̀nzùghò",
+  "ndzɔ̀ŋɔ̀dùmlo",
+  "ndzɔ̀ŋɔ̀kwîfɔ̀e",
+  "ndzɔ̀ŋɔ̀tƗ̀fʉ̀ghàdzughù",
+  "ndzɔ̀ŋɔ̀ghǔuwelɔ̀m",
+  "ndzɔ̀ŋɔ̀chwaʔàkaa wo",
+  "ndzɔ̀ŋèfwòo"
+ ],
+ "months_abbr": [
+  "nùm",
+  "kɨz",
+  "tɨd",
+  "taa",
+  "see",
+  "nzu",
+  "dum",
+  "fɔe",
+  "dzu",
+  "lɔm",
+  "kaa",
+  "fwo"
+ ],
+ "days": [
+  "tsuʔukpà",
+  "tsuʔughɔe",
+  "tsuʔutɔ̀mlò",
+  "tsuʔumè",
+  "tsuʔughɨ̂m",
+  "tsuʔndzɨkɔʔɔ",
+  "tsuʔntsɨ"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yulù"
+  },
+  "USD": {
+   "name": "Dɔlà è US"
+  },
+  "GBP": {
+   "name": "Bɔ̀ŋ è Bèletì"
+  },
+  "CHF": {
+   "name": "Fàlâŋ è Sues"
+  },
+  "JPY": {
+   "name": "Ghɨ̂n Dzàkpànê"
+  },
+  "INR": {
+   "name": "Lukpì è Endìa"
+  },
+  "KES": {
+   "name": "Shwɨlà tɨ Kenyà"
+  },
+  "TZS": {
+   "name": "Shwɨlà è Tàanzanyìa"
+  },
+  "UGX": {
+   "name": "Shwɨlà è Yùgandà"
+  },
+  "RWF": {
+   "name": "Fàlâŋ è Lùwandà"
+  },
+  "NGN": {
+   "name": "Naelà è Gɨ̀anyɨ"
+  },
+  "ZAR": {
+   "name": "Lân è Afɨlekà ghɨ Emàm ghò"
+  },
+  "ETB": {
+   "name": "Bîi è Etyǒkpìa"
+  },
+  "XOF": {
+   "name": "CFA Fàlâŋ BCEAO"
+  }
+ },
+ "units": {}
+}

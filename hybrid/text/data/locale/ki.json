@@ -1,0 +1,91 @@
+{
+ "lang": "ki",
+ "months": [
+  "Njenuarĩ",
+  "Mwere wa kerĩ",
+  "Mwere wa gatatũ",
+  "Mwere wa kana",
+  "Mwere wa gatano",
+  "Mwere wa gatandatũ",
+  "Mwere wa mũgwanja",
+  "Mwere wa kanana",
+  "Mwere wa kenda",
+  "Mwere wa ikũmi",
+  "Mwere wa ikũmi na ũmwe",
+  "Ndithemba"
+ ],
+ "months_abbr": [
+  "JEN",
+  "WKR",
+  "WGT",
+  "WKN",
+  "WTN",
+  "WTD",
+  "WMJ",
+  "WNN",
+  "WKD",
+  "WIK",
+  "WMW",
+  "DIT"
+ ],
+ "days": [
+  "Njumatatũ",
+  "Njumaine",
+  "Njumatana",
+  "Aramithi",
+  "Njumaa",
+  "Njumamothi",
+  "Kiumia"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Ndora cia Amerika"
+  },
+  "GBP": {
+   "name": "Mbauini cia Ngeretha"
+  },
+  "CHF": {
+   "name": "Faranga ya Uswisi"
+  },
+  "JPY": {
+   "name": "Sarafu ya Kijapani"
+  },
+  "INR": {
+   "name": "Rubia rwa India"
+  },
+  "KES": {
+   "name": "Ciringi ya Kenya"
+  },
+  "TZS": {
+   "name": "ciringi cia Tanizania"
+  },
+  "UGX": {
+   "name": "ciringi cia Ũganda"
+  },
+  "RWF": {
+   "name": "Faranga ya Rwanda"
+  },
+  "NGN": {
+   "name": "Naira ya Nijeria"
+  },
+  "ZAR": {
+   "name": "Randi ya Afrika Kusini"
+  },
+  "ETB": {
+   "name": "Bir ya Uhabeshi"
+  },
+  "XOF": {
+   "name": "Faranga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

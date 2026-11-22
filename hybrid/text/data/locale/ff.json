@@ -1,0 +1,91 @@
+{
+ "lang": "ff",
+ "months": [
+  "siilo",
+  "colte",
+  "mbooy",
+  "seeɗto",
+  "duujal",
+  "korse",
+  "morso",
+  "juko",
+  "siilto",
+  "yarkomaa",
+  "jolal",
+  "bowte"
+ ],
+ "months_abbr": [
+  "sii",
+  "col",
+  "mbo",
+  "see",
+  "duu",
+  "kor",
+  "mor",
+  "juk",
+  "slt",
+  "yar",
+  "jol",
+  "bow"
+ ],
+ "days": [
+  "aaɓnde",
+  "mawbaare",
+  "njeslaare",
+  "naasaande",
+  "mawnde",
+  "hoore-biir",
+  "dewo"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Oroo"
+  },
+  "USD": {
+   "name": "Dolaar Dowlaaji Dentuɗi"
+  },
+  "GBP": {
+   "name": "Liibar Sterling"
+  },
+  "CHF": {
+   "name": "Faraa Suwiis"
+  },
+  "JPY": {
+   "name": "Yen Sapoo"
+  },
+  "INR": {
+   "name": "Rupii Enndo"
+  },
+  "KES": {
+   "name": "Siling Keñaa"
+  },
+  "TZS": {
+   "name": "Siling Tansanii"
+  },
+  "UGX": {
+   "name": "Siling Uganndaa"
+  },
+  "RWF": {
+   "name": "Faraa Ruwanndaa"
+  },
+  "NGN": {
+   "name": "Nayraa Nijeriyaa"
+  },
+  "ZAR": {
+   "name": "Rannda Afrik Bŋ Worgo"
+  },
+  "ETB": {
+   "name": "Biir Ecoppi"
+  },
+  "XOF": {
+   "name": "Mbuuɗu Seefaa BCEAO"
+  }
+ },
+ "units": {}
+}

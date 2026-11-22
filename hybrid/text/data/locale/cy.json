@@ -1,0 +1,339 @@
+{
+ "lang": "cy",
+ "months": [
+  "Ionawr",
+  "Chwefror",
+  "Mawrth",
+  "Ebrill",
+  "Mai",
+  "Mehefin",
+  "Gorffennaf",
+  "Awst",
+  "Medi",
+  "Hydref",
+  "Tachwedd",
+  "Rhagfyr"
+ ],
+ "months_abbr": [
+  "",
+  "Chw",
+  "",
+  "",
+  "",
+  "",
+  "Gor",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Dydd Llun",
+  "Dydd Mawrth",
+  "Dydd Mercher",
+  "Dydd Iau",
+  "Dydd Gwener",
+  "Dydd Sadwrn",
+  "Dydd Sul"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "a(c)",
+ "currencies": {
+  "EUR": {
+   "name": "Ewro",
+   "count": {
+    "zero": "Ewro",
+    "one": "Ewro",
+    "two": "Ewro",
+    "few": "Ewro",
+    "many": "Ewro",
+    "other": "ewro"
+   }
+  },
+  "USD": {
+   "name": "Doler UDA",
+   "count": {
+    "zero": "Doler UDA",
+    "one": "Doler UDA",
+    "two": "ddoler UDA",
+    "few": "Doler UDA",
+    "many": "Doler UDA",
+    "other": "doler UDA"
+   }
+  },
+  "GBP": {
+   "name": "Punt Prydain",
+   "count": {
+    "zero": "Punt Prydain",
+    "one": "bunt Prydain",
+    "two": "bunt Prydain",
+    "few": "Punt Prydain",
+    "many": "Punt Prydain",
+    "other": "punt Prydain"
+   }
+  },
+  "CHF": {
+   "name": "Ffranc y Swistir",
+   "count": {
+    "zero": "Ffranc y Swistir",
+    "one": "Ffranc y Swistir",
+    "two": "Ffranc y Swistir",
+    "few": "Ffranc y Swistir",
+    "many": "Ffranc y Swistir",
+    "other": "ffranc y Swistir"
+   }
+  },
+  "JPY": {
+   "name": "Yen Japan",
+   "count": {
+    "zero": "Yen Japan",
+    "one": "Yen Japan",
+    "two": "Yen Japan",
+    "few": "Yen Japan",
+    "many": "Yen Japan",
+    "other": "yen Japan"
+   }
+  },
+  "KRW": {
+   "name": "Won De Corea",
+   "count": {
+    "zero": "Won De Corea",
+    "one": "Won De Corea",
+    "two": "Won De Corea",
+    "few": "Won De Corea",
+    "many": "Won De Corea",
+    "other": "won De Corea"
+   }
+  },
+  "INR": {
+   "name": "Rwpî India",
+   "count": {
+    "zero": "Rwpî India",
+    "one": "Rwpî India",
+    "two": "Rwpî India",
+    "few": "Rwpî India",
+    "many": "Rwpî India",
+    "other": "rwpî India"
+   }
+  },
+  "RUB": {
+   "name": "Rwbl Rwsia",
+   "count": {
+    "zero": "Rwbl Rwsia",
+    "one": "Rwbl Rwsia",
+    "two": "Rwbl Rwsia",
+    "few": "Rwbl Rwsia",
+    "many": "Rwbl Rwsia",
+    "other": "rwbl Rwsia"
+   }
+  },
+  "PLN": {
+   "name": "Zloty Gwlad Pwyl",
+   "count": {
+    "zero": "Zloty Gwlad Pwyl",
+    "one": "Zloty Gwlad Pwyl",
+    "two": "Zloty Gwlad Pwyl",
+    "few": "Zloty Gwlad Pwyl",
+    "many": "Zloty Gwlad Pwyl",
+    "other": "zloty Gwlad Pwyl"
+   }
+  },
+  "CZK": {
+   "name": "Koruna’r Weriniaeth Tsiec",
+   "count": {
+    "zero": "Koruna’r Weriniaeth Tsiec",
+    "one": "Koruna’r Weriniaeth Tsiec",
+    "two": "Koruna’r Weriniaeth Tsiec",
+    "few": "Koruna’r Weriniaeth Tsiec",
+    "many": "Koruna’r Weriniaeth Tsiec",
+    "other": "koruna’r Weriniaeth Tsiec"
+   }
+  },
+  "TRY": {
+   "name": "Lira Twrci",
+   "count": {
+    "zero": "Lira Twrci",
+    "one": "Lira Twrci",
+    "two": "Lira Twrci",
+    "few": "Lira Twrci",
+    "many": "Lira Twrci",
+    "other": "lira Twrci"
+   }
+  },
+  "KES": {
+   "name": "Swllt Kenya",
+   "count": {
+    "zero": "Swllt Kenya",
+    "one": "Swllt Kenya",
+    "two": "Swllt Kenya",
+    "few": "Swllt Kenya",
+    "many": "Swllt Kenya",
+    "other": "swllt Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Swllt Tanzania",
+   "count": {
+    "zero": "Swllt Tanzania",
+    "one": "Swllt Tanzania",
+    "two": "Swllt Tanzania",
+    "few": "Swllt Tanzania",
+    "many": "Swllt Tanzania",
+    "other": "swllt Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Swllt Uganda",
+   "count": {
+    "zero": "Swllt Uganda",
+    "one": "Swllt Uganda",
+    "two": "Swllt Uganda",
+    "few": "Swllt Uganda",
+    "many": "Swllt Uganda",
+    "other": "swllt Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Ffranc Rwanda",
+   "count": {
+    "zero": "Ffranc Rwanda",
+    "one": "Ffranc Rwanda",
+    "two": "Ffranc Rwanda",
+    "few": "Ffranc Rwanda",
+    "many": "Ffranc Rwanda",
+    "other": "ffranc Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira Nigeria",
+   "count": {
+    "zero": "Naira Nigeria",
+    "one": "Naira Nigeria",
+    "two": "Naira Nigeria",
+    "few": "Naira Nigeria",
+    "many": "Naira Nigeria",
+    "other": "naira Nigeria"
+   }
+  },
+  "ZAR": {
+   "name": "Rand De Affrica",
+   "count": {
+    "zero": "Rand De Affrica",
+    "one": "Rand De Affrica",
+    "two": "Rand De Affrica",
+    "few": "Rand De Affrica",
+    "many": "Rand De Affrica",
+    "other": "rand De Affrica"
+   }
+  },
+  "ETB": {
+   "name": "Birr Ethiopia",
+   "count": {
+    "zero": "Birr Ethiopia",
+    "one": "Birr Ethiopia",
+    "two": "Birr Ethiopia",
+    "few": "Birr Ethiopia",
+    "many": "Birr Ethiopia",
+    "other": "birr Ethiopia"
+   }
+  },
+  "GHS": {
+   "name": "Cedi Ghana",
+   "count": {
+    "zero": "Cedi Ghana",
+    "one": "Cedi Ghana",
+    "two": "Cedi Ghana",
+    "few": "Cedi Ghana",
+    "many": "Cedi Ghana",
+    "other": "cedi Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Ffranc CFA Gorllewin Affrica",
+   "count": {
+    "zero": "Ffranc CFA Gorllewin Affrica",
+    "one": "Ffranc CFA Gorllewin Affrica",
+    "two": "Ffranc CFA Gorllewin Affrica",
+    "few": "Ffranc CFA Gorllewin Affrica",
+    "many": "Ffranc CFA Gorllewin Affrica",
+    "other": "ffranc CFA Gorllewin Affrica"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} cilometr",
+   "other": "{0} cilometr"
+  },
+  "m": {
+   "one": "{0} metr",
+   "other": "{0} metr"
+  },
+  "cm": {
+   "one": "{0} centimetr",
+   "other": "{0} centimetr"
+  },
+  "mm": {
+   "one": "{0} milimetr",
+   "two": "{0} filimetr",
+   "other": "{0} milimetr"
+  },
+  "kg": {
+   "one": "{0} cilogram",
+   "other": "{0} cilogram"
+  },
+  "g": {
+   "one": "{0} gram",
+   "other": "{0} gram"
+  },
+  "l": {
+   "zero": "{0} litr",
+   "one": "{0} litr",
+   "two": "{0} litr",
+   "other": "{0} litr"
+  },
+  "ml": {
+   "one": "{0} mililitr",
+   "other": "{0} mililitr"
+  },
+  "°C": {
+   "zero": "{0} gradd Celsius",
+   "one": "{0} radd Celsius",
+   "other": "{0} gradd Celsius"
+  },
+  "%": {
+   "one": "{0} y cant",
+   "other": "{0} y cant"
+  },
+  "min": {
+   "zero": "{0} munud",
+   "one": "{0} munud",
+   "two": "{0} funud",
+   "few": "{0} munud",
+   "many": "{0} munud",
+   "other": "{0} munud"
+  },
+  "km/h": {
+   "zero": "{0} cilometr yr awr",
+   "one": "{0} cilometr yr awr",
+   "two": "{0} gilometr yr awr",
+   "few": "{0} chilometr yr awr",
+   "many": "{0} chilometr yr awr",
+   "other": "{0} cilometr yr awr"
+  },
+  "GB": {
+   "one": "{0} gigabeit",
+   "other": "{0} gigabeit"
+  },
+  "MB": {
+   "one": "{0} megabeit",
+   "other": "{0} megabeit"
+  }
+ }
+}

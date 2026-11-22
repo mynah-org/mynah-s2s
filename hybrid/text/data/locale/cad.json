@@ -1,0 +1,39 @@
+{
+ "lang": "cad",
+ "months": [
+  "Cháykáhday Haˀimay",
+  "Tsahkápbiˀ",
+  "Wánit",
+  "Háshnihtiˀtiˀ",
+  "Háshnih Haˀimay",
+  "Háshnihtsiˀ",
+  "Násˀahˀatsus",
+  "Dahósikah nish",
+  "Híisikah nish",
+  "Nípbaatiˀtiˀ",
+  "Nípbaa Haˀimay",
+  "Cháykáhdaytiˀtiˀ"
+ ],
+ "months_abbr": [],
+ "days": [
+  "Wísts’i hayashuh",
+  "Bít hayashuh",
+  "Dahó hayashuh",
+  "Hiwí hayashuh",
+  "Dissik’an hayashuh",
+  "Inikuˀtiˀtiˀ",
+  "Inikuˀ"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "USD": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

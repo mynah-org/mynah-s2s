@@ -1,0 +1,251 @@
+{
+ "lang": "hu",
+ "months": [
+  "január",
+  "február",
+  "március",
+  "április",
+  "május",
+  "június",
+  "július",
+  "augusztus",
+  "szeptember",
+  "október",
+  "november",
+  "december"
+ ],
+ "months_abbr": [
+  "jan.",
+  "febr.",
+  "márc.",
+  "ápr.",
+  "máj.",
+  "jún.",
+  "júl.",
+  "aug.",
+  "szept.",
+  "okt.",
+  "nov.",
+  "dec."
+ ],
+ "days": [
+  "hétfő",
+  "kedd",
+  "szerda",
+  "csütörtök",
+  "péntek",
+  "szombat",
+  "vasárnap"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "és",
+ "currencies": {
+  "EUR": {
+   "name": "euró",
+   "count": {
+    "one": "euró",
+    "other": "euró"
+   }
+  },
+  "USD": {
+   "name": "USA-dollár",
+   "count": {
+    "one": "USA-dollár",
+    "other": "USA-dollár"
+   }
+  },
+  "GBP": {
+   "name": "angol font",
+   "count": {
+    "one": "angol font",
+    "other": "angol font"
+   }
+  },
+  "CHF": {
+   "name": "svájci frank",
+   "count": {
+    "one": "svájci frank",
+    "other": "svájci frank"
+   }
+  },
+  "JPY": {
+   "name": "japán jen",
+   "count": {
+    "one": "japán jen",
+    "other": "japán jen"
+   }
+  },
+  "KRW": {
+   "name": "dél-koreai won",
+   "count": {
+    "one": "dél-koreai won",
+    "other": "dél-koreai won"
+   }
+  },
+  "INR": {
+   "name": "indiai rúpia",
+   "count": {
+    "one": "indiai rúpia",
+    "other": "indiai rúpia"
+   }
+  },
+  "RUB": {
+   "name": "orosz rubel",
+   "count": {
+    "one": "orosz rubel",
+    "other": "orosz rubel"
+   }
+  },
+  "PLN": {
+   "name": "lengyel zloty",
+   "count": {
+    "one": "lengyel zloty",
+    "other": "lengyel zloty"
+   }
+  },
+  "CZK": {
+   "name": "cseh korona",
+   "count": {
+    "one": "cseh korona",
+    "other": "cseh korona"
+   }
+  },
+  "TRY": {
+   "name": "török líra",
+   "count": {
+    "one": "török líra",
+    "other": "török líra"
+   }
+  },
+  "KES": {
+   "name": "kenyai shilling",
+   "count": {
+    "one": "kenyai shilling",
+    "other": "kenyai shilling"
+   }
+  },
+  "TZS": {
+   "name": "tanzániai shilling",
+   "count": {
+    "one": "tanzániai shilling",
+    "other": "tanzániai shilling"
+   }
+  },
+  "UGX": {
+   "name": "ugandai shilling",
+   "count": {
+    "one": "ugandai shilling",
+    "other": "ugandai shilling"
+   }
+  },
+  "RWF": {
+   "name": "ruandai frank",
+   "count": {
+    "one": "ruandai frank",
+    "other": "ruandai frank"
+   }
+  },
+  "NGN": {
+   "name": "nigériai naira",
+   "count": {
+    "one": "nigériai naira",
+    "other": "nigériai naira"
+   }
+  },
+  "ZAR": {
+   "name": "dél-afrikai rand",
+   "count": {
+    "one": "dél-afrikai rand",
+    "other": "dél-afrikai rand"
+   }
+  },
+  "ETB": {
+   "name": "etiópiai birr",
+   "count": {
+    "one": "etiópiai birr",
+    "other": "etiópiai birr"
+   }
+  },
+  "GHS": {
+   "name": "ghánai cedi",
+   "count": {
+    "one": "ghánai cedi",
+    "other": "ghánai cedi"
+   }
+  },
+  "XOF": {
+   "name": "CFA frank BCEAO",
+   "count": {
+    "one": "CFA frank BCEAO",
+    "other": "CFA frank BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilométer",
+   "other": "{0} kilométer"
+  },
+  "m": {
+   "one": "{0} méter",
+   "other": "{0} méter"
+  },
+  "cm": {
+   "one": "{0} centiméter",
+   "other": "{0} centiméter"
+  },
+  "mm": {
+   "one": "{0} milliméter",
+   "other": "{0} milliméter"
+  },
+  "kg": {
+   "one": "{0} kilogramm",
+   "other": "{0} kilogramm"
+  },
+  "g": {
+   "one": "{0} gramm",
+   "other": "{0} gramm"
+  },
+  "l": {
+   "one": "{0} liter",
+   "other": "{0} liter"
+  },
+  "ml": {
+   "one": "{0} milliliter",
+   "other": "{0} milliliter"
+  },
+  "°C": {
+   "one": "{0} Celsius-fok",
+   "other": "{0} Celsius-fok"
+  },
+  "%": {
+   "one": "{0} százalék",
+   "other": "{0} százalék"
+  },
+  "h": {
+   "one": "{0} óra",
+   "other": "{0} óra"
+  },
+  "min": {
+   "one": "{0} perc",
+   "other": "{0} perc"
+  },
+  "km/h": {
+   "one": "{0} kilométer per óra",
+   "other": "{0} kilométer per óra"
+  },
+  "GB": {
+   "one": "{0} gigabájt",
+   "other": "{0} gigabájt"
+  },
+  "MB": {
+   "one": "{0} megabájt",
+   "other": "{0} megabájt"
+  }
+ }
+}

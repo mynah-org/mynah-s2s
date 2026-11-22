@@ -1,0 +1,203 @@
+{
+ "lang": "ee",
+ "months": [
+  "dzove",
+  "dzodze",
+  "tedoxe",
+  "afɔfĩe",
+  "dame",
+  "masa",
+  "siamlɔm",
+  "deasiamime",
+  "anyɔnyɔ",
+  "kele",
+  "adeɛmekpɔxe",
+  "dzome"
+ ],
+ "months_abbr": [
+  "dzv",
+  "dzd",
+  "ted",
+  "afɔ",
+  "dam",
+  "mas",
+  "sia",
+  "dea",
+  "any",
+  "kel",
+  "ade",
+  "dzm"
+ ],
+ "days": [
+  "dzoɖa",
+  "blaɖa",
+  "kuɖa",
+  "yawoɖa",
+  "fiɖa",
+  "memleɖa",
+  "kɔsiɖa"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "kple",
+ "currencies": {
+  "EUR": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "us ga dollar",
+   "count": {
+    "one": "us ga dollar",
+    "other": "us ga dollar"
+   }
+  },
+  "GBP": {
+   "name": "britainga pound",
+   "count": {
+    "one": "britainga pound",
+    "other": "britainga pound"
+   }
+  },
+  "CHF": {
+   "name": "switzerlandga franc",
+   "count": {
+    "one": "switzerlandga franc",
+    "other": "switzerlandga franc"
+   }
+  },
+  "JPY": {
+   "name": "Japanesega yen",
+   "count": {
+    "one": "Japanesega yen",
+    "other": "Japanesega yen"
+   }
+  },
+  "KRW": {
+   "name": "South Koreaga won",
+   "count": {
+    "one": "South Koreaga won",
+    "other": "South Koreaga won"
+   }
+  },
+  "INR": {
+   "name": "Indiaga rupee",
+   "count": {
+    "one": "Indiaga rupee",
+    "other": "Indiaga rupee"
+   }
+  },
+  "RUB": {
+   "name": "russiaga ruble",
+   "count": {
+    "one": "russiaga ruble",
+    "other": "russiaga ruble"
+   }
+  },
+  "PLN": {
+   "name": "polandga zloty",
+   "count": {
+    "one": "polandga zloty",
+    "other": "polandga zloty"
+   }
+  },
+  "CZK": {
+   "name": "czechga koruna",
+   "count": {
+    "one": "czechga koruna",
+    "other": "czechga koruna"
+   }
+  },
+  "TRY": {
+   "name": "Turkishga lira",
+   "count": {
+    "one": "Turkishga lira",
+    "other": "Turkishga lira"
+   }
+  },
+  "KES": {
+   "name": "kenyaga shilling",
+   "count": {
+    "one": "kenyaga shilling",
+    "other": "kenyaga shilling"
+   }
+  },
+  "TZS": {
+   "name": "Tanzaniatɔwofɛgadudu",
+   "count": {
+    "one": "Tanzaniatɔwofɛgadudu",
+    "other": "tanzaniaga shilling"
+   }
+  },
+  "UGX": {
+   "name": "ugandaga shilling",
+   "count": {
+    "one": "ugandaga shilling",
+    "other": "ugandaga shilling"
+   }
+  },
+  "RWF": {
+   "name": "rwandaga franc",
+   "count": {
+    "one": "rwandaga franc",
+    "other": "rwandaga franc"
+   }
+  },
+  "NGN": {
+   "name": "naidzeriaga naira",
+   "count": {
+    "one": "naidzeriaga naira",
+    "other": "naidzeriaga naira"
+   }
+  },
+  "ZAR": {
+   "name": "South Africaga rand",
+   "count": {
+    "one": "South Africaga rand",
+    "other": "South Africaga rand"
+   }
+  },
+  "ETB": {
+   "name": "ethiopiaga birr",
+   "count": {
+    "one": "ethiopiaga birr",
+    "other": "ethiopiaga birr"
+   }
+  },
+  "GHS": {
+   "name": "ghana siɖi",
+   "count": {
+    "one": "ghana siɖi",
+    "other": "ghana siɖi"
+   }
+  },
+  "XOF": {
+   "name": "ɣetoɖofe afrikaga CFA franc BCEAO",
+   "count": {
+    "one": "ɣetoɖofe afrikaga CFA franc BCEAO",
+    "other": "ɣetoɖofe afrikaga CFA franc BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "agbadroƒe {0}",
+   "other": "agbadroƒe {0}"
+  },
+  "m": {
+   "one": "abɔ {0}",
+   "other": "abɔ {0}"
+  },
+  "min": {
+   "one": "aɖabaƒoƒo {0}",
+   "other": "aɖabaƒoƒo {0}"
+  }
+ }
+}

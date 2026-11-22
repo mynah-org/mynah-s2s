@@ -1,0 +1,286 @@
+{
+ "lang": "hr",
+ "months": [
+  "siječnja",
+  "veljače",
+  "ožujka",
+  "travnja",
+  "svibnja",
+  "lipnja",
+  "srpnja",
+  "kolovoza",
+  "rujna",
+  "listopada",
+  "studenoga",
+  "prosinca"
+ ],
+ "months_abbr": [
+  "sij",
+  "velj",
+  "ožu",
+  "tra",
+  "svi",
+  "lip",
+  "srp",
+  "kol",
+  "ruj",
+  "lis",
+  "stu",
+  "pro"
+ ],
+ "days": [
+  "ponedjeljak",
+  "utorak",
+  "srijeda",
+  "četvrtak",
+  "petak",
+  "subota",
+  "nedjelja"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "i",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "few": "euro",
+    "other": "eura"
+   }
+  },
+  "USD": {
+   "name": "američki dolar",
+   "count": {
+    "one": "američki dolar",
+    "few": "američka dolara",
+    "other": "američkih dolara"
+   }
+  },
+  "GBP": {
+   "name": "britanska funta",
+   "count": {
+    "one": "britanska funta",
+    "few": "britanske funte",
+    "other": "britanskih funti"
+   }
+  },
+  "CHF": {
+   "name": "švicarski franak",
+   "count": {
+    "one": "švicarski franak",
+    "few": "švicarska franka",
+    "other": "švicarskih franaka"
+   }
+  },
+  "JPY": {
+   "name": "japanski jen",
+   "count": {
+    "one": "japanski jen",
+    "few": "japanska jena",
+    "other": "japanskih jena"
+   }
+  },
+  "KRW": {
+   "name": "južnokorejski won",
+   "count": {
+    "one": "južnokorejski won",
+    "few": "južnokorejska wona",
+    "other": "južnokorejskih wona"
+   }
+  },
+  "INR": {
+   "name": "indijska rupija",
+   "count": {
+    "one": "indijska rupija",
+    "few": "indijske rupije",
+    "other": "indijskih rupija"
+   }
+  },
+  "RUB": {
+   "name": "ruski rubalj",
+   "count": {
+    "one": "ruski rubalj",
+    "few": "ruska rublja",
+    "other": "ruskih rubalja"
+   }
+  },
+  "PLN": {
+   "name": "poljska zlota",
+   "count": {
+    "one": "poljska zlota",
+    "few": "poljske zlote",
+    "other": "poljskih zlota"
+   }
+  },
+  "CZK": {
+   "name": "češka kruna",
+   "count": {
+    "one": "češka kruna",
+    "few": "češke krune",
+    "other": "čeških kruna"
+   }
+  },
+  "TRY": {
+   "name": "turska lira",
+   "count": {
+    "one": "turska lira",
+    "few": "turske lire",
+    "other": "turskih lira"
+   }
+  },
+  "KES": {
+   "name": "kenijski šiling",
+   "count": {
+    "one": "kenijski šiling",
+    "few": "kenijska šilinga",
+    "other": "kenijskih šilinga"
+   }
+  },
+  "TZS": {
+   "name": "tanzanijski šiling",
+   "count": {
+    "one": "tanzanijski šiling",
+    "few": "tanzanijska šilinga",
+    "other": "tanzanijskih šilinga"
+   }
+  },
+  "UGX": {
+   "name": "ugandski šiling",
+   "count": {
+    "one": "ugandski šiling",
+    "few": "ugandska šilinga",
+    "other": "ugandskih šilinga"
+   }
+  },
+  "RWF": {
+   "name": "ruandski franak",
+   "count": {
+    "one": "ruandski franak",
+    "few": "ruandska franka",
+    "other": "ruandskih franaka"
+   }
+  },
+  "NGN": {
+   "name": "nigerijska naira",
+   "count": {
+    "one": "nigerijska naira",
+    "few": "nigerijske naire",
+    "other": "nigerijskih naira"
+   }
+  },
+  "ZAR": {
+   "name": "južnoafrički rand",
+   "count": {
+    "one": "južnoafrički rand",
+    "few": "južnoafrička randa",
+    "other": "južnoafričkih randa"
+   }
+  },
+  "ETB": {
+   "name": "etiopski bir",
+   "count": {
+    "one": "etiopski bir",
+    "few": "etiopska bira",
+    "other": "etiopskih bira"
+   }
+  },
+  "GHS": {
+   "name": "ganski cedi",
+   "count": {
+    "one": "ganski cedi",
+    "few": "ganska ceda",
+    "other": "ganskih ceda"
+   }
+  },
+  "XOF": {
+   "name": "CFA franak BCEAO",
+   "count": {
+    "one": "CFA franak BCEAO",
+    "few": "CFA franka BCEAO",
+    "other": "CFA franaka BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometar",
+   "few": "{0} kilometra",
+   "other": "{0} kilometara"
+  },
+  "m": {
+   "one": "{0} metar",
+   "few": "{0} metra",
+   "other": "{0} metara"
+  },
+  "cm": {
+   "one": "{0} centimetar",
+   "few": "{0} centimetra",
+   "other": "{0} centimetara"
+  },
+  "mm": {
+   "one": "{0} milimetar",
+   "few": "{0} milimetra",
+   "other": "{0} milimetara"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "few": "{0} kilograma",
+   "other": "{0} kilograma"
+  },
+  "g": {
+   "one": "{0} gram",
+   "few": "{0} grama",
+   "other": "{0} grama"
+  },
+  "l": {
+   "one": "{0} litra",
+   "few": "{0} litre",
+   "other": "{0} litara"
+  },
+  "ml": {
+   "one": "{0} mililitar",
+   "few": "{0} mililitra",
+   "other": "{0} mililitara"
+  },
+  "°C": {
+   "one": "{0} Celzijev stupanj",
+   "few": "{0} Celzijeva stupnja",
+   "other": "{0} Celzijevih stupnjeva"
+  },
+  "%": {
+   "one": "{0} posto",
+   "few": "{0} posto",
+   "other": "{0} posto"
+  },
+  "h": {
+   "one": "{0} sat",
+   "few": "{0} sata",
+   "other": "{0} sati"
+  },
+  "min": {
+   "one": "{0} minuta",
+   "few": "{0} minute",
+   "other": "{0} minuta"
+  },
+  "km/h": {
+   "one": "{0} kilometar na sat",
+   "few": "{0} kilometra na sat",
+   "other": "{0} kilometara na sat"
+  },
+  "GB": {
+   "one": "{0} gigabajt",
+   "few": "{0} gigabajta",
+   "other": "{0} gigabajta"
+  },
+  "MB": {
+   "one": "{0} megabajt",
+   "few": "{0} megabajta",
+   "other": "{0} megabajta"
+  }
+ }
+}

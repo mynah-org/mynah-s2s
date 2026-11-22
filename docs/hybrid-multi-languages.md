@@ -176,7 +176,10 @@ it, without a restart:
    `name` goes into the LLM's instruction ("the caller speaks Swedish"). `asr_locale` selects the ASR prompt.
    Missing phrases fall back to English.
 4. **Optional, for quality.** A per-language end-of-turn threshold (`--ep-thr sv=0.88`), checked on real speech.
-   The number normaliser (`hybrid/text/normalize.py`, digits to words for the talker) exists for it / en /
-   fr only. Other languages pass digits to the talker as they are.
+   The number normaliser (`hybrid/text/normalize.py`: numbers, dates, times, prices, units, codes to words for
+   the talker) and the spoken numbers of tool arguments already cover every language with Unicode CLDR number
+   rules (86 languages, `hybrid/text/data`). A new served language must also get its spoken patterns (how it says
+   a time, a date, a price) in `hybrid/text/locales.py` `SPEC`: `hybrid/tests/test_text_all_langs.py` fails until
+   it does, and the server's start line (`"text"`) names the languages whose patterns are not verified.
 5. **Before calling it supported**, run a gate in that language: the model's text, an ASR of the spoken audio and
    the tool ground truth.

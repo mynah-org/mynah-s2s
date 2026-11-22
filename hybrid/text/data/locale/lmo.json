@@ -1,0 +1,35 @@
+{
+ "lang": "lmo",
+ "months": [
+  "sginer",
+  "fevrer",
+  "marz",
+  "avril",
+  "masg",
+  "sgiugn",
+  "luj",
+  "avost",
+  "setember",
+  "otover",
+  "november",
+  "dicember"
+ ],
+ "months_abbr": [],
+ "days": [
+  "lundì",
+  "mardì",
+  "mercoldì",
+  "sgiovedì",
+  "venerdì",
+  "sabet",
+  "domenega"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": "’",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

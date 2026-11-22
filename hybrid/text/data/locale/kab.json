@@ -1,0 +1,243 @@
+{
+ "lang": "kab",
+ "months": [
+  "Yennayer",
+  "Fuṛar",
+  "Meɣres",
+  "Yebrir",
+  "Mayyu",
+  "Yunyu",
+  "Yulyu",
+  "Ɣuct",
+  "Ctembeṛ",
+  "Tubeṛ",
+  "Nunembeṛ",
+  "Duǧembeṛ"
+ ],
+ "months_abbr": [
+  "Yen",
+  "Fur",
+  "Meɣ",
+  "Yeb",
+  "May",
+  "Yun",
+  "Yul",
+  "Ɣuc",
+  "Cte",
+  "Tub",
+  "Nun",
+  "Duǧ"
+ ],
+ "days": [
+  "Sanass",
+  "Kraḍass",
+  "Kuẓass",
+  "Samass",
+  "Sḍisass",
+  "Sayass",
+  "Yanass"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "d",
+ "currencies": {
+  "EUR": {
+   "name": "Uru",
+   "count": {
+    "one": "URU",
+    "other": "URUTEN"
+   }
+  },
+  "USD": {
+   "name": "Adular WD",
+   "count": {
+    "one": "Adular n Marikan",
+    "other": "Idularen n Marikan"
+   }
+  },
+  "GBP": {
+   "name": "Apund Aglizi",
+   "count": {
+    "one": "Apund aglizi",
+    "other": "Apund Aglizi"
+   }
+  },
+  "CHF": {
+   "name": "Afrank Aswis",
+   "count": {
+    "one": "Afrank n Swis",
+    "other": "Ifranken n Swis"
+   }
+  },
+  "JPY": {
+   "name": "Ayen Ajappuni",
+   "count": {
+    "one": "Iyen n Japun",
+    "other": "Iynen n Japun"
+   }
+  },
+  "KRW": {
+   "name": "Awun n Kurya n Unẓul",
+   "count": {
+    "one": "Awun n Kurya n Unẓul",
+    "other": "Iwunen n Kurya n Unẓul"
+   }
+  },
+  "INR": {
+   "name": "Arupi Ahendi",
+   "count": {
+    "one": "Arupi n Lhend",
+    "other": "Irupiyen n Lhend"
+   }
+  },
+  "RUB": {
+   "name": "Arubl n Rrus",
+   "count": {
+    "one": "Arubl n Rrus",
+    "other": "Irublen n Rrus"
+   }
+  },
+  "PLN": {
+   "name": "Azluti n Puland",
+   "count": {
+    "one": "Azluti n Puland",
+    "other": "Izlutiyen n Puland"
+   }
+  },
+  "CZK": {
+   "name": "Akurun n Čček",
+   "count": {
+    "one": "Akurun n Čček",
+    "other": "Ikurunen n Čček"
+   }
+  },
+  "TRY": {
+   "name": "Apund n Ṭurk",
+   "count": {
+    "one": "Apund n Ṭurk",
+    "other": "Ipunden n Ṭurk"
+   }
+  },
+  "KES": {
+   "name": "Aciling Akini",
+   "count": {
+    "one": "Aciling n Kinya",
+    "other": "Icilingen n Kinya"
+   }
+  },
+  "TZS": {
+   "name": "Aciling Aṭanẓani",
+   "count": {
+    "one": "Aciling n Ṭanzanya",
+    "other": "Icilingen n Ṭanzanya"
+   }
+  },
+  "UGX": {
+   "name": "Aciling Awgandi",
+   "count": {
+    "one": "Aciling n Uganda",
+    "other": "Icilingen n Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Afrank Aruwandi",
+   "count": {
+    "one": "Afrank n Rwanda",
+    "other": "Ifranken n Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "Anayra Anijiri",
+   "count": {
+    "one": "Anayra n Nijirya",
+    "other": "Inayrayen n Nijirya"
+   }
+  },
+  "ZAR": {
+   "name": "Arand Afriqi n Wadda",
+   "count": {
+    "one": "Arand n Tefriqt n Unẓul",
+    "other": "Iranden n Tefriqt n Unẓul"
+   }
+  },
+  "ETB": {
+   "name": "Abir Utyupi",
+   "count": {
+    "one": "Abirr n Ityupya",
+    "other": "Ibirren n Ityupya"
+   }
+  },
+  "GHS": {
+   "name": "Asidi n Ɣana",
+   "count": {
+    "one": "Asidi n Ɣana",
+    "other": "Isidiyen n Ɣana"
+   }
+  },
+  "XOF": {
+   "name": "Afrank BCEAO CFA",
+   "count": {
+    "one": "Afrank CFA (BCEAO)",
+    "other": "Ifranken CFA (BCEAO)"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} n ukilumiter",
+   "other": "{0} n yikilumitren"
+  },
+  "m": {
+   "one": "{0} n lmitra",
+   "other": "{0} n lmitrat"
+  },
+  "cm": {
+   "one": "{0} n usantimiter",
+   "other": "{0} n yisantimitren"
+  },
+  "mm": {
+   "one": "{0} n umilimiter",
+   "other": "{0} n yimilimitren"
+  },
+  "kg": {
+   "one": "{0} ukilugram",
+   "other": "{0} n ikilugramen"
+  },
+  "g": {
+   "one": "{0} n ugram",
+   "other": "{0} n igramen"
+  },
+  "l": {
+   "one": "{0} n litra",
+   "other": "{0} n litrat"
+  },
+  "ml": {
+   "one": "{0} n umililiter",
+   "other": "{0} n yimililitren"
+  },
+  "h": {
+   "one": "{0} n usrag",
+   "other": "{0} n yisragen"
+  },
+  "min": {
+   "one": "{0} n tesdat",
+   "other": "{0} n tesdatin"
+  },
+  "km/h": {
+   "one": "{0} n ukilumiter deg usrag",
+   "other": "{0} n yikilumitren deg usrag"
+  },
+  "GB": {
+   "one": "{0} n ugigaṭamḍan",
+   "other": "{0} n igigaṭamḍanen"
+  },
+  "MB": {
+   "one": "{0} amigaṭamdan",
+   "other": "{0} imigaṭamḍanen"
+  }
+ }
+}

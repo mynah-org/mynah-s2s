@@ -1,0 +1,91 @@
+{
+ "lang": "rof",
+ "months": [
+  "Mweri wa kwanza",
+  "Mweri wa kaili",
+  "Mweri wa katatu",
+  "Mweri wa kaana",
+  "Mweri wa tanu",
+  "Mweri wa sita",
+  "Mweri wa saba",
+  "Mweri wa nane",
+  "Mweri wa tisa",
+  "Mweri wa ikumi",
+  "Mweri wa ikumi na moja",
+  "Mweri wa ikumi na mbili"
+ ],
+ "months_abbr": [
+  "M1",
+  "M2",
+  "M3",
+  "M4",
+  "M5",
+  "M6",
+  "M7",
+  "M8",
+  "M9",
+  "M10",
+  "M11",
+  "M12"
+ ],
+ "days": [
+  "Ijumatatu",
+  "Ijumanne",
+  "Ijumatano",
+  "Alhamisi",
+  "Ijumaa",
+  "Ijumamosi",
+  "Ijumapili"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "yuro"
+  },
+  "USD": {
+   "name": "heleri sa Marekani"
+  },
+  "GBP": {
+   "name": "heleri sa Uingereza"
+  },
+  "CHF": {
+   "name": "heleri sa Uswisi"
+  },
+  "JPY": {
+   "name": "heleri sa Japani"
+  },
+  "INR": {
+   "name": "heleri sa India"
+  },
+  "KES": {
+   "name": "heleri sa Kenya"
+  },
+  "TZS": {
+   "name": "heleri sa Tanzania"
+  },
+  "UGX": {
+   "name": "heleri sa Uganda"
+  },
+  "RWF": {
+   "name": "heleri sa Rwanda"
+  },
+  "NGN": {
+   "name": "heleri sa Nijeria"
+  },
+  "ZAR": {
+   "name": "heleri sa Afrika Kusini"
+  },
+  "ETB": {
+   "name": "heleri sa Uhabeshi"
+  },
+  "XOF": {
+   "name": "heleri sa CFA BCEAO"
+  }
+ },
+ "units": {}
+}

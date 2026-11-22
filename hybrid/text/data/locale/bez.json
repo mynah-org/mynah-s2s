@@ -1,0 +1,91 @@
+{
+ "lang": "bez",
+ "months": [
+  "pa mwedzi gwa hutala",
+  "pa mwedzi gwa wuvili",
+  "pa mwedzi gwa wudatu",
+  "pa mwedzi gwa wutai",
+  "pa mwedzi gwa wuhanu",
+  "pa mwedzi gwa sita",
+  "pa mwedzi gwa saba",
+  "pa mwedzi gwa nane",
+  "pa mwedzi gwa tisa",
+  "pa mwedzi gwa kumi",
+  "pa mwedzi gwa kumi na moja",
+  "pa mwedzi gwa kumi na mbili"
+ ],
+ "months_abbr": [
+  "Hut",
+  "Vil",
+  "Dat",
+  "Tai",
+  "Han",
+  "Sit",
+  "Sab",
+  "Nan",
+  "Tis",
+  "Kum",
+  "Kmj",
+  "Kmb"
+ ],
+ "days": [
+  "pa shahuviluha",
+  "pa hivili",
+  "pa hidatu",
+  "pa hitayi",
+  "pa hihanu",
+  "pa shahulembela",
+  "pa mulungu"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Lupila lwa Yulo"
+  },
+  "USD": {
+   "name": "Lupila lwa Humalekani"
+  },
+  "GBP": {
+   "name": "Lupila lwa Huuingereza"
+  },
+  "CHF": {
+   "name": "Lupila lwa Huuswisi"
+  },
+  "JPY": {
+   "name": "Lupila lwa Hijapani"
+  },
+  "INR": {
+   "name": "Lupila lwa Huindia"
+  },
+  "KES": {
+   "name": "Shilingi ya Hukenya"
+  },
+  "TZS": {
+   "name": "Shilingi ya Hutanzania"
+  },
+  "UGX": {
+   "name": "Shilingi ya Huuganda"
+  },
+  "RWF": {
+   "name": "Lupila lwa Hurwanda"
+  },
+  "NGN": {
+   "name": "Lupila lwa Hunijelia"
+  },
+  "ZAR": {
+   "name": "Lupila lwa Huafriaka ya Hukusini"
+  },
+  "ETB": {
+   "name": "Lupila lwa Huuhabeshi"
+  },
+  "XOF": {
+   "name": "Lupila lwa CFA BCEAO"
+  }
+ },
+ "units": {}
+}

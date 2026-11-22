@@ -1,0 +1,102 @@
+{
+ "lang": "to",
+ "months": [
+  "Sānuali",
+  "Fēpueli",
+  "Maʻasi",
+  "ʻEpeleli",
+  "Mē",
+  "Sune",
+  "Siulai",
+  "ʻAokosi",
+  "Sēpitema",
+  "ʻOkatopa",
+  "Nōvema",
+  "Tīsema"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Mōnite",
+  "Tūsite",
+  "Pulelulu",
+  "Tuʻapulelulu",
+  "Falaite",
+  "Tokonaki",
+  "Sāpate"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "mo",
+ "currencies": {
+  "EUR": {
+   "name": "ʻEulo",
+   "count": {
+    "other": "ʻeulo"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "kilomita ʻe {0}"
+  },
+  "m": {
+   "other": "mita ʻe {0}"
+  },
+  "cm": {
+   "other": "senitimita ʻe {0}"
+  },
+  "mm": {
+   "other": "milimita ʻe {0}"
+  },
+  "kg": {
+   "other": "kilokalami ʻe {0}"
+  },
+  "g": {
+   "other": "kalami ʻe {0}"
+  },
+  "l": {
+   "other": "lita ʻe {0}"
+  },
+  "ml": {
+   "other": "mililita ʻe {0}"
+  },
+  "°C": {
+   "other": "tikili selisiasi ʻe {0}"
+  },
+  "%": {
+   "other": "peseti ʻe {0}"
+  },
+  "h": {
+   "other": "houa ʻe {0}"
+  },
+  "min": {
+   "other": "miniti ʻe {0}"
+  },
+  "km/h": {
+   "other": "kilomita he houa ʻe {0}"
+  },
+  "GB": {
+   "other": "kikapaiti ʻe {0}"
+  },
+  "MB": {
+   "other": "mekapaiti ʻe {0}"
+  }
+ }
+}

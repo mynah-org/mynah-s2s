@@ -1,0 +1,91 @@
+{
+ "lang": "tzm",
+ "months": [
+  "Yennayer",
+  "Yebrayer",
+  "Mars",
+  "Ibrir",
+  "Mayyu",
+  "Yunyu",
+  "Yulyuz",
+  "Ɣuct",
+  "Cutanbir",
+  "Kṭuber",
+  "Nwanbir",
+  "Dujanbir"
+ ],
+ "months_abbr": [
+  "Yen",
+  "Yeb",
+  "Mar",
+  "Ibr",
+  "May",
+  "Yun",
+  "Yul",
+  "Ɣuc",
+  "Cut",
+  "Kṭu",
+  "Nwa",
+  "Duj"
+ ],
+ "days": [
+  "Aynas",
+  "Asinas",
+  "Akras",
+  "Akwas",
+  "Asimwas",
+  "Asiḍyas",
+  "Asamas"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Uṛu"
+  },
+  "USD": {
+   "name": "Ḍular Umirikani"
+  },
+  "GBP": {
+   "name": "Junih Ubriṭani"
+  },
+  "CHF": {
+   "name": "Frank Uswisri"
+  },
+  "JPY": {
+   "name": "Yann Ujappuni"
+  },
+  "INR": {
+   "name": "Rupi Uḥindi"
+  },
+  "KES": {
+   "name": "Cillin Ukini"
+  },
+  "TZS": {
+   "name": "Cilin Uṭanzani"
+  },
+  "UGX": {
+   "name": "Cilin Uɣandi (1966–1987)"
+  },
+  "RWF": {
+   "name": "Frank Urwandi"
+  },
+  "NGN": {
+   "name": "Nayra Unijiri"
+  },
+  "ZAR": {
+   "name": "Rand Ufriki Unzul"
+  },
+  "ETB": {
+   "name": "Birr Uyityuppi"
+  },
+  "XOF": {
+   "name": "Frank CFA (BCEAO)"
+  }
+ },
+ "units": {}
+}

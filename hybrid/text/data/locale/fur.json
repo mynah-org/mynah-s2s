@@ -1,0 +1,139 @@
+{
+ "lang": "fur",
+ "months": [
+  "Zenâr",
+  "Fevrâr",
+  "Març",
+  "Avrîl",
+  "Mai",
+  "Jugn",
+  "Lui",
+  "Avost",
+  "Setembar",
+  "Otubar",
+  "Novembar",
+  "Dicembar"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "lunis",
+  "martars",
+  "miercus",
+  "joibe",
+  "vinars",
+  "sabide",
+  "domenie"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "e",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euros"
+   }
+  },
+  "USD": {
+   "name": "dolar american",
+   "count": {
+    "one": "dolar american",
+    "other": "dolars americans"
+   }
+  },
+  "GBP": {
+   "name": "sterline britaniche",
+   "count": {
+    "one": "sterline britaniche",
+    "other": "sterlinis britanichis"
+   }
+  },
+  "CHF": {
+   "name": "franc svuizar",
+   "count": {
+    "one": "franc svuizar",
+    "other": "francs svuizars"
+   }
+  },
+  "JPY": {
+   "name": "yen gjaponês",
+   "count": {
+    "one": "yen gjaponês",
+    "other": "yen gjaponês"
+   }
+  },
+  "KRW": {
+   "name": "won de Coree dal Sud",
+   "count": {
+    "one": "won de Coree dal Sud",
+    "other": "won de Coree dal Sud"
+   }
+  },
+  "INR": {
+   "name": "rupie indiane",
+   "count": {
+    "one": "rupie indiane",
+    "other": "rupiis indianis"
+   }
+  },
+  "RUB": {
+   "name": "rubli rus",
+   "count": {
+    "one": "rubli rus",
+    "other": "rublis rus"
+   }
+  },
+  "PLN": {
+   "name": "zloty polac",
+   "count": {
+    "one": "zloty polac",
+    "other": "zloty polacs"
+   }
+  },
+  "CZK": {
+   "name": "Corone de Republiche Ceche"
+  },
+  "TRY": {
+   "name": "lire turche",
+   "count": {
+    "one": "lire turche",
+    "other": "liris turchis"
+   }
+  },
+  "ZAR": {
+   "name": "rand sudafrican",
+   "count": {
+    "one": "rand sudafrican",
+    "other": "rands sudafricans"
+   }
+  }
+ },
+ "units": {
+  "h": {
+   "one": "{0} ore",
+   "other": "{0} oris"
+  },
+  "min": {
+   "one": "{0} minût",
+   "other": "{0} minûts"
+  }
+ }
+}

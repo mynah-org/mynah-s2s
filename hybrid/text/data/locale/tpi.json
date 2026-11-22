@@ -1,0 +1,48 @@
+{
+ "lang": "tpi",
+ "months": [
+  "Janueri",
+  "Februeri",
+  "Mas",
+  "Epril",
+  "Me",
+  "Jun",
+  "Julai",
+  "Ogas",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Desemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "",
+  "Epr",
+  "",
+  "",
+  "Jul",
+  "Oga",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des"
+ ],
+ "days": [
+  "Mande",
+  "Tunde",
+  "Trinde",
+  "Fonde",
+  "Fraide",
+  "Sarere",
+  "Sande"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

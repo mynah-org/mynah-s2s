@@ -1,0 +1,106 @@
+{
+ "lang": "kl",
+ "months": [
+  "januaarip",
+  "februaarip",
+  "marsip",
+  "apriilip",
+  "maajip",
+  "juunip",
+  "juulip",
+  "aggustip",
+  "septembarip",
+  "oktobarip",
+  "novembarip",
+  "decembarip"
+ ],
+ "months_abbr": [
+  "jan",
+  "febr",
+  "mar",
+  "apr",
+  "maj",
+  "jun",
+  "jul",
+  "aug",
+  "sept",
+  "okt",
+  "nov",
+  "dec"
+ ],
+ "days": [
+  "ataasinngorneq",
+  "marlunngorneq",
+  "pingasunngorneq",
+  "sisamanngorneq",
+  "tallimanngorneq",
+  "arfininngorneq",
+  "sapaat"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "aamma",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euro"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometeri",
+   "other": "{0} kilometeri"
+  },
+  "m": {
+   "one": "{0} meteri",
+   "other": "{0} meteri"
+  },
+  "cm": {
+   "one": "{0} centimeteri",
+   "other": "{0} centimeteri"
+  },
+  "mm": {
+   "one": "{0} millimeteri",
+   "other": "{0} millimeteri"
+  },
+  "kg": {
+   "one": "{0} kilogrammi",
+   "other": "{0} kilogrammi"
+  },
+  "g": {
+   "one": "{0} grammi",
+   "other": "{0} grammi"
+  },
+  "l": {
+   "one": "{0} literi",
+   "other": "{0} literi"
+  },
+  "ml": {
+   "one": "{0} milliliteri",
+   "other": "{0} milliliteri"
+  },
+  "°C": {
+   "one": "{0} gradi Celsius",
+   "other": "{0} gradi Celsius"
+  },
+  "h": {
+   "one": "{0} nalunaaquttap-akunnera",
+   "other": "{0} nalunaaquttap-akunnera"
+  },
+  "min": {
+   "one": "{0} minutsi",
+   "other": "{0} minutsi"
+  },
+  "km/h": {
+   "one": "{0} kilometeri per nalunaaquttap-akunnera",
+   "other": "{0} kilometeri per nalunaaquttap-akunnera"
+  }
+ }
+}

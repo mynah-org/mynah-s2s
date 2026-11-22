@@ -1,0 +1,251 @@
+{
+ "lang": "fo",
+ "months": [
+  "januar",
+  "februar",
+  "mars",
+  "apríl",
+  "mai",
+  "juni",
+  "juli",
+  "august",
+  "september",
+  "oktober",
+  "november",
+  "desember"
+ ],
+ "months_abbr": [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "okt",
+  "nov",
+  "des"
+ ],
+ "days": [
+  "mánadagur",
+  "týsdagur",
+  "mikudagur",
+  "hósdagur",
+  "fríggjadagur",
+  "leygardagur",
+  "sunnudagur"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "og",
+ "currencies": {
+  "EUR": {
+   "name": "Evra",
+   "count": {
+    "one": "evra",
+    "other": "evrur"
+   }
+  },
+  "USD": {
+   "name": "US dollari",
+   "count": {
+    "one": "US dollari",
+    "other": "US dollarar"
+   }
+  },
+  "GBP": {
+   "name": "bretsk pund",
+   "count": {
+    "one": "bretsk pund",
+    "other": "bretsk pund"
+   }
+  },
+  "CHF": {
+   "name": "sveisiskur frankur",
+   "count": {
+    "one": "sveisiskur frankur",
+    "other": "sveisiskir frankar"
+   }
+  },
+  "JPY": {
+   "name": "japanskur yen",
+   "count": {
+    "one": "japanskur yen",
+    "other": "japanskir yen"
+   }
+  },
+  "KRW": {
+   "name": "Suðurkorea won",
+   "count": {
+    "one": "Suðurkorea won",
+    "other": "Suðurkorea won"
+   }
+  },
+  "INR": {
+   "name": "indiskir rupis",
+   "count": {
+    "one": "indiskur rupi",
+    "other": "indiskir rupis"
+   }
+  },
+  "RUB": {
+   "name": "Russland ruble",
+   "count": {
+    "one": "Russland ruble",
+    "other": "Russland ruble"
+   }
+  },
+  "PLN": {
+   "name": "Pólskur zloty",
+   "count": {
+    "one": "pólskur zloty",
+    "other": "pólskir zloty"
+   }
+  },
+  "CZK": {
+   "name": "Kekkiskt koruna",
+   "count": {
+    "one": "kekkiskt koruna",
+    "other": "kekkiskar korunur"
+   }
+  },
+  "TRY": {
+   "name": "Turkaland liri",
+   "count": {
+    "one": "Turkaland liri",
+    "other": "Turkaland lirir"
+   }
+  },
+  "KES": {
+   "name": "kenjanskur skillingur",
+   "count": {
+    "one": "kenjanskur skillingur",
+    "other": "kenjanskir skillingar"
+   }
+  },
+  "TZS": {
+   "name": "Tansania skillingur",
+   "count": {
+    "one": "Tansania skillingur",
+    "other": "Tansania skillingar"
+   }
+  },
+  "UGX": {
+   "name": "Uganda skillingur",
+   "count": {
+    "one": "Uganda skillingur",
+    "other": "Uganda skillingar"
+   }
+  },
+  "RWF": {
+   "name": "Ruanda frankur",
+   "count": {
+    "one": "Ruanda frankur",
+    "other": "Ruanda frankar"
+   }
+  },
+  "NGN": {
+   "name": "Nigeria naira",
+   "count": {
+    "one": "Nigeria naira",
+    "other": "Nigeria naira"
+   }
+  },
+  "ZAR": {
+   "name": "Suðurafrika rand",
+   "count": {
+    "one": "Suðurafrika rand",
+    "other": "Suðurafrika rand"
+   }
+  },
+  "ETB": {
+   "name": "Etiopia birr",
+   "count": {
+    "one": "Etiopia birr",
+    "other": "Etiopia birr"
+   }
+  },
+  "GHS": {
+   "name": "Gana cedi",
+   "count": {
+    "one": "Gana cedi",
+    "other": "Gana cedi"
+   }
+  },
+  "XOF": {
+   "name": "Vesturafrika CFA frankur",
+   "count": {
+    "one": "Vesturafrika CFA frankur",
+    "other": "Vesturafrika CFA frankar"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometur",
+   "other": "{0} kilometrar"
+  },
+  "m": {
+   "one": "{0} metur",
+   "other": "{0} metrar"
+  },
+  "cm": {
+   "one": "{0} sentimetur",
+   "other": "{0} sentimetrar"
+  },
+  "mm": {
+   "one": "{0} millimetur",
+   "other": "{0} millimetrar"
+  },
+  "kg": {
+   "one": "{0} kilogramm",
+   "other": "{0} kilogramm"
+  },
+  "g": {
+   "one": "{0} gramm",
+   "other": "{0} gramm"
+  },
+  "l": {
+   "one": "{0} litur",
+   "other": "{0} litrar"
+  },
+  "ml": {
+   "one": "{0} millilitur",
+   "other": "{0} millilitrar"
+  },
+  "°C": {
+   "one": "{0} celsiusstig",
+   "other": "{0} celsiusstig"
+  },
+  "%": {
+   "one": "{0} prosent",
+   "other": "{0} prosent"
+  },
+  "h": {
+   "one": "{0} tími",
+   "other": "{0} tímar"
+  },
+  "min": {
+   "one": "{0} minuttur",
+   "other": "{0} minuttir"
+  },
+  "km/h": {
+   "one": "{0} kilometur um tíman",
+   "other": "{0} kilometrar um tíman"
+  },
+  "GB": {
+   "one": "{0} gigabýt",
+   "other": "{0} gigabýt"
+  },
+  "MB": {
+   "one": "{0} megabýt",
+   "other": "{0} megabýt"
+  }
+ }
+}

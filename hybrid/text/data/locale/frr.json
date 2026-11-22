@@ -1,0 +1,216 @@
+{
+ "lang": "frr",
+ "months": [
+  "Janewoore",
+  "Febrewoore",
+  "Maarts",
+  "April",
+  "Mei",
+  "Jüüne",
+  "Jüüle",
+  "August",
+  "September",
+  "Oktuuber",
+  "Nofember",
+  "Detsember"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Mundai",
+  "Teisdai",
+  "Weedensdai",
+  "Tüürsdai",
+  "Freidai",
+  "Saninj",
+  "Söndai"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "an",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "Euros"
+   }
+  },
+  "USD": {
+   "name": "US Dooler",
+   "count": {
+    "other": "US Doolers"
+   }
+  },
+  "GBP": {
+   "name": "Britisk Pünj",
+   "count": {
+    "other": "Britisk Pünj"
+   }
+  },
+  "CHF": {
+   "name": "Sweitser Franken",
+   "count": {
+    "other": "Sweitser Franken"
+   }
+  },
+  "JPY": {
+   "name": "Japoonsk Yen",
+   "count": {
+    "other": "Japoonsk Yen"
+   }
+  },
+  "KRW": {
+   "name": "Süüdkoreaans Won",
+   "count": {
+    "other": "Süüdkoreaans Won"
+   }
+  },
+  "INR": {
+   "name": "Indisk Rupie",
+   "count": {
+    "other": "Indisk Rupien"
+   }
+  },
+  "RUB": {
+   "name": "Rüsk Ruubel",
+   "count": {
+    "other": "Rüsk Ruubel"
+   }
+  },
+  "PLN": {
+   "name": "Poolsk Sloty",
+   "count": {
+    "other": "Poolsk Slotys"
+   }
+  },
+  "CZK": {
+   "name": "Tschechisk Krüün",
+   "count": {
+    "other": "Tschechisk Krüünen"
+   }
+  },
+  "TRY": {
+   "name": "Türkisk Lira",
+   "count": {
+    "other": "Türkisk Lira"
+   }
+  },
+  "KES": {
+   "name": "Keniaans Skalang",
+   "count": {
+    "other": "Keniaans Skalanger"
+   }
+  },
+  "TZS": {
+   "name": "Tansaanisk Skalang",
+   "count": {
+    "other": "Tansaanisk Skalanger"
+   }
+  },
+  "UGX": {
+   "name": "Ugandisk Skalang",
+   "count": {
+    "other": "Ugandisk Skalanger"
+   }
+  },
+  "RWF": {
+   "name": "Ruanda Franc",
+   "count": {
+    "other": "Ruanda Francs"
+   }
+  },
+  "NGN": {
+   "name": "Nigeriaans Naira",
+   "count": {
+    "other": "Nigeriaans Nairas"
+   }
+  },
+  "ZAR": {
+   "name": "Süüdafrikoons Rand",
+   "count": {
+    "other": "Süüdafrikoons Rand"
+   }
+  },
+  "ETB": {
+   "name": "Etioopisk Birr",
+   "count": {
+    "other": "Etioopisk Birrs"
+   }
+  },
+  "GHS": {
+   "name": "Ghanaask Cedi",
+   "count": {
+    "other": "Ghanaask Cedis"
+   }
+  },
+  "XOF": {
+   "name": "Waastafrikoonsk CFA Franc",
+   "count": {
+    "other": "Waastafrikoonsk CFA Francs"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} kilomeetern"
+  },
+  "m": {
+   "other": "{0} meetern"
+  },
+  "cm": {
+   "other": "{0} sentimeetern"
+  },
+  "mm": {
+   "other": "{0} millimeetern"
+  },
+  "kg": {
+   "other": "{0} kilogram"
+  },
+  "g": {
+   "other": "{0} gram"
+  },
+  "l": {
+   "other": "{0} litern"
+  },
+  "ml": {
+   "other": "{0} mililitern"
+  },
+  "°C": {
+   "other": "{0} graad Celsius"
+  },
+  "%": {
+   "other": "{0} prosent"
+  },
+  "h": {
+   "other": "{0} stünjen"
+  },
+  "min": {
+   "other": "{0} minüten"
+  },
+  "km/h": {
+   "other": "{0} stünjenkilomeeter"
+  },
+  "GB": {
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "other": "{0} megabyte"
+  }
+ }
+}

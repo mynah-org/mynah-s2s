@@ -1,0 +1,356 @@
+{
+ "lang": "br",
+ "months": [
+  "Genver",
+  "Cʼhwevrer",
+  "Meurzh",
+  "Ebrel",
+  "Mae",
+  "Mezheven",
+  "Gouere",
+  "Eost",
+  "Gwengolo",
+  "Here",
+  "Du",
+  "Kerzu"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Lun",
+  "Meurzh",
+  "Mercʼher",
+  "Yaou",
+  "Gwener",
+  "Sadorn",
+  "Sul"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "ha",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "two": "euro",
+    "few": "euro",
+    "many": "a euroioù",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dollar SU",
+   "count": {
+    "one": "dollar SU",
+    "two": "zollar SU",
+    "few": "dollar SU",
+    "many": "a zollaroù SU",
+    "other": "dollar SU"
+   }
+  },
+  "GBP": {
+   "name": "lur Breizh-Veur",
+   "count": {
+    "one": "lur Breizh-Veur",
+    "two": "lur Breizh-Veur",
+    "few": "lur Breizh-Veur",
+    "many": "a lurioù Breizh-Veur",
+    "other": "lur Breizh-Veur"
+   }
+  },
+  "CHF": {
+   "name": "lur Suis",
+   "count": {
+    "one": "lur Suis",
+    "two": "lur Suis",
+    "few": "lur Suis",
+    "many": "a lurioù Suis",
+    "other": "lur Suis"
+   }
+  },
+  "JPY": {
+   "name": "yen Japan",
+   "count": {
+    "one": "yen Japan",
+    "two": "yen Japan",
+    "few": "yen Japan",
+    "many": "a yenoù Japan",
+    "other": "yen Japan"
+   }
+  },
+  "KRW": {
+   "name": "won Korea ar Su",
+   "count": {
+    "one": "won Korea ar Su",
+    "two": "won Korea ar Su",
+    "few": "won Korea ar Su",
+    "many": "a wonoù Korea ar Su",
+    "other": "won Korea ar Su"
+   }
+  },
+  "INR": {
+   "name": "roupi India",
+   "count": {
+    "one": "roupi India",
+    "two": "roupi India",
+    "few": "roupi India",
+    "many": "a roupioù India",
+    "other": "roupi India"
+   }
+  },
+  "RUB": {
+   "name": "roubl Rusia",
+   "count": {
+    "one": "roubl Rusia",
+    "two": "roubl Rusia",
+    "few": "roubl Rusia",
+    "many": "a roubloù Rusia",
+    "other": "roubl Rusia"
+   }
+  },
+  "PLN": {
+   "name": "zloty Polonia",
+   "count": {
+    "one": "zloty Polonia",
+    "two": "zloty Polonia",
+    "few": "zloty Polonia",
+    "many": "a zlotyoù Polonia",
+    "other": "zloty Polonia"
+   }
+  },
+  "CZK": {
+   "name": "kurunenn Tchek",
+   "count": {
+    "one": "gurunenn Tchek",
+    "two": "gurunenn Tchek",
+    "few": "cʼhurunenn Tchek",
+    "many": "a gurunennoù Tchek",
+    "other": "kurunenn Tchek"
+   }
+  },
+  "TRY": {
+   "name": "lur Turkia",
+   "count": {
+    "one": "lur Turkia",
+    "two": "lur Turkia",
+    "few": "lur Turkia",
+    "many": "a lurioù Turkia",
+    "other": "lur Turkia"
+   }
+  },
+  "KES": {
+   "name": "shilling Kenya",
+   "count": {
+    "one": "shilling Kenya",
+    "two": "shilling Kenya",
+    "few": "shilling Kenya",
+    "many": "a shillingoù Kenya",
+    "other": "shilling Kenya"
+   }
+  },
+  "TZS": {
+   "name": "shilling Tanzania",
+   "count": {
+    "one": "shilling Tanzania",
+    "two": "shilling Tanzania",
+    "few": "shilling Tanzania",
+    "many": "a shillingoù Tanzania",
+    "other": "shilling Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "shilling Ouganda",
+   "count": {
+    "one": "shilling Ouganda",
+    "two": "shilling Ouganda",
+    "few": "shilling Ouganda",
+    "many": "a shillingoù Ouganda",
+    "other": "shilling Ouganda"
+   }
+  },
+  "RWF": {
+   "name": "lur Rwanda",
+   "count": {
+    "one": "lur Rwanda",
+    "two": "lur Rwanda",
+    "few": "lur Rwanda",
+    "many": "a lurioù Rwanda",
+    "other": "lur Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "naira Nigeria",
+   "count": {
+    "one": "naira Nigeria",
+    "two": "naira Nigeria",
+    "few": "naira Nigeria",
+    "many": "a nairaoù Nigeria",
+    "other": "naira Nigeria"
+   }
+  },
+  "ZAR": {
+   "name": "rand Suafrika",
+   "count": {
+    "one": "rand Suafrika",
+    "two": "rand Suafrika",
+    "few": "rand Suafrika",
+    "many": "a randoù Suafrika",
+    "other": "rand Suafrika"
+   }
+  },
+  "ETB": {
+   "name": "birr Etiopia",
+   "count": {
+    "one": "birr Etiopia",
+    "two": "virr Etiopia",
+    "few": "birr Etiopia",
+    "many": "a virroù Etiopia",
+    "other": "birr Etiopia"
+   }
+  },
+  "GHS": {
+   "name": "cedi Ghana",
+   "count": {
+    "one": "cedi Ghana",
+    "two": "cedi Ghana",
+    "few": "cedi Ghana",
+    "many": "cedi Ghana",
+    "other": "cedi Ghana"
+   }
+  },
+  "XOF": {
+   "name": "lur CFA Afrika ar Cʼhornôg",
+   "count": {
+    "one": "lur CFA Afrika ar Cʼhornôg",
+    "two": "lur CFA BCEAO",
+    "few": "lur CFA BCEAO",
+    "many": "a lurioù CFA BCEAO",
+    "other": "lur CFA Afrika ar Cʼhornôg"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} c'hilometr",
+   "two": "{0} gilometr",
+   "few": "{0} c'hilometr",
+   "many": "{0} a gilometroù",
+   "other": "{0} kilometr"
+  },
+  "m": {
+   "one": "{0} metr",
+   "two": "{0} vetr",
+   "few": "{0} metr",
+   "many": "{0} a vetroù",
+   "other": "{0} metr"
+  },
+  "cm": {
+   "one": "{0} santimetr",
+   "two": "{0} santimetr",
+   "few": "{0} santimetr",
+   "many": "{0} a santimetroù",
+   "other": "{0} santimetr"
+  },
+  "mm": {
+   "one": "{0} milimetr",
+   "two": "{0} vilimetr",
+   "few": "{0} milimetr",
+   "many": "{0} a vilimetroù",
+   "other": "{0} milimetr"
+  },
+  "kg": {
+   "one": "{0} c'hilogramm",
+   "two": "{0} gilogramm",
+   "few": "{0} c'hilogramm",
+   "many": "{0} a gilogrammoù",
+   "other": "{0} kilogramm"
+  },
+  "g": {
+   "one": "{0} gramm",
+   "two": "{0} c'hramm",
+   "few": "{0} gramm",
+   "many": "{0} a c'hrammoù",
+   "other": "{0} gramm"
+  },
+  "l": {
+   "one": "{0} litr",
+   "two": "{0} litr",
+   "few": "{0} litr",
+   "many": "{0} a litroù",
+   "other": "{0} litr"
+  },
+  "ml": {
+   "one": "{0} mililitr",
+   "two": "{0} vililitr",
+   "few": "{0} mililitr",
+   "many": "{0} a vililitroù",
+   "other": "{0} mililitr"
+  },
+  "°C": {
+   "one": "{0} derez Celsius",
+   "two": "{0} zerez Celsius",
+   "few": "{0} derez Celsius",
+   "many": "{0} a zerezioù Celsius",
+   "other": "{0} derez Celsius"
+  },
+  "%": {
+   "one": "{0} dre gant",
+   "two": "{0} dre gant",
+   "few": "{0} dre gant",
+   "many": "{0} dre gant",
+   "other": "{0} dre gant"
+  },
+  "h": {
+   "one": "{0} eur",
+   "two": "{0} eur",
+   "few": "{0} eur",
+   "many": "{0} a eurioù",
+   "other": "{0} eur"
+  },
+  "min": {
+   "one": "{0} munut",
+   "two": "{0} vunut",
+   "few": "{0} munut",
+   "many": "{0} a vunutoù",
+   "other": "{0} munut"
+  },
+  "km/h": {
+   "one": "{0} c'hilometr dre eur",
+   "two": "{0} gilometr dre eur",
+   "few": "{0} c'hilometr dre eur",
+   "many": "{0} a gilometroù dre eur",
+   "other": "{0} kilometr dre eur"
+  },
+  "GB": {
+   "one": "{0} gigaokted",
+   "two": "{0} c'higaokted",
+   "few": "{0} gigaokted",
+   "many": "{0} a c'higaoktedoù",
+   "other": "{0} gigaokted"
+  },
+  "MB": {
+   "one": "{0} megaokted",
+   "two": "{0} vegaokted",
+   "few": "{0} megaokted",
+   "many": "{0} a vegaoktedoù",
+   "other": "{0} megaokted"
+  }
+ }
+}

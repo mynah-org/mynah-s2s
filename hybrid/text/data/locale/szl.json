@@ -1,0 +1,99 @@
+{
+ "lang": "szl",
+ "months": [
+  "stycznia",
+  "lutego",
+  "marca",
+  "kwietnia",
+  "moja",
+  "czyrwca",
+  "lipca",
+  "siyrpnia",
+  "września",
+  "października",
+  "listopada",
+  "grudnia"
+ ],
+ "months_abbr": [
+  "sty",
+  "lut",
+  "mar",
+  "kwi",
+  "moj",
+  "czy",
+  "lip",
+  "siy",
+  "wrz",
+  "paź",
+  "lis",
+  "gru"
+ ],
+ "days": [
+  "pyńdziałek",
+  "wtorek",
+  "strzoda",
+  "sztwortek",
+  "piōntek",
+  "sobota",
+  "niydziela"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "i",
+ "currencies": {
+  "PLN": {
+   "name": ""
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} kilōmetra"
+  },
+  "m": {
+   "other": "{0} metra"
+  },
+  "cm": {
+   "other": "{0} cyntymetra"
+  },
+  "mm": {
+   "other": "{0} milimetra"
+  },
+  "kg": {
+   "other": "{0} kilograma"
+  },
+  "g": {
+   "other": "{0} grama"
+  },
+  "l": {
+   "other": "{0} litra"
+  },
+  "ml": {
+   "other": "{0} mililitra"
+  },
+  "°C": {
+   "other": "{0} stopnia Celsjusza"
+  },
+  "%": {
+   "other": "{0} procynt"
+  },
+  "h": {
+   "other": "{0} godziny"
+  },
+  "min": {
+   "other": "{0} minuty"
+  },
+  "km/h": {
+   "other": "{0} kilōmetra na godzina"
+  },
+  "GB": {
+   "other": "{0} gigabajta"
+  },
+  "MB": {
+   "other": "{0} megabajta"
+  }
+ }
+}

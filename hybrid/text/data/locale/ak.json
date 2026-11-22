@@ -1,0 +1,237 @@
+{
+ "lang": "ak",
+ "months": [
+  "Ɔpɛpɔn",
+  "Ɔgyefoɔ",
+  "Ɔbɛnem",
+  "Oforisuo",
+  "Kɔtɔnimma",
+  "Ayɛwohomumu",
+  "Kutawonsa",
+  "Ɔsanaa",
+  "Ɛbɔ",
+  "Ahinime",
+  "Obubuo",
+  "Ɔpɛnimma"
+ ],
+ "months_abbr": [
+  "Ɔpɛpɔn",
+  "Ɔgyefoɔ",
+  "Ɔbɛnem",
+  "Oforisuo",
+  "Kɔtɔnimma",
+  "Ayɛwohomumu",
+  "Kutawonsa",
+  "Ɔsanaa",
+  "Ɛbɔ",
+  "Ahinime",
+  "Obubuo",
+  "Ɔpɛnimma"
+ ],
+ "days": [
+  "Dwoada",
+  "Benada",
+  "Wukuada",
+  "Yawoada",
+  "Fiada",
+  "Memeneda",
+  "Kwasiada"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "ne",
+ "currencies": {
+  "EUR": {
+   "name": "Iro",
+   "count": {
+    "one": "Iro",
+    "other": "Iro"
+   }
+  },
+  "USD": {
+   "name": "Amɛrika Dɔla",
+   "count": {
+    "one": "Amɛrika Dɔla",
+    "other": "Amɛrika Dɔla"
+   }
+  },
+  "GBP": {
+   "name": "Breten Pɔn",
+   "count": {
+    "one": "Breten Pɔn",
+    "other": "Breten Pɔn"
+   }
+  },
+  "CHF": {
+   "name": "Swiss Franc",
+   "count": {
+    "one": "Swiss franc",
+    "other": "Swiss francs"
+   }
+  },
+  "JPY": {
+   "name": "Gyapan Yɛn",
+   "count": {
+    "one": "Gyapan Yɛn",
+    "other": "Gyapan Yɛn"
+   }
+  },
+  "KRW": {
+   "name": "Korea Anaafoɔ won",
+   "count": {
+    "one": "Korea Anaafoɔ won",
+    "other": "Korea Anaafoɔ won"
+   }
+  },
+  "INR": {
+   "name": "India Rupi",
+   "count": {
+    "one": "India Rupi",
+    "other": "India Rupi"
+   }
+  },
+  "RUB": {
+   "name": "Rɔhyia rubuu",
+   "count": {
+    "one": "Rɔhyia rubuu",
+    "other": "Rɔhyia rubuu"
+   }
+  },
+  "PLN": {
+   "name": "Pɔlihye zloty",
+   "count": {
+    "one": "Pɔlihye zloty",
+    "other": "Pɔlihye zloty"
+   }
+  },
+  "CZK": {
+   "name": "Kyɛk koruna",
+   "count": {
+    "one": "Kyɛk koruna",
+    "other": "Kyɛk koruna"
+   }
+  },
+  "TRY": {
+   "name": "Tɛki lira",
+   "count": {
+    "one": "Tɛki lira",
+    "other": "Tɛki lira"
+   }
+  },
+  "KES": {
+   "name": "Kenya Hyelen",
+   "count": {
+    "one": "Kenya Hyelen",
+    "other": "Kenya Hyelen"
+   }
+  },
+  "TZS": {
+   "name": "Tanzania Hyelen",
+   "count": {
+    "one": "Tanzania Hyelen",
+    "other": "Tanzania Hyelen"
+   }
+  },
+  "UGX": {
+   "name": "Uganda Hyelen",
+   "count": {
+    "one": "Uganda Hyelen",
+    "other": "Uganda Hyelen"
+   }
+  },
+  "RWF": {
+   "name": "Rewanda Frank",
+   "count": {
+    "one": "Rewanda Frank",
+    "other": "Rewanda Frank"
+   }
+  },
+  "NGN": {
+   "name": "Naegyeria Naira",
+   "count": {
+    "one": "Naegyeria Naira",
+    "other": "Naegyeria Naira"
+   }
+  },
+  "ZAR": {
+   "name": "Afrika Anaafo Rand",
+   "count": {
+    "one": "Afrika Anaafo Rand",
+    "other": "Afrika Anaafo Rand"
+   }
+  },
+  "ETB": {
+   "name": "Itiopia Bir",
+   "count": {
+    "one": "Itiopia Bir",
+    "other": "Itiopia Bir"
+   }
+  },
+  "GHS": {
+   "name": "Ghana Sidi",
+   "count": {
+    "one": "Ghana Sidi",
+    "other": "Ghana Sidi"
+   }
+  },
+  "XOF": {
+   "name": "Afrika Atɔeɛ Sefa",
+   "count": {
+    "one": "Afrika Atɔeɛ Sefa",
+    "other": "Afrika Atɔeɛ Sefa"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "kilomita {0}",
+   "other": "kilomita {0}"
+  },
+  "m": {
+   "one": "mita {0}",
+   "other": "mita {0}"
+  },
+  "cm": {
+   "one": "sɛntimita {0}",
+   "other": "sɛntimita {0}"
+  },
+  "mm": {
+   "one": "milimita {0}",
+   "other": "milimita {0}"
+  },
+  "kg": {
+   "one": "kilograme {0}",
+   "other": "kilograme {0}"
+  },
+  "g": {
+   "one": "grame {0}"
+  },
+  "l": {
+   "other": "{0} lita"
+  },
+  "%": {
+   "one": "ɔha nkyɛmu {0}",
+   "other": "ɔha nkyɛmu {0}"
+  },
+  "h": {
+   "one": "dɔnhwere {0}",
+   "other": "dɔnhwere {0}"
+  },
+  "min": {
+   "one": "sima {0}",
+   "other": "sima {0}"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabyte"
+  }
+ }
+}

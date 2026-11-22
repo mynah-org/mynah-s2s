@@ -1,0 +1,52 @@
+{
+ "lang": "tn",
+ "months": [
+  "Ferikgong",
+  "Tlhakole",
+  "Mopitlo",
+  "Moranang",
+  "Motsheganang",
+  "Seetebosigo",
+  "Phukwi",
+  "Phatwe",
+  "Lwetse",
+  "Diphalane",
+  "Ngwanatsele",
+  "Sedimonthole"
+ ],
+ "months_abbr": [
+  "Fer",
+  "Tlh",
+  "Mop",
+  "Mor",
+  "Mot",
+  "See",
+  "Phu",
+  "Pha",
+  "Lwe",
+  "Dip",
+  "Ngw",
+  "Sed"
+ ],
+ "days": [
+  "Mosupologo",
+  "Labobedi",
+  "Laboraro",
+  "Labone",
+  "Labotlhano",
+  "Matlhatso",
+  "Tshipi"
+ ],
+ "symbols": {
+  "group": "’",
+  "decimal": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "ZAR": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

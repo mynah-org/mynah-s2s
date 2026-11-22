@@ -1,0 +1,235 @@
+{
+ "lang": "vec",
+ "months": [
+  "jenaro",
+  "febraro",
+  "marso",
+  "aprile",
+  "majo",
+  "jugno",
+  "lujo",
+  "agosto",
+  "setenbre",
+  "otobre",
+  "novenbre",
+  "dezenbre"
+ ],
+ "months_abbr": [
+  "jen",
+  "feb",
+  "mar",
+  "apr",
+  "maj",
+  "jug",
+  "luj",
+  "ago",
+  "set",
+  "oto",
+  "nov",
+  "dez"
+ ],
+ "days": [
+  "luni",
+  "marti",
+  "mèrcore",
+  "zoba",
+  "vènare",
+  "sabo",
+  "doménega"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "e",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dòlaro meregan",
+   "count": {
+    "one": "dòlaro meregan",
+    "other": "dòlari meregani"
+   }
+  },
+  "GBP": {
+   "name": "sterlina ingleze",
+   "count": {
+    "one": "sterlina ingleze",
+    "other": "sterline inglezi"
+   }
+  },
+  "CHF": {
+   "name": "franco zvìsaro",
+   "count": {
+    "one": "franco zvìsaro",
+    "other": "franchi zvìsari"
+   }
+  },
+  "JPY": {
+   "name": "yen japoneze",
+   "count": {
+    "one": "yen japoneze",
+    "other": "yen japonezi"
+   }
+  },
+  "KRW": {
+   "name": "won sudcorean",
+   "count": {
+    "one": "won sudcorean",
+    "other": "won sudcoreani"
+   }
+  },
+  "INR": {
+   "name": "rupìa indiana",
+   "count": {
+    "one": "rupìa indiana",
+    "other": "rupìe indiane"
+   }
+  },
+  "RUB": {
+   "name": "rublo ruso",
+   "count": {
+    "one": "rublo ruso",
+    "other": "rubli rusi"
+   }
+  },
+  "PLN": {
+   "name": "zloty polaco",
+   "count": {
+    "one": "zloty polaco",
+    "other": "zloty polachi"
+   }
+  },
+  "CZK": {
+   "name": "corona ceca",
+   "count": {
+    "one": "corona ceca",
+    "other": "corone ceche"
+   }
+  },
+  "TRY": {
+   "name": "lira turca",
+   "count": {
+    "one": "lira turca",
+    "other": "lire turche"
+   }
+  },
+  "KES": {
+   "name": "selin kenian",
+   "count": {
+    "one": "selin kenian",
+    "other": "selini keniani"
+   }
+  },
+  "TZS": {
+   "name": "selin tanzaneze",
+   "count": {
+    "one": "selin tanzaneze",
+    "other": "selini tanzanezi"
+   }
+  },
+  "UGX": {
+   "name": "selin ugandeze",
+   "count": {
+    "one": "selin ugandeze",
+    "other": "selini ugandezi"
+   }
+  },
+  "RWF": {
+   "name": "franco ruandeze",
+   "count": {
+    "one": "franco ruandeze",
+    "other": "franchi ruandezi"
+   }
+  },
+  "NGN": {
+   "name": "naira nigeriana",
+   "count": {
+    "one": "naira nigeriana",
+    "other": "naire nigeriane"
+   }
+  },
+  "ZAR": {
+   "name": "rand sudafregan",
+   "count": {
+    "one": "rand sudafregan",
+    "other": "rand sudafregani"
+   }
+  },
+  "ETB": {
+   "name": "bir etiòpego",
+   "count": {
+    "one": "bir etiòpego",
+    "other": "bir etiòpeghi"
+   }
+  },
+  "GHS": {
+   "name": "cedi ganeze",
+   "count": {
+    "one": "cedi ganeze",
+    "other": "cedi ganezi"
+   }
+  },
+  "XOF": {
+   "name": "franco CFA de l’Àfrega osidentale",
+   "count": {
+    "one": "franco CFA de l’Àfrega osidentale",
+    "other": "franchi CFA de l’Àfrega osidentale"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilòmetro",
+   "other": "{0} kilòmetri"
+  },
+  "m": {
+   "one": "{0} metro",
+   "other": "{0} metri"
+  },
+  "cm": {
+   "one": "{0} sentìmetro",
+   "other": "{0} sentìmetri"
+  },
+  "mm": {
+   "one": "{0} milìmetro",
+   "other": "{0} milìmetri"
+  },
+  "kg": {
+   "one": "{0} kilogramo",
+   "other": "{0} kilogrami"
+  },
+  "g": {
+   "one": "{0} gramo",
+   "other": "{0} grami"
+  },
+  "l": {
+   "one": "{0} litro",
+   "other": "{0} litri"
+  },
+  "ml": {
+   "one": "{0} milìlitro",
+   "other": "{0} milìlitri"
+  },
+  "h": {
+   "one": "{0} ora",
+   "other": "{0} ore"
+  },
+  "min": {
+   "one": "{0} menuto",
+   "other": "{0} menuti"
+  },
+  "km/h": {
+   "one": "{0} kilòmetro par ora",
+   "other": "{0} kilòmetri par ora"
+  }
+ }
+}

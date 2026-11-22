@@ -1,0 +1,18 @@
+{
+ "lang": "ann",
+ "months": [],
+ "months_abbr": [],
+ "days": [],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "NGN": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

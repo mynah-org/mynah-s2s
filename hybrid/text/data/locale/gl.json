@@ -1,0 +1,247 @@
+{
+ "lang": "gl",
+ "months": [
+  "xaneiro",
+  "febreiro",
+  "marzo",
+  "abril",
+  "maio",
+  "xuño",
+  "xullo",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "decembro"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "luns",
+  "martes",
+  "mércores",
+  "xoves",
+  "venres",
+  "sábado",
+  "domingo"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "e",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euros"
+   }
+  },
+  "USD": {
+   "name": "dólar estadounidense",
+   "count": {
+    "one": "dólar estadounidense",
+    "other": "dólares estadounidenses"
+   }
+  },
+  "GBP": {
+   "name": "libra esterlina",
+   "count": {
+    "one": "libra esterlina",
+    "other": "libras esterlinas"
+   }
+  },
+  "CHF": {
+   "name": "franco suízo",
+   "count": {
+    "one": "franco suízo",
+    "other": "francos suízos"
+   }
+  },
+  "JPY": {
+   "name": "ien xaponés",
+   "count": {
+    "one": "ien xaponés",
+    "other": "iens xaponeses"
+   }
+  },
+  "KRW": {
+   "name": "won surcoreano",
+   "count": {
+    "one": "won surcoreano",
+    "other": "wons surcoreanos"
+   }
+  },
+  "INR": {
+   "name": "rupia india",
+   "count": {
+    "one": "rupia india",
+    "other": "rupias indias"
+   }
+  },
+  "RUB": {
+   "name": "rublo ruso",
+   "count": {
+    "one": "rublo ruso",
+    "other": "rublos rusos"
+   }
+  },
+  "PLN": {
+   "name": "zloty polaco",
+   "count": {
+    "one": "zloty polaco",
+    "other": "zlotys polacos"
+   }
+  },
+  "CZK": {
+   "name": "coroa checa",
+   "count": {
+    "one": "coroa checa",
+    "other": "coroas checas"
+   }
+  },
+  "TRY": {
+   "name": "lira turca",
+   "count": {
+    "one": "lira turca",
+    "other": "liras turcas"
+   }
+  },
+  "KES": {
+   "name": "xilin kenyano",
+   "count": {
+    "one": "xilin kenyano",
+    "other": "xilins kenyanos"
+   }
+  },
+  "TZS": {
+   "name": "xilin tanzano",
+   "count": {
+    "one": "xilin tanzano",
+    "other": "xilins tanzanos"
+   }
+  },
+  "UGX": {
+   "name": "xilin ugandés",
+   "count": {
+    "one": "xilin ugandés",
+    "other": "xilins ugandeses"
+   }
+  },
+  "RWF": {
+   "name": "franco ruandés",
+   "count": {
+    "one": "franco ruandés",
+    "other": "francos ruandeses"
+   }
+  },
+  "NGN": {
+   "name": "naira nixeriano",
+   "count": {
+    "one": "naira nixeriano",
+    "other": "nairas nixerianos"
+   }
+  },
+  "ZAR": {
+   "name": "rand surafricano",
+   "count": {
+    "one": "rand surafricano",
+    "other": "rands surafricanos"
+   }
+  },
+  "ETB": {
+   "name": "birr etíope",
+   "count": {
+    "one": "birr etíope",
+    "other": "birres etíopes"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghanés",
+   "count": {
+    "one": "cedi ghanés",
+    "other": "cedis ghaneses"
+   }
+  },
+  "XOF": {
+   "name": "franco CFA (BCEAO)",
+   "count": {
+    "one": "franco CFA (BCEAO)",
+    "other": "francos CFA (BCEAO)"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} quilómetro",
+   "other": "{0} quilómetros"
+  },
+  "m": {
+   "one": "{0} metro",
+   "other": "{0} metros"
+  },
+  "cm": {
+   "one": "{0} centímetro",
+   "other": "{0} centímetros"
+  },
+  "mm": {
+   "one": "{0} milímetro",
+   "other": "{0} milímetros"
+  },
+  "kg": {
+   "one": "{0} quilogramo",
+   "other": "{0} quilogramos"
+  },
+  "g": {
+   "one": "{0} gramo",
+   "other": "{0} gramos"
+  },
+  "l": {
+   "one": "{0} litro",
+   "other": "{0} litros"
+  },
+  "ml": {
+   "one": "{0} mililitro",
+   "other": "{0} mililitros"
+  },
+  "°C": {
+   "one": "{0} grao Celsius",
+   "other": "{0} graos Celsius"
+  },
+  "h": {
+   "one": "{0} hora",
+   "other": "{0} horas"
+  },
+  "min": {
+   "one": "{0} minuto",
+   "other": "{0} minutos"
+  },
+  "km/h": {
+   "one": "{0} quilómetro por hora",
+   "other": "{0} quilómetros por hora"
+  },
+  "GB": {
+   "one": "{0} xigabyte",
+   "other": "{0} xigabytes"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabytes"
+  }
+ }
+}

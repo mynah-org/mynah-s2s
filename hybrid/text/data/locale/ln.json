@@ -1,0 +1,129 @@
+{
+ "lang": "ln",
+ "months": [
+  "sánzá ya yambo",
+  "sánzá ya míbalé",
+  "sánzá ya mísáto",
+  "sánzá ya mínei",
+  "sánzá ya mítáno",
+  "sánzá ya motóbá",
+  "sánzá ya nsambo",
+  "sánzá ya mwambe",
+  "sánzá ya libwa",
+  "sánzá ya zómi",
+  "sánzá ya zómi na mɔ̌kɔ́",
+  "sánzá ya zómi na míbalé"
+ ],
+ "months_abbr": [
+  "yan",
+  "fbl",
+  "msi",
+  "apl",
+  "mai",
+  "yun",
+  "yul",
+  "agt",
+  "stb",
+  "ɔtb",
+  "nvb",
+  "dsb"
+ ],
+ "days": [
+  "mokɔlɔ mwa yambo",
+  "mokɔlɔ mwa míbalé",
+  "mokɔlɔ mwa mísáto",
+  "mokɔlɔ ya mínéi",
+  "mokɔlɔ ya mítáno",
+  "mpɔ́sɔ",
+  "eyenga"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "mpé",
+ "currencies": {
+  "EUR": {
+   "name": "Ɛlɔ́"
+  },
+  "USD": {
+   "name": "Dolarɛ ya Ameriki"
+  },
+  "GBP": {
+   "name": "Paunɛ ya Angɛlɛtɛ́lɛ"
+  },
+  "CHF": {
+   "name": "Falánga ya Swisɛ"
+  },
+  "JPY": {
+   "name": "Yeni ya Zapɔ"
+  },
+  "INR": {
+   "name": "Rupi ya Índɛ"
+  },
+  "RUB": {
+   "name": "Rubelé ya Rusí",
+   "count": {
+    "one": "Rubelé ya Rusí",
+    "other": "Rubelé ya Rusí"
+   }
+  },
+  "PLN": {
+   "name": "Sloty",
+   "count": {
+    "one": "Sloty",
+    "other": "Sloty"
+   }
+  },
+  "CZK": {
+   "name": "Motolé Sheki",
+   "count": {
+    "one": "Motolé Sheki",
+    "other": "Motolé Sheki"
+   }
+  },
+  "KES": {
+   "name": "Shilingɛ ya Kenya"
+  },
+  "TZS": {
+   "name": "Shilingɛ ya Tanzani"
+  },
+  "UGX": {
+   "name": "Shilingɛ ya Uganda"
+  },
+  "RWF": {
+   "name": "Falánga ya Rwanda"
+  },
+  "NGN": {
+   "name": "Naira ya Nizerya"
+  },
+  "ZAR": {
+   "name": "Randɛ ya Afríka Súdi"
+  },
+  "ETB": {
+   "name": "Birɛ ya Etsiópi"
+  },
+  "GHS": {
+   "name": "Cedi",
+   "count": {
+    "one": "Cedi",
+    "other": "Cedi"
+   }
+  },
+  "XOF": {
+   "name": "Falánga CFA BCEAO"
+  }
+ },
+ "units": {
+  "h": {
+   "one": "{0} ngonga",
+   "other": "{0} ngonga"
+  },
+  "min": {
+   "one": "{0} monúti",
+   "other": "{0} minúti"
+  }
+ }
+}

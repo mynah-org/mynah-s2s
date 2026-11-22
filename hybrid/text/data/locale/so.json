@@ -1,0 +1,250 @@
+{
+ "lang": "so",
+ "months": [
+  "Janaayo",
+  "Febraayo",
+  "Maarso",
+  "Abriil",
+  "Maayo",
+  "Juun",
+  "Luulyo",
+  "Agosto",
+  "Sebtembar",
+  "Oktoobar",
+  "Noofeembar",
+  "Diseembar"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Abr",
+  "May",
+  "Jun",
+  "Lul",
+  "Ogs",
+  "Seb",
+  "Okt",
+  "Nof",
+  "Dis"
+ ],
+ "days": [
+  "Isniin",
+  "Talaado",
+  "Arbaco",
+  "Khamiis",
+  "Jimco",
+  "Sabti",
+  "Axad"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "iyo",
+ "currencies": {
+  "EUR": {
+   "name": "Yuuroo",
+   "count": {
+    "one": "Yuuroo",
+    "other": "yuuroo"
+   }
+  },
+  "USD": {
+   "name": "Doolarka Mareeykanka",
+   "count": {
+    "one": "doolarka Mareeykanka",
+    "other": "doolarada Mareeykanka"
+   }
+  },
+  "GBP": {
+   "name": "Bowndka Biritishka",
+   "count": {
+    "one": "Bowndka Biritishka",
+    "other": "Bowndka Biritishka"
+   }
+  },
+  "CHF": {
+   "name": "Faranka Iswiska",
+   "count": {
+    "one": "Faranka Iswiska",
+    "other": "Faranka Iswiska"
+   }
+  },
+  "JPY": {
+   "name": "Yenta Jabaan",
+   "count": {
+    "one": "Yenta Jabaan",
+    "other": "yenta Jabaan"
+   }
+  },
+  "KRW": {
+   "name": "Wonka Koonfur Kuuriya",
+   "count": {
+    "one": "Wonka Koonfur Kuuriya",
+    "other": "wonka Koonfur Kuuriya"
+   }
+  },
+  "INR": {
+   "name": "Rubiga Hindiya",
+   "count": {
+    "one": "Rubiga Hindiya",
+    "other": "rubiga Hindiya"
+   }
+  },
+  "RUB": {
+   "name": "Rubalka Ruushka",
+   "count": {
+    "one": "Rubalka Ruushka",
+    "other": "rubalka Ruushka"
+   }
+  },
+  "PLN": {
+   "name": "Solotida Bolaan",
+   "count": {
+    "one": "Solotida Bolaan",
+    "other": "solotida Bolaan"
+   }
+  },
+  "CZK": {
+   "name": "Korunada Jeek",
+   "count": {
+    "one": "Korunada Jeek",
+    "other": "korunada Jeek"
+   }
+  },
+  "TRY": {
+   "name": "Liirada Turkiga",
+   "count": {
+    "one": "Liirada Turkiga",
+    "other": "liirada Turkiga"
+   }
+  },
+  "KES": {
+   "name": "Shilingka Kenya",
+   "count": {
+    "one": "Shilingka Kenya",
+    "other": "shilingka Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Shilingka Tansaaniya",
+   "count": {
+    "one": "Shilingka Tansaaniya",
+    "other": "Shilingka Tansaaniya"
+   }
+  },
+  "UGX": {
+   "name": "Shilingka Yugandha",
+   "count": {
+    "one": "Shilingka Yugandha",
+    "other": "shilingka Yugandha"
+   }
+  },
+  "RWF": {
+   "name": "Faranka Ruwanda",
+   "count": {
+    "one": "Faranka Ruwanda",
+    "other": "Faranka Ruwanda"
+   }
+  },
+  "NGN": {
+   "name": "Nairada Neyjeeriya",
+   "count": {
+    "one": "Nairada Neyjeeriya",
+    "other": "nairada Neyjeeriya"
+   }
+  },
+  "ZAR": {
+   "name": "Randka Koonfur Afrika",
+   "count": {
+    "one": "Randka Koonfur Afrika",
+    "other": "randka Koonfur Afrika"
+   }
+  },
+  "ETB": {
+   "name": "Birta Itoobbiya",
+   "count": {
+    "one": "Birta Itoobbiya",
+    "other": "birta Itoobbiya"
+   }
+  },
+  "GHS": {
+   "name": "Sedida Gana",
+   "count": {
+    "one": "Sedida Gana",
+    "other": "sedida Gana"
+   }
+  },
+  "XOF": {
+   "name": "Faranka CFA Galbeedka Afrika",
+   "count": {
+    "one": "Faranka CFA Galbeedka Afrika",
+    "other": "faranka CFA Galbeedka Afrika"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kiilo mitir",
+   "other": "{0} kiilo mitir"
+  },
+  "m": {
+   "one": "{0} mitir",
+   "other": "{0} mitir"
+  },
+  "cm": {
+   "one": "{0} sentimitir",
+   "other": "{0} sentimitir"
+  },
+  "mm": {
+   "one": "{0} milimitir",
+   "other": "{0} milimitir"
+  },
+  "kg": {
+   "one": "{0} kiilogaraam",
+   "other": "{0} kiilogaraam"
+  },
+  "g": {
+   "one": "{0} garaam",
+   "other": "{0} garaam"
+  },
+  "l": {
+   "one": "{0} litar",
+   "other": "{0} litar"
+  },
+  "ml": {
+   "one": "{0} mililitar",
+   "other": "{0} mililitar"
+  },
+  "°C": {
+   "one": "{0} degrii Selsiyaas",
+   "other": "{0} degrii Selsiyaas"
+  },
+  "%": {
+   "one": "boqolkiiba {0}",
+   "other": "boqolkiiba {0}"
+  },
+  "h": {
+   "one": "{0} saacad",
+   "other": "{0} saacadood"
+  },
+  "min": {
+   "one": "{0} daqiiqad"
+  },
+  "km/h": {
+   "one": "{0} kiilomitir saacadiiba",
+   "other": "{0} kiilomitir saacadiiba"
+  },
+  "GB": {
+   "one": "{0} gigabeyt",
+   "other": "{0} gigabeyt"
+  },
+  "MB": {
+   "one": "{0} megabeyt",
+   "other": "{0} megabeyt"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "sg",
+ "months": [
+  "Nyenye",
+  "Fulundïgi",
+  "Mbängü",
+  "Ngubùe",
+  "Bêläwü",
+  "Föndo",
+  "Lengua",
+  "Kükürü",
+  "Mvuka",
+  "Ngberere",
+  "Nabändüru",
+  "Kakauka"
+ ],
+ "months_abbr": [
+  "Nye",
+  "Ful",
+  "Mbä",
+  "Ngu",
+  "Bêl",
+  "Fön",
+  "Len",
+  "Kük",
+  "Mvu",
+  "Ngb",
+  "Nab",
+  "Kak"
+ ],
+ "days": [
+  "Bïkua-ûse",
+  "Bïkua-ptâ",
+  "Bïkua-usïö",
+  "Bïkua-okü",
+  "Lâpôsö",
+  "Lâyenga",
+  "Bikua-ôko"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "zoröo"
+  },
+  "USD": {
+   "name": "dol$ara ttî äLetäa-Ôko tî Amerîka"
+  },
+  "GBP": {
+   "name": "pôndo tî Anglëe"
+  },
+  "CHF": {
+   "name": "farânga tî Sûîsi"
+  },
+  "JPY": {
+   "name": "yêni tî Zapön"
+  },
+  "INR": {
+   "name": "rupïi tî Ênnde"
+  },
+  "KES": {
+   "name": "shilîngi tî Kenyäa"
+  },
+  "TZS": {
+   "name": "shilîngi tî Tanzanïi"
+  },
+  "UGX": {
+   "name": "shilîngi tî Ugandäa"
+  },
+  "RWF": {
+   "name": "farânga tî Ruandäa"
+  },
+  "NGN": {
+   "name": "nâîra tî Nizerïa"
+  },
+  "ZAR": {
+   "name": "rânde tî Mbongo-Afrîka"
+  },
+  "ETB": {
+   "name": "bir tî Etiopïi"
+  },
+  "XOF": {
+   "name": "farânga CFA (BCEAO)"
+  }
+ },
+ "units": {}
+}

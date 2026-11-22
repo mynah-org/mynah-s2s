@@ -1,0 +1,191 @@
+{
+ "lang": "ksh",
+ "months": [
+  "Jannewa",
+  "Fäbrowa",
+  "Määz",
+  "Aprell",
+  "Mai",
+  "Juuni",
+  "Juuli",
+  "Oujoß",
+  "Septämber",
+  "Oktohber",
+  "Novämber",
+  "Dezämber"
+ ],
+ "months_abbr": [
+  "Jan.",
+  "Fäb.",
+  "Mäz.",
+  "Apr.",
+  "",
+  "Jun.",
+  "Jul.",
+  "Ouj.",
+  "Säp.",
+  "Okt.",
+  "Nov.",
+  "Dez."
+ ],
+ "days": [
+  "Mohndaach",
+  "Dinnsdaach",
+  "Metwoch",
+  "Dunnersdaach",
+  "Friidaach",
+  "Samsdaach",
+  "Sunndaach"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "un",
+ "currencies": {
+  "EUR": {
+   "name": "Euro"
+  },
+  "USD": {
+   "name": "ammärrikaanesche Dollaa"
+  },
+  "GBP": {
+   "name": "brittesche £"
+  },
+  "CHF": {
+   "name": "schweijzer Fränkli"
+  },
+  "JPY": {
+   "name": "japaanesche Jen"
+  },
+  "KRW": {
+   "name": "söödkorejaansche Won"
+  },
+  "INR": {
+   "name": "indesche Ruupije"
+  },
+  "RUB": {
+   "name": "russesche Ruubel"
+  },
+  "PLN": {
+   "name": "polnesche Złoty",
+   "count": {
+    "zero": "polnesche Złoty",
+    "one": "polnesche Złoty",
+    "other": "polnesche Złoty"
+   }
+  },
+  "CZK": {
+   "name": "tschäschesche Kruhne",
+   "count": {
+    "zero": "tschäschesche Kruhne",
+    "one": "tschäschesche Kruhne",
+    "other": "tschäschesche Kruhne"
+   }
+  },
+  "TRY": {
+   "name": "törkesche Liire"
+  },
+  "KES": {
+   "name": "Kenjaanesche Schillinge",
+   "count": {
+    "zero": "Kenjaanesche Schillinge",
+    "one": "Kenjaanesche Schillinge",
+    "other": "Kenjaanesche Schillinge"
+   }
+  },
+  "TZS": {
+   "name": "tansaanesche Schillenge",
+   "count": {
+    "zero": "tansaanesche Schillenge",
+    "one": "tansaanesche Schillenge",
+    "other": "tansaanesche Schillenge"
+   }
+  },
+  "UGX": {
+   "name": "ujandesche Schillenge",
+   "count": {
+    "zero": "ujandesche Schillenge",
+    "one": "ujandesche Schillenge",
+    "other": "ujandesche Schillenge"
+   }
+  },
+  "RWF": {
+   "name": "ruandesche Frang"
+  },
+  "NGN": {
+   "name": "nijerijaanesche Naira"
+  },
+  "ZAR": {
+   "name": "södaffrekaanesche Rand"
+  },
+  "ETB": {
+   "name": "ätejoopesche Birr"
+  },
+  "GHS": {
+   "name": "janaaesche Cedi"
+  },
+  "XOF": {
+   "name": "Frang uß de Älfebeinköß"
+  }
+ },
+ "units": {
+  "km": {
+   "zero": "{0} Kilometer",
+   "one": "{0} Kilometer",
+   "other": "{0} Kilometer"
+  },
+  "m": {
+   "zero": "{0} Meter",
+   "one": "{0} Meter",
+   "other": "{0} Meter"
+  },
+  "cm": {
+   "zero": "{0} Zentimeter",
+   "one": "{0} Zentimeter",
+   "other": "{0} Zentimeter"
+  },
+  "mm": {
+   "zero": "{0} Millimeter",
+   "one": "{0} Millimeter",
+   "other": "{0} Millimeter"
+  },
+  "kg": {
+   "zero": "{0} Kilogramm",
+   "one": "{0} Kilogramm",
+   "other": "{0} Kilogramm"
+  },
+  "g": {
+   "zero": "{0} Gramm",
+   "one": "{0} Gramm",
+   "other": "{0} Gramm"
+  },
+  "l": {
+   "zero": "{0} Liter",
+   "one": "{0} Liter",
+   "other": "{0} Liter"
+  },
+  "°C": {
+   "zero": "{0} Graad Celsius",
+   "one": "{0} Graad Celsius",
+   "other": "{0} Graad Celsius"
+  },
+  "h": {
+   "zero": "{0} Schtunde",
+   "one": "{0} Schtunde",
+   "other": "{0} Schtunde"
+  },
+  "min": {
+   "zero": "{0} Menutte",
+   "one": "{0} Menutte",
+   "other": "{0} Menutte"
+  },
+  "km/h": {
+   "zero": "{0} Kilometer pro Schtunde",
+   "one": "{0} Kilometer pro Schtunde",
+   "other": "{0} Kilometer pro Schtunde"
+  }
+ }
+}

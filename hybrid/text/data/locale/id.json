@@ -1,0 +1,216 @@
+{
+ "lang": "id",
+ "months": [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+  "Minggu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "dan",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "Euro"
+   }
+  },
+  "USD": {
+   "name": "Dolar Amerika Serikat",
+   "count": {
+    "other": "Dolar Amerika Serikat"
+   }
+  },
+  "GBP": {
+   "name": "Pound Inggris",
+   "count": {
+    "other": "Pound Inggris"
+   }
+  },
+  "CHF": {
+   "name": "Franc Swiss",
+   "count": {
+    "other": "Franc Swiss"
+   }
+  },
+  "JPY": {
+   "name": "Yen Jepang",
+   "count": {
+    "other": "Yen Jepang"
+   }
+  },
+  "KRW": {
+   "name": "Won Korea Selatan",
+   "count": {
+    "other": "Won Korea Selatan"
+   }
+  },
+  "INR": {
+   "name": "Rupee India",
+   "count": {
+    "other": "Rupee India"
+   }
+  },
+  "RUB": {
+   "name": "Rubel Rusia",
+   "count": {
+    "other": "Rubel Rusia"
+   }
+  },
+  "PLN": {
+   "name": "Zloty Polandia",
+   "count": {
+    "other": "Zloty Polandia"
+   }
+  },
+  "CZK": {
+   "name": "Koruna Ceko",
+   "count": {
+    "other": "Koruna Ceko"
+   }
+  },
+  "TRY": {
+   "name": "Lira Turki",
+   "count": {
+    "other": "Lira Turki"
+   }
+  },
+  "KES": {
+   "name": "Shilling Kenya",
+   "count": {
+    "other": "Shilling Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Shilling Tanzania",
+   "count": {
+    "other": "Shilling Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Shilling Uganda",
+   "count": {
+    "other": "Shilling Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Franc Rwanda",
+   "count": {
+    "other": "Franc Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira Nigeria",
+   "count": {
+    "other": "Naira Nigeria"
+   }
+  },
+  "ZAR": {
+   "name": "Rand Afrika Selatan",
+   "count": {
+    "other": "Rand Afrika Selatan"
+   }
+  },
+  "ETB": {
+   "name": "Birr Etiopia",
+   "count": {
+    "other": "Birr Etiopia"
+   }
+  },
+  "GHS": {
+   "name": "Cedi Ghana",
+   "count": {
+    "other": "Cedi Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Franc CFA Afrika Barat",
+   "count": {
+    "other": "Franc CFA Afrika Barat"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} kilometer"
+  },
+  "m": {
+   "other": "{0} meter"
+  },
+  "cm": {
+   "other": "{0} sentimeter"
+  },
+  "mm": {
+   "other": "{0} milimeter"
+  },
+  "kg": {
+   "other": "{0} kilogram"
+  },
+  "g": {
+   "other": "{0} gram"
+  },
+  "l": {
+   "other": "{0} liter"
+  },
+  "ml": {
+   "other": "{0} mililiter"
+  },
+  "°C": {
+   "other": "{0} derajat Celsius"
+  },
+  "%": {
+   "other": "{0} persen"
+  },
+  "h": {
+   "other": "{0} jam"
+  },
+  "min": {
+   "other": "{0} menit"
+  },
+  "km/h": {
+   "other": "{0} kilometer per jam"
+  },
+  "GB": {
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "other": "{0} megabyte"
+  }
+ }
+}

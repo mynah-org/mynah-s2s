@@ -1,0 +1,147 @@
+{
+ "lang": "nds",
+ "months": [
+  "Januaar",
+  "Februaar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktover",
+  "November",
+  "Dezember"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Maandag",
+  "Dingsdag",
+  "Middeweken",
+  "Dunnersdag",
+  "Freedag",
+  "Sünnavend",
+  "Sünndag"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "un",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "Euro"
+   }
+  },
+  "USD": {
+   "name": "US-Dollar",
+   "count": {
+    "other": "Dollar"
+   }
+  },
+  "GBP": {
+   "name": "Britsch Pund Sterling",
+   "count": {
+    "other": "Engelsch Pund"
+   }
+  },
+  "CHF": {
+   "name": "Swiezer Franken",
+   "count": {
+    "other": "Swiezer Franken"
+   }
+  },
+  "JPY": {
+   "name": "Japaansch Yen",
+   "count": {
+    "other": "Japaansch Yen"
+   }
+  },
+  "KRW": {
+   "name": "Söödkoreansch Won",
+   "count": {
+    "other": "Koreaansch Won"
+   }
+  },
+  "INR": {
+   "name": "Indsch Rupje",
+   "count": {
+    "other": "Indsch Rupje"
+   }
+  },
+  "RUB": {
+   "name": "Russ’sch Ruvel",
+   "count": {
+    "other": "Russ’sch Ruvel"
+   }
+  },
+  "PLN": {
+   "name": "Poolsch Zloty",
+   "count": {
+    "other": "Poolsch Zloty"
+   }
+  },
+  "TRY": {
+   "name": "Törksch Lira",
+   "count": {
+    "other": "Törksch Lira"
+   }
+  },
+  "ZAR": {
+   "name": "Söödafrikaansch Rand",
+   "count": {
+    "other": "Söödafrikaansch Rand"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} Kilometer"
+  },
+  "m": {
+   "other": "{0} Meter"
+  },
+  "cm": {
+   "other": "{0} Zentimeter"
+  },
+  "mm": {
+   "other": "{0} Millimeter"
+  },
+  "kg": {
+   "other": "{0} Kilogramm"
+  },
+  "l": {
+   "other": "{0} Liter"
+  },
+  "°C": {
+   "other": "{0} Graad Celsius"
+  },
+  "h": {
+   "other": "{0} Stünnen"
+  },
+  "min": {
+   "other": "{0} Minuten"
+  },
+  "km/h": {
+   "other": "{0} Kilometer per Stünn"
+  }
+ }
+}

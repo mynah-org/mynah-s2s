@@ -1,0 +1,190 @@
+{
+ "lang": "lld",
+ "months": [
+  "de jená",
+  "de forá",
+  "de merz",
+  "d’aurí",
+  "de ma",
+  "de jügn",
+  "de messé",
+  "d’aost",
+  "de setëmber",
+  "d’otober",
+  "de novëmber",
+  "de dezëmber"
+ ],
+ "months_abbr": [
+  "de jená",
+  "de forá",
+  "de merz",
+  "d’aurí",
+  "de ma",
+  "de jügn",
+  "de messé",
+  "d’aost",
+  "de set",
+  "d’oto",
+  "de nov",
+  "de dez"
+ ],
+ "days": [
+  "lönesc",
+  "mertesc",
+  "mercui",
+  "jöbia",
+  "vëndres",
+  "sabeda",
+  "domënia"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "y",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "one": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dolar di USA",
+   "count": {
+    "one": "dolar di USA",
+    "other": "dolars di USA"
+   }
+  },
+  "GBP": {
+   "name": "Sterlina Britanica",
+   "count": {
+    "one": "sterlina britanica",
+    "other": "sterlines britaniches"
+   }
+  },
+  "CHF": {
+   "name": "Franch dla Svizera",
+   "count": {
+    "one": "franch dla Svizera",
+    "other": "francs dla Svizera"
+   }
+  },
+  "JPY": {
+   "name": "Yen dl Iapan",
+   "count": {
+    "one": "yen dl Iapan",
+    "other": "yens dl Iapan"
+   }
+  },
+  "KRW": {
+   "name": "Won dla Corea dl Süd",
+   "count": {
+    "one": "won dla Corea dl Süd",
+    "other": "wons dla Corea dl Süd"
+   }
+  },
+  "INR": {
+   "name": "Rupia dl’India",
+   "count": {
+    "one": "rupia dl’India",
+    "other": "rupies dl’India"
+   }
+  },
+  "RUB": {
+   "name": "Rubl dla Ruscia",
+   "count": {
+    "one": "rubl dla Ruscia",
+    "other": "rubli dla Ruscia"
+   }
+  },
+  "PLN": {
+   "name": "Zloty dla Polonia",
+   "count": {
+    "one": "zloty dla Polonia",
+    "other": "zlotys dla Polonia"
+   }
+  },
+  "CZK": {
+   "name": "Corona dla Cechia",
+   "count": {
+    "one": "corona dla Cechia",
+    "other": "corones dla Cechia"
+   }
+  },
+  "TRY": {
+   "name": "Lira türca",
+   "count": {
+    "one": "lira türca",
+    "other": "lires türches"
+   }
+  },
+  "KES": {
+   "name": "Shilling dl Kenia",
+   "count": {
+    "one": "shilling dl Kenia",
+    "other": "shillings dl Kenia"
+   }
+  },
+  "TZS": {
+   "name": "Shilling dla Tanzania",
+   "count": {
+    "one": "shilling dla Tanzania",
+    "other": "shillings dla Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Shilling dl’Uganda",
+   "count": {
+    "one": "shilling dl’Uganda",
+    "other": "shillings dl’Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Franch dla Ruanda",
+   "count": {
+    "one": "franch dla Ruanda",
+    "other": "francs dla Ruanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira dl Nigeria",
+   "count": {
+    "one": "naira dl Nigeria",
+    "other": "nairas dl Nigeria"
+   }
+  },
+  "ZAR": {
+   "name": "Rand dl Südafrica",
+   "count": {
+    "one": "rand dl Südafrica",
+    "other": "rands dl Südafrica"
+   }
+  },
+  "ETB": {
+   "name": "Birr dl’Etiopia",
+   "count": {
+    "one": "birr dl’Etiopia",
+    "other": "birrs dl’Etiopia"
+   }
+  },
+  "GHS": {
+   "name": "Cedi dl Ghana",
+   "count": {
+    "one": "cedi dl Ghana",
+    "other": "cedis dl Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Franch CFA dl’Africa ozidentala",
+   "count": {
+    "one": "franch CFA dl’Africa ozidentala",
+    "other": "francs CFA dl’Africa ozidentala"
+   }
+  }
+ },
+ "units": {}
+}

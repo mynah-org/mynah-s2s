@@ -1,0 +1,80 @@
+{
+ "lang": "co",
+ "months": [
+  "di ghjennaghju",
+  "di ferraghju",
+  "di marzu",
+  "d’aprile",
+  "di maghju",
+  "di ghjugnu",
+  "di lugliu",
+  "d’aostu",
+  "di sittembre",
+  "d’ottobre",
+  "di nuvembre",
+  "di dicembre"
+ ],
+ "months_abbr": [
+  "ghj.",
+  "fer.",
+  "mar.",
+  "apr.",
+  "mag.",
+  "ghju.",
+  "lug.",
+  "aos.",
+  "sit.",
+  "ott.",
+  "nuv.",
+  "dic."
+ ],
+ "days": [
+  "luni",
+  "marti",
+  "mercuri",
+  "ghjovi",
+  "venneri",
+  "sabbatu",
+  "dumenica"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "è",
+ "currencies": {
+  "EUR": {
+   "name": "euro"
+  },
+  "USD": {
+   "name": ""
+  },
+  "GBP": {
+   "name": "libra sterlina",
+   "count": {
+    "other": "libre sterline"
+   }
+  },
+  "CHF": {
+   "name": ""
+  },
+  "JPY": {
+   "name": "yen giappunese"
+  },
+  "INR": {
+   "name": "rupia indiana",
+   "count": {
+    "other": "rupie indiane"
+   }
+  },
+  "RUB": {
+   "name": "rublu russiu",
+   "count": {
+    "other": "rubli russii"
+   }
+  }
+ },
+ "units": {}
+}

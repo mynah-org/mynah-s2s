@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "cs",
+"words": {
+"minus": "minus",
+"point": "čárka"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

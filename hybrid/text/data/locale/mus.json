@@ -1,0 +1,43 @@
+{
+ "lang": "mus",
+ "months": [
+  "Rvfo Cuse",
+  "Hotvle Hvse",
+  "Tasahcuce",
+  "Tasahce Rakko",
+  "Ke Hvse",
+  "Kvco Hvse",
+  "Hiyuce",
+  "Hiyo Rakko",
+  "Otowoskuce",
+  "Otowoskv Rakko",
+  "Ehole",
+  "Rvfo Rakko"
+ ],
+ "months_abbr": [],
+ "days": [
+  "Enhvteceskv",
+  "Enhvteceskv Enhvyvtke",
+  "Ennvrkvpv",
+  "Ennvrkvpv Enhvyvtke",
+  "Nak Okkoskv Nettv",
+  "Nettv Cakʼcuse",
+  "Nettvʼcako"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "USD": {
+   "name": ""
+  }
+ },
+ "units": {
+  "h": {
+   "other": "Hvse-vkērkv {0}"
+  }
+ }
+}

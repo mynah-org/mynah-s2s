@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "pl",
+"words": {
+"minus": "minus",
+"point": "przecinek"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

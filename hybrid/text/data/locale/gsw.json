@@ -1,0 +1,235 @@
+{
+ "lang": "gsw",
+ "months": [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "Auguscht",
+  "Septämber",
+  "Oktoober",
+  "Novämber",
+  "Dezämber"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mär",
+  "Apr",
+  "",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Dez"
+ ],
+ "days": [
+  "Määntig",
+  "Ziischtig",
+  "Mittwuch",
+  "Dunschtig",
+  "Friitig",
+  "Samschtig",
+  "Sunntig"
+ ],
+ "symbols": {
+  "group": "’",
+  "minusSign": "−",
+  "decimal": ".",
+  "percentSign": "%"
+ },
+ "and": "und",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "one": "Euro",
+    "other": "Euro"
+   }
+  },
+  "USD": {
+   "name": "US-Dollar",
+   "count": {
+    "one": "US-Dollar",
+    "other": "US-Dollar"
+   }
+  },
+  "GBP": {
+   "name": "Pfund Schtörling",
+   "count": {
+    "one": "Pfund Schtörling",
+    "other": "Pfund Schtörling"
+   }
+  },
+  "CHF": {
+   "name": "Schwiizer Franke",
+   "count": {
+    "one": "Schwiizer Franke",
+    "other": "Schwiizer Franke"
+   }
+  },
+  "JPY": {
+   "name": "Yen",
+   "count": {
+    "one": "Yen",
+    "other": "Yen"
+   }
+  },
+  "KRW": {
+   "name": "Süüdkoreanische Won",
+   "count": {
+    "one": "Süüdkoreanische Won",
+    "other": "Süüdkoreanischi Won"
+   }
+  },
+  "INR": {
+   "name": "Indischi Rupie",
+   "count": {
+    "one": "Indischi Rupie",
+    "other": "Indischi Rupie"
+   }
+  },
+  "RUB": {
+   "name": "Russische Rubel",
+   "count": {
+    "one": "Russische Rubel",
+    "other": "Russischi Rubel"
+   }
+  },
+  "PLN": {
+   "name": "Zloty",
+   "count": {
+    "one": "Zloty",
+    "other": "Zloty"
+   }
+  },
+  "CZK": {
+   "name": "Tschechischi Chroone",
+   "count": {
+    "one": "Tschechischi Chroone",
+    "other": "Tschechischi Chroone"
+   }
+  },
+  "TRY": {
+   "name": "Nöii Türkischi Liire",
+   "count": {
+    "one": "Nöii Türkischi Liira",
+    "other": "Nöii Türkischi Liire"
+   }
+  },
+  "KES": {
+   "name": "Kenia-Schilling",
+   "count": {
+    "one": "Kenia-Schilling",
+    "other": "Kenia-Schilling"
+   }
+  },
+  "TZS": {
+   "name": "Tansania-Schilling",
+   "count": {
+    "one": "Tansania-Schilling",
+    "other": "Tansania-Schilling"
+   }
+  },
+  "UGX": {
+   "name": "Uganda-Schilling",
+   "count": {
+    "one": "Uganda-Schilling",
+    "other": "Uganda-Schilling"
+   }
+  },
+  "RWF": {
+   "name": "Ruanda-Franc",
+   "count": {
+    "one": "Ruanda-Franc",
+    "other": "Ruanda-Franc"
+   }
+  },
+  "NGN": {
+   "name": "Naira",
+   "count": {
+    "one": "Naira",
+    "other": "Naira"
+   }
+  },
+  "ZAR": {
+   "name": "Rand",
+   "count": {
+    "one": "Rand",
+    "other": "Rand"
+   }
+  },
+  "ETB": {
+   "name": "Äthiopische Birr",
+   "count": {
+    "one": "Äthiopische Birr",
+    "other": "Äthiopischi Birr"
+   }
+  },
+  "GHS": {
+   "name": "Ghanaische Cedi (GHS)",
+   "count": {
+    "one": "Ghanaische Cedi (GHS)",
+    "other": "Ghanaischi Cedi (GHS)"
+   }
+  },
+  "XOF": {
+   "name": "CFA-Franc (Wescht)",
+   "count": {
+    "one": "CFA-Franc (Wescht)",
+    "other": "CFA-Franc (Wescht)"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} Kilometer",
+   "other": "{0} Kilometer"
+  },
+  "m": {
+   "one": "{0} Meter",
+   "other": "{0} Meter"
+  },
+  "cm": {
+   "one": "{0} Zentimeter",
+   "other": "{0} Zentimeter"
+  },
+  "mm": {
+   "one": "{0} Millimeter",
+   "other": "{0} Millimeter"
+  },
+  "kg": {
+   "one": "{0} Kilogramm",
+   "other": "{0} Kilogramm"
+  },
+  "g": {
+   "one": "{0} Gramm",
+   "other": "{0} Gramm"
+  },
+  "l": {
+   "one": "{0} Liter",
+   "other": "{0} Liter"
+  },
+  "°C": {
+   "one": "{0} Grad Celsius",
+   "other": "{0} Grad Celsius"
+  },
+  "h": {
+   "one": "{0} Schtund",
+   "other": "{0} Schtunde"
+  },
+  "min": {
+   "one": "{0} Minuute",
+   "other": "{0} Minuute"
+  },
+  "km/h": {
+   "one": "{0} Kilometer pro Stund",
+   "other": "{0} Kilometer pro Stund"
+  }
+ }
+}

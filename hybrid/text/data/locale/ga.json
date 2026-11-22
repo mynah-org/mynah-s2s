@@ -1,0 +1,332 @@
+{
+ "lang": "ga",
+ "months": [
+  "Eanáir",
+  "Feabhra",
+  "Márta",
+  "Aibreán",
+  "Bealtaine",
+  "Meitheamh",
+  "Iúil",
+  "Lúnasa",
+  "Meán Fómhair",
+  "Deireadh Fómhair",
+  "Samhain",
+  "Nollaig"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Dé Luain",
+  "Dé Máirt",
+  "Dé Céadaoin",
+  "Déardaoin",
+  "Dé hAoine",
+  "Dé Sathairn",
+  "Dé Domhnaigh"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "agus",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "one": "Euro",
+    "two": "Euro",
+    "few": "Euro",
+    "many": "Euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dollar S.A.M.",
+   "count": {
+    "one": "Dollar S.A.M.",
+    "two": "dhollar S.A.M.",
+    "few": "dhollar S.A.M.",
+    "many": "ndollar S.A.M.",
+    "other": "dollar S.A.M."
+   }
+  },
+  "GBP": {
+   "name": "Punt Steirling",
+   "count": {
+    "one": "phunt steirling",
+    "two": "phunt steirling",
+    "few": "phunt steirling",
+    "many": "bpunt steirling",
+    "other": "punt steirling"
+   }
+  },
+  "CHF": {
+   "name": "Franc na hEilvéise",
+   "count": {
+    "one": "fhranc na hEilvéise",
+    "two": "fhranc na hEilvéise",
+    "few": "fhranc na hEilvéise",
+    "many": "bhfranc na hEilvéise",
+    "other": "franc na hEilvéise"
+   }
+  },
+  "JPY": {
+   "name": "Yen na Seapáine",
+   "count": {
+    "one": "Yen na Seapáine",
+    "two": "Yen na Seapáine",
+    "few": "Yen na Seapáine",
+    "many": "Yen na Seapáine",
+    "other": "yen na Seapáine"
+   }
+  },
+  "KRW": {
+   "name": "Won na Cóiré Theas",
+   "count": {
+    "one": "Won na Cóiré Theas",
+    "two": "Won na Cóiré Theas",
+    "few": "Won na Cóiré Theas",
+    "many": "Won na Cóiré Theas",
+    "other": "won na Cóiré Theas"
+   }
+  },
+  "INR": {
+   "name": "Rúipí na hIndia",
+   "count": {
+    "one": "Rúipí na hIndia",
+    "two": "Rúipí na hIndia",
+    "few": "Rúipí na hIndia",
+    "many": "Rúipí na hIndia",
+    "other": "rúipí na hIndia"
+   }
+  },
+  "RUB": {
+   "name": "Rúbal na Rúise",
+   "count": {
+    "one": "Rúbal na Rúise",
+    "two": "Rúbal na Rúise",
+    "few": "Rúbal na Rúise",
+    "many": "Rúbal na Rúise",
+    "other": "rúbal na Rúise"
+   }
+  },
+  "PLN": {
+   "name": "Zloty na Polainne",
+   "count": {
+    "one": "Zloty na Polainne",
+    "two": "Zloty na Polainne",
+    "few": "Zloty na Polainne",
+    "many": "Zloty na Polainne",
+    "other": "zloty na Polainne"
+   }
+  },
+  "CZK": {
+   "name": "Koruna Phoblacht na Seice",
+   "count": {
+    "one": "Koruna Phoblacht na Seice",
+    "two": "Koruna Phoblacht na Seice",
+    "few": "Koruna Phoblacht na Seice",
+    "many": "Koruna Phoblacht na Seice",
+    "other": "koruna Phoblacht na Seice"
+   }
+  },
+  "TRY": {
+   "name": "Lira na Tuirce",
+   "count": {
+    "one": "Lira na Tuirce",
+    "two": "Lira na Tuirce",
+    "few": "Lira na Tuirce",
+    "many": "Lira na Tuirce",
+    "other": "lira na Tuirce"
+   }
+  },
+  "KES": {
+   "name": "Scilling na Céinia",
+   "count": {
+    "one": "Scilling na Céinia",
+    "two": "Scilling na Céinia",
+    "few": "Scilling na Céinia",
+    "many": "Scilling na Céinia",
+    "other": "scilling na Céinia"
+   }
+  },
+  "TZS": {
+   "name": "Scilling na Tansáine",
+   "count": {
+    "one": "Scilling na Tansáine",
+    "two": "Scilling na Tansáine",
+    "few": "Scilling na Tansáine",
+    "many": "Scilling na Tansáine",
+    "other": "scilling na Tansáine"
+   }
+  },
+  "UGX": {
+   "name": "Scilling Uganda",
+   "count": {
+    "one": "Scilling Uganda",
+    "two": "Scilling Uganda",
+    "few": "Scilling Uganda",
+    "many": "Scilling Uganda",
+    "other": "scilling Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Franc Ruanda",
+   "count": {
+    "one": "fhranc Ruanda",
+    "two": "fhranc Ruanda",
+    "few": "fhranc Ruanda",
+    "many": "bhfranc Ruanda",
+    "other": "franc Ruanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira na Nigéire",
+   "count": {
+    "one": "Naira na Nigéire",
+    "two": "Naira na Nigéire",
+    "few": "Naira na Nigéire",
+    "many": "Naira na Nigéire",
+    "other": "naira na Nigéire"
+   }
+  },
+  "ZAR": {
+   "name": "Rand na hAfraice Theas",
+   "count": {
+    "one": "Rand na hAfraice Theas",
+    "two": "Rand na hAfraice Theas",
+    "few": "Rand na hAfraice Theas",
+    "many": "Rand na hAfraice Theas",
+    "other": "rand na hAfraice Theas"
+   }
+  },
+  "ETB": {
+   "name": "Birr na hAetóipe",
+   "count": {
+    "one": "bhirr na hAetóipe",
+    "two": "bhirr na hAetóipe",
+    "few": "bhirr na hAetóipe",
+    "many": "mbirr na hAetóipe",
+    "other": "birr na hAetóipe"
+   }
+  },
+  "GHS": {
+   "name": "Cedi Ghána",
+   "count": {
+    "one": "chedi Ghána",
+    "two": "chedi Ghána",
+    "few": "chedi Ghána",
+    "many": "gcedi Ghána",
+    "other": "cedi Ghána"
+   }
+  },
+  "XOF": {
+   "name": "Franc CFA Iarthar na hAfraice",
+   "count": {
+    "one": "fhranc CFA Iarthar na hAfraice",
+    "two": "fhranc CFA Iarthar na hAfraice",
+    "few": "fhranc CFA Iarthar na hAfraice",
+    "many": "bhfranc CFA Iarthar na hAfraice",
+    "other": "franc CFA Iarthar na hAfraice"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} chiliméadar",
+   "two": "{0} chiliméadar",
+   "few": "{0} chiliméadar",
+   "many": "{0} gciliméadar",
+   "other": "{0} ciliméadar"
+  },
+  "m": {
+   "one": "{0} mhéadar",
+   "two": "{0} mhéadar",
+   "few": "{0} mhéadar",
+   "many": "{0} méadar",
+   "other": "{0} méadar"
+  },
+  "cm": {
+   "one": "{0} cheintiméadar",
+   "two": "{0} cheintiméadar",
+   "few": "{0} cheintiméadar",
+   "many": "{0} gceintiméadar",
+   "other": "{0} ceintiméadar"
+  },
+  "mm": {
+   "one": "{0} mhilliméadar",
+   "two": "{0} mhilliméadar",
+   "few": "{0} mhilliméadar",
+   "many": "{0} milliméadar",
+   "other": "{0} milliméadar"
+  },
+  "kg": {
+   "one": "{0} chileagram",
+   "two": "{0} chileagram",
+   "few": "{0} chileagram",
+   "many": "{0} gcileagram",
+   "other": "{0} cileagram"
+  },
+  "g": {
+   "one": "{0} ghram",
+   "two": "{0} ghram",
+   "few": "{0} ghram",
+   "many": "{0} ngram",
+   "other": "{0} gram"
+  },
+  "l": {
+   "one": "{0} lítear",
+   "two": "{0} lítear",
+   "few": "{0} lítear",
+   "many": "{0} lítear",
+   "other": "{0} lítear"
+  },
+  "ml": {
+   "one": "{0} mhillilítear",
+   "two": "{0} mhillilítear",
+   "few": "{0} mhillilítear",
+   "many": "{0} millilítear",
+   "other": "{0} millilítear"
+  },
+  "°C": {
+   "one": "{0} chéim Celsius",
+   "two": "{0} chéim Celsius",
+   "few": "{0} chéim Celsius",
+   "many": "{0} gcéim Celsius",
+   "other": "{0} céim Celsius"
+  },
+  "%": {
+   "one": "{0} faoin gcéad",
+   "other": "{0} faoin gcéad"
+  },
+  "GB": {
+   "one": "{0} ghigibheart",
+   "two": "{0} ghigibheart",
+   "few": "{0} ghigibheart",
+   "many": "{0} ngigibheart",
+   "other": "{0} gigibheart"
+  },
+  "MB": {
+   "one": "{0} mheigibheart",
+   "two": "{0} mheigibheart",
+   "few": "{0} mheigibheart",
+   "many": "{0} meigibheart",
+   "other": "{0} meigibheart"
+  }
+ }
+}

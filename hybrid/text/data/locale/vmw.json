@@ -1,0 +1,35 @@
+{
+ "lang": "vmw",
+ "months": [
+  "janeiru",
+  "fevereiru",
+  "marsu",
+  "abril",
+  "maiu",
+  "junyu",
+  "julyu",
+  "agostu",
+  "setembru",
+  "outubru",
+  "novembru",
+  "dezembru"
+ ],
+ "months_abbr": [],
+ "days": [
+  "nihiku noolempwa",
+  "namaanli",
+  "namararu",
+  "namaxexe",
+  "namathanu",
+  "esaabadu",
+  "ettiminku"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

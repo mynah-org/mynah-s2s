@@ -212,3 +212,43 @@ def test_phoneme_manifest_language_check_is_fatal():
     check_manifest(["it"], None)
     with pytest.raises(ValueError, match="xh"):
         check_manifest(["sw", "xh"], ["sw", "zu"])
+
+
+def engine_languages() -> dict:
+    """Every language some part of the engine knows, by the registry that names it (pure)."""
+    from hybrid import langs
+    from hybrid.tts.africatts import langs as africa
+    from hybrid.tts.phonemes.frontend import PROFILES
+    out = {"langs.BUILTIN": set(langs.BUILTIN), "phonemes-eu": set(PROFILES["eu"]),
+           "phonemes-africa": set(PROFILES["africa"]), "africatts": set(africa.MAP), "profiles": set(ALL)}
+    return out
+
+
+def test_no_engine_language_without_text_support():
+    """A language added to any registry (session languages, a phoneme model, AfricaTTS, a profile) must come with
+    its number rules, locale data, tool-argument numbers and hand-written spoken patterns: this fails until it does
+    (hybrid/text/data, hybrid/text/locales.py SPEC; docs/hybrid-multi-languages.md)."""
+    from hybrid.text import locales, normalize as N
+    from hybrid.text import spoken_numbers as SN
+    missing = {}
+    for reg, codes in engine_languages().items():
+        for c in sorted(codes):
+            why = []
+            if c not in N.LANGS:
+                why.append("no number rules (hybrid/text/data/numbers)")
+            if not N.locale(c).get("months"):
+                why.append("no locale data (hybrid/text/data/locale)")
+            if c not in N.HAND and c not in locales.SPEC:
+                why.append("generic spoken patterns only (add it to hybrid/text/locales.py SPEC)")
+            if c in N.LANGS and not SN._table(c):
+                why.append("no spoken-number table")
+            if why:
+                missing[f"{reg}:{c}"] = why
+    assert not missing, missing
+
+
+def test_every_cldr_language_has_a_working_normaliser():
+    """Not served today, ready tomorrow: every language with number rules leaves no digit or symbol behind."""
+    assert len(LANGS) >= 80
+    bad = [lang for lang in LANGS if RAW.search(normalize(MIXED, lang))]
+    assert not bad, bad

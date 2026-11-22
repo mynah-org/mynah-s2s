@@ -1,0 +1,88 @@
+{
+ "lang": "rn",
+ "months": [
+  "Nzero",
+  "Ruhuhuma",
+  "Ntwarante",
+  "Ndamukiza",
+  "Rusama",
+  "Ruheshi",
+  "Mukakaro",
+  "Nyandagaro",
+  "Nyakanga",
+  "Gitugutu",
+  "Munyonyo",
+  "Kigarama"
+ ],
+ "months_abbr": [
+  "Mut.",
+  "Gas.",
+  "Wer.",
+  "Mat.",
+  "Gic.",
+  "Kam.",
+  "Nya.",
+  "Kan.",
+  "Nze.",
+  "Ukw.",
+  "Ugu.",
+  "Uku."
+ ],
+ "days": [
+  "Ku wa mbere",
+  "Ku wa kabiri",
+  "Ku wa gatatu",
+  "Ku wa kane",
+  "Ku wa gatanu",
+  "Ku wa gatandatu",
+  "Ku w’indwi"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Iyero"
+  },
+  "USD": {
+   "name": "Idolari ry’abanyamerika"
+  },
+  "GBP": {
+   "name": "Ipawundi ryo mu Bwongereza"
+  },
+  "CHF": {
+   "name": "Ifaranga ry’Ubusuwisi"
+  },
+  "JPY": {
+   "name": "Iyeni ry’Ubuyapani"
+  },
+  "INR": {
+   "name": "Irupiya ryo mu Buhindi"
+  },
+  "KES": {
+   "name": "Ishilingi rya Kenya"
+  },
+  "TZS": {
+   "name": "Ishilingi rya Tanzaniya"
+  },
+  "UGX": {
+   "name": "Ishilingi ry’Ubugande"
+  },
+  "RWF": {
+   "name": "Ifaranga ry’u Rwanda"
+  },
+  "NGN": {
+   "name": "Inayira ryo muri Nijeriya"
+  },
+  "ZAR": {
+   "name": "Irandi ryo muri Afurika y’Epfo"
+  },
+  "ETB": {
+   "name": "Ibiri ryo muri Etiyopiya"
+  }
+ },
+ "units": {}
+}

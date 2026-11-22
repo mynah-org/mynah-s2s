@@ -1,0 +1,207 @@
+{
+ "lang": "kea",
+ "months": [
+  "Janeru",
+  "Febreru",
+  "Marsu",
+  "Abril",
+  "Maiu",
+  "Junhu",
+  "Julhu",
+  "Agostu",
+  "Setenbru",
+  "Otubru",
+  "Nuvenbru",
+  "Dizenbru"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Otu",
+  "Nuv",
+  "Diz"
+ ],
+ "days": [
+  "sigunda-fera",
+  "tersa-fera",
+  "kuarta-fera",
+  "kinta-fera",
+  "sesta-fera",
+  "sábadu",
+  "dumingu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "i",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dola merkanu",
+   "count": {
+    "other": "Dola merkanu"
+   }
+  },
+  "GBP": {
+   "name": "Libra britániku",
+   "count": {
+    "other": "Libra britániku"
+   }
+  },
+  "CHF": {
+   "name": "Franku suisu",
+   "count": {
+    "other": "Franku suisu"
+   }
+  },
+  "JPY": {
+   "name": "Ieni japones",
+   "count": {
+    "other": "Ieni japones"
+   }
+  },
+  "KRW": {
+   "name": "Won sul-koreanu",
+   "count": {
+    "other": "Won sul-koreanu"
+   }
+  },
+  "INR": {
+   "name": "Rupia indianu",
+   "count": {
+    "other": "Rupia indianu"
+   }
+  },
+  "RUB": {
+   "name": "Rublu rusu",
+   "count": {
+    "other": "Rublu rusu"
+   }
+  },
+  "PLN": {
+   "name": "Zloty polaku",
+   "count": {
+    "other": "Zloty polaku"
+   }
+  },
+  "CZK": {
+   "name": ""
+  },
+  "TRY": {
+   "name": "Lira turku",
+   "count": {
+    "other": "Lira turku"
+   }
+  },
+  "KES": {
+   "name": "Xelin kenianu",
+   "count": {
+    "other": "Xelin kenianu"
+   }
+  },
+  "TZS": {
+   "name": "Xelin di Tanzánia",
+   "count": {
+    "other": "Xelin di Tanzánia"
+   }
+  },
+  "UGX": {
+   "name": "Xelin ugandensi",
+   "count": {
+    "other": "Xelin ugandensi"
+   }
+  },
+  "RWF": {
+   "name": "Franku ruandes",
+   "count": {
+    "other": "Franku ruandes"
+   }
+  },
+  "NGN": {
+   "name": "Naira",
+   "count": {
+    "other": "Naira"
+   }
+  },
+  "ZAR": {
+   "name": "Rand sulafrikanu",
+   "count": {
+    "other": "Rand sulafrikanu"
+   }
+  },
+  "ETB": {
+   "name": "Bir etiópiku",
+   "count": {
+    "other": "Bir etiópiku"
+   }
+  },
+  "XOF": {
+   "name": "Franku CFA (BCEAO)",
+   "count": {
+    "other": "Franku CFA (BCEAO)"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} kilómetru"
+  },
+  "m": {
+   "other": "{0} metru"
+  },
+  "cm": {
+   "other": "{0} sentímetru"
+  },
+  "mm": {
+   "other": "{0} milímetru"
+  },
+  "kg": {
+   "other": "{0} kilograma"
+  },
+  "g": {
+   "other": "{0} grama"
+  },
+  "l": {
+   "other": "{0} litru"
+  },
+  "ml": {
+   "other": "{0} mililitru"
+  },
+  "°C": {
+   "other": "{0} grau Celsius"
+  },
+  "%": {
+   "other": "{0} pursentu"
+  },
+  "h": {
+   "other": "{0} ora"
+  },
+  "min": {
+   "other": "{0} minutu"
+  },
+  "km/h": {
+   "other": "{0} kilómetru pur ora"
+  },
+  "GB": {
+   "other": "{0} jigabyte"
+  },
+  "MB": {
+   "other": "{0} megabyte"
+  }
+ }
+}

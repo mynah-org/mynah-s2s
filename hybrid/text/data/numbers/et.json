@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "et",
+"words": {
+"minus": "miinus",
+"point": "koma"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

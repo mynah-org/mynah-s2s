@@ -1,0 +1,91 @@
+{
+ "lang": "bas",
+ "months": [
+  "Kɔndɔŋ",
+  "Màcɛ̂l",
+  "Màtùmb",
+  "Màtop",
+  "M̀puyɛ",
+  "Hìlòndɛ̀",
+  "Njèbà",
+  "Hìkaŋ",
+  "Dìpɔ̀s",
+  "Bìòôm",
+  "Màyɛsèp",
+  "Lìbuy li ńyèe"
+ ],
+ "months_abbr": [
+  "kɔn",
+  "mac",
+  "mat",
+  "mto",
+  "mpu",
+  "hil",
+  "nje",
+  "hik",
+  "dip",
+  "bio",
+  "may",
+  "liɓ"
+ ],
+ "days": [
+  "ŋgwà njaŋgumba",
+  "ŋgwà ûm",
+  "ŋgwà ŋgê",
+  "ŋgwà mbɔk",
+  "ŋgwà kɔɔ",
+  "ŋgwà jôn",
+  "ŋgwà nɔ̂y"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Èrô"
+  },
+  "USD": {
+   "name": "Dɔla àmerkà"
+  },
+  "GBP": {
+   "name": "Stɛrlìŋ ŋgìsì"
+  },
+  "CHF": {
+   "name": "Frǎŋ sùwîs"
+  },
+  "JPY": {
+   "name": "Yɛ̂n yàpân"
+  },
+  "INR": {
+   "name": "Rùpi īndìà"
+  },
+  "KES": {
+   "name": "Silîŋ kenìà"
+  },
+  "TZS": {
+   "name": "Silîŋ tànzànià"
+  },
+  "UGX": {
+   "name": "Silîŋ ùgàndà"
+  },
+  "RWF": {
+   "name": "Frǎŋ Rùandà"
+  },
+  "NGN": {
+   "name": "Nayrà nìgerìà"
+  },
+  "ZAR": {
+   "name": "Rân àfrǐkàsɔ̀"
+  },
+  "ETB": {
+   "name": "Bîr ètìopìà"
+  },
+  "XOF": {
+   "name": "Frǎŋ CFA (BCEAO)"
+  }
+ },
+ "units": {}
+}

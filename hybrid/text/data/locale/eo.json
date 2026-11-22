@@ -1,0 +1,243 @@
+{
+ "lang": "eo",
+ "months": [
+  "Januaro",
+  "Februaro",
+  "Marto",
+  "Aprilo",
+  "Majo",
+  "Junio",
+  "Julio",
+  "Aŭgusto",
+  "Septembro",
+  "Oktobro",
+  "Novembro",
+  "Decembro"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Maj",
+  "Jun",
+  "Jul",
+  "Aŭg",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Dec"
+ ],
+ "days": [
+  "lundo",
+  "mardo",
+  "merkredo",
+  "ĵaŭdo",
+  "vendredo",
+  "sabato",
+  "dimanĉo"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "kaj",
+ "currencies": {
+  "EUR": {
+   "name": "eŭro",
+   "count": {
+    "one": "eŭro",
+    "other": "eŭroj"
+   }
+  },
+  "USD": {
+   "name": "usona dolaro",
+   "count": {
+    "one": "usona dolaro",
+    "other": "usonaj dolaroj"
+   }
+  },
+  "GBP": {
+   "name": "brita pundo",
+   "count": {
+    "one": "brita pundo",
+    "other": "britaj pundoj"
+   }
+  },
+  "CHF": {
+   "name": "svisa franko",
+   "count": {
+    "one": "svisa franko",
+    "other": "svisaj frankoj"
+   }
+  },
+  "JPY": {
+   "name": "japana eno",
+   "count": {
+    "one": "japana eno",
+    "other": "japanaj enoj"
+   }
+  },
+  "KRW": {
+   "name": "sudkorea vono",
+   "count": {
+    "one": "sudkorea vono",
+    "other": "sudkoreaj vonoj"
+   }
+  },
+  "INR": {
+   "name": "hinda rupio",
+   "count": {
+    "one": "hinda rupio",
+    "other": "hindaj rupioj"
+   }
+  },
+  "RUB": {
+   "name": "rusa rublo",
+   "count": {
+    "one": "rusa rublo",
+    "other": "rusaj rubloj"
+   }
+  },
+  "PLN": {
+   "name": "pola zloto",
+   "count": {
+    "one": "pola zloto",
+    "other": "polaj zlotoj"
+   }
+  },
+  "CZK": {
+   "name": "ĉeĥa krono",
+   "count": {
+    "one": "ĉeĥa krono",
+    "other": "ĉeĥaj kronoj"
+   }
+  },
+  "TRY": {
+   "name": "turka liro",
+   "count": {
+    "one": "turka liro",
+    "other": "turkaj liroj"
+   }
+  },
+  "KES": {
+   "name": "kenja ŝilingo",
+   "count": {
+    "one": "kenja ŝilingo",
+    "other": "kenjaj ŝilingoj"
+   }
+  },
+  "TZS": {
+   "name": "tanzania ŝilingo",
+   "count": {
+    "one": "tanzania ŝilingo",
+    "other": "tanzaniaj ŝilingoj"
+   }
+  },
+  "UGX": {
+   "name": "uganda ŝilingo",
+   "count": {
+    "one": "uganda ŝilingo",
+    "other": "ugandaj ŝilingoj"
+   }
+  },
+  "RWF": {
+   "name": "ruanda franko",
+   "count": {
+    "one": "ruanda franko",
+    "other": "ruandaj frankoj"
+   }
+  },
+  "NGN": {
+   "name": "niĝeria najro",
+   "count": {
+    "one": "niĝeria najro",
+    "other": "niĝeriaj najroj"
+   }
+  },
+  "ZAR": {
+   "name": "sudafrika rando",
+   "count": {
+    "one": "sudafrika rando",
+    "other": "sudafrikaj randoj"
+   }
+  },
+  "ETB": {
+   "name": "etiopa birro",
+   "count": {
+    "one": "etiopa birro",
+    "other": "etiopaj birroj"
+   }
+  },
+  "GHS": {
+   "name": "ganaa cedio",
+   "count": {
+    "one": "ganaa cedio",
+    "other": "ganaaj cedioj"
+   }
+  },
+  "XOF": {
+   "name": "okcidentafrika franko",
+   "count": {
+    "one": "okcidentafrika franko",
+    "other": "okcidentafrikaj frankoj"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometro",
+   "other": "{0} kilometroj"
+  },
+  "m": {
+   "one": "{0} metro",
+   "other": "{0} metroj"
+  },
+  "cm": {
+   "one": "{0} centimetro",
+   "other": "{0} centimetroj"
+  },
+  "mm": {
+   "one": "{0} milimetro",
+   "other": "{0} milimetroj"
+  },
+  "kg": {
+   "one": "{0} kilogramo",
+   "other": "{0} kilogramoj"
+  },
+  "g": {
+   "one": "{0} gramo",
+   "other": "{0} gramoj"
+  },
+  "l": {
+   "one": "{0} litro",
+   "other": "{0} litroj"
+  },
+  "°C": {
+   "one": "{0} grado celsia",
+   "other": "{0} gradoj celsiaj"
+  },
+  "h": {
+   "one": "{0} horo",
+   "other": "{0} horoj"
+  },
+  "min": {
+   "one": "{0} minuto",
+   "other": "{0} minutoj"
+  },
+  "km/h": {
+   "one": "{0} kilometro en horo",
+   "other": "{0} kilometroj en horo"
+  },
+  "GB": {
+   "one": "{0} gigabajto",
+   "other": "{0} gigabajtoj"
+  },
+  "MB": {
+   "one": "{0} megabajto",
+   "other": "{0} megabajtoj"
+  }
+ }
+}

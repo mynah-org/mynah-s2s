@@ -1,0 +1,251 @@
+{
+ "lang": "ca",
+ "months": [
+  "de gener",
+  "de febrer",
+  "de març",
+  "d’abril",
+  "de maig",
+  "de juny",
+  "de juliol",
+  "d’agost",
+  "de setembre",
+  "d’octubre",
+  "de novembre",
+  "de desembre"
+ ],
+ "months_abbr": [
+  "gen.",
+  "febr.",
+  "març",
+  "abr.",
+  "maig",
+  "juny",
+  "jul.",
+  "ag.",
+  "set.",
+  "oct.",
+  "nov.",
+  "des."
+ ],
+ "days": [
+  "dilluns",
+  "dimarts",
+  "dimecres",
+  "dijous",
+  "divendres",
+  "dissabte",
+  "diumenge"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "i",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euros"
+   }
+  },
+  "USD": {
+   "name": "dòlar dels Estats Units",
+   "count": {
+    "one": "dòlar dels Estats Units",
+    "other": "dòlars dels Estats Units"
+   }
+  },
+  "GBP": {
+   "name": "lliura esterlina",
+   "count": {
+    "one": "lliura esterlina",
+    "other": "lliures esterlines"
+   }
+  },
+  "CHF": {
+   "name": "franc suís",
+   "count": {
+    "one": "franc suís",
+    "other": "francs suïssos"
+   }
+  },
+  "JPY": {
+   "name": "ien",
+   "count": {
+    "one": "ien",
+    "other": "iens"
+   }
+  },
+  "KRW": {
+   "name": "won sud-coreà",
+   "count": {
+    "one": "won sud-coreà",
+    "other": "wons sud-coreans"
+   }
+  },
+  "INR": {
+   "name": "rupia índia",
+   "count": {
+    "one": "rupia índia",
+    "other": "rupies índies"
+   }
+  },
+  "RUB": {
+   "name": "ruble",
+   "count": {
+    "one": "ruble",
+    "other": "rubles"
+   }
+  },
+  "PLN": {
+   "name": "zloty",
+   "count": {
+    "one": "zloty",
+    "other": "zlote"
+   }
+  },
+  "CZK": {
+   "name": "corona txeca",
+   "count": {
+    "one": "corona txeca",
+    "other": "corones txeques"
+   }
+  },
+  "TRY": {
+   "name": "lira turca",
+   "count": {
+    "one": "lira turca",
+    "other": "lires turques"
+   }
+  },
+  "KES": {
+   "name": "xíling kenyà",
+   "count": {
+    "one": "xíling kenyà",
+    "other": "xílings kenyans"
+   }
+  },
+  "TZS": {
+   "name": "xíling tanzà",
+   "count": {
+    "one": "xíling tanzà",
+    "other": "xílings tanzans"
+   }
+  },
+  "UGX": {
+   "name": "xíling ugandès",
+   "count": {
+    "one": "xíling ugandès",
+    "other": "xílings ugandesos"
+   }
+  },
+  "RWF": {
+   "name": "franc de Ruanda",
+   "count": {
+    "one": "franc de Ruanda",
+    "other": "francs de Ruanda"
+   }
+  },
+  "NGN": {
+   "name": "naira nigerià",
+   "count": {
+    "one": "naira nigerià",
+    "other": "naires nigerians"
+   }
+  },
+  "ZAR": {
+   "name": "rand sud-africà",
+   "count": {
+    "one": "rand sud-africà",
+    "other": "rands sud-africans"
+   }
+  },
+  "ETB": {
+   "name": "birr etíop",
+   "count": {
+    "one": "birr etíop",
+    "other": "birrs etíops"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghanès",
+   "count": {
+    "one": "cedi ghanès",
+    "other": "cedis ghanesos"
+   }
+  },
+  "XOF": {
+   "name": "franc CFA BCEAO",
+   "count": {
+    "one": "franc CFA BCEAO",
+    "other": "francs CFA BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} quilòmetre",
+   "other": "{0} quilòmetres"
+  },
+  "m": {
+   "one": "{0} metre",
+   "other": "{0} metres"
+  },
+  "cm": {
+   "one": "{0} centímetre",
+   "other": "{0} centímetres"
+  },
+  "mm": {
+   "one": "{0} mil·límetre",
+   "other": "{0} mil·límetres"
+  },
+  "kg": {
+   "one": "{0} quilogram",
+   "other": "{0} quilograms"
+  },
+  "g": {
+   "one": "{0} gram",
+   "other": "{0} grams"
+  },
+  "l": {
+   "one": "{0} litre",
+   "other": "{0} litres"
+  },
+  "ml": {
+   "one": "{0} mil·lilitre",
+   "other": "{0} mil·lilitres"
+  },
+  "°C": {
+   "one": "{0} grau Celsius",
+   "other": "{0} graus Celsius"
+  },
+  "%": {
+   "one": "{0} per cent",
+   "other": "{0} per cent"
+  },
+  "h": {
+   "one": "{0} hora",
+   "other": "{0} hores"
+  },
+  "min": {
+   "one": "{0} minut",
+   "other": "{0} minuts"
+  },
+  "km/h": {
+   "one": "{0} quilòmetre per hora",
+   "other": "{0} quilòmetres per hora"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabytes"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabytes"
+  }
+ }
+}

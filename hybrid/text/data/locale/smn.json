@@ -1,0 +1,52 @@
+{
+ "lang": "smn",
+ "months": [
+  "uđđâivemáánu",
+  "kuovâmáánu",
+  "njuhčâmáánu",
+  "cuáŋuimáánu",
+  "vyesimáánu",
+  "kesimáánu",
+  "syeinimáánu",
+  "porgemáánu",
+  "čohčâmáánu",
+  "roovvâdmáánu",
+  "skammâmáánu",
+  "juovlâmáánu"
+ ],
+ "months_abbr": [
+  "uđiv",
+  "kuovâ",
+  "njuhčâ",
+  "cuáŋui",
+  "vyesi",
+  "kesi",
+  "syeini",
+  "porge",
+  "čohčâ",
+  "roovvâd",
+  "skammâ",
+  "juovlâ"
+ ],
+ "days": [
+  "vuossaargâ",
+  "majebaargâ",
+  "koskoho",
+  "tuorâstuv",
+  "vástuppeeivi",
+  "lávurduv",
+  "pasepeeivi"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "euro"
+  }
+ },
+ "units": {}
+}

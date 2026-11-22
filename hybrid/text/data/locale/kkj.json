@@ -1,0 +1,35 @@
+{
+ "lang": "kkj",
+ "months": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "months_abbr": [],
+ "days": [
+  "lundi",
+  "mardi",
+  "mɛrkɛrɛdi",
+  "yedi",
+  "vaŋdɛrɛdi",
+  "mɔnɔ sɔndi",
+  "sɔndi"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

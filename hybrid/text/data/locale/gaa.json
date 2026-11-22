@@ -1,0 +1,164 @@
+{
+ "lang": "gaa",
+ "months": [
+  "Aharabata",
+  "Oflɔ",
+  "Otsokrikri",
+  "Abɛibe",
+  "Agbiɛnaa",
+  "Otukwajaŋ",
+  "Maawɛ",
+  "Manyawale",
+  "Gbo",
+  "Antɔŋ",
+  "Alemle",
+  "Afuabe"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Ju",
+  "Jufɔ",
+  "Shɔ",
+  "Soo",
+  "Sohaa",
+  "Hɔɔ",
+  "Hɔgbaa"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro",
+   "count": {
+    "other": "yuro"
+   }
+  },
+  "USD": {
+   "name": "US Dɔla",
+   "count": {
+    "other": "US dɔlai"
+   }
+  },
+  "GBP": {
+   "name": "Britain Pound",
+   "count": {
+    "other": "Britain pounds"
+   }
+  },
+  "CHF": {
+   "name": "Switzerland Frank",
+   "count": {
+    "other": "Switzerland frankii"
+   }
+  },
+  "RUB": {
+   "name": "Russia Rubol",
+   "count": {
+    "other": "Russia rubolii"
+   }
+  },
+  "PLN": {
+   "name": "Poland Zloti",
+   "count": {
+    "other": "Poland zlotii"
+   }
+  },
+  "CZK": {
+   "name": "Tsek Koruna",
+   "count": {
+    "other": "Tsek korunai"
+   }
+  },
+  "KES": {
+   "name": "Kenya Sheleŋ",
+   "count": {
+    "other": "Kenya sheleŋ"
+   }
+  },
+  "TZS": {
+   "name": "Tanzania Sheleŋ",
+   "count": {
+    "other": "Tanzania sheleŋ"
+   }
+  },
+  "UGX": {
+   "name": "Uganda Sjeleŋ",
+   "count": {
+    "other": "Uganda sheleŋ"
+   }
+  },
+  "RWF": {
+   "name": "Rwanda Franki",
+   "count": {
+    "other": "Rwanda frankii"
+   }
+  },
+  "NGN": {
+   "name": "Anago Naira",
+   "count": {
+    "other": "Anago nairai"
+   }
+  },
+  "ZAR": {
+   "name": "South Afrika Randi",
+   "count": {
+    "other": "South Afrika randii"
+   }
+  },
+  "ETB": {
+   "name": "Ethiopia Birr",
+   "count": {
+    "other": "Ethiopia birri"
+   }
+  },
+  "GHS": {
+   "name": "Ghana Sidi",
+   "count": {
+    "other": "Ghana sidii"
+   }
+  },
+  "XOF": {
+   "name": "Afrika Anai Sefa Franki",
+   "count": {
+    "other": "Afrika Anai Sefa Frankii"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "kilomitai {0}"
+  },
+  "m": {
+   "other": "mitai {0}"
+  },
+  "cm": {
+   "other": "sɛntimitai {0}"
+  },
+  "mm": {
+   "other": "milimitai {0}"
+  },
+  "h": {
+   "other": "ŋmɛlɛtswai {0}"
+  },
+  "min": {
+   "other": "minitii {0}"
+  }
+ }
+}

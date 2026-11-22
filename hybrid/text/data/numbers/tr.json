@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "tr",
+"words": {
+"minus": "eksi",
+"point": "virgül"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

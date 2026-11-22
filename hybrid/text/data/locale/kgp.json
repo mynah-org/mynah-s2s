@@ -1,0 +1,251 @@
+{
+ "lang": "kgp",
+ "months": [
+  "1-Kysã",
+  "2-Kysã",
+  "3-Kysã",
+  "4-Kysã",
+  "5-Kysã",
+  "6-Kysã",
+  "7-Kysã",
+  "8-Kysã",
+  "9-Kysã",
+  "10-Kysã",
+  "11-Kysã",
+  "12-Kysã"
+ ],
+ "months_abbr": [
+  "1Ky.",
+  "2Ky.",
+  "3Ky.",
+  "4Ky.",
+  "5Ky.",
+  "6Ky.",
+  "7Ky.",
+  "8Ky.",
+  "9Ky.",
+  "10Ky.",
+  "11Ky.",
+  "12Ky."
+ ],
+ "days": [
+  "pir-kurã-há",
+  "régre-kurã-há",
+  "tẽgtũ-kurã-há",
+  "vẽnhkãgra-kurã-há",
+  "pénkar-kurã-há",
+  "savnu",
+  "numĩggu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "kar",
+ "currencies": {
+  "EUR": {
+   "name": "Evoro",
+   "count": {
+    "one": "Evoro",
+    "other": "Evoro ag"
+   }
+  },
+  "USD": {
+   "name": "Nãrti-Amẽrikỹ Nórar",
+   "count": {
+    "one": "Nãrti-Amẽrikỹ Nórar",
+    "other": "Nãrti-Amẽrikỹ Nórar ag"
+   }
+  },
+  "GBP": {
+   "name": "Rimra Eterĩnỹ",
+   "count": {
+    "one": "Rimra Eterĩnỹ",
+    "other": "Rimra Eterĩnỹ asg"
+   }
+  },
+  "CHF": {
+   "name": "Suvisa Vĩpir",
+   "count": {
+    "one": "Suvisa Vĩpir",
+    "other": "Suvisa Vĩpir ag"
+   }
+  },
+  "JPY": {
+   "name": "Japã Jenẽ",
+   "count": {
+    "one": "Japã Jenẽ",
+    "other": "Japã Jenẽ ag"
+   }
+  },
+  "KRW": {
+   "name": "Koréja Sur Vãn",
+   "count": {
+    "one": "Koréja Sur Vãn",
+    "other": "Koréja Sur Vãn ag"
+   }
+  },
+  "INR": {
+   "name": "Ĩnija Rupija",
+   "count": {
+    "one": "Ĩnija Rupija",
+    "other": "Ĩnija Rupija ag"
+   }
+  },
+  "RUB": {
+   "name": "Husija Humro",
+   "count": {
+    "one": "Husija Humro",
+    "other": "Husija Humro ag"
+   }
+  },
+  "PLN": {
+   "name": "Poronĩja Rẽrĩr",
+   "count": {
+    "one": "Poronĩja Rẽrĩr",
+    "other": "Poronĩja Rẽrĩr ag"
+   }
+  },
+  "CZK": {
+   "name": "Séka Rãgre",
+   "count": {
+    "one": "Séka Rãgre",
+    "other": "Séka Rãgre ag"
+   }
+  },
+  "TRY": {
+   "name": "Turkija Rira",
+   "count": {
+    "one": "Turkija Rira",
+    "other": "Turkija Rira ag"
+   }
+  },
+  "KES": {
+   "name": "Kẽnja Serĩm",
+   "count": {
+    "one": "Kẽnja Serĩm",
+    "other": "Kẽnja Serĩm ag"
+   }
+  },
+  "TZS": {
+   "name": "Tỹnjỹnĩja Serĩm",
+   "count": {
+    "one": "Tỹnjỹnĩja Serĩm",
+    "other": "Tỹnjỹnĩja Serĩm ag"
+   }
+  },
+  "UGX": {
+   "name": "Ugỹna Serĩm",
+   "count": {
+    "one": "Ugỹna Serĩm",
+    "other": "Ugỹna Serĩm ag"
+   }
+  },
+  "RWF": {
+   "name": "Huvỹna Vĩpir",
+   "count": {
+    "one": "Huvỹna Vĩpir",
+    "other": "Huvỹna Vĩpir ag"
+   }
+  },
+  "NGN": {
+   "name": "Nĩjérija Nỹjra",
+   "count": {
+    "one": "Nĩjérija Nỹjra",
+    "other": "Nĩjérija Nỹjra ag"
+   }
+  },
+  "ZAR": {
+   "name": "Ran surafrikỹnũ",
+   "count": {
+    "one": "Ran surafrikỹnũ",
+    "other": "Ran surafrikỹnũ ag"
+   }
+  },
+  "ETB": {
+   "name": "Etiópija Mir",
+   "count": {
+    "one": "Etiópija Mir",
+    "other": "Etiópija Mir ag"
+   }
+  },
+  "GHS": {
+   "name": "Gỹnỹ Senhi",
+   "count": {
+    "one": "Gỹnỹ Senhi",
+    "other": "Gỹnỹ Senhi ag"
+   }
+  },
+  "XOF": {
+   "name": "Vĩpir CFA tỹ BCEAO",
+   "count": {
+    "one": "Vĩpir CFA tỹ BCEAO",
+    "other": "Vĩpir CFA tỹ BCEAO ag"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kiromẽturo",
+   "other": "{0} kiromẽturo ag"
+  },
+  "m": {
+   "one": "{0} mẽturo",
+   "other": "{0} mẽturo ag"
+  },
+  "cm": {
+   "one": "{0} sẽntimẽturo",
+   "other": "{0} sẽntimẽturo ag"
+  },
+  "mm": {
+   "one": "{0} mĩrimẽturo",
+   "other": "{0} mĩrimẽturo ag"
+  },
+  "kg": {
+   "one": "{0} kirogrỹmỹ",
+   "other": "{0} kirogrỹmỹ ag"
+  },
+  "g": {
+   "one": "{0} grỹmỹ",
+   "other": "{0} grỹmỹ ag"
+  },
+  "l": {
+   "one": "{0} ritru",
+   "other": "{0} ritru ag"
+  },
+  "ml": {
+   "one": "{0} mĩriritru",
+   "other": "{0} mĩriritru ag"
+  },
+  "°C": {
+   "one": "{0} grav Celsius",
+   "other": "{0} grav Celsius"
+  },
+  "%": {
+   "one": "{0} sẽnto ki",
+   "other": "{0} sẽnto ki"
+  },
+  "h": {
+   "one": "óra {0}",
+   "other": "óra ag {0}"
+  },
+  "min": {
+   "one": "mĩnũtu {0}",
+   "other": "mĩnũtu {0}"
+  },
+  "km/h": {
+   "one": "{0} kiromẽturo óra ki",
+   "other": "{0} kiromẽturo ag óra ki"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabyte ag"
+  },
+  "MB": {
+   "one": "{0} mẽgabyte",
+   "other": "{0} mẽgabyte ag"
+  }
+ }
+}

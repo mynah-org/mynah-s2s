@@ -1,0 +1,43 @@
+{
+ "lang": "za",
+ "months": [
+  "ndwenit",
+  "ndwenngeih",
+  "ndwensam",
+  "ndwenseiq",
+  "ndwenngux",
+  "ndwenloeg",
+  "ndwencaet",
+  "ndwenbet",
+  "ndwengouj",
+  "ndwencib",
+  "ndwencib’it",
+  "ndwencibngeih"
+ ],
+ "months_abbr": [],
+ "days": [
+  "singhgizit",
+  "singhgizngeih",
+  "singhgizsam",
+  "singhgizseiq",
+  "singhgizhaj",
+  "singhgizroek",
+  "ngoenzsinghgiz"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "caeuq",
+ "currencies": {
+  "USD": {
+   "name": "meijyenz",
+   "count": {
+    "other": "meijyenz"
+   }
+  }
+ },
+ "units": {}
+}

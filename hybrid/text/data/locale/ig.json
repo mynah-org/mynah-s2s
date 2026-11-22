@@ -43,6 +43,7 @@
   "minusSign": "-",
   "percentSign": "%"
  },
+ "and": "na",
  "currencies": {
   "EUR": {
    "name": "Euro",

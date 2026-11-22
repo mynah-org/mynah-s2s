@@ -1,0 +1,251 @@
+{
+ "lang": "yrl",
+ "months": [
+  "yepé",
+  "mukũi",
+  "musapíri",
+  "irũdí",
+  "pú",
+  "pú-yepé",
+  "pú-mukũi",
+  "pú-musapíri",
+  "pú-irũdí",
+  "yepé-putimaã",
+  "yepé-yepé",
+  "yepé-mukũi"
+ ],
+ "months_abbr": [
+  "ye",
+  "mk",
+  "ms",
+  "id",
+  "pu",
+  "py",
+  "pm",
+  "ps",
+  "pi",
+  "yp",
+  "yy",
+  "ym"
+ ],
+ "days": [
+  "murakipí",
+  "murakí-mukũi",
+  "murakí-musapíri",
+  "supapá",
+  "yukuakú",
+  "saurú",
+  "mituú"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "asuí",
+ "currencies": {
+  "EUR": {
+   "name": "Euru",
+   "count": {
+    "one": "Euru",
+    "other": "Euru-ita"
+   }
+  },
+  "USD": {
+   "name": "Dóra Mexikuwara",
+   "count": {
+    "one": "Dóra Mexikuwara",
+    "other": "Dóra-ita Mexikuwara"
+   }
+  },
+  "GBP": {
+   "name": "Ribara esiterina",
+   "count": {
+    "one": "Ribara esiterina",
+    "other": "Ribara-ita esiterina"
+   }
+  },
+  "CHF": {
+   "name": "Farãku Suwisawara",
+   "count": {
+    "one": "Farãku Suwisawara",
+    "other": "Farãku-ita Suwisawara"
+   }
+  },
+  "JPY": {
+   "name": "Iyene Nipõwara",
+   "count": {
+    "one": "Iyene Nipõwara",
+    "other": "Iyene-ita Nipõwara"
+   }
+  },
+  "KRW": {
+   "name": "Wõ su-kureyanu",
+   "count": {
+    "one": "Wõ su-kureyanu",
+    "other": "Wõ-ita su-kureyanu"
+   }
+  },
+  "INR": {
+   "name": "Rupiya Ĩdiawara",
+   "count": {
+    "one": "Rupiya Ĩdiawara",
+    "other": "Rupiya-ita Ĩdiawara"
+   }
+  },
+  "RUB": {
+   "name": "Ruburu Rusiyawara",
+   "count": {
+    "one": "Ruburu Rusiyawara",
+    "other": "Ruburu-ita Rusiyawara"
+   }
+  },
+  "PLN": {
+   "name": "Ziroti Puruniyawara",
+   "count": {
+    "one": "Ziroti Puruniyawara",
+    "other": "Ziroti-ita Puruniyawara"
+   }
+  },
+  "CZK": {
+   "name": "Kuruwa Xekawara",
+   "count": {
+    "one": "Kuruwa Xekawara",
+    "other": "Kuruwa-ita Xekawara"
+   }
+  },
+  "TRY": {
+   "name": "Rira turka",
+   "count": {
+    "one": "Rira turka",
+    "other": "Rira-ita turka-ita"
+   }
+  },
+  "KES": {
+   "name": "Xirĩ Kẽniyawara",
+   "count": {
+    "one": "Xirĩ Kẽniyawara",
+    "other": "Xirĩ-ita Kẽniyawara"
+   }
+  },
+  "TZS": {
+   "name": "Xerĩ Tãsaniyawara",
+   "count": {
+    "one": "Xerĩ Tãsaniyawara",
+    "other": "Xerĩ-ita Tãsaniyawara"
+   }
+  },
+  "UGX": {
+   "name": "Xerĩ Ugãdawara",
+   "count": {
+    "one": "Xerĩ Ugãdawara",
+    "other": "Xerĩ-ita Ugãdawara"
+   }
+  },
+  "RWF": {
+   "name": "Farãku Ruãdawara",
+   "count": {
+    "one": "Farãku Ruãdawara",
+    "other": "Farãku-ita Ruãdawara"
+   }
+  },
+  "NGN": {
+   "name": "Naira Nigeriyawara",
+   "count": {
+    "one": "Naira Nigeriyawara",
+    "other": "Naira-ita Nigeriyawara"
+   }
+  },
+  "ZAR": {
+   "name": "Rãdi-ita Afirika Su kitiwara",
+   "count": {
+    "one": "Rãdi Su-Afirikawara",
+    "other": "Rãdi-ita Su-Afirikawara"
+   }
+  },
+  "ETB": {
+   "name": "Biri Etiupiyawara",
+   "count": {
+    "one": "Biri Etiupiyawara",
+    "other": "Biri-ita Etiupiyawara"
+   }
+  },
+  "GHS": {
+   "name": "Sedi ganei",
+   "count": {
+    "one": "Sedi ganei",
+    "other": "Sedi ganei-ita"
+   }
+  },
+  "XOF": {
+   "name": "Farãku CFA BCEAO yara",
+   "count": {
+    "one": "Farãku CFA BCEAO yara",
+    "other": "Farãku CFA-ita BCEAO yara-ita"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} apekatusawa",
+   "other": "{0} apekatusawa-ita"
+  },
+  "m": {
+   "one": "{0} meturu",
+   "other": "{0} meturu-ita"
+  },
+  "cm": {
+   "one": "{0} sẽtimeturu",
+   "other": "{0} sẽtimeturu-ita"
+  },
+  "mm": {
+   "one": "{0} mirimeturu",
+   "other": "{0} mirimeturu-ita"
+  },
+  "kg": {
+   "one": "{0} pusesawa",
+   "other": "{0} pusesawa-ita"
+  },
+  "g": {
+   "one": "{0} grama",
+   "other": "{0} grama-ita"
+  },
+  "l": {
+   "one": "{0} irerú-pukú",
+   "other": "{0} irerú-pukú-ita"
+  },
+  "ml": {
+   "one": "{0} miriritru",
+   "other": "{0} miriritru-ita"
+  },
+  "°C": {
+   "one": "{0} garau Celsius",
+   "other": "{0} garau Celsius-ita"
+  },
+  "%": {
+   "one": "{0} sẽtu rupi",
+   "other": "{0} sẽtu rupi"
+  },
+  "h": {
+   "one": "{0} hura",
+   "other": "{0} hura-ita"
+  },
+  "min": {
+   "one": "{0} minutu",
+   "other": "{0} minutu-ita"
+  },
+  "km/h": {
+   "one": "{0} apekatusawa hura rupi",
+   "other": "{0} apekatusawa-ita hura rupi"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabyte-ita"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabyte-ita"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "bm",
+ "months": [
+  "zanwuye",
+  "feburuye",
+  "marisi",
+  "awirili",
+  "mɛ",
+  "zuwɛn",
+  "zuluye",
+  "uti",
+  "sɛtanburu",
+  "ɔkutɔburu",
+  "nowanburu",
+  "desanburu"
+ ],
+ "months_abbr": [
+  "zan",
+  "feb",
+  "mar",
+  "awi",
+  "",
+  "zuw",
+  "zul",
+  "",
+  "sɛt",
+  "ɔku",
+  "now",
+  "des"
+ ],
+ "days": [
+  "ntɛnɛ",
+  "tarata",
+  "araba",
+  "alamisa",
+  "juma",
+  "sibiri",
+  "kari"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "ero"
+  },
+  "USD": {
+   "name": "ameriki Dolar"
+  },
+  "GBP": {
+   "name": "angilɛ Livri"
+  },
+  "CHF": {
+   "name": "suwisi Fraŋ"
+  },
+  "JPY": {
+   "name": "zapɔne Yɛn"
+  },
+  "INR": {
+   "name": "Ɛndu Rupi"
+  },
+  "KES": {
+   "name": "keniya Siling"
+  },
+  "TZS": {
+   "name": "tanzani Siling"
+  },
+  "UGX": {
+   "name": "uganda Siling"
+  },
+  "RWF": {
+   "name": "ruwanda Fraŋ"
+  },
+  "NGN": {
+   "name": "nizeriya Nɛra"
+  },
+  "ZAR": {
+   "name": "sudafriki Randi"
+  },
+  "ETB": {
+   "name": "etiopi Bir"
+  },
+  "XOF": {
+   "name": "sefa Fraŋ (BCEAO)"
+  }
+ },
+ "units": {}
+}

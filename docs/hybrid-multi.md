@@ -202,8 +202,9 @@ A plain `pytest hybrid/tests` runs the first tier on any machine. The GPU and to
 ## Limits (read before relying on it)
 
 - Languages beyond it / en / fr pass the end-to-end test from recorded samples (three store lines per language) but
-  have no tool-call suite or multi-session gate yet. Their numbers are read as digits (no normaliser), and their fixed phrases were not
-  reviewed by native speakers.
+  have no tool-call suite or multi-session gate yet. Their numbers, dates and prices go through the normaliser
+  (CLDR number words; spoken patterns written by us and unit-tested, not reviewed by native speakers), and their
+  fixed phrases were not reviewed by native speakers either.
 - The turn-taking GRU was trained on English. Italian and French work in our tests with per-language end-of-turn
   thresholds (`--ep-thr it=0.85`).
 - Concurrency: several sessions share one GPU. How many stay in real time depends on the GPU. We have not published

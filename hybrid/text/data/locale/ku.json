@@ -1,0 +1,219 @@
+{
+ "lang": "ku",
+ "months": [
+  "rêbendan",
+  "sibat",
+  "adar",
+  "nîsan",
+  "gulan",
+  "hezîran",
+  "tîrmeh",
+  "tebax",
+  "îlon",
+  "cotmeh",
+  "mijdar",
+  "berfanbar"
+ ],
+ "months_abbr": [
+  "rbn",
+  "sbt",
+  "adr",
+  "nsn",
+  "gln",
+  "hzr",
+  "trm",
+  "tbx",
+  "îln",
+  "cot",
+  "mjd",
+  "brf"
+ ],
+ "days": [
+  "duşem",
+  "sêşem",
+  "çarşem",
+  "pêncşem",
+  "înî",
+  "şemî",
+  "yekşem"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "û",
+ "currencies": {
+  "EUR": {
+   "name": "ewro",
+   "count": {
+    "one": "ewro",
+    "other": "ewro"
+   }
+  },
+  "USD": {
+   "name": "dolarê amerîkî",
+   "count": {
+    "one": "dolarê amerîkî",
+    "other": "dolarên amerîkî"
+   }
+  },
+  "GBP": {
+   "name": "sterlînê brîtanî",
+   "count": {
+    "one": "sterlînê brîtanî",
+    "other": "sterlînên brîtanî"
+   }
+  },
+  "CHF": {
+   "name": "frankê swîsrî",
+   "count": {
+    "one": "frankê swîsrî",
+    "other": "frankên swîsrî"
+   }
+  },
+  "JPY": {
+   "name": "yenê japonî",
+   "count": {
+    "one": "yenê japonî",
+    "other": "yenên japonî"
+   }
+  },
+  "KRW": {
+   "name": "wonê koreya başûrî",
+   "count": {
+    "one": "wonê koreya başûrî",
+    "other": "wonên koreya başûrî"
+   }
+  },
+  "INR": {
+   "name": "rûpîyê hindistanî",
+   "count": {
+    "one": "rûpîyê hindistanî",
+    "other": "rûpîyên hindistanî"
+   }
+  },
+  "RUB": {
+   "name": "rubleyê rûsî",
+   "count": {
+    "one": "rubleyê rûsî",
+    "other": "rubleyên rûsî"
+   }
+  },
+  "PLN": {
+   "name": "zlotîyê polonyayî",
+   "count": {
+    "one": "zlotîyê polonyayî",
+    "other": "zlotîyên polonyayî"
+   }
+  },
+  "CZK": {
+   "name": "kronê çekî",
+   "count": {
+    "one": "kronê çekî",
+    "other": "kronên çekî"
+   }
+  },
+  "TRY": {
+   "name": "lîreyê tirkî",
+   "count": {
+    "one": "lîreyê tirkî",
+    "other": "lîreyên tirkî"
+   }
+  },
+  "KES": {
+   "name": "şîlîngê kenyayî",
+   "count": {
+    "one": "şîlîngê kenyayî",
+    "other": "şîlîngên kenyayî"
+   }
+  },
+  "TZS": {
+   "name": "şîlîngê tanzanî",
+   "count": {
+    "one": "şîlîngê tanzanî",
+    "other": "şîlîngên tanzanî"
+   }
+  },
+  "UGX": {
+   "name": "şîlîngê ûgandayî",
+   "count": {
+    "one": "şîlîngê ûgandayî",
+    "other": "şîlîngên ûgandayî"
+   }
+  },
+  "RWF": {
+   "name": "frankê rwandayî",
+   "count": {
+    "one": "frankê rwandayî",
+    "other": "frankên rwandayî"
+   }
+  },
+  "NGN": {
+   "name": "naîrayê nîjeryayî",
+   "count": {
+    "one": "naîrayê nîjeryayî",
+    "other": "naîrayên nîjeryayî"
+   }
+  },
+  "ZAR": {
+   "name": "randê afrîkaya başûrî",
+   "count": {
+    "one": "randê afrîkaya başûrî",
+    "other": "randên afrîkaya başûrî"
+   }
+  },
+  "ETB": {
+   "name": "bîrê etyopyayî",
+   "count": {
+    "one": "bîrê etyopyayî",
+    "other": "bîrên etyopyayî"
+   }
+  },
+  "GHS": {
+   "name": "cedîyê ganayî",
+   "count": {
+    "one": "cedîyê ganayî",
+    "other": "cedîyên ganayî"
+   }
+  },
+  "XOF": {
+   "name": "frankê CFA yê afrîkaya başûrî",
+   "count": {
+    "one": "frankê CFA yê afrîkaya başûrî",
+    "other": "frankên CFA yê afrîkaya başûrî"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kîlometre",
+   "other": "{0} kîlometre"
+  },
+  "m": {
+   "one": "{0} metre",
+   "other": "{0} metre"
+  },
+  "mm": {
+   "one": "{0} mîlîmetre",
+   "other": "{0} mîlîmetre"
+  },
+  "%": {
+   "one": "ji sedî {0}",
+   "other": "ji sedî {0}"
+  },
+  "h": {
+   "one": "{0} saet",
+   "other": "{0} saet"
+  },
+  "min": {
+   "one": "{0} deqîqe",
+   "other": "{0} deqîqe"
+  },
+  "km/h": {
+   "one": "{0} km/st",
+   "other": "{0} km/st"
+  }
+ }
+}

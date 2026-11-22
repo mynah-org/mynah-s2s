@@ -1,0 +1,247 @@
+{
+ "lang": "sq",
+ "months": [
+  "janar",
+  "shkurt",
+  "mars",
+  "prill",
+  "maj",
+  "qershor",
+  "korrik",
+  "gusht",
+  "shtator",
+  "tetor",
+  "nëntor",
+  "dhjetor"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "e hënë",
+  "e martë",
+  "e mërkurë",
+  "e enjte",
+  "e premte",
+  "e shtunë",
+  "e diel"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "dhe",
+ "currencies": {
+  "EUR": {
+   "name": "Euroja",
+   "count": {
+    "one": "Euroja",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dollari amerikan",
+   "count": {
+    "one": "dollar amerikan",
+    "other": "dollarë amerikanë"
+   }
+  },
+  "GBP": {
+   "name": "Sterlina britanike",
+   "count": {
+    "one": "sterlinë britanike",
+    "other": "sterlina britanike"
+   }
+  },
+  "CHF": {
+   "name": "Franga zvicerane",
+   "count": {
+    "one": "frangë zvicerane",
+    "other": "franga zvicerane"
+   }
+  },
+  "JPY": {
+   "name": "Jeni japonez",
+   "count": {
+    "one": "jen japonez",
+    "other": "jenë japonezë"
+   }
+  },
+  "KRW": {
+   "name": "Uoni koreano-jugor",
+   "count": {
+    "one": "uon koreano-jugor",
+    "other": "uonë koreano-jugorë"
+   }
+  },
+  "INR": {
+   "name": "Rupia indiane",
+   "count": {
+    "one": "Rupia indiane",
+    "other": "rupi indiane"
+   }
+  },
+  "RUB": {
+   "name": "Rubla ruse",
+   "count": {
+    "one": "rubël ruse",
+    "other": "rubla ruse"
+   }
+  },
+  "PLN": {
+   "name": "Zllota polake",
+   "count": {
+    "one": "zllotë polake",
+    "other": "zllota polake"
+   }
+  },
+  "CZK": {
+   "name": "Koruna e Çekisë",
+   "count": {
+    "one": "korunë çeke",
+    "other": "koruna çeke"
+   }
+  },
+  "TRY": {
+   "name": "Lira turke",
+   "count": {
+    "one": "lirë turke",
+    "other": "lira turke"
+   }
+  },
+  "KES": {
+   "name": "Shilinga keniane",
+   "count": {
+    "one": "shilingë keniane",
+    "other": "shilinga keniane"
+   }
+  },
+  "TZS": {
+   "name": "Shilinga e Tanzanisë",
+   "count": {
+    "one": "shilingë tanzanie",
+    "other": "shilinga tanzanie"
+   }
+  },
+  "UGX": {
+   "name": "Shilinga ugandeze",
+   "count": {
+    "one": "shilingë ugandeze",
+    "other": "shilinga ugandeze"
+   }
+  },
+  "RWF": {
+   "name": "Franga ruandeze",
+   "count": {
+    "one": "frangë ruandeze",
+    "other": "franga ruandeze"
+   }
+  },
+  "NGN": {
+   "name": "Naira nigeriane",
+   "count": {
+    "one": "nairë nigeriane",
+    "other": "naira nigeriane"
+   }
+  },
+  "ZAR": {
+   "name": "Randi afrikano-jugor",
+   "count": {
+    "one": "rand afrikano-jugor",
+    "other": "randë afrikano-jugorë"
+   }
+  },
+  "ETB": {
+   "name": "Bira etiopiane",
+   "count": {
+    "one": "birë etiopiane",
+    "other": "bira etiopiane"
+   }
+  },
+  "GHS": {
+   "name": "Sejda ganeze",
+   "count": {
+    "one": "sejdë ganeze",
+    "other": "sejda ganeze"
+   }
+  },
+  "XOF": {
+   "name": "Franga e Bregut të Fildishtë",
+   "count": {
+    "one": "frangë e Bregut të Fildishtë",
+    "other": "franga të Bregut të Fildishtë"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometër",
+   "other": "{0} kilometra"
+  },
+  "m": {
+   "one": "{0} metër",
+   "other": "{0} metra"
+  },
+  "cm": {
+   "one": "{0} centimetër",
+   "other": "{0} centimetra"
+  },
+  "mm": {
+   "one": "{0} milimetër",
+   "other": "{0} milimetra"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "other": "{0} kilogramë"
+  },
+  "g": {
+   "one": "{0} gram",
+   "other": "{0} gramë"
+  },
+  "l": {
+   "one": "{0} litër",
+   "other": "{0} litra"
+  },
+  "ml": {
+   "one": "{0} mililitër",
+   "other": "{0} mililitra"
+  },
+  "°C": {
+   "one": "{0} gradë Celsius",
+   "other": "{0} gradë Celsius"
+  },
+  "%": {
+   "one": "{0} përqind",
+   "other": "{0} përqind"
+  },
+  "min": {
+   "one": "{0} minutë",
+   "other": "{0} minuta"
+  },
+  "km/h": {
+   "one": "{0} kilomentër në orë",
+   "other": "{0} kilometra në orë"
+  },
+  "GB": {
+   "one": "{0} gigabajt",
+   "other": "{0} gigabajt"
+  },
+  "MB": {
+   "one": "{0} megabajt",
+   "other": "{0} megabajt"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "asa",
+ "months": [
+  "Januari",
+  "Februari",
+  "Machi",
+  "Aprili",
+  "Mei",
+  "Juni",
+  "Julai",
+  "Agosti",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Desemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mac",
+  "Apr",
+  "",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Dec"
+ ],
+ "days": [
+  "Jumatatu",
+  "Jumanne",
+  "Jumatano",
+  "Alhamisi",
+  "Ijumaa",
+  "Jumamosi",
+  "Jumapili"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "yuro"
+  },
+  "USD": {
+   "name": "dola ya Marekani"
+  },
+  "GBP": {
+   "name": "pauni ya Uingeredha"
+  },
+  "CHF": {
+   "name": "faranga ya Uthwithi"
+  },
+  "JPY": {
+   "name": "tharafu ya Kijapani"
+  },
+  "INR": {
+   "name": "rupia ya India"
+  },
+  "KES": {
+   "name": "shilingi ya Kenya"
+  },
+  "TZS": {
+   "name": "shilingi ya Tandhania"
+  },
+  "UGX": {
+   "name": "shilingi ya Uganda"
+  },
+  "RWF": {
+   "name": "faranga ya Rwanda"
+  },
+  "NGN": {
+   "name": "naira ya Nijeria"
+  },
+  "ZAR": {
+   "name": "randi ya Afrika Kuthini"
+  },
+  "ETB": {
+   "name": "bir ya Uhabeshi"
+  },
+  "XOF": {
+   "name": "faranga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,52 @@
+{
+ "lang": "st",
+ "months": [
+  "Pherekgong",
+  "Hlakola",
+  "Hlakubele",
+  "Mmesa",
+  "Motsheanong",
+  "Phupjane",
+  "Phupu",
+  "Phato",
+  "Lwetse",
+  "Mphalane",
+  "Pudungwana",
+  "Tshitwe"
+ ],
+ "months_abbr": [
+  "Phe",
+  "Kol",
+  "Ube",
+  "Mme",
+  "Mot",
+  "Jan",
+  "Upu",
+  "Pha",
+  "Leo",
+  "Mph",
+  "Pun",
+  "Tsh"
+ ],
+ "days": [
+  "Mantaha",
+  "Labobedi",
+  "Laboraro",
+  "Labone",
+  "Labohlano",
+  "Moqebelo",
+  "Sontaha"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "ZAR": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "seh",
+ "months": [
+  "Janeiro",
+  "Fevreiro",
+  "Marco",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Augusto",
+  "Setembro",
+  "Otubro",
+  "Novembro",
+  "Decembro"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Set",
+  "Otu",
+  "Nov",
+  "Dec"
+ ],
+ "days": [
+  "Chiposi",
+  "Chipiri",
+  "Chitatu",
+  "Chinai",
+  "Chishanu",
+  "Sabudu",
+  "Dimingu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Euro"
+  },
+  "USD": {
+   "name": "Dólar norte-americano"
+  },
+  "GBP": {
+   "name": "Libra britânica"
+  },
+  "CHF": {
+   "name": "Franco suíço"
+  },
+  "JPY": {
+   "name": "Iene japonês"
+  },
+  "INR": {
+   "name": "Rúpia indiana"
+  },
+  "KES": {
+   "name": "Xelim queniano"
+  },
+  "TZS": {
+   "name": "Xelim da Tanzânia"
+  },
+  "UGX": {
+   "name": "Xelim ugandense (1966–1987)"
+  },
+  "RWF": {
+   "name": "Franco ruandês"
+  },
+  "NGN": {
+   "name": "Naira nigeriana"
+  },
+  "ZAR": {
+   "name": "Rand sul-africano"
+  },
+  "ETB": {
+   "name": "Birr etíope"
+  },
+  "XOF": {
+   "name": "Franco CFA BCEAO"
+  }
+ },
+ "units": {}
+}

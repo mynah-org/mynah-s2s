@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "hi",
+"words": {
+"minus": "ऋण",
+"point": "दशमलव"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

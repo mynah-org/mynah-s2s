@@ -32,7 +32,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import rbnf
-from .locales import CURRENCY_CODES, CURRENCY_SIGNS, SPEC
+from .locales import CURRENCY_CODES, CURRENCY_SIGNS, SPEC, spec
 
 __all__ = ["normalize", "number_words", "ordinal_words", "split_safe", "LANGS", "languages"]
 HAND = ("it", "fr", "en")
@@ -46,8 +46,9 @@ def locale(lang: str) -> dict:
 
 
 def languages() -> tuple:
-    """The languages this normaliser speaks: it / fr / en, and every language with number rules and a spoken spec."""
-    return HAND + tuple(sorted(lang for lang in SPEC if rbnf.has(lang, "numbering") and lang not in HAND))
+    """The languages this normaliser speaks: it / fr / en, and every language with number rules (CLDR or ours); the
+    ones without a hand-written spoken spec use locales.spec's generic patterns."""
+    return HAND + tuple(sorted(lang for lang in rbnf.languages() if rbnf.has(lang, "numbering") and lang not in HAND))
 
 
 LANGS = languages()
@@ -330,9 +331,9 @@ def number_words(n: int, lang: str) -> str:
     if lang in HAND:
         return _hand_number_words(n, lang)
     if n < 0:
-        return f"{SPEC[lang]['minus']} {number_words(-n, lang)}"
+        return f"{spec(lang)['minus']} {number_words(-n, lang)}"
     w = _spell(n, lang)
-    for a, b in SPEC[lang].get("fixes", ()):
+    for a, b in spec(lang).get("fixes", ()):
         w = re.sub(a, b, w)
     return w
 
@@ -387,11 +388,11 @@ def _decimal_words(ip: int, dp: str, lang: str) -> str:
     if not dp:
         return w
     tail = _digits(dp, lang) if dp.startswith("0") or len(dp) > 2 else number_words(int(dp), lang)
-    return f"{w} {SPEC[lang]['point']} {tail}"
+    return f"{w} {spec(lang)['point']} {tail}"
 
 
 def _currency_name(code: str, n: int, lang: str) -> str:
-    said = SPEC.get(lang, {}).get("currency", {}).get(code)
+    said = spec(lang).get("currency", {}).get(code)
     if said:
         return said
     c = locale(lang).get("currencies", {}).get(code) or locale("en").get("currencies", {}).get(code) or {}
@@ -414,7 +415,7 @@ def _money(num: str, code: str, lang: str):
         head = f"{_hand_number_words(ip, lang)} {name}"
         cents = int((dp + "0")[:2]) if dp else 0
         return head + (f" {_hand_number_words(cents, lang)}" if cents else "")
-    sp = SPEC[lang]
+    sp = spec(lang)
     amount = number_words(ip, lang)
     head = f"{name} {amount}" if sp.get("cur_first") else f"{amount} {name}"
     cents = int((dp + "0")[:2]) if dp else 0
@@ -430,12 +431,14 @@ def _unit(num: str, unit: str, lang: str):
         return None
     ip, dp = p
     words = _decimal_words(ip, dp, lang)
-    sp = SPEC.get(lang, {})
+    sp = spec(lang)
     pats = locale(lang).get("units", {}).get(unit)
     if not pats and unit in sp.get("units", {}):
         pats = {"other": sp["units"][unit]}
     if not pats and unit == "%" and sp.get("percent"):
         pats = {"other": sp["percent"]}
+    if not pats:                                           # no unit name in this language: CLDR's English one
+        pats = locale("en").get("units", {}).get(unit)
     if not pats:
         return None
     form = sp.get("unit_form") or ("other" if dp else _plural(ip, lang))
@@ -453,7 +456,7 @@ def _time(h: int, m: int, lang: str, ampm: str = "") -> str | None:
         h += 12
     elif a == "a" and h == 12:
         h = 0
-    t = SPEC[lang]["time"]
+    t = spec(lang)["time"]
     if t.get("offset"):
         h = ((h - t["offset"]) % 12) or 12
     hw = _spell(h, lang, t.get("hour_kind", "numbering"))
@@ -479,7 +482,7 @@ def _month_name(mo: int, lang: str) -> str:
 
 
 def _year(y: int, lang: str) -> str:
-    return _hand_year(y, lang) if lang in HAND else _spell(y, lang, SPEC[lang].get("year_kind", "year"))
+    return _hand_year(y, lang) if lang in HAND else _spell(y, lang, spec(lang).get("year_kind", "year"))
 
 
 def _date(d: int, mo: int, y: int | None, lang: str) -> str | None:
@@ -487,7 +490,7 @@ def _date(d: int, mo: int, y: int | None, lang: str) -> str | None:
         return None
     if lang in HAND:
         return _hand_date(d, mo, y, lang)
-    sp = SPEC[lang]
+    sp = spec(lang)
     pat = sp["date"]
     if y is None:
         pat = re.sub(r"\s*(?:de\s+)?\{y\}[^{}]*$", "", pat)              # "... {y} года" -> "..."
@@ -512,7 +515,7 @@ def _words(lang: str) -> dict:
         return {"it": dict(plus="più", at="chiocciola", dot="punto", and_="e", minus="meno"),
                 "fr": dict(plus="plus", at="arobase", dot="point", and_="et", minus="moins"),
                 "en": dict(plus="plus", at="at", dot="dot", and_="and", minus="minus")}[lang]
-    return SPEC[lang]
+    return spec(lang)
 
 
 _TIME_WORDS = {"it": "alle ore dalle le entro", "fr": "à vers dès", "en": "at by from"}
@@ -523,7 +526,7 @@ _UNIT_ALIAS = {"км": "km", "кг": "kg", "м": "m", "г": "g", "л": "l", "м�
 
 def _pattern_words(lang: str) -> list:
     """The fixed first words of the spoken time / date patterns ("saa", "tarehe", "ƙarfe", "ngo")."""
-    sp = SPEC.get(lang, {})
+    sp = spec(lang)
     pats = [sp.get("date", "")] + [v for k, v in sp.get("time", {}).items() if isinstance(v, str) and "{" in v]
     out = set()
     for p in pats:
@@ -630,10 +633,10 @@ def normalize(text: str, lang: str) -> str:
     def tm(m):
         h, mi = int(m.group(1)), int(m.group(2) or 0)
         return _time(h, mi, lang, (m.group(3) or "").replace(".", "").strip())
-    ab = SPEC.get(lang, {}).get("time", {}).get("absorb", "")
+    ab = spec(lang).get("time", {}).get("absorb", "")
     ab_re = rf"(?:\s*(?:{'|'.join(re.escape(x) for x in ab.split())})(?!\w))?" if ab else ""
     t = _sub(rf"(?<![A-Za-z0-9_])(\d{{1,2}}):(\d{{2}})(?:\s*([ap]\.?m\.?)(?![a-z]))?(?!\d){ab_re}", tm, t, re.I)
-    tw = (_TIME_WORDS.get(lang, "") + " " + (SPEC.get(lang, {}).get("time_words", ""))).split()
+    tw = (_TIME_WORDS.get(lang, "") + " " + (spec(lang).get("time_words", ""))).split()
     if tw:
         alt = "|".join(re.escape(x) for x in sorted(set(tw), key=len, reverse=True))
         t = _sub(rf"(?<!\w)((?:{alt})\s+)(\d{{1,2}})\.(\d{{2}})(?![\d]|[.,]\d)",

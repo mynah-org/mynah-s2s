@@ -1,0 +1,18 @@
+{
+ "lang": "mdf",
+ "months": [],
+ "months_abbr": [],
+ "days": [],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "RUB": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "mer",
+ "months": [
+  "Januarĩ",
+  "Feburuarĩ",
+  "Machi",
+  "Ĩpurũ",
+  "Mĩĩ",
+  "Njuni",
+  "Njuraĩ",
+  "Agasti",
+  "Septemba",
+  "Oktũba",
+  "Novemba",
+  "Dicemba"
+ ],
+ "months_abbr": [
+  "JAN",
+  "FEB",
+  "MAC",
+  "ĨPU",
+  "MĨĨ",
+  "NJU",
+  "NJR",
+  "AGA",
+  "SPT",
+  "OKT",
+  "NOV",
+  "DEC"
+ ],
+ "days": [
+  "Muramuko",
+  "Wairi",
+  "Wethatu",
+  "Wena",
+  "Wetano",
+  "Jumamosi",
+  "Kiumia"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Dola ya Amerika"
+  },
+  "GBP": {
+   "name": "Paũndi ya Ngeretha"
+  },
+  "CHF": {
+   "name": "Faranga ya Swisilandi"
+  },
+  "JPY": {
+   "name": "Sarafu ya japani"
+  },
+  "INR": {
+   "name": "Rupia ya India"
+  },
+  "KES": {
+   "name": "Shilingi ya Kenya"
+  },
+  "TZS": {
+   "name": "Shilingi ya Tanzania"
+  },
+  "UGX": {
+   "name": "Shilingi ya Uganda"
+  },
+  "RWF": {
+   "name": "Faranga ya Rwanda"
+  },
+  "NGN": {
+   "name": "Naira ya Nijeria"
+  },
+  "ZAR": {
+   "name": "Randi ya Afrika ya Sauthi"
+  },
+  "ETB": {
+   "name": "Bĩrũ ya Ithiopia"
+  },
+  "XOF": {
+   "name": "Faranga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

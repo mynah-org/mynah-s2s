@@ -1,0 +1,286 @@
+{
+ "lang": "lv",
+ "months": [
+  "janvāris",
+  "februāris",
+  "marts",
+  "aprīlis",
+  "maijs",
+  "jūnijs",
+  "jūlijs",
+  "augusts",
+  "septembris",
+  "oktobris",
+  "novembris",
+  "decembris"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "pirmdiena",
+  "otrdiena",
+  "trešdiena",
+  "ceturtdiena",
+  "piektdiena",
+  "sestdiena",
+  "svētdiena"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "un",
+ "currencies": {
+  "EUR": {
+   "name": "eiro",
+   "count": {
+    "zero": "eiro",
+    "one": "eiro",
+    "other": "eiro"
+   }
+  },
+  "USD": {
+   "name": "ASV dolārs",
+   "count": {
+    "zero": "ASV dolārs",
+    "one": "ASV dolārs",
+    "other": "ASV dolāri"
+   }
+  },
+  "GBP": {
+   "name": "Lielbritānijas mārciņa",
+   "count": {
+    "zero": "Lielbritānijas mārciņa",
+    "one": "Lielbritānijas mārciņa",
+    "other": "Lielbritānijas mārciņas"
+   }
+  },
+  "CHF": {
+   "name": "Šveices franks",
+   "count": {
+    "zero": "Šveices franks",
+    "one": "Šveices franks",
+    "other": "Šveices franki"
+   }
+  },
+  "JPY": {
+   "name": "Japānas jena",
+   "count": {
+    "zero": "Japānas jena",
+    "one": "Japānas jena",
+    "other": "Japānas jenas"
+   }
+  },
+  "KRW": {
+   "name": "Dienvidkorejas vona",
+   "count": {
+    "zero": "Dienvidkorejas vona",
+    "one": "Dienvidkorejas vona",
+    "other": "Dienvidkorejas vonas"
+   }
+  },
+  "INR": {
+   "name": "Indijas rūpija",
+   "count": {
+    "zero": "Indijas rūpija",
+    "one": "Indijas rūpija",
+    "other": "Indijas rūpijas"
+   }
+  },
+  "RUB": {
+   "name": "Krievijas rublis",
+   "count": {
+    "zero": "Krievijas rublis",
+    "one": "Krievijas rublis",
+    "other": "Krievijas rubļi"
+   }
+  },
+  "PLN": {
+   "name": "Polijas zlots",
+   "count": {
+    "zero": "Polijas zlots",
+    "one": "Polijas zlots",
+    "other": "Polijas zloti"
+   }
+  },
+  "CZK": {
+   "name": "Čehijas krona",
+   "count": {
+    "zero": "Čehijas krona",
+    "one": "Čehijas krona",
+    "other": "Čehijas kronas"
+   }
+  },
+  "TRY": {
+   "name": "Turcijas lira",
+   "count": {
+    "zero": "Turcijas lira",
+    "one": "Turcijas lira",
+    "other": "Turcijas liras"
+   }
+  },
+  "KES": {
+   "name": "Kenijas šiliņš",
+   "count": {
+    "zero": "Kenijas šiliņš",
+    "one": "Kenijas šiliņš",
+    "other": "Kenijas šiliņi"
+   }
+  },
+  "TZS": {
+   "name": "Tanzānijas šiliņš",
+   "count": {
+    "zero": "Tanzānijas šiliņš",
+    "one": "Tanzānijas šiliņš",
+    "other": "Tanzānijas šiliņi"
+   }
+  },
+  "UGX": {
+   "name": "Ugandas šiliņš",
+   "count": {
+    "zero": "Ugandas šiliņš",
+    "one": "Ugandas šiliņš",
+    "other": "Ugandas šiliņi"
+   }
+  },
+  "RWF": {
+   "name": "Ruandas franks",
+   "count": {
+    "zero": "Ruandas franks",
+    "one": "Ruandas franks",
+    "other": "Ruandas franki"
+   }
+  },
+  "NGN": {
+   "name": "Nigērijas naira",
+   "count": {
+    "zero": "Nigērijas naira",
+    "one": "Nigērijas naira",
+    "other": "Nigērijas nairas"
+   }
+  },
+  "ZAR": {
+   "name": "Dienvidāfrikas rends",
+   "count": {
+    "zero": "Dienvidāfrikas rends",
+    "one": "Dienvidāfrikas rends",
+    "other": "Dienvidāfrikas rendi"
+   }
+  },
+  "ETB": {
+   "name": "Etiopijas birs",
+   "count": {
+    "zero": "Etiopijas birs",
+    "one": "Etiopijas birs",
+    "other": "Etiopijas biri"
+   }
+  },
+  "GHS": {
+   "name": "Ganas sedi",
+   "count": {
+    "zero": "Ganas sedi",
+    "one": "Ganas sedi",
+    "other": "Ganas sedi"
+   }
+  },
+  "XOF": {
+   "name": "Rietumāfrikas CFA franks",
+   "count": {
+    "zero": "Rietumāfrikas CFA franks",
+    "one": "Rietumāfrikas CFA franks",
+    "other": "Rietumāfrikas CFA franki"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "zero": "{0} kilometru",
+   "one": "{0} kilometrs",
+   "other": "{0} kilometri"
+  },
+  "m": {
+   "zero": "{0} metru",
+   "one": "{0} metrs",
+   "other": "{0} metri"
+  },
+  "cm": {
+   "zero": "{0} centimetru",
+   "one": "{0} centimetrs",
+   "other": "{0} centimetri"
+  },
+  "mm": {
+   "zero": "{0} milimetru",
+   "one": "{0} milimetrs",
+   "other": "{0} milimetri"
+  },
+  "kg": {
+   "zero": "{0} kilogramu",
+   "one": "{0} kilograms",
+   "other": "{0} kilogrami"
+  },
+  "g": {
+   "zero": "{0} gramu",
+   "one": "{0} grams",
+   "other": "{0} grami"
+  },
+  "l": {
+   "zero": "{0} litru",
+   "one": "{0} litrs",
+   "other": "{0} litri"
+  },
+  "ml": {
+   "zero": "{0} mililitru",
+   "one": "{0} mililitrs",
+   "other": "{0} mililitri"
+  },
+  "°C": {
+   "zero": "{0} Celsija grādu",
+   "one": "{0} Celsija grāds",
+   "other": "{0} Celsija grādi"
+  },
+  "%": {
+   "zero": "{0} procentu",
+   "one": "{0} procents",
+   "other": "{0} procenti"
+  },
+  "h": {
+   "zero": "{0} stundu",
+   "one": "{0} stunda",
+   "other": "{0} stundas"
+  },
+  "min": {
+   "zero": "{0} minūšu",
+   "one": "{0} minūte",
+   "other": "{0} minūtes"
+  },
+  "km/h": {
+   "zero": "{0} kilometru stundā",
+   "one": "{0} kilometrs stundā",
+   "other": "{0} kilometri stundā"
+  },
+  "GB": {
+   "zero": "{0} gigabaitu",
+   "one": "{0} gigabaits",
+   "other": "{0} gigabaiti"
+  },
+  "MB": {
+   "zero": "{0} megabaitu",
+   "one": "{0} megabaits",
+   "other": "{0} megabaits"
+  }
+ }
+}

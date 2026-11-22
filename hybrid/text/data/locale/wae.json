@@ -1,0 +1,101 @@
+{
+ "lang": "wae",
+ "months": [
+  "Jenner",
+  "Hornig",
+  "Märze",
+  "Abrille",
+  "Meije",
+  "Bráčet",
+  "Heiwet",
+  "Öigšte",
+  "Herbštmánet",
+  "Wímánet",
+  "Wintermánet",
+  "Chrištmánet"
+ ],
+ "months_abbr": [
+  "Jen",
+  "Hor",
+  "Mär",
+  "Abr",
+  "Mei",
+  "Brá",
+  "Hei",
+  "Öig",
+  "Her",
+  "Wím",
+  "Win",
+  "Chr"
+ ],
+ "days": [
+  "Mäntag",
+  "Zištag",
+  "Mittwuč",
+  "Fróntag",
+  "Fritag",
+  "Samštag",
+  "Sunntag"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": "’",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "und",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "one": "Euro",
+    "other": "Euro"
+   }
+  },
+  "USD": {
+   "name": "Dollar",
+   "count": {
+    "one": "Dollar",
+    "other": "Dollar"
+   }
+  },
+  "GBP": {
+   "name": "Pfund",
+   "count": {
+    "one": "Pfund",
+    "other": "Pfund"
+   }
+  },
+  "JPY": {
+   "name": "Yen",
+   "count": {
+    "one": "Yen",
+    "other": "Yen"
+   }
+  },
+  "INR": {
+   "name": "Indiši Rupie",
+   "count": {
+    "one": "Indišä Rupie",
+    "other": "Indiši Rupie"
+   }
+  },
+  "RUB": {
+   "name": "Rubel",
+   "count": {
+    "one": "Rubel",
+    "other": "Rubel"
+   }
+  }
+ },
+ "units": {
+  "h": {
+   "one": "{0} stund",
+   "other": "{0} stunde"
+  },
+  "min": {
+   "one": "{0} minüta",
+   "other": "{0} minüte"
+  }
+ }
+}

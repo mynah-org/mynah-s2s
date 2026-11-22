@@ -1,0 +1,213 @@
+{
+ "lang": "oc",
+ "months": [
+  "de genièr",
+  "de febrièr",
+  "de març",
+  "d’abril",
+  "de mai",
+  "de junh",
+  "de julhet",
+  "d’agost",
+  "de setembre",
+  "d’octòbre",
+  "de novembre",
+  "de decembre"
+ ],
+ "months_abbr": [
+  "gen.",
+  "feb.",
+  "març",
+  "abr.",
+  "mai",
+  "junh",
+  "jul.",
+  "ago.",
+  "set.",
+  "oct.",
+  "nov.",
+  "dec."
+ ],
+ "days": [
+  "diluns",
+  "dimars",
+  "dimècres",
+  "dijòus",
+  "divendres",
+  "dissabte",
+  "dimenge"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "e",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "other": "euros"
+   }
+  },
+  "USD": {
+   "name": "dòlar american",
+   "count": {
+    "other": "dòlars americans"
+   }
+  },
+  "GBP": {
+   "name": "liura esterlina",
+   "count": {
+    "other": "liuras esterlinas"
+   }
+  },
+  "CHF": {
+   "name": "franc suís",
+   "count": {
+    "other": "francs suïssi"
+   }
+  },
+  "JPY": {
+   "name": "yen",
+   "count": {
+    "other": "yens"
+   }
+  },
+  "KRW": {
+   "name": "won sud-corean",
+   "count": {
+    "other": "wons sud-coreans"
+   }
+  },
+  "INR": {
+   "name": "ropia indiana",
+   "count": {
+    "other": "ropias indianas"
+   }
+  },
+  "RUB": {
+   "name": "roble rus",
+   "count": {
+    "other": "robles russes"
+   }
+  },
+  "PLN": {
+   "name": "esloti",
+   "count": {
+    "other": "eslotis"
+   }
+  },
+  "CZK": {
+   "name": "corona checa",
+   "count": {
+    "other": "corones cheques"
+   }
+  },
+  "TRY": {
+   "name": "lira turca",
+   "count": {
+    "other": "lires turques"
+   }
+  },
+  "KES": {
+   "name": "chelin kenian",
+   "count": {
+    "other": "chelins kenians"
+   }
+  },
+  "TZS": {
+   "name": "chelin tanzan",
+   "count": {
+    "other": "chelins tanzans"
+   }
+  },
+  "UGX": {
+   "name": "chelin ugandés",
+   "count": {
+    "other": "chelins ugandessi"
+   }
+  },
+  "RWF": {
+   "name": "franc ruandés",
+   "count": {
+    "other": "francs ruandessi"
+   }
+  },
+  "NGN": {
+   "name": "naira",
+   "count": {
+    "other": "naires"
+   }
+  },
+  "ZAR": {
+   "name": "rand",
+   "count": {
+    "other": "rands"
+   }
+  },
+  "ETB": {
+   "name": "bir",
+   "count": {
+    "other": "bires"
+   }
+  },
+  "GHS": {
+   "name": "cedi",
+   "count": {
+    "other": "cedis"
+   }
+  },
+  "XOF": {
+   "name": "franc CFA d’Africa occidental",
+   "count": {
+    "other": "francs CFA d’Africa occidental"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} quilomètres"
+  },
+  "m": {
+   "other": "{0} mètres"
+  },
+  "mm": {
+   "other": "{0} milimètres"
+  },
+  "kg": {
+   "other": "{0} quilogramas"
+  },
+  "g": {
+   "other": "{0} gramas"
+  },
+  "l": {
+   "other": "{0} litres"
+  },
+  "ml": {
+   "other": "{0} mililitres"
+  },
+  "°C": {
+   "other": "{0} grases Celsius"
+  },
+  "%": {
+   "other": "{0} de cent"
+  },
+  "h": {
+   "other": "{0} oras"
+  },
+  "min": {
+   "other": "{0} minutas"
+  },
+  "km/h": {
+   "other": "{0} quilomètres per ora"
+  },
+  "GB": {
+   "other": "{0} gigaoctets"
+  },
+  "MB": {
+   "other": "{0} megaoctets"
+  }
+ }
+}

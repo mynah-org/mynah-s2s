@@ -1,0 +1,91 @@
+{
+ "lang": "mua",
+ "months": [
+  "Fĩi Loo",
+  "Cokcwaklaŋne",
+  "Cokcwaklii",
+  "Fĩi Marfoo",
+  "Madǝǝuutǝbijaŋ",
+  "Mamǝŋgwãafahbii",
+  "Mamǝŋgwãalii",
+  "Madǝmbii",
+  "Fĩi Dǝɓlii",
+  "Fĩi Mundaŋ",
+  "Fĩi Gwahlle",
+  "Fĩi Yuru"
+ ],
+ "months_abbr": [
+  "FLO",
+  "CLA",
+  "CKI",
+  "FMF",
+  "MAD",
+  "MBI",
+  "MLI",
+  "MAM",
+  "FDE",
+  "FMU",
+  "FGW",
+  "FYU"
+ ],
+ "days": [
+  "Comlaaɗii",
+  "Comzyiiɗii",
+  "Comkolle",
+  "Comkaldǝɓlii",
+  "Comgaisuu",
+  "Comzyeɓsuu",
+  "Com’yakke"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "solai Euro"
+  },
+  "USD": {
+   "name": "Solai Amerika"
+  },
+  "GBP": {
+   "name": "solai Britaniya"
+  },
+  "CHF": {
+   "name": "Solai Swiss"
+  },
+  "JPY": {
+   "name": "solai Japoŋ"
+  },
+  "INR": {
+   "name": "solai India"
+  },
+  "KES": {
+   "name": "solai Kenia"
+  },
+  "TZS": {
+   "name": "Solai Tanzaniya"
+  },
+  "UGX": {
+   "name": "Solai Uganda"
+  },
+  "RWF": {
+   "name": "Solai Rwanda"
+  },
+  "NGN": {
+   "name": "Solai Nigeriya"
+  },
+  "ZAR": {
+   "name": "Solai Africa nekǝsǝŋ"
+  },
+  "ETB": {
+   "name": "solai Etiopia"
+  },
+  "XOF": {
+   "name": "solai BCEAO"
+  }
+ },
+ "units": {}
+}

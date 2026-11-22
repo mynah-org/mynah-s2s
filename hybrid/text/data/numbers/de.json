@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "de",
+"words": {
+"minus": "minus",
+"point": "Komma"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

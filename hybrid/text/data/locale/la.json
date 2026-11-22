@@ -1,0 +1,65 @@
+{
+ "lang": "la",
+ "months": [
+  "Ianuarii",
+  "Februarii",
+  "Martii",
+  "Aprilis",
+  "Maii",
+  "Iunii",
+  "Iulii",
+  "Augusti",
+  "Septembris",
+  "Octobris",
+  "Novembris",
+  "Decembris"
+ ],
+ "months_abbr": [
+  "Ian",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mai",
+  "Iun",
+  "Iul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+ ],
+ "days": [
+  "dies Lunae",
+  "dies Martis",
+  "dies Mercurii",
+  "dies Iovis",
+  "dies Veneris",
+  "dies Saturni",
+  "dies Solis"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "et",
+ "currencies": {
+  "EUR": {
+   "name": "Euro"
+  },
+  "USD": {
+   "name": "Dollarium Civitatum Foederatarum"
+  },
+  "GBP": {
+   "name": "Libra sterlingorum"
+  },
+  "CHF": {
+   "name": "Francus Helveticus"
+  },
+  "JPY": {
+   "name": "Yen"
+  }
+ },
+ "units": {}
+}

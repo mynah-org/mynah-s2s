@@ -1,0 +1,52 @@
+{
+ "lang": "aa",
+ "months": [
+  "Qunxa Garablu",
+  "Kudo",
+  "Ciggilta Kudo",
+  "Agda Baxis",
+  "Caxah Alsa",
+  "Qasa Dirri",
+  "Qado Dirri",
+  "Liiqen",
+  "Waysu",
+  "Diteli",
+  "Ximoli",
+  "Kaxxa Garablu"
+ ],
+ "months_abbr": [
+  "Qun",
+  "Nah",
+  "Cig",
+  "Agd",
+  "Cax",
+  "Qas",
+  "Qad",
+  "Leq",
+  "Way",
+  "Dit",
+  "Xim",
+  "Kax"
+ ],
+ "days": [
+  "Etleeni",
+  "Talaata",
+  "Arbaqa",
+  "Kamiisi",
+  "Gumqata",
+  "Sabti",
+  "Acaada"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "ETB": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

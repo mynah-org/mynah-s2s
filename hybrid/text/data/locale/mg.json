@@ -1,0 +1,91 @@
+{
+ "lang": "mg",
+ "months": [
+  "Janoary",
+  "Febroary",
+  "Martsa",
+  "Aprily",
+  "Mey",
+  "Jona",
+  "Jolay",
+  "Aogositra",
+  "Septambra",
+  "Oktobra",
+  "Novambra",
+  "Desambra"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Alatsinainy",
+  "Talata",
+  "Alarobia",
+  "Alakamisy",
+  "Zoma",
+  "Asabotsy",
+  "Alahady"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Eoro"
+  },
+  "USD": {
+   "name": "Dolara amerikanina"
+  },
+  "GBP": {
+   "name": "livre sterling"
+  },
+  "CHF": {
+   "name": "Farantsa soisa"
+  },
+  "JPY": {
+   "name": "Yen Japoney"
+  },
+  "INR": {
+   "name": "Ropia Indianina"
+  },
+  "KES": {
+   "name": "Shilling kenianina"
+  },
+  "TZS": {
+   "name": "Shilling tanzanianina"
+  },
+  "UGX": {
+   "name": "Shilling ogandianina"
+  },
+  "RWF": {
+   "name": "Farantsa Roande"
+  },
+  "NGN": {
+   "name": "Naira nigerianina"
+  },
+  "ZAR": {
+   "name": "Rand afrikanina tatsimo"
+  },
+  "ETB": {
+   "name": "Bir etiopianina"
+  },
+  "XOF": {
+   "name": "Farantsa CFA (BCEAO)"
+  }
+ },
+ "units": {}
+}

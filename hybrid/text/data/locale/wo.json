@@ -1,0 +1,169 @@
+{
+ "lang": "wo",
+ "months": [
+  "Samwiyee",
+  "Fewriyee",
+  "Mars",
+  "Awril",
+  "Mee",
+  "Suwe",
+  "Sulet",
+  "Ut",
+  "Sàttumbar",
+  "Oktoobar",
+  "Nowàmbar",
+  "Desàmbar"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Altine",
+  "Talaata",
+  "Àlarba",
+  "Alxamis",
+  "Àjjuma",
+  "Aseer",
+  "Dibéer"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dolaaru US",
+   "count": {
+    "other": "Dolaari US"
+   }
+  },
+  "GBP": {
+   "name": "Pound bu Grànd Brëtaañ",
+   "count": {
+    "other": "Pound yu Grànd Brëtaañ"
+   }
+  },
+  "CHF": {
+   "name": "Swiss Franc",
+   "count": {
+    "other": "Swiss francs"
+   }
+  },
+  "JPY": {
+   "name": "Yen bu Sapoŋ",
+   "count": {
+    "other": "Yen yu Sapoŋ"
+   }
+  },
+  "KRW": {
+   "name": "South Korean Won",
+   "count": {
+    "other": "South Korean won"
+   }
+  },
+  "INR": {
+   "name": "Rupee bu End",
+   "count": {
+    "other": "Rupee yu End"
+   }
+  },
+  "RUB": {
+   "name": "Ruble bi Rsis",
+   "count": {
+    "other": "Ruble yu Risi"
+   }
+  },
+  "PLN": {
+   "name": "Polish Zloty",
+   "count": {
+    "other": "Polish zlotys"
+   }
+  },
+  "CZK": {
+   "name": "Czech Koruna",
+   "count": {
+    "other": "Czech korunas"
+   }
+  },
+  "TRY": {
+   "name": "Turkish Lira",
+   "count": {
+    "other": "Turkish Lira"
+   }
+  },
+  "KES": {
+   "name": "Kenyan Shilling",
+   "count": {
+    "other": "Kenyan shillings"
+   }
+  },
+  "TZS": {
+   "name": "Tanzanian Shilling",
+   "count": {
+    "other": "Tanzanian shillings"
+   }
+  },
+  "UGX": {
+   "name": "Ugandan Shilling",
+   "count": {
+    "other": "Ugandan shillings"
+   }
+  },
+  "RWF": {
+   "name": "Rwandan Franc",
+   "count": {
+    "other": "Rwandan francs"
+   }
+  },
+  "NGN": {
+   "name": "Nigerian Naira",
+   "count": {
+    "other": "Nigerian nairas"
+   }
+  },
+  "ZAR": {
+   "name": "South African Rand",
+   "count": {
+    "other": "South African rand"
+   }
+  },
+  "ETB": {
+   "name": "Ethiopian Birr",
+   "count": {
+    "other": "Ethiopian birrs"
+   }
+  },
+  "GHS": {
+   "name": "Ghanaian Cedi",
+   "count": {
+    "other": "Ghanaian cedis"
+   }
+  },
+  "XOF": {
+   "name": "Franc CFA bu Afrik Sowwu-jant",
+   "count": {
+    "other": "Franc CFA yu Afrik Sowwu-jant"
+   }
+  }
+ },
+ "units": {}
+}

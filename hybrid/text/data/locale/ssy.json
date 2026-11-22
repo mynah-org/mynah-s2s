@@ -1,0 +1,48 @@
+{
+ "lang": "ssy",
+ "months": [
+  "Qunxa Garablu",
+  "Kudo",
+  "Ciggilta Kudo",
+  "Agda Baxis",
+  "Caxah Alsa",
+  "Qasa Dirri",
+  "Qado Dirri",
+  "Liiqen",
+  "Waysu",
+  "Diteli",
+  "Ximoli",
+  "Kaxxa Garablu"
+ ],
+ "months_abbr": [
+  "Qun",
+  "Nah",
+  "Cig",
+  "Agd",
+  "Cax",
+  "Qas",
+  "Qad",
+  "Leq",
+  "Way",
+  "Dit",
+  "Xim",
+  "Kax"
+ ],
+ "days": [
+  "Sani",
+  "Salus",
+  "Rabuq",
+  "Camus",
+  "Jumqata",
+  "Qunxa Sambat",
+  "Naba Sambat"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

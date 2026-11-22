@@ -1,0 +1,91 @@
+{
+ "lang": "sbp",
+ "months": [
+  "Mupalangulwa",
+  "Mwitope",
+  "Mushende",
+  "Munyi",
+  "Mushende Magali",
+  "Mujimbi",
+  "Mushipepo",
+  "Mupuguto",
+  "Munyense",
+  "Mokhu",
+  "Musongandembwe",
+  "Muhaano"
+ ],
+ "months_abbr": [
+  "Mup",
+  "Mwi",
+  "Msh",
+  "Mun",
+  "Mag",
+  "Muj",
+  "Msp",
+  "Mpg",
+  "Mye",
+  "Mok",
+  "Mus",
+  "Muh"
+ ],
+ "days": [
+  "Jumatatu",
+  "Jumanne",
+  "Jumatano",
+  "Alahamisi",
+  "Ijumaa",
+  "Jumamosi",
+  "Mulungu"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Ihela ya Ulaya"
+  },
+  "USD": {
+   "name": "Ihela ya Malekani"
+  },
+  "GBP": {
+   "name": "Ihela ya Uwingelesa"
+  },
+  "CHF": {
+   "name": "Ihela ya Uswisi"
+  },
+  "JPY": {
+   "name": "Ihela ya Japani"
+  },
+  "INR": {
+   "name": "Ihela ya Indiya"
+  },
+  "KES": {
+   "name": "Ihela ya Kenya"
+  },
+  "TZS": {
+   "name": "Ihela ya Tansaniya"
+  },
+  "UGX": {
+   "name": "Ihela ya Uganda"
+  },
+  "RWF": {
+   "name": "Ihela ya Lwanda"
+  },
+  "NGN": {
+   "name": "Ihela ya Nijeliya"
+  },
+  "ZAR": {
+   "name": "Ihela ya Afilika Kusini"
+  },
+  "ETB": {
+   "name": "Ihela ya Uhabeshi"
+  },
+  "XOF": {
+   "name": "Ihela ya CFA BCEAO"
+  }
+ },
+ "units": {}
+}

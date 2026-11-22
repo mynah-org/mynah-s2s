@@ -1,0 +1,251 @@
+{
+ "lang": "af",
+ "months": [
+  "Januarie",
+  "Februarie",
+  "Maart",
+  "April",
+  "Mei",
+  "Junie",
+  "Julie",
+  "Augustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Maandag",
+  "Dinsdag",
+  "Woensdag",
+  "Donderdag",
+  "Vrydag",
+  "Saterdag",
+  "Sondag"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "en",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "one": "Euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "VSA-dollar",
+   "count": {
+    "one": "VSA-dollar",
+    "other": "VSA-dollar"
+   }
+  },
+  "GBP": {
+   "name": "Britse pond",
+   "count": {
+    "one": "Britse pond",
+    "other": "Britse pond"
+   }
+  },
+  "CHF": {
+   "name": "Switserse frank",
+   "count": {
+    "one": "Switserse frank",
+    "other": "Switserse frank"
+   }
+  },
+  "JPY": {
+   "name": "Japannese jen",
+   "count": {
+    "one": "Japannese jen",
+    "other": "Japannese jen"
+   }
+  },
+  "KRW": {
+   "name": "Suid-Koreaanse won",
+   "count": {
+    "one": "Suid-Koreaanse won",
+    "other": "Suid-Koreaanse won"
+   }
+  },
+  "INR": {
+   "name": "Indiese roepee",
+   "count": {
+    "one": "Indiese roepee",
+    "other": "Indiese rupee"
+   }
+  },
+  "RUB": {
+   "name": "Russiese roebel",
+   "count": {
+    "one": "Russiese roebel",
+    "other": "Russiese roebel"
+   }
+  },
+  "PLN": {
+   "name": "Poolse zloty",
+   "count": {
+    "one": "Poolse zloty",
+    "other": "Poolse zloty"
+   }
+  },
+  "CZK": {
+   "name": "Tsjeggiese kroon",
+   "count": {
+    "one": "Tsjeggiese kroon",
+    "other": "Tsjeggiese kroon"
+   }
+  },
+  "TRY": {
+   "name": "Turkse lira",
+   "count": {
+    "one": "Turkse lira",
+    "other": "Turkse lira"
+   }
+  },
+  "KES": {
+   "name": "Keniaanse sjieling",
+   "count": {
+    "one": "Keniaanse sjieling",
+    "other": "Keniaanse sjieling"
+   }
+  },
+  "TZS": {
+   "name": "Tanzaniese sjieling",
+   "count": {
+    "one": "Tanzaniese sjieling",
+    "other": "Tanzaniese sjieling"
+   }
+  },
+  "UGX": {
+   "name": "Ugandese sjieling",
+   "count": {
+    "one": "Ugandese sjieling",
+    "other": "Ugandese sjieling"
+   }
+  },
+  "RWF": {
+   "name": "Rwandese frank",
+   "count": {
+    "one": "Rwandese frank",
+    "other": "Rwandese frank"
+   }
+  },
+  "NGN": {
+   "name": "Nigeriese naira",
+   "count": {
+    "one": "Nigeriese naira",
+    "other": "Nigeriese naira"
+   }
+  },
+  "ZAR": {
+   "name": "Suid-Afrikaanse rand",
+   "count": {
+    "one": "Suid-Afrikaanse rand",
+    "other": "Suid-Afrikaanse rand"
+   }
+  },
+  "ETB": {
+   "name": "Etiopiese birr",
+   "count": {
+    "one": "Etiopiese birr",
+    "other": "Etiopiese birr"
+   }
+  },
+  "GHS": {
+   "name": "Ghanese cedi",
+   "count": {
+    "one": "Ghanese cedi",
+    "other": "Ghanese cedi"
+   }
+  },
+  "XOF": {
+   "name": "Wes-Afrikaanse CFA-frank",
+   "count": {
+    "one": "Wes-Afrikaanse CFA-frank",
+    "other": "Wes-Afrikaanse CFA-frank"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometer",
+   "other": "{0} kilometer"
+  },
+  "m": {
+   "one": "{0} meter",
+   "other": "{0} meter"
+  },
+  "cm": {
+   "one": "{0} sentimeter",
+   "other": "{0} sentimeter"
+  },
+  "mm": {
+   "one": "{0} millimeter",
+   "other": "{0} millimeter"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "other": "{0} kilogram"
+  },
+  "g": {
+   "one": "{0} gram",
+   "other": "{0} gram"
+  },
+  "l": {
+   "one": "{0} liter",
+   "other": "{0} liters"
+  },
+  "ml": {
+   "one": "{0} milliliter",
+   "other": "{0} milliliter"
+  },
+  "°C": {
+   "one": "{0} graad Celsius",
+   "other": "{0} grade Celsius"
+  },
+  "%": {
+   "one": "{0} persent",
+   "other": "{0} persent"
+  },
+  "h": {
+   "one": "{0} uur",
+   "other": "{0} uur"
+  },
+  "min": {
+   "one": "{0} minuut",
+   "other": "{0} minute"
+  },
+  "km/h": {
+   "one": "{0} kilometer per uur",
+   "other": "{0} kilometer per uur"
+  },
+  "GB": {
+   "one": "{0} gigagreep",
+   "other": "{0} gigagreep"
+  },
+  "MB": {
+   "one": "{0} megagreep",
+   "other": "{0} megagreep"
+  }
+ }
+}

@@ -1,0 +1,321 @@
+{
+ "lang": "lt",
+ "months": [
+  "sausio",
+  "vasario",
+  "kovo",
+  "balandžio",
+  "gegužės",
+  "birželio",
+  "liepos",
+  "rugpjūčio",
+  "rugsėjo",
+  "spalio",
+  "lapkričio",
+  "gruodžio"
+ ],
+ "months_abbr": [
+  "saus.",
+  "vas.",
+  "kov.",
+  "bal.",
+  "geg.",
+  "birž.",
+  "liep.",
+  "rugp.",
+  "rugs.",
+  "spal.",
+  "lapkr.",
+  "gruod."
+ ],
+ "days": [
+  "pirmadienis",
+  "antradienis",
+  "trečiadienis",
+  "ketvirtadienis",
+  "penktadienis",
+  "šeštadienis",
+  "sekmadienis"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "and": "ir",
+ "currencies": {
+  "EUR": {
+   "name": "Euras",
+   "count": {
+    "one": "euras",
+    "few": "eurai",
+    "many": "euro",
+    "other": "eurų"
+   }
+  },
+  "USD": {
+   "name": "JAV doleris",
+   "count": {
+    "one": "JAV doleris",
+    "few": "JAV doleriai",
+    "many": "JAV dolerio",
+    "other": "JAV dolerių"
+   }
+  },
+  "GBP": {
+   "name": "Didžiosios Britanijos svaras",
+   "count": {
+    "one": "Didžiosios Britanijos svaras",
+    "few": "Didžiosios Britanijos svarai",
+    "many": "Didžiosios Britanijos svaro",
+    "other": "Didžiosios Britanijos svarų"
+   }
+  },
+  "CHF": {
+   "name": "Šveicarijos frankas",
+   "count": {
+    "one": "Šveicarijos frankas",
+    "few": "Šveicarijos frankai",
+    "many": "Šveicarijos franko",
+    "other": "Šveicarijos frankų"
+   }
+  },
+  "JPY": {
+   "name": "Japonijos jena",
+   "count": {
+    "one": "Japonijos jena",
+    "few": "Japonijos jenos",
+    "many": "Japonijos jenos",
+    "other": "Japonijos jenų"
+   }
+  },
+  "KRW": {
+   "name": "Pietų Korėjos vonas",
+   "count": {
+    "one": "Pietų Korėjos vonas",
+    "few": "Pietų Korėjos vonai",
+    "many": "Pietų Korėjos vono",
+    "other": "Pietų Korėjos vonų"
+   }
+  },
+  "INR": {
+   "name": "Indijos rupija",
+   "count": {
+    "one": "Indijos rupija",
+    "few": "Indijos rupijos",
+    "many": "Indijos rupijos",
+    "other": "Indijos rupijų"
+   }
+  },
+  "RUB": {
+   "name": "Rusijos rublis",
+   "count": {
+    "one": "Rusijos rublis",
+    "few": "Rusijos rubliai",
+    "many": "Rusijos rublio",
+    "other": "Rusijos rublių"
+   }
+  },
+  "PLN": {
+   "name": "Lenkijos zlotas",
+   "count": {
+    "one": "Lenkijos zlotas",
+    "few": "Lenkijos zlotai",
+    "many": "Lenkijos zloto",
+    "other": "Lenkijos zlotų"
+   }
+  },
+  "CZK": {
+   "name": "Čekijos krona",
+   "count": {
+    "one": "Čekijos krona",
+    "few": "Čekijos kronos",
+    "many": "Čekijos kronos",
+    "other": "Čekijos kronų"
+   }
+  },
+  "TRY": {
+   "name": "Turkijos lira",
+   "count": {
+    "one": "Turkijos lira",
+    "few": "Turkijos liros",
+    "many": "Turkijos liros",
+    "other": "Turkijos lirų"
+   }
+  },
+  "KES": {
+   "name": "Kenijos šilingas",
+   "count": {
+    "one": "Kenijos šilingas",
+    "few": "Kenijos šilingai",
+    "many": "Kenijos šilingo",
+    "other": "Kenijos šilingų"
+   }
+  },
+  "TZS": {
+   "name": "Tanzanijos šilingas",
+   "count": {
+    "one": "Tanzanijos šilingas",
+    "few": "Tanzanijos šilingai",
+    "many": "Tanzanijos šilingo",
+    "other": "Tanzanijos šilingų"
+   }
+  },
+  "UGX": {
+   "name": "Ugandos šilingas",
+   "count": {
+    "one": "Ugandos šilingas",
+    "few": "Ugandos šilingai",
+    "many": "Ugandos šilingo",
+    "other": "Ugandos šilingų"
+   }
+  },
+  "RWF": {
+   "name": "Ruandos frankas",
+   "count": {
+    "one": "Ruandos frankas",
+    "few": "Ruandos frankai",
+    "many": "Ruandos franko",
+    "other": "Ruandos frankų"
+   }
+  },
+  "NGN": {
+   "name": "Nigerijos naira",
+   "count": {
+    "one": "Nigerijos naira",
+    "few": "Nigerijos nairos",
+    "many": "Nigerijos nairos",
+    "other": "Nigerijos nairų"
+   }
+  },
+  "ZAR": {
+   "name": "Pietų Afrikos Respublikos randas",
+   "count": {
+    "one": "Pietų Afrikos Respublikos randas",
+    "few": "Pietų Afrikos Respublikos randai",
+    "many": "Pietų Afrikos Respublikos rando",
+    "other": "Pietų Afrikos Respublikos randų"
+   }
+  },
+  "ETB": {
+   "name": "Etiopijos biras",
+   "count": {
+    "one": "Etiopijos biras",
+    "few": "Etiopijos birai",
+    "many": "Etiopijos biro",
+    "other": "Etiopijos birų"
+   }
+  },
+  "GHS": {
+   "name": "Ganos sedis",
+   "count": {
+    "one": "Ganos sedis",
+    "few": "Ganos sedžiai",
+    "many": "Ganos sedžio",
+    "other": "Ganos sedžių"
+   }
+  },
+  "XOF": {
+   "name": "CFA BCEAO frankas",
+   "count": {
+    "one": "CFA BCEAO frankas",
+    "few": "CFA BCEAO frankai",
+    "many": "CFA BCEAO franko",
+    "other": "CFA BCEAO frankų"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometras",
+   "few": "{0} kilometrai",
+   "many": "{0} kilometro",
+   "other": "{0} kilometrų"
+  },
+  "m": {
+   "one": "{0} metras",
+   "few": "{0} metrai",
+   "many": "{0} metro",
+   "other": "{0} metrų"
+  },
+  "cm": {
+   "one": "{0} centimetras",
+   "few": "{0} centimetrai",
+   "many": "{0} centimetro",
+   "other": "{0} centimetrų"
+  },
+  "mm": {
+   "one": "{0} milimetras",
+   "few": "{0} milimetrai",
+   "many": "{0} milimetro",
+   "other": "{0} milimetrų"
+  },
+  "kg": {
+   "one": "{0} kilogramas",
+   "few": "{0} kilogramai",
+   "many": "{0} kilogramo",
+   "other": "{0} kilogramų"
+  },
+  "g": {
+   "one": "{0} gramas",
+   "few": "{0} gramai",
+   "many": "{0} gramo",
+   "other": "{0} gramų"
+  },
+  "l": {
+   "one": "{0} litras",
+   "few": "{0} litrai",
+   "many": "{0} litro",
+   "other": "{0} litrų"
+  },
+  "ml": {
+   "one": "{0} mililitras",
+   "few": "{0} mililitrai",
+   "many": "{0} mililitro",
+   "other": "{0} mililitrų"
+  },
+  "°C": {
+   "one": "{0} Celsijaus laipsnis",
+   "few": "{0} Celsijaus laipsniai",
+   "many": "{0} Celsijaus laipsnio",
+   "other": "{0} Celsijaus laipsnių"
+  },
+  "%": {
+   "one": "{0} procentas",
+   "few": "{0} procentai",
+   "many": "{0} procento",
+   "other": "{0} procentas"
+  },
+  "h": {
+   "one": "{0} valanda",
+   "few": "{0} valandos",
+   "many": "{0} valandos",
+   "other": "{0} valandų"
+  },
+  "min": {
+   "one": "{0} minutė",
+   "few": "{0} minutės",
+   "many": "{0} minutės",
+   "other": "{0} minučių"
+  },
+  "km/h": {
+   "one": "{0} kilometras per valandą",
+   "few": "{0} kilometrai per valandą",
+   "many": "{0} kilometro per valandą",
+   "other": "{0} kilometrų per valandą"
+  },
+  "GB": {
+   "one": "{0} gigabaitas",
+   "few": "{0} gigabaitai",
+   "many": "{0} gigabaito",
+   "other": "{0} gigabaitų"
+  },
+  "MB": {
+   "one": "{0} megabaitas",
+   "few": "{0} megabaitai",
+   "many": "{0} megabaito",
+   "other": "{0} megabaitų"
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "lang": "ltg",
+ "months": [
+  "janvars",
+  "februars",
+  "marts",
+  "apreļs",
+  "majs",
+  "juņs",
+  "juļs",
+  "augusts",
+  "septembris",
+  "oktobris",
+  "novembris",
+  "decembris"
+ ],
+ "months_abbr": [],
+ "days": [
+  "pyrmūdīne",
+  "ūtardīne",
+  "trešdīne",
+  "catūrtdīne",
+  "pīktdīne",
+  "sastdīne",
+  "svātdīne"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "eiro",
+   "count": {
+    "other": "eiro"
+   }
+  }
+ },
+ "units": {}
+}

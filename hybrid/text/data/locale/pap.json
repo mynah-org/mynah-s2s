@@ -1,0 +1,57 @@
+{
+ "lang": "pap",
+ "months": [
+  "Yanüari",
+  "Febrüari",
+  "Mart",
+  "Aprel",
+  "Mei",
+  "Yüni",
+  "Yüli",
+  "Ougùstùs",
+  "Sèptèmber",
+  "Òktober",
+  "Novèmber",
+  "Desèmber"
+ ],
+ "months_abbr": [
+  "yan",
+  "feb",
+  "mar",
+  "apr",
+  "mei",
+  "yün",
+  "yül",
+  "oug",
+  "sèp",
+  "òkt",
+  "nov",
+  "des"
+ ],
+ "days": [
+  "djaluna",
+  "djamars",
+  "djarason",
+  "djaweps",
+  "djabièrnè",
+  "djasabra",
+  "djadumingu"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "i",
+ "currencies": {
+  "USD": {
+   "name": "Dòler merikano",
+   "count": {
+    "one": "Dòler merikano",
+    "other": "Dòler merikano"
+   }
+  }
+ },
+ "units": {}
+}

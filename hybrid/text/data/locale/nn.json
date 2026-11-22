@@ -1,0 +1,196 @@
+{
+ "lang": "nn",
+ "months": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "USD": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "GBP": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "CHF": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "JPY": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "KRW": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "INR": {
+   "name": "indiske rupiar",
+   "count": {
+    "one": "indiske rupiar",
+    "other": "indiske rupiar"
+   }
+  },
+  "RUB": {
+   "name": "russiske rublar",
+   "count": {
+    "one": "russiske rublar",
+    "other": "russiske rublar"
+   }
+  },
+  "PLN": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "CZK": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "TRY": {
+   "name": "tyrkiske lira",
+   "count": {
+    "one": "tyrkisk lira",
+    "other": "tyrkiske lira"
+   }
+  },
+  "KES": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "TZS": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "UGX": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "RWF": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "NGN": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "ZAR": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "ETB": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "GHS": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  },
+  "XOF": {
+   "name": "",
+   "count": {
+    "one": "",
+    "other": ""
+   }
+  }
+ },
+ "units": {
+  "h": {
+   "other": "{0} timar"
+  },
+  "min": {
+   "other": "{0} minutt"
+  }
+ }
+}

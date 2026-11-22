@@ -1,0 +1,48 @@
+{
+ "lang": "bem",
+ "months": [
+  "Januari",
+  "Februari",
+  "Machi",
+  "Epreo",
+  "Mei",
+  "Juni",
+  "Julai",
+  "Ogasti",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Disemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mac",
+  "Epr",
+  "",
+  "Jun",
+  "Jul",
+  "Oga",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Dis"
+ ],
+ "days": [
+  "Palichimo",
+  "Palichibuli",
+  "Palichitatu",
+  "Palichine",
+  "Palichisano",
+  "Pachibelushi",
+  "Pa Mulungu"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

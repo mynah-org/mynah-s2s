@@ -1,0 +1,91 @@
+{
+ "lang": "ebu",
+ "months": [
+  "Mweri wa mbere",
+  "Mweri wa kaĩri",
+  "Mweri wa kathatũ",
+  "Mweri wa kana",
+  "Mweri wa gatano",
+  "Mweri wa gatantatũ",
+  "Mweri wa mũgwanja",
+  "Mweri wa kanana",
+  "Mweri wa kenda",
+  "Mweri wa ikũmi",
+  "Mweri wa ikũmi na ũmwe",
+  "Mweri wa ikũmi na Kaĩrĩ"
+ ],
+ "months_abbr": [
+  "Mbe",
+  "Kai",
+  "Kat",
+  "Kan",
+  "Gat",
+  "Gan",
+  "Mug",
+  "Knn",
+  "Ken",
+  "Iku",
+  "Imw",
+  "Igi"
+ ],
+ "days": [
+  "Njumatatu",
+  "Njumaine",
+  "Njumatano",
+  "Aramithi",
+  "Njumaa",
+  "NJumamothii",
+  "Kiumia"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Dola ya Marekani"
+  },
+  "GBP": {
+   "name": "Pauni ya Uingereza"
+  },
+  "CHF": {
+   "name": "Faranga ya Uswisi"
+  },
+  "JPY": {
+   "name": "Sarafu ya Kijapani"
+  },
+  "INR": {
+   "name": "Rupia ya India"
+  },
+  "KES": {
+   "name": "Shilingi ya Kenya"
+  },
+  "TZS": {
+   "name": "Shilingi ya Tanzania"
+  },
+  "UGX": {
+   "name": "Shilingi ya Uganda"
+  },
+  "RWF": {
+   "name": "Faranga ya Rwanda"
+  },
+  "NGN": {
+   "name": "Naira ya Nijeria"
+  },
+  "ZAR": {
+   "name": "Randi ya Afrika Kusini"
+  },
+  "ETB": {
+   "name": "Bir ya Uhabeshi"
+  },
+  "XOF": {
+   "name": "Faranga CFA BCEAO"
+  }
+ },
+ "units": {}
+}

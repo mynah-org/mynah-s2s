@@ -1,0 +1,113 @@
+{
+ "lang": "an",
+ "months": [
+  "de chinero",
+  "de febrero",
+  "de marzo",
+  "d’abril",
+  "de mayo",
+  "de chunyo",
+  "de chuliol",
+  "d’agosto",
+  "de setiembre",
+  "d’octubre",
+  "de noviembre",
+  "d’aviento"
+ ],
+ "months_abbr": [
+  "chi.",
+  "feb.",
+  "mar.",
+  "abr.",
+  "may.",
+  "chn.",
+  "chl.",
+  "ago.",
+  "set.",
+  "oct.",
+  "nov.",
+  "avi."
+ ],
+ "days": [
+  "luns",
+  "martz",
+  "miercres",
+  "chueves",
+  "viernes",
+  "sabado",
+  "dominche"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "y",
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euros"
+   }
+  },
+  "USD": {
+   "name": "dolar d’os Estaus Unius",
+   "count": {
+    "one": "dolar d’os Estaus Unius",
+    "other": "dolars d’os Estaus Unius"
+   }
+  },
+  "GBP": {
+   "name": "libra britanica",
+   "count": {
+    "one": "libra britanica",
+    "other": "libras britanicas"
+   }
+  },
+  "JPY": {
+   "name": "yen chaponés",
+   "count": {
+    "one": "yen chaponés",
+    "other": "yens chaponeses"
+   }
+  },
+  "INR": {
+   "name": "rupia india",
+   "count": {
+    "one": "rupia india",
+    "other": "rupias indias"
+   }
+  },
+  "RUB": {
+   "name": "rublo ruso",
+   "count": {
+    "one": "rublo ruso",
+    "other": "rublos rusos"
+   }
+  }
+ },
+ "units": {
+  "cm": {
+   "one": "{0} centimetro",
+   "other": "{0} centimetros"
+  },
+  "kg": {
+   "one": "{0} kilogramo",
+   "other": "{0} kilogramos"
+  },
+  "g": {
+   "one": "{0} gramo",
+   "other": "{0} gramos"
+  },
+  "°C": {
+   "one": "{0} grau Celsius",
+   "other": "{0} graus Celsius"
+  },
+  "%": {
+   "one": "{0} per cient",
+   "other": "{0} per cient"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "kln",
+ "months": [
+  "Mulgul",
+  "Ng’atyaato",
+  "Kiptaamo",
+  "Iwootkuut",
+  "Mamuut",
+  "Paagi",
+  "Ng’eiyeet",
+  "Rooptui",
+  "Bureet",
+  "Epeeso",
+  "Kipsuunde ne taai",
+  "Kipsuunde nebo aeng’"
+ ],
+ "months_abbr": [
+  "Mul",
+  "Ngat",
+  "Taa",
+  "Iwo",
+  "Mam",
+  "Paa",
+  "Nge",
+  "Roo",
+  "Bur",
+  "Epe",
+  "Kpt",
+  "Kpa"
+ ],
+ "days": [
+  "Kotaai",
+  "Koaeng’",
+  "Kosomok",
+  "Koang’wan",
+  "Komuut",
+  "Kolo",
+  "Kotisap"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuroit"
+  },
+  "USD": {
+   "name": "Dolaitab ya Amareka"
+  },
+  "GBP": {
+   "name": "pounditab Uingereza"
+  },
+  "CHF": {
+   "name": "Rabisiekab Swiss"
+  },
+  "JPY": {
+   "name": "Rabisiekab Japan"
+  },
+  "INR": {
+   "name": "Rabisiekab India"
+  },
+  "KES": {
+   "name": "Silingitab ya Kenya"
+  },
+  "TZS": {
+   "name": "silingitab Tanzania"
+  },
+  "UGX": {
+   "name": "Silingitab Uganda"
+  },
+  "RWF": {
+   "name": "Rabisiekab Rwanda"
+  },
+  "NGN": {
+   "name": "Rabisiekab Nigeria"
+  },
+  "ZAR": {
+   "name": "Randitab Afrika nebo murot tai"
+  },
+  "ETB": {
+   "name": "Rabisiekab Ethiopia"
+  },
+  "XOF": {
+   "name": "Rabisiekab CFA BCEAO"
+  }
+ },
+ "units": {}
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "nd",
+ "months": [
+  "Zibandlela",
+  "Nhlolanja",
+  "Mbimbitho",
+  "Mabasa",
+  "Nkwenkwezi",
+  "Nhlangula",
+  "Ntulikazi",
+  "Ncwabakazi",
+  "Mpandula",
+  "Mfumfu",
+  "Lwezi",
+  "Mpalakazi"
+ ],
+ "months_abbr": [
+  "Zib",
+  "Nhlo",
+  "Mbi",
+  "Mab",
+  "Nkw",
+  "Nhla",
+  "Ntu",
+  "Ncw",
+  "Mpan",
+  "Mfu",
+  "Lwe",
+  "Mpal"
+ ],
+ "days": [
+  "Mvulo",
+  "Sibili",
+  "Sithathu",
+  "Sine",
+  "Sihlanu",
+  "Mgqibelo",
+  "Sonto"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Dola yase Amelika"
+  },
+  "GBP": {
+   "name": "Phawundi yase Ngilandi"
+  },
+  "CHF": {
+   "name": "Fulenki yase Swisi"
+  },
+  "JPY": {
+   "name": "Yeni yase Japhani"
+  },
+  "INR": {
+   "name": "Rupi yase Indiya"
+  },
+  "KES": {
+   "name": "Shilingi yase Kenya"
+  },
+  "TZS": {
+   "name": "Shilingi yase Tanzaniya"
+  },
+  "UGX": {
+   "name": "Shilingi yase Uganda"
+  },
+  "RWF": {
+   "name": "Fulenki yase Ruwanda"
+  },
+  "NGN": {
+   "name": "Nayira yase Nijeriya"
+  },
+  "ZAR": {
+   "name": "Randi yase Afrika ye Zanzi"
+  },
+  "ETB": {
+   "name": "Dola laseEthiopia"
+  },
+  "XOF": {
+   "name": "Fulenki CFA BCEAO"
+  }
+ },
+ "units": {}
+}

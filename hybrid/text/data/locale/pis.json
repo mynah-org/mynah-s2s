@@ -1,0 +1,35 @@
+{
+ "lang": "pis",
+ "months": [
+  "Januare",
+  "Febuare",
+  "Mas",
+  "Eprel",
+  "Mei",
+  "Jun",
+  "Julae",
+  "Ogus",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Disemba"
+ ],
+ "months_abbr": [],
+ "days": [
+  "Mande",
+  "Tiusde",
+  "Wenesde",
+  "Tosde",
+  "Fraede",
+  "Satade",
+  "Sande"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

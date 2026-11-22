@@ -4,8 +4,10 @@
 
 DIR is a CLDR release checkout (or its subset): ``common/rbnf/<lang>.xml`` (the spellout rule sets),
 ``common/supplemental/plurals.xml`` and ``ordinals.xml`` (plural categories the rules refer to). CLDR data is under
-the Unicode License v3 (``LICENSE`` of the release, copied next to the output as LICENSE-CLDR). Languages CLDR has no
-spellout rules for keep their hand-written file in the output folder (``"source": "ours"``), never overwritten.
+the Unicode License v3 (``LICENSE`` of the release, copied next to the output as LICENSE-CLDR). Every CLDR language is
+built (90 with spellout rules, 300+ locales), served by the engine today or not, so a language added later already
+has its data. Languages CLDR has no spellout rules for (or wrong ones) keep their hand-written file in the output
+folder (``"source": "ours"``), never overwritten.
 """
 
 from __future__ import annotations
@@ -49,10 +51,13 @@ def rbnf_rules(path: Path) -> dict:
             rules = []
             for r in rs.findall("rbnfrule"):
                 value = r.get("value")
+                if re.fullmatch(r"[\d,]+", value or ""):
+                    value = value.replace(",", "")         # "1,000" in a few CLDR files
                 if value == "x,x":                       # the comma-decimal twin of x.x
                     continue
                 body = re.sub(r";\s*$", "", (r.text or "").strip())
-                rules.append([value, body] + ([r.get("radix")] if r.get("radix") else []))
+                radix = (r.get("radix") or "").replace(",", "")
+                rules.append([value, body] + ([radix] if radix else []))
             out[key] = rules
     return out
 
@@ -62,7 +67,8 @@ UNITS = {"km": "length-kilometer", "m": "length-meter", "cm": "length-centimeter
          "kg": "mass-kilogram", "g": "mass-gram", "l": "volume-liter", "ml": "volume-milliliter",
          "°C": "temperature-celsius", "%": "concentr-percent", "h": "duration-hour", "min": "duration-minute",
          "km/h": "speed-kilometer-per-hour", "GB": "digital-gigabyte", "MB": "digital-megabyte"}
-UP = "↑↑↑"                                                 # CLDR: inherit from the parent locale
+UP = "↑↑↑"
+PARENT = {"nb": "no", "nn": "no"}                         # a CLDR spellout file without rules inherits these                                                 # CLDR: inherit from the parent locale
 
 
 def _text(el):
@@ -75,6 +81,8 @@ def locale_data(main: Path, lang: str) -> dict:
     """Months, weekdays, number symbols, currency names (with plural forms) and long unit patterns of a CLDR locale,
     with ``root`` / the count-less name as the fallback of every inherited (↑↑↑) value."""
     root = ET.parse(main / f"{lang}.xml").getroot()
+    if PARENT.get(lang) and (main / f"{PARENT[lang]}.xml").is_file() and root.find(".//calendars") is None:
+        root = ET.parse(main / f"{PARENT[lang]}.xml").getroot()            # nb / nn: CLDR inherits from no
     base = ET.parse(main / "root.xml").getroot() if (main / "root.xml").is_file() else root
     out = {"lang": lang}
     cal = root.find(".//calendars/calendar[@type='gregorian']")
@@ -101,6 +109,10 @@ def locale_data(main: Path, lang: str) -> dict:
             if k not in sym and _text(s.find(k) if s is not None else None):
                 sym[k] = _text(s.find(k))
     out["symbols"] = sym
+    lp = root.find(".//listPatterns/listPattern/listPatternPart[@type='2']")
+    m = re.fullmatch(r"\{0\}\s*(.*?)\s*\{1\}", _text(lp)) if lp is not None and _text(lp) else None
+    if m and m.group(1).strip(" ,"):
+        out["and"] = m.group(1).strip()                    # "{0} e {1}" -> "e"
     cur = {}
     for code in CURRENCIES:
         c = root.find(f".//currencies/currency[@type='{code}']")
@@ -127,6 +139,8 @@ def build_locales(cldr: Path, out: Path, langs: list) -> list:
     out.mkdir(parents=True, exist_ok=True)
     main = cldr / "common" / "main"
     done = []
+    if langs == ["all"]:
+        langs = all_langs(main)
     for lang in langs:
         if not (main / f"{lang}.xml").is_file():
             continue
@@ -136,9 +150,32 @@ def build_locales(cldr: Path, out: Path, langs: list) -> list:
     return done
 
 
+def rule_words(rulesets: dict) -> dict:
+    """The language's own minus and decimal-point words, from its "-x" / "x.x" rules ("meno →→", "←← virgola →→")."""
+    out = {}
+    for name in ("spellout-numbering", "spellout-cardinal", "spellout-cardinal-masculine"):
+        for v, body, *_ in rulesets.get(name, []):
+            core = re.sub(r"[←→=][^←→=]*[←→=]|[\[\]]", " ", body).replace("\u00ad", "").strip()
+            core = re.sub(r"\s+", " ", core.replace("\u200b", " ")).strip(" '")
+            if not core or "$(" in core or any(c in core for c in "←→=%#"):
+                continue
+            if v == "-x" and core and "minus" not in out:
+                out["minus"] = core
+            if v == "x.x" and core and "point" not in out:
+                out["point"] = core
+    return out
+
+
+def all_langs(folder: Path) -> list:
+    """The base languages of a CLDR folder (no region / script variants, no root)."""
+    return sorted(p.stem for p in folder.glob("*.xml") if "_" not in p.stem and p.stem != "root")
+
+
 def build(cldr: Path, out: Path, langs: list) -> list:
     out.mkdir(parents=True, exist_ok=True)
     done = []
+    if langs == ["all"]:
+        langs = all_langs(cldr / "common" / "rbnf")
     for lang in langs:
         src = cldr / "common" / "rbnf" / f"{lang}.xml"
         dst = out / f"{lang}.json"
@@ -146,7 +183,12 @@ def build(cldr: Path, out: Path, langs: list) -> list:
             continue
         if dst.is_file() and json.loads(dst.read_text(encoding="utf-8")).get("source") == "ours":
             continue
-        data = {"source": "cldr", "lang": lang, "rulesets": rbnf_rules(src),
+        rs = rbnf_rules(src)
+        if not rs and PARENT.get(lang) and (cldr / "common" / "rbnf" / f"{PARENT[lang]}.xml").is_file():
+            rs = rbnf_rules(cldr / "common" / "rbnf" / f"{PARENT[lang]}.xml")      # nb: CLDR inherits from no
+        if not rs:
+            continue
+        data = {"source": "cldr", "lang": lang, "words": rule_words(rs), "rulesets": rs,
                 "plurals": plural_rules(cldr / "common" / "supplemental" / "plurals.xml", lang),
                 "ordinals": plural_rules(cldr / "common" / "supplemental" / "ordinals.xml", lang)}
         dst.write_text(json.dumps(data, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
@@ -161,9 +203,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cldr", required=True)
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "text" / "data" / "numbers"))
-    ap.add_argument("--langs", default=",".join(LANGS))
+    ap.add_argument("--langs", default="all", help="'all' = every CLDR language with spellout rules")
     ap.add_argument("--locale-out", default=str(Path(__file__).resolve().parents[1] / "text" / "data" / "locale"))
-    ap.add_argument("--locale-langs", default=",".join(LANGS + "sn lg zu xh ha ig yo rw".split()))
+    ap.add_argument("--locale-langs", default="all", help="'all' = every CLDR base locale")
     a = ap.parse_args()
     print("numbers", build(Path(a.cldr), Path(a.out), a.langs.split(",")))
     print("locales", build_locales(Path(a.cldr), Path(a.locale_out), a.locale_langs.split(",")))

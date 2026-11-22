@@ -1,0 +1,119 @@
+{
+ "lang": "mt",
+ "months": [
+  "Jannar",
+  "Frar",
+  "Marzu",
+  "April",
+  "Mejju",
+  "Ġunju",
+  "Lulju",
+  "Awwissu",
+  "Settembru",
+  "Ottubru",
+  "Novembru",
+  "Diċembru"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Fra",
+  "Mar",
+  "Apr",
+  "Mej",
+  "Ġun",
+  "Lul",
+  "Aww",
+  "Set",
+  "Ott",
+  "Nov",
+  "Diċ"
+ ],
+ "days": [
+  "It-Tnejn",
+  "It-Tlieta",
+  "L-Erbgħa",
+  "Il-Ħamis",
+  "Il-Ġimgħa",
+  "Is-Sibt",
+  "Il-Ħadd"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "u",
+ "currencies": {
+  "EUR": {
+   "name": "ewro",
+   "count": {
+    "one": "ewro",
+    "two": "ewro",
+    "few": "ewro",
+    "many": "ewro",
+    "other": "ewro"
+   }
+  },
+  "USD": {
+   "name": ""
+  },
+  "CHF": {
+   "name": ""
+  },
+  "KRW": {
+   "name": ""
+  },
+  "INR": {
+   "name": ""
+  },
+  "RUB": {
+   "name": ""
+  },
+  "PLN": {
+   "name": ""
+  },
+  "CZK": {
+   "name": ""
+  },
+  "TRY": {
+   "name": ""
+  },
+  "KES": {
+   "name": ""
+  },
+  "TZS": {
+   "name": ""
+  },
+  "UGX": {
+   "name": ""
+  },
+  "RWF": {
+   "name": ""
+  },
+  "NGN": {
+   "name": ""
+  },
+  "ZAR": {
+   "name": ""
+  },
+  "ETB": {
+   "name": ""
+  },
+  "GHS": {
+   "name": ""
+  },
+  "XOF": {
+   "name": ""
+  }
+ },
+ "units": {
+  "MB": {
+   "one": "{0} megabyte",
+   "two": "{0} megabytes",
+   "few": "{0} megabytes",
+   "many": "{0}-il megabyte",
+   "other": "{0} megabyte"
+  }
+ }
+}

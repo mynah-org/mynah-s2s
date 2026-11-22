@@ -1,0 +1,91 @@
+{
+ "lang": "naq",
+ "months": [
+  "ǃKhanni",
+  "ǃKhanǀgôab",
+  "ǀKhuuǁkhâb",
+  "ǃHôaǂkhaib",
+  "ǃKhaitsâb",
+  "Gamaǀaeb",
+  "ǂKhoesaob",
+  "Aoǁkhuumûǁkhâb",
+  "Taraǀkhuumûǁkhâb",
+  "ǂNûǁnâiseb",
+  "ǀHooǂgaeb",
+  "Hôasoreǁkhâb"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec"
+ ],
+ "days": [
+  "Mantaxtsees",
+  "Denstaxtsees",
+  "Wunstaxtsees",
+  "Dondertaxtsees",
+  "Fraitaxtsees",
+  "Satertaxtsees",
+  "Sontaxtsees"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Eurob"
+  },
+  "USD": {
+   "name": "US Dollari"
+  },
+  "GBP": {
+   "name": "British Ponds"
+  },
+  "CHF": {
+   "name": "Swiss Franci"
+  },
+  "JPY": {
+   "name": "Japanese Yenni"
+  },
+  "INR": {
+   "name": "Indian Rupee"
+  },
+  "KES": {
+   "name": "Kenyan Shilling"
+  },
+  "TZS": {
+   "name": "Tanzanian Shillings"
+  },
+  "UGX": {
+   "name": "Ugandan Shillings"
+  },
+  "RWF": {
+   "name": "Rwanda Franci"
+  },
+  "NGN": {
+   "name": "Nigerian Naira"
+  },
+  "ZAR": {
+   "name": "South African Randi"
+  },
+  "ETB": {
+   "name": "Ethiopian Birr"
+  },
+  "XOF": {
+   "name": "CFA Franc BCEAO"
+  }
+ },
+ "units": {}
+}

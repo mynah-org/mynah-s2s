@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "it",
+"words": {
+"minus": "meno",
+"point": "virgola"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

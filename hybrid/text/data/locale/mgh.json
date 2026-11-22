@@ -1,0 +1,48 @@
+{
+ "lang": "mgh",
+ "months": [
+  "Mweri wo kwanza",
+  "Mweri wo unayeli",
+  "Mweri wo uneraru",
+  "Mweri wo unecheshe",
+  "Mweri wo unethanu",
+  "Mweri wo thanu na mocha",
+  "Mweri wo saba",
+  "Mweri wo nane",
+  "Mweri wo tisa",
+  "Mweri wo kumi",
+  "Mweri wo kumi na moja",
+  "Mweri wo kumi na yel’li"
+ ],
+ "months_abbr": [
+  "Kwa",
+  "Una",
+  "Rar",
+  "Che",
+  "Tha",
+  "Moc",
+  "Sab",
+  "Nan",
+  "Tis",
+  "Kum",
+  "Moj",
+  "Yel"
+ ],
+ "days": [
+  "Jumatatu",
+  "Jumanne",
+  "Jumatano",
+  "Arahamisi",
+  "Ijumaa",
+  "Jumamosi",
+  "Sabato"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}

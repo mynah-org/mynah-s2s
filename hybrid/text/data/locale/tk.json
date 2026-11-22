@@ -1,0 +1,251 @@
+{
+ "lang": "tk",
+ "months": [
+  "ýanwar",
+  "fewral",
+  "mart",
+  "aprel",
+  "maý",
+  "iýun",
+  "iýul",
+  "awgust",
+  "sentýabr",
+  "oktýabr",
+  "noýabr",
+  "dekabr"
+ ],
+ "months_abbr": [
+  "Ýan",
+  "Few",
+  "Mar",
+  "Apr",
+  "Maý",
+  "Iýun",
+  "Iýul",
+  "Awg",
+  "Sen",
+  "Okt",
+  "Noý",
+  "Dek"
+ ],
+ "days": [
+  "duşenbe",
+  "sişenbe",
+  "çarşenbe",
+  "penşenbe",
+  "anna",
+  "şenbe",
+  "ýekşenbe"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "we",
+ "currencies": {
+  "EUR": {
+   "name": "Ýewro",
+   "count": {
+    "one": "Ýewro",
+    "other": "ýewro"
+   }
+  },
+  "USD": {
+   "name": "ABŞ dollary",
+   "count": {
+    "one": "ABŞ dollary",
+    "other": "ABŞ dollary"
+   }
+  },
+  "GBP": {
+   "name": "Britan funt sterlingi",
+   "count": {
+    "one": "Britan funt sterlingi",
+    "other": "britan funt sterlingi"
+   }
+  },
+  "CHF": {
+   "name": "Şweýsar franky",
+   "count": {
+    "one": "Şweýsar franky",
+    "other": "şweýsar franky"
+   }
+  },
+  "JPY": {
+   "name": "Ýapon ýeni",
+   "count": {
+    "one": "Ýapon ýeni",
+    "other": "ýapon ýeni"
+   }
+  },
+  "KRW": {
+   "name": "Günorta Koreý wony",
+   "count": {
+    "one": "Günorta Koreý wony",
+    "other": "günorta koreý wony"
+   }
+  },
+  "INR": {
+   "name": "Hindi rupiýasy",
+   "count": {
+    "one": "Hindi rupiýasy",
+    "other": "hindi rupiýasy"
+   }
+  },
+  "RUB": {
+   "name": "Rus rubly",
+   "count": {
+    "one": "Rus rubly",
+    "other": "rus rubly"
+   }
+  },
+  "PLN": {
+   "name": "Polýak zlotysy",
+   "count": {
+    "one": "Polýak zlotysy",
+    "other": "polýak zlotysy"
+   }
+  },
+  "CZK": {
+   "name": "Çeh kronasy",
+   "count": {
+    "one": "Çeh kronasy",
+    "other": "çeh kronasy"
+   }
+  },
+  "TRY": {
+   "name": "Türk lirasy",
+   "count": {
+    "one": "Türk lirasy",
+    "other": "türk lirasy"
+   }
+  },
+  "KES": {
+   "name": "Keniýa şillingi",
+   "count": {
+    "one": "Keniýa şillingi",
+    "other": "keniýa şillingi"
+   }
+  },
+  "TZS": {
+   "name": "Tanzaniýa şillingi",
+   "count": {
+    "one": "Tanzaniýa şillingi",
+    "other": "tanzaniýa şillingi"
+   }
+  },
+  "UGX": {
+   "name": "Uganda şillingi",
+   "count": {
+    "one": "Uganda şillingi",
+    "other": "uganda şillingi"
+   }
+  },
+  "RWF": {
+   "name": "Ruanda franky",
+   "count": {
+    "one": "Ruanda franky",
+    "other": "ruanda franky"
+   }
+  },
+  "NGN": {
+   "name": "Nigeriýa naýrasy",
+   "count": {
+    "one": "Nigeriýa naýrasy",
+    "other": "nigeriýa naýrasy"
+   }
+  },
+  "ZAR": {
+   "name": "Günorta Afrika rendi",
+   "count": {
+    "one": "Günorta Afrika rendi",
+    "other": "günorta afrika rendi"
+   }
+  },
+  "ETB": {
+   "name": "Efiopiýa byry",
+   "count": {
+    "one": "Efiopiýa byry",
+    "other": "efiopiýa byry"
+   }
+  },
+  "GHS": {
+   "name": "Gano sedisi",
+   "count": {
+    "one": "Gano sedisi",
+    "other": "gano sedisi"
+   }
+  },
+  "XOF": {
+   "name": "KFA BCEAO franky",
+   "count": {
+    "one": "KFA BCEAO franky",
+    "other": "KFA BCEAO franky"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometr",
+   "other": "{0} kilometr"
+  },
+  "m": {
+   "one": "{0} metr",
+   "other": "{0} metr"
+  },
+  "cm": {
+   "one": "{0} santimetr",
+   "other": "{0} santimetr"
+  },
+  "mm": {
+   "one": "{0} millimetr",
+   "other": "{0} millimetr"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "other": "{0} kilogram"
+  },
+  "g": {
+   "one": "{0} gram",
+   "other": "{0} gram"
+  },
+  "l": {
+   "one": "{0} litr",
+   "other": "{0} litr"
+  },
+  "ml": {
+   "one": "{0} millilitr",
+   "other": "{0} millilitr"
+  },
+  "°C": {
+   "one": "{0} Selsiý gradusy",
+   "other": "{0} Selsiý gradusy"
+  },
+  "%": {
+   "one": "{0} göterim",
+   "other": "{0} göterim"
+  },
+  "h": {
+   "one": "{0} sagat",
+   "other": "{0} sagat"
+  },
+  "min": {
+   "one": "{0} minut",
+   "other": "{0} minut"
+  },
+  "km/h": {
+   "one": "{0} kilometr/sagat",
+   "other": "{0} kilometr/sagat"
+  },
+  "GB": {
+   "one": "{0} gigabaýt",
+   "other": "{0} gigabaýt"
+  },
+  "MB": {
+   "one": "{0} megabaýt",
+   "other": "{0} megabaýt"
+  }
+ }
+}

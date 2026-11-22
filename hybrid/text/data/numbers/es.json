@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "es",
+"words": {
+"minus": "menos",
+"point": "punto"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

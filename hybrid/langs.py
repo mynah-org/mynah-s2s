@@ -9,8 +9,9 @@ new language or overrides a built-in one, so a language can be added without tou
     {"code": "nl", "name": "Dutch", "asr_locale": "nl-NL", "pocket": "dutch_24l",
      "phrases": {"holding": "...", "reminder": "...", "apology": "...", "backchannel": "Mm-hm."}}
 
-Missing phrases fall back to English. What a JSON file cannot add: the number normaliser and the spoken-number
-parser (text/), which exist for it / en / fr; other languages speak digits as the talker reads them.
+Missing phrases fall back to English. The number normaliser and the spoken-number parser (text/) come with the
+engine for every CLDR language (86 with number rules, hybrid/text/data); a new served language also needs its spoken
+patterns in hybrid/text/locales.py SPEC, which hybrid/tests/test_text_all_langs.py enforces.
 """
 
 from __future__ import annotations

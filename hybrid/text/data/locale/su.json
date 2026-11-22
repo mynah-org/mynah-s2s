@@ -1,0 +1,86 @@
+{
+ "lang": "su",
+ "months": [
+  "Januari",
+  "Pébruari",
+  "Maret",
+  "April",
+  "Méi",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "Séptémber",
+  "Oktober",
+  "Nopémber",
+  "Désémber"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Senén",
+  "Salasa",
+  "Rebo",
+  "Kemis",
+  "Jumaah",
+  "Saptu",
+  "Minggu"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "sareng",
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dolar A.S.",
+   "count": {
+    "other": "dolar A.S."
+   }
+  },
+  "GBP": {
+   "name": "Pound Inggris",
+   "count": {
+    "other": "pound Inggris"
+   }
+  },
+  "JPY": {
+   "name": "Yén Jepang",
+   "count": {
+    "other": "yén Jepang"
+   }
+  },
+  "INR": {
+   "name": "Rupee India",
+   "count": {
+    "other": "rupee India"
+   }
+  },
+  "RUB": {
+   "name": "Rubel Rusia",
+   "count": {
+    "other": "rubel Rusia"
+   }
+  }
+ },
+ "units": {}
+}

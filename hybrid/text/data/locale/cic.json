@@ -1,0 +1,46 @@
+{
+ "lang": "cic",
+ "months": [
+  "Hashiʼ Ammoʼnaʼ",
+  "Hashiʼ Atokloʼ",
+  "Hashiʼ Atochchíʼnaʼ",
+  "Iiplal",
+  "Mih",
+  "Choon",
+  "Choola",
+  "Akaas",
+  "Siptimpaʼ",
+  "Aaktopaʼ",
+  "Nofimpaʼ",
+  "Tiisimpaʼ"
+ ],
+ "months_abbr": [],
+ "days": [
+  "Mantiʼ",
+  "Chostiʼ",
+  "Winstiʼ",
+  "Soistiʼ",
+  "Nannalhchifaʼ Nittak",
+  "Nittak Holloʼ Nakfish",
+  "Nittak Holloʼ"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "USD": {
+   "name": ""
+  }
+ },
+ "units": {
+  "h": {
+   "other": "Hashiʼ kanalli chaffaʼ {0}"
+  },
+  "min": {
+   "other": "Hashiʼ kanallloshiʼ {0}"
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "lang": "mas",
+ "months": [
+  "Oladalʉ́",
+  "Arát",
+  "Ɔɛnɨ́ɔɨŋɔk",
+  "Olodoyíóríê inkókúâ",
+  "Oloilépūnyīē inkókúâ",
+  "Kújúɔrɔk",
+  "Mórusásin",
+  "Ɔlɔ́ɨ́bɔ́rárɛ",
+  "Kúshîn",
+  "Olgísan",
+  "Pʉshʉ́ka",
+  "Ntʉ́ŋʉ́s"
+ ],
+ "months_abbr": [
+  "Dal",
+  "Ará",
+  "Ɔɛn",
+  "Doy",
+  "Lép",
+  "Rok",
+  "Sás",
+  "Bɔ́r",
+  "Kús",
+  "Gís",
+  "Shʉ́",
+  "Ntʉ́"
+ ],
+ "days": [
+  "Jumatátu",
+  "Jumane",
+  "Jumatánɔ",
+  "Alaámisi",
+  "Jumáa",
+  "Jumamósi",
+  "Jumapílí"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Iropiyianí e yuro"
+  },
+  "USD": {
+   "name": "Iropiyianí ɔ́ɔ̄ lamarekani"
+  },
+  "GBP": {
+   "name": "Iropiyianí e Nkɨ́resa"
+  },
+  "CHF": {
+   "name": "Iropiyianí e Uswisi"
+  },
+  "JPY": {
+   "name": "Iropiyianí e Japani"
+  },
+  "INR": {
+   "name": "Iropiyianí e India"
+  },
+  "KES": {
+   "name": "Iropiyianí e Kenya"
+  },
+  "TZS": {
+   "name": "Iropiyianí e Tanzania"
+  },
+  "UGX": {
+   "name": "Iropiyianí e Uganda"
+  },
+  "RWF": {
+   "name": "Iropiyianí e Rwanda"
+  },
+  "NGN": {
+   "name": "Iropiyianí e Nijeria"
+  },
+  "ZAR": {
+   "name": "Iropiyianí e Afrika Kusini"
+  },
+  "ETB": {
+   "name": "Iropiyianí e Uhabeshi"
+  },
+  "XOF": {
+   "name": "Iropiyianí e CFA BCEAO"
+  }
+ },
+ "units": {}
+}

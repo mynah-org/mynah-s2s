@@ -1,0 +1,191 @@
+{
+ "lang": "mi",
+ "months": [
+  "Hānuere",
+  "Pēpuere",
+  "Māehe",
+  "Āpereira",
+  "Mei",
+  "Hune",
+  "Hūrae",
+  "Ākuhata",
+  "Hepetema",
+  "Oketopa",
+  "Noema",
+  "Tīhema"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Mane",
+  "Tūrei",
+  "Wenerei",
+  "Tāite",
+  "Paraire",
+  "Rāhoroi",
+  "Rātapu"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Tāra US",
+   "count": {
+    "other": "tāra US"
+   }
+  },
+  "GBP": {
+   "name": "Pāuna Piritene",
+   "count": {
+    "other": "pāuna Piritene"
+   }
+  },
+  "CHF": {
+   "name": "Franc Huiterangi",
+   "count": {
+    "other": "franc Huiterangi"
+   }
+  },
+  "JPY": {
+   "name": "Yen Hapanihi",
+   "count": {
+    "other": "yen Hapanihi"
+   }
+  },
+  "KRW": {
+   "name": "Won Kōrea ki te Tonga",
+   "count": {
+    "other": "won Kōrea ki te Tonga"
+   }
+  },
+  "INR": {
+   "name": "Rupī Iniana",
+   "count": {
+    "other": "rupī Iniana"
+   }
+  },
+  "RUB": {
+   "name": "Rūpera Ruhiana",
+   "count": {
+    "other": "rūpera Ruhiana"
+   }
+  },
+  "PLN": {
+   "name": "Zloty Pōrana",
+   "count": {
+    "other": "zloty Pōrana"
+   }
+  },
+  "CZK": {
+   "name": "Koruna Tieke",
+   "count": {
+    "other": "koruna Tieke"
+   }
+  },
+  "TRY": {
+   "name": "Lira Tākei",
+   "count": {
+    "other": "lira Tākei"
+   }
+  },
+  "KES": {
+   "name": "Hereni Kenia",
+   "count": {
+    "other": "hereni Kenia"
+   }
+  },
+  "TZS": {
+   "name": "Hereni Tānahia",
+   "count": {
+    "other": "hereni Tānahia"
+   }
+  },
+  "UGX": {
+   "name": "hereni Ukānga",
+   "count": {
+    "other": "hereni Ukānga"
+   }
+  },
+  "RWF": {
+   "name": "Franc Rāwana",
+   "count": {
+    "other": "franc Rāwana"
+   }
+  },
+  "NGN": {
+   "name": "Naira Ngāitīria",
+   "count": {
+    "other": "naira Ngāitīria"
+   }
+  },
+  "ZAR": {
+   "name": "Rand Āwherika ki te Tonga",
+   "count": {
+    "other": "rand Āwherika ki te Tonga"
+   }
+  },
+  "ETB": {
+   "name": "birr Etiopia",
+   "count": {
+    "other": "birr Etiopia"
+   }
+  },
+  "GHS": {
+   "name": "Cedi Kāna",
+   "count": {
+    "other": "cedi Kāna"
+   }
+  },
+  "XOF": {
+   "name": "Franc CFA Āwherika ki te Uru",
+   "count": {
+    "other": "franc CFA Āwherika ki te Uru"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "other": "{0} manomita"
+  },
+  "m": {
+   "other": "{0} mita"
+  },
+  "cm": {
+   "other": "{0} mitarau"
+  },
+  "mm": {
+   "other": "{0} mitamano"
+  },
+  "ml": {
+   "other": "{0} ritamano"
+  },
+  "h": {
+   "other": "{0} haora"
+  },
+  "min": {
+   "other": "{0} meneti"
+  }
+ }
+}

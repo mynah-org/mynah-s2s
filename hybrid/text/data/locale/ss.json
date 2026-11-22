@@ -1,0 +1,52 @@
+{
+ "lang": "ss",
+ "months": [
+  "Bhimbidvwane",
+  "iNdlovana",
+  "iNdlovu-lenkhulu",
+  "Mabasa",
+  "iNkhwekhweti",
+  "iNhlaba",
+  "Kholwane",
+  "iNgci",
+  "iNyoni",
+  "iMphala",
+  "Lweti",
+  "iNgongoni"
+ ],
+ "months_abbr": [
+  "Bhi",
+  "Van",
+  "Vol",
+  "Mab",
+  "Nkh",
+  "Nhl",
+  "Kho",
+  "Ngc",
+  "Nyo",
+  "Mph",
+  "Lwe",
+  "Ngo"
+ ],
+ "days": [
+  "uMsombuluko",
+  "Lesibili",
+  "Lesitsatfu",
+  "Lesine",
+  "Lesihlanu",
+  "uMgcibelo",
+  "Lisontfo"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "ZAR": {
+   "name": ""
+  }
+ },
+ "units": {}
+}

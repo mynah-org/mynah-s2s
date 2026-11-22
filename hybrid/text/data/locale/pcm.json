@@ -1,0 +1,243 @@
+{
+ "lang": "pcm",
+ "months": [
+  "Jénúári",
+  "Fẹ́búári",
+  "Mach",
+  "Éprel",
+  "Mee",
+  "Jun",
+  "Julai",
+  "Ọgọst",
+  "Sẹptẹ́mba",
+  "Ọktóba",
+  "Nọvẹ́mba",
+  "Disẹ́mba"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "Ọ́gọ",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Mọ́ndè",
+  "Tiúzdè",
+  "Wẹ́nẹ́zdè",
+  "Tọ́zdè",
+  "Fraídè",
+  "Sátọdè",
+  "Sọ́ndè"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "and": "an",
+ "currencies": {
+  "EUR": {
+   "name": "Yúro",
+   "count": {
+    "one": "eúro",
+    "other": "eúros"
+   }
+  },
+  "USD": {
+   "name": "US Dọ́la",
+   "count": {
+    "one": "US Dọ́la",
+    "other": "Amẹ́ríká Dọ́la"
+   }
+  },
+  "GBP": {
+   "name": "Brítísh Páund",
+   "count": {
+    "one": "Brítísh Páund",
+    "other": "Brítísh Páund"
+   }
+  },
+  "CHF": {
+   "name": "Swís Frank",
+   "count": {
+    "one": "Swís Frank",
+    "other": "Swís Frank"
+   }
+  },
+  "JPY": {
+   "name": "Japán Yẹn",
+   "count": {
+    "one": "Japán yẹn",
+    "other": "Japán yẹns"
+   }
+  },
+  "KRW": {
+   "name": "Saút Koriá Wọn",
+   "count": {
+    "one": "Saút Koriá wọn",
+    "other": "Saút Koriá wọns"
+   }
+  },
+  "INR": {
+   "name": "Índiá Rúpi",
+   "count": {
+    "one": "Índiá rúpi",
+    "other": "Índiá rúpis"
+   }
+  },
+  "RUB": {
+   "name": "Rọ́shiá Rúbul",
+   "count": {
+    "one": "Rọ́shiá Rúbul",
+    "other": "Rọ́shiá Rúbul"
+   }
+  },
+  "PLN": {
+   "name": "Pólánd Zílọ́ti",
+   "count": {
+    "one": "Pólánd Zílọ́ti",
+    "other": "Pólánd Zílọ́ti"
+   }
+  },
+  "CZK": {
+   "name": "Chẹ́k Kórúna",
+   "count": {
+    "one": "Chẹ́k Kórúna",
+    "other": "Chẹ́k Kórúna"
+   }
+  },
+  "TRY": {
+   "name": "Tọ́kí Líra",
+   "count": {
+    "one": "Tọ́kí líra",
+    "other": "Tọ́kí líras"
+   }
+  },
+  "KES": {
+   "name": "Kẹ́nyá Shílin",
+   "count": {
+    "one": "Kẹ́nyá shílin",
+    "other": "Kẹ́nyá shílins"
+   }
+  },
+  "TZS": {
+   "name": "Tanzániá Shílin",
+   "count": {
+    "one": "Tanzániá shílin",
+    "other": "Tanzániá shílins"
+   }
+  },
+  "UGX": {
+   "name": "Yugándá Shílin",
+   "count": {
+    "one": "Yugándá shílin",
+    "other": "Yugándá shílins"
+   }
+  },
+  "RWF": {
+   "name": "Ruwándá Frank",
+   "count": {
+    "one": "Ruwándá frank",
+    "other": "Ruwándá franks"
+   }
+  },
+  "NGN": {
+   "name": "Naijíriá Naíra",
+   "count": {
+    "one": "Naijíriá naíra",
+    "other": "Naijíriá naíras"
+   }
+  },
+  "ZAR": {
+   "name": "Saút Áfríká Rand",
+   "count": {
+    "one": "Saút Áfríká rand",
+    "other": "Saút Áfríká rands"
+   }
+  },
+  "ETB": {
+   "name": "Ẹtiópiá Berr",
+   "count": {
+    "one": "Ẹtiópiá berr",
+    "other": "Ẹtiópiá berrs"
+   }
+  },
+  "GHS": {
+   "name": "Ganá Sídi",
+   "count": {
+    "one": "Ganá sídi",
+    "other": "Ganá sídis"
+   }
+  },
+  "XOF": {
+   "name": "Wẹ́st Afríká Sẹ́fa Frank",
+   "count": {
+    "one": "Wẹ́st Afríká Sẹ́fa frank",
+    "other": "Wẹ́st Afríká Sẹ́fa franks"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} Kílómíta",
+   "other": "{0} Kílómíta"
+  },
+  "m": {
+   "one": "{0} Míta",
+   "other": "{0} Míta"
+  },
+  "cm": {
+   "one": "{0} Sẹ́ntímíta",
+   "other": "{0} Sẹ́ntímíta"
+  },
+  "mm": {
+   "one": "{0} Milímíta",
+   "other": "{0} Milímíta"
+  },
+  "kg": {
+   "one": "{0} Kílógram",
+   "other": "{0} Kílógram"
+  },
+  "g": {
+   "one": "{0} Gram",
+   "other": "{0} Gram"
+  },
+  "l": {
+   "one": "{0}Líta",
+   "other": "{0}Líta"
+  },
+  "ml": {
+   "one": "{0} Milílíta",
+   "other": "{0} Milílíta"
+  },
+  "°C": {
+   "one": "{0} Digrí Sẹ́lsiọs",
+   "other": "{0} Digrís Sẹ́lsiọs"
+  },
+  "%": {
+   "one": "{0} Pasẹnt",
+   "other": "{0} Pasẹnt"
+  },
+  "km/h": {
+   "one": "{0} Kílómíta Fọ Ẹ́vrí Áwa",
+   "other": "{0} Kílómíta Fọ Ẹ́vrí Áwa"
+  },
+  "GB": {
+   "one": "{0} Gígábait",
+   "other": "{0} Gígábait"
+  },
+  "MB": {
+   "one": "{0} Mẹ́gábait",
+   "other": "{0} Mẹ́gábait"
+  }
+ }
+}

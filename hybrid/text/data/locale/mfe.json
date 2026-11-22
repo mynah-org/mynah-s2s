@@ -1,0 +1,91 @@
+{
+ "lang": "mfe",
+ "months": [
+  "zanvie",
+  "fevriye",
+  "mars",
+  "avril",
+  "me",
+  "zin",
+  "zilye",
+  "out",
+  "septam",
+  "oktob",
+  "novam",
+  "desam"
+ ],
+ "months_abbr": [
+  "zan",
+  "fev",
+  "mar",
+  "avr",
+  "",
+  "",
+  "zil",
+  "",
+  "sep",
+  "okt",
+  "nov",
+  "des"
+ ],
+ "days": [
+  "lindi",
+  "mardi",
+  "merkredi",
+  "zedi",
+  "vandredi",
+  "samdi",
+  "dimans"
+ ],
+ "symbols": {
+  "group": " ",
+  "decimal": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "euro"
+  },
+  "USD": {
+   "name": "dolar amerikin"
+  },
+  "GBP": {
+   "name": "liv sterlin"
+  },
+  "CHF": {
+   "name": "fran swis"
+  },
+  "JPY": {
+   "name": "yen zapone"
+  },
+  "INR": {
+   "name": "roupi"
+  },
+  "KES": {
+   "name": "shiling kenyan"
+  },
+  "TZS": {
+   "name": "shiling tanzanien"
+  },
+  "UGX": {
+   "name": "shiling ougande"
+  },
+  "RWF": {
+   "name": "fran rwande"
+  },
+  "NGN": {
+   "name": "naira nizerian"
+  },
+  "ZAR": {
+   "name": "rand sid-afrikin"
+  },
+  "ETB": {
+   "name": "birr etiopien"
+  },
+  "XOF": {
+   "name": "fran CFA (BCEAO)"
+  }
+ },
+ "units": {}
+}

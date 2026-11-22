@@ -1,6 +1,10 @@
 {
 "source": "cldr",
 "lang": "sw",
+"words": {
+"minus": "kasoro",
+"point": "nukta"
+},
 "rulesets": {
 "spellout-numbering-year": [
 [

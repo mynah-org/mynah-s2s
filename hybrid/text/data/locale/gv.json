@@ -1,0 +1,48 @@
+{
+ "lang": "gv",
+ "months": [
+  "Jerrey-geuree",
+  "Toshiaght-arree",
+  "Mayrnt",
+  "Averil",
+  "Boaldyn",
+  "Mean-souree",
+  "Jerrey-souree",
+  "Luanistyn",
+  "Mean-fouyir",
+  "Jerrey-fouyir",
+  "Mee Houney",
+  "Mee ny Nollick"
+ ],
+ "months_abbr": [
+  "J-guer",
+  "T-arree",
+  "",
+  "Avrril",
+  "",
+  "M-souree",
+  "J-souree",
+  "",
+  "M-fouyir",
+  "J-fouyir",
+  "M-Houney",
+  "M-Nollick"
+ ],
+ "days": [
+  "Jelhein",
+  "Jemayrt",
+  "Jercean",
+  "Jerdein",
+  "Jeheiney",
+  "Jesarn",
+  "Jedoonee"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {},
+ "units": {}
+}
