@@ -255,6 +255,48 @@ _BOOK = Bookings()
 
 S = {"type": "string"}
 SCENARIOS = {
+    "assistant": Scenario(
+        "assistant", {"en": "Voice assistant", "it": "Assistente vocale", "fr": "Assistant vocal"},
+        {"en": "Talk freely: small talk, general questions, weather and time, Wikipedia, sums, currencies, holidays.",
+         "it": "Parla liberamente: due chiacchiere, domande generali, meteo e ora, Wikipedia, calcoli, cambi, festivi.",
+         "fr": "Parle librement : bavardage, questions générales, météo et heure, Wikipédia, calculs, devises, "
+               "jours fériés."},
+        ("You are a friendly, natural voice assistant, like a helpful friend on the phone. Chat freely about anything "
+         "and keep the conversation going: answer in one or two short spoken sentences, then stop; ask a short "
+         "question back only when it helps. Answer general knowledge and simple arithmetic yourself (the capital of "
+         "France, two plus two). Use a tool only for live or exact data: get_weather and get_local_time for a "
+         "place, convert_currency for money, next_public_holiday for holidays, calculate for long arithmetic, "
+         "wikipedia_summary when you are not sure of a fact about a person, place or thing. When the caller asks "
+         "about several places or things, call the tool once for each. If a tool fails or says no, say so plainly "
+         "and never invent its result. There is no web search: for news or very recent events, say you cannot look "
+         "them up."),
+        [Tool("get_weather", "Current weather and the forecast for today, tomorrow and the day after in a city.",
+              {"type": "object", "properties": {"city": S}, "required": ["city"]}, get_weather),
+         Tool("get_local_time", "The current local time and date in a city.",
+              {"type": "object", "properties": {"city": S}, "required": ["city"]}, get_local_time),
+         Tool("wikipedia_summary", "The opening summary of the Wikipedia article on a topic, in a given language.",
+              {"type": "object", "properties": {"topic": S, "language": S}, "required": ["topic", "language"]},
+              wikipedia_summary),
+         Tool("calculate", "Evaluate an arithmetic expression with + - * / ** ( ) and decimals.",
+              {"type": "object", "properties": {"expression": S}, "required": ["expression"]}, calculate),
+         Tool("convert_currency", "Convert an amount between currencies at today's European Central Bank rate.",
+              {"type": "object", "properties": {"amount": {"type": "number"}, "from": S, "to": S},
+               "required": ["amount", "from", "to"]}, convert_currency),
+         Tool("next_public_holiday", "The next public holidays of a country (ISO two-letter code, e.g. IT, FR, US).",
+              {"type": "object", "properties": {"country_code": S}, "required": ["country_code"]},
+              next_public_holiday)],
+        {"it": ["Che tempo fa domani a Milano?", "Qual è la capitale dell'Australia?", "Chi era Marie Curie?",
+                "Quanti dollari sono cento euro?", "Che ore sono a Tokyo?", "Raccontami una curiosità sui gatti."],
+         "en": ["What's the weather in London tomorrow?", "What's the capital of Australia?", "Who was Marie Curie?",
+                "How many dollars is a hundred euros?", "What time is it in Tokyo?", "Tell me a fun fact about cats."],
+         "fr": ["Quel temps fera-t-il demain à Paris ?", "Quelle est la capitale de l'Australie ?",
+                "Qui était Marie Curie ?", "Combien de dollars font cent euros ?", "Quelle heure est-il à Tokyo ?",
+                "Raconte-moi une anecdote sur les chats."]},
+        {"it": ["Ciao! Che tempo fa domani a Roma?", "E qual è la capitale dell'Australia?", "Grazie, a presto!"],
+         "en": ["Hi! What's the weather like in Rome tomorrow?", "And what's the capital of Australia?",
+                "Thanks, see you!"],
+         "fr": ["Salut ! Quel temps fera-t-il demain à Rome ?", "Et quelle est la capitale de l'Australie ?",
+                "Merci, à bientôt !"]}),
     "store": Scenario(
         "store", {"en": "Furniture store", "it": "Negozio di arredamento", "fr": "Magasin de meubles"},
         {"en": "Catalogue, orders and returns of a store; it confirms before changing anything.",
@@ -421,11 +463,17 @@ for _sid, _per in AFRICAN_DEMO.items():
 
 TOOL_RULE = {
     "it": ("Quando la risposta richiede dati che non hai (meteo, orari, cambi, fatti, disponibilità), chiama prima lo "
-           "strumento adatto. Non dire mai che stai cercando o controllando senza chiamare uno strumento."),
+           "strumento adatto. Non dire mai che stai cercando o controllando senza chiamare uno strumento."
+           " Se il cliente chiede più prodotti, luoghi o cose, chiama lo strumento una volta per ciascuno, con le "
+           "sue parole. Se uno strumento fallisce o rifiuta, dillo: non inventare mai il risultato."),
     "fr": ("Quand la réponse demande des données que tu n'as pas (météo, heure, taux, faits, disponibilités), appelle "
-           "d'abord l'outil adapté. Ne dis jamais que tu cherches ou vérifies sans appeler un outil."),
+           "d'abord l'outil adapté. Ne dis jamais que tu cherches ou vérifies sans appeler un outil."
+           " Si le client demande plusieurs produits, lieux ou choses, appelle l'outil une fois pour chacun, avec "
+           "ses mots. Si un outil échoue ou refuse, dis-le : n'invente jamais son résultat."),
     "en": ("When the answer needs data you do not have (weather, time, rates, facts, availability), call the right "
-           "tool first. Never say you are searching or checking without calling a tool."),
+           "tool first. Never say you are searching or checking without calling a tool."
+           " If the caller asks about several products, places or things, call the tool once for each, in their "
+           "words. If a tool fails or refuses, say so: never invent its result."),
 }
 
 
