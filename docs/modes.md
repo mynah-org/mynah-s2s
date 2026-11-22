@@ -90,6 +90,32 @@ already set). With PyTorch's default allocator the ears' process kept cached, fr
 per concurrent session: the hybrid-african profile with Omni 1B int4 reached 30.4 GiB with eight sessions instead of 16.8.
 Measured on one machine with unified memory; check the numbers on your GPU with the same script.
 
+### Memory limits and overload (defaults are safe; change them for your machine)
+
+A server that runs the GPU or the host out of memory takes every session down, so the server keeps margins and
+refuses one session rather than lose all of them:
+
+| option | default | what it does |
+|---|---|---|
+| `--max-sessions` | 4 | concurrent sessions; one more is refused as `busy` |
+| `--min-free-vram-gb` | 2 | a new session is refused as `overloaded` when less GPU memory is free (`cudaMemGetInfo`, every process) |
+| `--min-free-ram-gb` | 1 | the same for the host's available memory (`MemAvailable`) |
+| `--talker-vram-langs` | 4 | delta talker: languages resident on the GPU, least recently used first out |
+| `--talker-vram-cap` | `hard` | `hard`: never more than `--talker-vram-langs` on the GPU; a new language takes the slot of one that is not speaking, or waits for one; `soft`: a language in use is never evicted, so many concurrent languages go over the number for a while |
+| `--talker-host-langs` | 8 | language packages kept in host RAM (the next tier; the disk after it) |
+
+A talker language load also waits while the margins are not met (after freeing a resident language that is not
+speaking), instead of running out of memory. A refused session gets
+`{"type": "error", "error": "busy" | "overloaded", "reason": ..., "retry_after_s": 5}` and the WebSocket close code
+1013 (Try Again Later, the WebSocket counterpart of HTTP 503). `GET /health` on the server's port answers 200 when a
+new session would be admitted and 503 with `Retry-After` when not, with the sessions, free memory and refusals as
+JSON: point a load balancer's health check at it.
+
+Sizing for a smaller machine (for example one L40S with 16 GB of host memory): keep the talker languages your
+tenants use resident (`--pocket-preload it,en,fr --talker-vram-langs 3`), fewer host packages
+(`--talker-host-langs 4`), `--max-sessions` at what the load test below holds, and the margins. Check the peak with
+`hybrid/lab/vram_load.py` and the server's peak RSS (`VmHWM` in `/proc/<pid>/status`).
+
 VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / int8 packs lower it
 ([q8-quantization.md](q8-quantization.md)).
 

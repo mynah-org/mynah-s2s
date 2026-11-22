@@ -233,7 +233,7 @@ def add_args(ap) -> None:
                          "shares (default: the English checkpoint under --pocket-weights)")
     ap.add_argument("--talker-vram-langs", type=int, default=4,
                     help="talker languages kept resident on the GPU (LRU; a language in use is never evicted)")
-    ap.add_argument("--talker-vram-cap", default=env("HYBRID_TALKER_VRAM_CAP", "soft"), choices=["soft", "hard"],
+    ap.add_argument("--talker-vram-cap", default=env("HYBRID_TALKER_VRAM_CAP", "hard"), choices=["soft", "hard"],
                     help="soft: a language in use is never evicted, so more concurrent languages than "
                          "--talker-vram-langs go over it for a while; hard: never more than --talker-vram-langs on the "
                          "GPU (a new language takes the slot of one that is not speaking, else waits), bounded memory")
