@@ -79,3 +79,21 @@ def test_health_carries_the_talker_cache_and_never_fails_on_it():
     assert code == 200 and body["talker"]["cap"] == "hard" and body["talker"]["queued"] == ["de"]
     s.talker_stats = lambda: 1 / 0
     assert s.health()[0] == 200
+
+
+def test_soak_helpers():
+    from hybrid.lab.soak import parse_cases, pct
+    assert parse_cases("4x3,16x15,8") == [(4, 3), (16, 15), (8, 1)]
+    assert pct([300, 100, 200, 900], .5) == 300 and pct([], .5) is None and pct([5], .95) == 5
+
+
+def test_soak_breaks_a_turn_into_asr_llm_tts():
+    from hybrid.lab.soak import breakdown
+    ev = [("s", 10.0, "ears.event"), ("s", 10.3, "asr.turn"), ("s", 10.31, "llm.request"), ("s", 10.6, "llm.text"),
+          ("s", 10.65, "tts.segment"), ("s", 10.8, "tts.first_audio"), ("s", 10.9, "tts.first_audio"),
+          ("t", 11.0, "ears.event"), ("t", 11.1, "asr.turn"), ("t", 11.1, "llm.request"), ("t", 11.2, "llm.decided"),
+          ("t", 11.25, "tts.segment"), ("t", 11.4, "tts.first_audio")]
+    b = breakdown(ev)
+    assert len(b) == 2                                   # one row per turn (the second first_audio is not a turn)
+    assert b[0] == {"asr": 300.0, "llm": 290.0, "tts": 150.0, "total": 800.0}
+    assert b[1]["llm"] == 100.0 and b[1]["total"] == 400.0

@@ -138,3 +138,19 @@ def test_talker_dependencies_never_touch_the_engines_torch():
     req = ["torch>=2.5", "pydantic>=2", "fastapi>=0.100", "requests>=2.20.0", "Torchaudio", "triton; sys_platform == 'linux'",
            "pytest; extra == 'dev'", "numpy (>=1.26)"]
     assert other_deps(req) == ["pydantic>=2", "fastapi>=0.100", "requests>=2.20.0", "numpy (>=1.26)"]
+
+
+def test_the_start_up_config_says_what_runs():
+    from hybrid.server.build import config_summary
+    a = NS(talker="swap", talker_mode="auto", llm_choice="qwen4b", qwen_mode="int8", pocket_precision="int4",
+           pocket_base_precision="bf16", pocket_preload="it,en,fr", max_sessions=4, qwen_slots=4, min_free_vram_gb=2.0,
+           min_free_ram_gb=1.0, talker_vram_langs=4, talker_vram_cap="hard", talker_host_langs=8, tool_retry="auto",
+           tool_grounding="auto", omni_size="")
+    c = config_summary(a)
+    assert c["profile"] == "hybrid-multi" and c["precision"]["llm"] == "qwen4b int8"
+    assert c["precision"]["talker"] == "delta packages int4, base bf16" and c["talker_cache"]["cap"] == "hard"
+    assert c["tools"] == {"retry": 0, "grounding": False} and "asr" not in c["precision"]
+    a.talker, a.talker_mode, a.phoneme_precision, a.omni_size, a.omni_precision = "africa", "phonemes-africa", "w4", "1b", "int4"
+    c = config_summary(a)
+    assert c["profile"] == "hybrid-african" and c["precision"]["talker"] == "phoneme model w4"
+    assert c["precision"]["asr"] == "Omni CTC v2 1b int4" and "talker_cache" not in c and c["tools"]["retry"] == 2

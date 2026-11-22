@@ -146,7 +146,12 @@ def main():  # pragma: no cover - GPU
         res.languages = cat
     from hybrid.server.engine import served_languages
     text = B.text_coverage(served_languages(res), getattr(a, "respell", ""))   # numbers, dates, tool arguments
-    loads = {"load_s": round(time.monotonic() - t0, 1), "ears": ears.ready, "talker": pocket.ready,
+    import torch
+    cfg = B.config_summary(a)
+    cfg["torch"] = torch.__version__
+    cfg["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+    print("CONFIG " + json.dumps(cfg, default=str), flush=True)      # what really runs, before READY
+    loads = {"load_s": round(time.monotonic() - t0, 1), "config": cfg, "ears": ears.ready, "talker": pocket.ready,
              "llm": llm_info, "text": text}
     (td / "server_loads.json").write_text(json.dumps(loads, indent=1, default=str))
     import asyncio

@@ -321,6 +321,37 @@ def tools_label(a) -> str:
     return f"retry {n}" + (", grounding on" if g else ", grounding off")
 
 
+def config_summary(a) -> dict:
+    """What this server really runs, printed at start (CONFIG line) and kept in server_loads.json (pure): the
+    profile, the talker, each model's precision, the preloaded languages, the talker language cache and the limits."""
+    from hybrid import profiles
+    from hybrid.llm.qwen import grounding_for, tool_retry_for
+    tm = getattr(a, "talker_mode", "") or "auto"
+    phon = tm.startswith("phonemes")
+    africa = getattr(a, "talker", "") == "africa"
+    q = {"llm": f"{getattr(a, 'llm_choice', '')} {getattr(a, 'qwen_mode', '') or 'auto'}".strip()}
+    if phon:
+        q["talker"] = f"phoneme model {getattr(a, 'phoneme_precision', '')}"
+    elif africa:
+        q["talker"] = "AfricaTTS"
+    else:
+        q["talker"] = (f"delta packages {getattr(a, 'pocket_precision', '')}, "
+                       f"base {getattr(a, 'pocket_base_precision', '')}")
+    if africa or getattr(a, "omni_size", ""):
+        q["asr"] = f"Omni CTC v2 {getattr(a, 'omni_size', '') or 'custom'} {getattr(a, 'omni_precision', '')}"
+    out = {"profile": profiles.of(a), "talker_mode": tm, "precision": q,
+           "preload": getattr(a, "pocket_preload", ""),
+           "limits": {"max_sessions": getattr(a, "max_sessions", None), "llm_slots": getattr(a, "qwen_slots", None),
+                      "min_free_vram_gb": getattr(a, "min_free_vram_gb", None),
+                      "min_free_ram_gb": getattr(a, "min_free_ram_gb", None)},
+           "tools": {"retry": tool_retry_for(a), "grounding": grounding_for(a)}}
+    if not phon and not africa:
+        out["talker_cache"] = {"vram_langs": getattr(a, "talker_vram_langs", None),
+                               "cap": getattr(a, "talker_vram_cap", None),
+                               "host_langs": getattr(a, "talker_host_langs", None)}
+    return out
+
+
 def talker_label(a, ready: dict | None = None) -> str:
     """One line for the web UI: which talker runs (and, for a phoneme model, its name and espeak-ng version)."""
     if (getattr(a, "talker_mode", "") or "").startswith("phonemes"):
