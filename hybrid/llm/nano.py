@@ -41,17 +41,11 @@ POLICY = {
 # search tool. A tool rule in the system prompt and the decision question in the session language (both tenant-agnostic).
 TOOL_RULE = {
     "it": ("Quando la risposta richiede dati che non hai (prodotti, disponibilità, prezzi, ordini, clienti), chiama "
-           "prima lo strumento adatto. Non dire mai che stai cercando o controllando senza chiamare uno strumento."
-           " Se il cliente chiede più prodotti, luoghi o cose, chiama lo strumento una volta per ciascuno, con le "
-           "sue parole. Se uno strumento fallisce o rifiuta, dillo: non inventare mai il risultato."),
+           "prima lo strumento adatto. Non dire mai che stai cercando o controllando senza chiamare uno strumento."),
     "fr": ("Quand la réponse demande des données que tu n'as pas (produits, disponibilité, prix, commandes, clients), "
-           "appelle d'abord l'outil adapté. Ne dis jamais que tu cherches ou vérifies sans appeler un outil."
-           " Si le client demande plusieurs produits, lieux ou choses, appelle l'outil une fois pour chacun, avec "
-           "ses mots. Si un outil échoue ou refuse, dis-le : n'invente jamais son résultat."),
+           "appelle d'abord l'outil adapté. Ne dis jamais que tu cherches ou vérifies sans appeler un outil."),
     "en": ("When the answer needs data you do not have (products, availability, prices, orders, customers), call the "
-           "right tool first. Never say you are searching or checking without calling a tool."
-           " If the caller asks about several products, places or things, call the tool once for each, in their "
-           "words. If a tool fails or refuses, say so: never invent its result."),
+           "right tool first. Never say you are searching or checking without calling a tool."),
 }
 STEP_Q = ("[Controllo interno, non dal cliente] Per rispondere all'ultima richiesta del cliente devi prima chiamare "
           "uno strumento? Rispondi con una sola parola: TOOL oppure REPLY.")     # = v1 e1/tool_step_probe.STEP_Q
