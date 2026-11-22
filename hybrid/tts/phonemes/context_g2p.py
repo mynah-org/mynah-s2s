@@ -162,6 +162,35 @@ def train_stress(items: list) -> dict:
     return keep
 
 
+def train_secondary(items: list) -> dict:
+    """[(letters, stress-marked phones)] -> {vowel count: vowel (from the start) with secondary stress}, kept only
+    for the vowel counts where most table words have one (espeak-ng's Swahili: the first syllable) (pure)."""
+    c: dict = defaultdict(Counter)
+    for _, ps in items:
+        vow, k = 0, None
+        for p in ps:
+            if p == "ˌ" and k is None:
+                k = vow
+            elif _is_vowel(p):
+                vow += 1
+        c[vow][k] += 1
+    out = {}
+    for n, cnt in c.items():
+        best, num = cnt.most_common(1)[0]
+        if best is not None and num > 0.5 * sum(cnt.values()):
+            out[str(n)] = best
+    return out
+
+
+def _place_secondary(ps: list, sec: dict) -> list:
+    vow = [i for i, p in enumerate(ps) if _is_vowel(p)]
+    k = sec.get(str(len(vow)))
+    if k is None or k >= len(vow) or (vow[k] > 0 and ps[vow[k] - 1] in STRESS):
+        return ps
+    i = vow[k]
+    return ps[:i] + ["ˌ"] + ps[i:]
+
+
 def _place_stress(ps: list, stress: dict, ls: list) -> list:
     k = stress.get("", 1)
     for n in range(4, 0, -1):
@@ -209,6 +238,8 @@ def fit(pairs: list, iters: int = 4) -> dict:
     lp = [(letters(w), phones(p)) for w, p in pairs]
     model = train(align_all([(ls, unstressed(ps)) for ls, ps in lp], iters))
     model["stress"] = train_stress(lp)
+    if model["stress"] is not None:
+        model["secondary"] = train_secondary(lp)
     return model
 
 
@@ -228,6 +259,7 @@ class ContextG2P:
     def __init__(self, model: dict, keep_stress: bool = True):
         self.ctx = model["ctx"]
         self.stress = model.get("stress")
+        self.secondary = model.get("secondary") or {}
         self.chain = [tuple(x) for x in model.get("chain", CHAIN)]
         self.keep_stress = keep_stress
 
@@ -249,6 +281,8 @@ class ContextG2P:
         ps = phones("".join(out))
         if self.keep_stress and self.stress:
             ps = _place_stress(ps, self.stress, ls)
+            if self.secondary:
+                ps = _place_secondary(ps, self.secondary)
         return "".join(ps)
 
     def phonemize(self, words: list) -> list:

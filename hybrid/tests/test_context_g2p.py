@@ -68,3 +68,12 @@ def test_a_table_without_stress_gets_no_stress():
 def test_words_with_combining_vowel_signs_are_used_for_training():
     from hybrid.tts.phonemes.context_g2p import usable
     assert usable("नमस्ते", "nəməsteː") and usable("किताब", "kɪtaːb") and not usable("abc1", "x")
+
+
+def test_secondary_stress_is_learned_where_the_table_marks_it():
+    def sec(ipa):                                       # espeak-ng's Swahili habit: secondary stress on the first vowel
+        v = [k for k, ch in enumerate(ipa) if ch in "aeiou"]
+        return ipa[:v[0]] + "ˌ" + ipa[v[0]:] if ipa.count("ˈ") and len(v) >= 4 else ipa
+    t = {w: sec(toy_ipa(w)) for w in toy_table()}
+    ev = evaluate(t, held=0.05)
+    assert ev["word_acc"] >= 0.98, ev
