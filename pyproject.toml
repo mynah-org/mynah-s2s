@@ -14,7 +14,7 @@ dependencies = [
   "jinja2>=3.1",
   "numpy>=1.26",
   "scipy>=1.11",
-  "websockets>=12",
+  "websockets>=14",
   "soxr>=0.3",
   "huggingface_hub>=0.25",
 ]

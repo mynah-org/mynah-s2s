@@ -7,6 +7,6 @@ tokenizers>=0.20
 jinja2>=3.1
 numpy>=1.26
 scipy>=1.11
-websockets>=12
+websockets>=14
 soxr>=0.3            # optional: better resampling of the output audio
 huggingface_hub>=0.25 # model download (hybrid/scripts/setup_multi.py)

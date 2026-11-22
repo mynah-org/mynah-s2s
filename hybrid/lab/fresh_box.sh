@@ -60,12 +60,15 @@ serve_round() {  # profile(multi|african) tag TALKER-value-or-empty
     local spid; spid=$(pgrep -g "$pg" -f "hybrid/server/serve.py" | head -1)
     grep -a "^READY" "$log" | grep -oE '"load_s": [0-9.]+' | head -1
     nvidia-smi --query-gpu=memory.used --format=csv,noheader | sed "s/^/VRAM_READY /"
+    grep -E "VmHWM|VmRSS" /proc/"$spid"/status 2>/dev/null | tr -s " " | tr "\n" " " | sed "s/^/RAM_READY /"; echo
+    curl -s -m 5 http://127.0.0.1:$port/health | sed "s/^/HEALTH /"
     if [ "$1" = african ]; then
       step "african-e2e-$2"; timeout 3600 make test-hybrid-african-e2e HYBRID_PYTHON="$PY" 2>&1 \
         | grep -aE "LANGS run|passed|failed|^FAILED|^E       AssertionError" | cut -c1-260
     fi
     step "load-$2"
     load "$url" "$([ "$1" = multi ] && echo $L15 || echo sw,zu,yo,ha,lg,rw,am)" "$2" "$td/f2_traces.sqlite" "$spid"
+    grep -E "VmHWM|VmRSS" /proc/"$spid"/status 2>/dev/null | tr -s " " | tr "\n" " " | sed "s/^/RAM_AFTER_LOAD /"; echo
     step "numbers-say-$2"
     timeout 1800 "$PY" hybrid/lab/numbers_tts_bench.py say --out "$R/num" --url "$url" --tag "$2" \
       --langs "$([ "$1" = multi ] && echo $L15 || echo $AF)" 2>&1 | tail -3

@@ -133,9 +133,35 @@ class CallerVoice(threading.Thread):
                 pass
 
 
+def overload_reason(sessions: int, max_sessions: int, free_vram_gb=None, free_ram_gb=None,
+                    min_vram_gb: float = 0.0, min_ram_gb: float = 0.0):
+    """Why a new session must be refused (None: admit it), pure. Free memory below the margins means the next session
+    (its KV cache, a language package, activations) could run the GPU or the host out of memory, which would take
+    every session down: refusing one is the safe answer."""
+    if sessions >= max_sessions:
+        return f"busy: all {max_sessions} sessions in use"
+    if free_vram_gb is not None and min_vram_gb and free_vram_gb < min_vram_gb:
+        return f"overloaded: {free_vram_gb:.1f} GB GPU memory free < {min_vram_gb} GB"
+    if free_ram_gb is not None and min_ram_gb and free_ram_gb < min_ram_gb:
+        return f"overloaded: {free_ram_gb:.1f} GB host memory available < {min_ram_gb} GB"
+    return None
+
+
+def host_ram_available_gb():
+    """MemAvailable of /proc/meminfo in GB (None where there is none)."""
+    try:
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) / 1048576
+    except OSError:
+        return None
+    return None
+
+
 class MultiServer:
     def __init__(self, make_pipeline, max_sessions: int = 4, idle_timeout_s: float = 60.0, profile: str = "f2",
-                 languages=None, voices=None, make_caller=None, scenarios=None, stack=None):
+                 languages=None, voices=None, make_caller=None, scenarios=None, stack=None,
+                 resources=None, min_vram_gb: float = 0.0, min_ram_gb: float = 0.0):
         """languages: callable -> [{"code", "name", "tested"}], the languages a session may ask for (sent with the
         health probe's server.ready, so the web UI lists them). voices: callable -> voice names (also in
         server.ready). make_caller(sid, lang, voice) -> a talker client for the demo dialogue's caller (None: no
@@ -145,6 +171,9 @@ class MultiServer:
         self.scenarios = scenarios           # callable -> scenarios.public() (the web UI's scenario picker)
         self.stack = stack                   # dict: what the server runs (mode, ASR, LLM, talker), for the UI header
         self.profile = profile
+        self.resources = resources           # callable -> (free GPU GB, available host GB): the admission check
+        self.min_vram_gb, self.min_ram_gb = min_vram_gb, min_ram_gb
+        self.refused = 0
         self.active: dict = {}
         self.lock = threading.Lock()
 
@@ -166,16 +195,17 @@ class MultiServer:
             await ws.close(code=1000, reason="health probe")
             return
         verbose = qs.get("verbose", ["0"])[0] == "1"
+        vram, ram = self._free()
         with self.lock:
-            if len(self.active) >= self.max_sessions:
-                busy = True
-            else:
-                busy = False
+            why = overload_reason(len(self.active), self.max_sessions, vram, ram, self.min_vram_gb, self.min_ram_gb)
+            if why is None:
                 sid = "f2-" + uuid.uuid4().hex[:10]
                 self.active[sid] = None
-        if busy:
-            await ws.send(json.dumps({"type": "error", "error": "busy", "max_sessions": self.max_sessions}))
-            await ws.close(code=1013, reason="busy")
+        if why is not None:                       # 1013 = Try Again Later (WebSocket's 503)
+            self.refused += 1
+            await ws.send(json.dumps({"type": "error", "error": why.split(":")[0], "reason": why,
+                                      "max_sessions": self.max_sessions, "retry_after_s": 5}))
+            await ws.close(code=1013, reason=why[:120])
             return
         loop = asyncio.get_running_loop()
         out_q: asyncio.Queue = asyncio.Queue()
@@ -279,9 +309,40 @@ class MultiServer:
         others = [v for v in names if v != agent]
         return others[0] if others else agent
 
+    def _free(self):
+        if self.resources is None:
+            return None, None
+        try:
+            return self.resources()
+        except Exception:  # noqa: BLE001 - a failed measurement never refuses a session
+            return None, None
+
+    def health(self) -> tuple:
+        """(HTTP status, JSON body) of GET /health: 200 when a new session would be admitted, 503 when not."""
+        vram, ram = self._free()
+        why = overload_reason(len(self.active), self.max_sessions, vram, ram, self.min_vram_gb, self.min_ram_gb)
+        body = {"status": "ok" if why is None else why.split(":")[0], "reason": why, "sessions": len(self.active),
+                "max_sessions": self.max_sessions, "refused": self.refused,
+                "free_vram_gb": None if vram is None else round(vram, 2),
+                "free_ram_gb": None if ram is None else round(ram, 2)}
+        return (200 if why is None else 503), body
+
+    def _http(self, connection, request):
+        """Plain HTTP on the WebSocket port: GET /health (a load balancer's check); everything else goes on to the
+        WebSocket handshake."""
+        if urlparse(request.path).path.rstrip("/") != "/health":
+            return None
+        from http import HTTPStatus
+        code, body = self.health()
+        r = connection.respond(HTTPStatus(code), json.dumps(body) + "\n")
+        r.headers["Content-Type"] = "application/json"
+        if code != 200:
+            r.headers["Retry-After"] = "5"
+        return r
+
     async def serve(self, host: str, port: int, ready=None):
         import websockets
-        async with websockets.serve(self.handler, host, port, max_size=2 ** 24):
+        async with websockets.serve(self.handler, host, port, max_size=2 ** 24, process_request=self._http):
             if ready:
                 ready()
             await asyncio.Future()

@@ -34,6 +34,15 @@ def language_list(res) -> list:
             for c in served_languages(res)]
 
 
+def free_memory():
+    """(free GPU memory, available host memory) in GB for the admission check; the GPU figure is the device's own
+    (cudaMemGetInfo), so it counts every process on it."""
+    import torch
+    from hybrid.server.multi import host_ram_available_gb
+    free = torch.cuda.mem_get_info()[0] / 2 ** 30 if torch.cuda.is_available() else None
+    return free, host_ram_available_gb()
+
+
 def observability(a, td: Path):
     """The server's trace listeners: the SQLite store and the short event log (hybrid/obs.py)."""
     import logging
@@ -74,6 +83,11 @@ def main():  # pragma: no cover - GPU
     ap.add_argument("--trace-no-text", action="store_true", help="drop user / agent text from every trace")
     ap.add_argument("--log-events", default="file", choices=["file", "stdout", "off"],
                     help="short per-event lines to TRACE_DIR/events.log (file), the console, or nowhere")
+    ap.add_argument("--min-free-vram-gb", type=float, default=2.0,
+                    help="refuse a new session (close code 1013, GET /health 503) when less GPU memory is free: the "
+                         "next session or language load could run the GPU out of memory and take every session down")
+    ap.add_argument("--min-free-ram-gb", type=float, default=1.0,
+                    help="the same for the host's available memory (MemAvailable)")
     ap.add_argument("--v2-server", action="store_true",
                     help="V2's single-session VoiceServer instead of the multi-session server")
     B.add_args(ap)
@@ -145,7 +159,8 @@ def main():  # pragma: no cover - GPU
                           profile=f"hybrid-{a.llm_backend}", languages=lambda: language_list(res),
                           voices=lambda: voice_names(res),
                           make_caller=lambda sid, lang, voice: res.make_talker(sid, lang, voice_for(res, voice, lang)),
-                          scenarios=SC.public, stack=B.stack(a, getattr(pocket, "ready", None)))
+                          scenarios=SC.public, stack=B.stack(a, getattr(pocket, "ready", None)),
+                          resources=free_memory, min_vram_gb=a.min_free_vram_gb, min_ram_gb=a.min_free_ram_gb)
         try:
             asyncio.run(srv.serve(a.host, a.port, ready=lambda: print(
                 f"READY port={a.port} " + json.dumps(loads, default=str), flush=True)))
