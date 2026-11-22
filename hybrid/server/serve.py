@@ -56,6 +56,10 @@ def observability(a, td: Path):
 
 
 def main():  # pragma: no cover - GPU
+    import faulthandler
+    import signal
+    # kill -USR1 <pid>: every thread's Python stack to stderr (where a stalled server is waiting), no runtime cost
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     from hybrid.server import build as B
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
