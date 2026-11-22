@@ -13,6 +13,7 @@
 # ~/.hf_token (the token alone, or a HF_TOKEN=... line), else the huggingface-cli login; it is never printed.
 set -euo pipefail
 
+TORCH=2.13.0                      # the torch the engine is validated with (pyproject.toml pins the same)
 PROFILE="hybrid-multi"; PHON=""; VENV=".venv"; E2E=""; MODELS=1
 LANGS="it,en,fr,de,es,pt,nl,ko,tr,ja,cs,hi,pl,ru,et"
 while [ $# -gt 0 ]; do
@@ -55,7 +56,9 @@ fi
 PY="$(cd "$VENV" && pwd)/bin/python"
 "$PY" -m pip install -q -U pip uv
 "$PY" -c 'import torch; assert torch.cuda.is_available()' 2>/dev/null \
-  || "$PY" -m uv pip install --python "$PY" torch --index-url "https://download.pytorch.org/whl/$IDX"
+  || "$PY" -m uv pip install --python "$PY" "torch==$TORCH" --index-url "https://download.pytorch.org/whl/$IDX"
+"$PY" -c "import torch, sys; sys.exit(torch.__version__.split('+')[0] != '$TORCH')" \
+  || "$PY" -m uv pip install --python "$PY" --reinstall "torch==$TORCH" --index-url "https://download.pytorch.org/whl/$IDX"
 "$PY" -m uv pip install --python "$PY" -r hybrid/requirements.txt
 "$PY" -m uv pip install --python "$PY" pytest      # make test-engine
 "$PY" -c 'import torch; assert torch.cuda.is_available(), "torch does not see the GPU"; print("[install] torch", torch.__version__, "on", torch.cuda.get_device_name(0))'

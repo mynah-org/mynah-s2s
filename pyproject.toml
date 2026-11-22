@@ -7,7 +7,7 @@ requires-python = ">=3.10"
 # The hybrid engine's runtime (hybrid/requirements.txt says the same for pip users). torch comes from the PyTorch
 # CUDA index below on Linux; scripts/install.sh picks the index for the driver's CUDA instead.
 dependencies = [
-  "torch>=2.6",
+  "torch==2.13.0",            # the version the engine is validated with (lab machines); 2.14.1 crashed under load
   "triton>=3.2; sys_platform == 'linux'",
   "safetensors>=0.4",
   "tokenizers>=0.20",
