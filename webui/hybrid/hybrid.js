@@ -178,7 +178,7 @@ async function start(mode, lines) {
   ws.onopen = () => ws.send(JSON.stringify({
     type: "session.start", transport: "gpu", language: lang, voice: $("voice").value || undefined,
     system_prompt: S.storeDemo ? undefined : ($("prompt").value.trim() || undefined),
-    input_rate: mode === "demo" ? IN_RATE : S.inCtx.sampleRate,
+    input_rate: mode === "demo" ? IN_RATE : micRate(S.inCtx.sampleRate),
     scenario: S.storeDemo ? "store" : ($("scenario").value || undefined),
   }));
   ws.onmessage = (e) => (typeof e.data === "string" ? onJson(JSON.parse(e.data)) : onAudio(e.data));
@@ -220,7 +220,10 @@ function startMic() {
     let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
     const db = 10 * Math.log10(sum / x.length + 1e-12);
     S.gate = echoGate(S.gate, db, $("speakers").checked && audible, x.length / ctx.sampleRate * 1000);
-    sendPcm(S.gate.pass ? x : new Float32Array(x.length));
+    const k = ctx.sampleRate / micRate(ctx.sampleRate);
+    const [y, rest] = decimate(S.gate.pass ? x : new Float32Array(x.length), k, S.carry);
+    S.carry = rest; sendPcm(y);
+    upstreamCheck();
   };
   src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
   S.mic.proc = proc; S.mic.src = src;
@@ -254,6 +257,28 @@ function echoGate(g, db, audible, ms) {
 }
 function meter(v) { const el = $("micLevel"); if (el) el.style.transform = `scaleX(${Math.min(1, v * 4).toFixed(3)})`; }
 
+// the microphone goes out at 16 kHz when the device rate is a multiple of it (48 kHz: a third of the bytes). Raw
+// 48 kHz PCM is ~770 kbit/s up; on a slow uplink (mobile, a tunnel) it arrived at half speed and the engine fell
+// seconds behind the caller, no turn ever ending.
+function micRate(r) { return r % IN_RATE === 0 ? IN_RATE : r; }
+// average k samples (a box low-pass) and keep one; a buffer's leftover (2048 is not a multiple of 3) is carried
+// into the next one, so no sample is dropped. -> [out, leftover]
+function decimate(x, k, carry) {
+  if (k <= 1) return [x, null];
+  const c = carry && carry.length ? carry : null;
+  const all = c ? new Float32Array(c.length + x.length) : x;
+  if (c) { all.set(c); all.set(x, c.length); }
+  const n = Math.floor(all.length / k), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let a = 0; for (let j = 0; j < k; j++) a += all[i * k + j]; y[i] = a / k; }
+  return [y, all.slice(n * k)];
+}
+// audio piling up in the socket = the uplink is slower than real time: say so once
+function upstreamCheck() {
+  if (S.ws && S.ws.bufferedAmount > 64000 && !S.slowWarned) {
+    S.slowWarned = true;
+    act("bad", "Slow connection", "the microphone audio is queuing on the way to the engine: replies will lag");
+  }
+}
 function sendPcm(f32) {
   if (!S.ws || S.ws.readyState !== 1) return;
   const pcm = new Int16Array(f32.length);
@@ -276,7 +301,7 @@ function teardown(label) {
   if (S.pump) { clearInterval(S.pump); S.pump = null; }
   clearInterval(S.timer); S.timer = null;
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
-  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null;
+  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null; S.slowWarned = false; S.carry = null;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
 }

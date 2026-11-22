@@ -177,3 +177,30 @@ def test_echo_gate_lets_a_caller_talk_over_the_agent_but_not_its_echo():
     """
     out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.strip()
     assert out == "[true,false,false,false,true,true,false]"
+
+
+def test_microphone_goes_out_at_16_khz_without_dropping_samples():
+    """48 kHz -> 16 kHz (a third of the uplink); 2048-sample buffers do not divide by 3, the leftover carries over."""
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
+    src = "const IN_RATE = 16000;\n"
+    src += re.search(r"function micRate\(.*?\n", js).group(0)
+    src += re.search(r"function decimate\(.*?\n}\n", js, re.S).group(0)
+    assert "input_rate: mode === \"demo\" ? IN_RATE : micRate(S.inCtx.sampleRate)" in js
+    src += """
+    let carry = null, total = 0, ok = true;
+    for (let b = 0; b < 30; b++) {
+      const x = new Float32Array(2048).fill(0.5);
+      const [y, rest] = decimate(x, 3, carry); carry = rest; total += y.length;
+      ok = ok && y.every((v) => Math.abs(v - 0.5) < 1e-6);
+    }
+    console.log(micRate(48000), micRate(44100), micRate(16000), total, (carry || []).length, ok);
+    """
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["16000", "44100", "16000", str(30 * 2048 // 3), str(30 * 2048 % 3), "true"]
