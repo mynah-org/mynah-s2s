@@ -1,4 +1,4 @@
-"""Frankenstein v2 realtime WebSocket server: V2's VoiceServer (protocol unchanged) on HybridEngine.
+"""Hybrid engine realtime WebSocket server: V2's VoiceServer (protocol unchanged) on HybridEngine.
 
   python hybrid/server/serve.py --trace-dir DIR --port N  (+ the resource options of server/build.py)
 

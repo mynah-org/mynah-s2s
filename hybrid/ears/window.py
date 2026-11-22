@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Derived from tyger-s2s `app/plugins/ears/tyger/asr.py` @97d011d (NemotronAsr.features / encode: log-mel on the
 # device, layer-15 encode stopped by a hook, all-zero windows cached; Copyright the tyger-s2s authors, Apache License
-# 2.0, see LICENSES/Apache-2.0.txt). Modified for Frankenstein v2: one class per session holding the two rolling
+# 2.0, see LICENSES/Apache-2.0.txt). Modified for the hybrid engine: one class per session holding the two rolling
 # windows, single-device code path (CPU or any CUDA GPU).
 """The GRU's trained feature regime: every 320 ms hop, the last 8 s of each channel re-encoded to layer 15 with
 lookahead 0; the hop's 4 newest frames feed the GRU.

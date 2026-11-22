@@ -3,7 +3,7 @@
 which lines each one hears wrong, per scenario, and the transcripts of the lines that carry names and numbers (the
 travel amount, the weather's second city, the restaurant's name and time).
 
-    python hybrid/lab/african/asr_sizes.py --samples DIR/frankenstein-v3-african --tokens omni_v2_tokens.txt \
+    python hybrid/lab/african/asr_sizes.py --samples DIR/hybrid-african --tokens omni_v2_tokens.txt \
         --model 1b_int4=omni1b_v2_int4.safetensors:int4 --model 3b_bf16=omni3b_v2.safetensors:bf16 [...] --out x.json
 
 GPU, the engine's Python. WER with punctuation and case ignored (lab/asr_bench.py).

@@ -1,4 +1,4 @@
-"""Load the shared resources of a Frankenstein v2 server (or lab run) from command-line options.
+"""Load the shared resources of a hybrid engine server (or lab run) from command-line options.
 
 Placement and memory are options, so the same code serves a 24 GB card, a 48 GB card and a unified-memory host:
   --ears-device cuda|cpu        the ears process (Nemotron 0.6B fp32 + GRU): ~2.5 GB on the device

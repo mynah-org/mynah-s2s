@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Derived from tyger-s2s `app/plugins/ears/tyger/rules.py`, `session.py` and `constants.py` @97d011d
-# (Copyright the tyger-s2s authors, Apache License 2.0, see LICENSES/Apache-2.0.txt). Modified for Frankenstein v2:
+# (Copyright the tyger-s2s authors, Apache License 2.0, see LICENSES/Apache-2.0.txt). Modified for the hybrid engine:
 # the audio buffers (8 s windows, turn audio, barge seed) are removed because the ears stream and transcribe
 # continuously; only the per-frame decision bookkeeping is kept, in pure Python (no numpy), so the same code runs in
 # the ears process and in CPU unit tests with synthetic head outputs.

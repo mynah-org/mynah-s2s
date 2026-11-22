@@ -103,11 +103,11 @@ hybrid-african: ## hybrid-african profile (10 African languages): server + web U
 	set -a; . "$(AFRICAN_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
 		HYBRID_SERVE_ARGS="$(AFRICAN_SERVE_ARGS)" WEBUI_ARGS="$(TRACE_DB) $(WEBUI_ARGS)"
 test-hybrid-african-e2e: ## hybrid-african profile: store dialogue + scenarios against a running hybrid-african-serve (recorded callers from E2E_DIR when downloaded)
-	A="$${HYBRID_AFRICA_SAMPLES:-$${F2_AFRICA_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v3-african/manifest.json" && echo "$(E2E_DIR)/frankenstein-v3-african")}}"; \
+	A="$${HYBRID_AFRICA_SAMPLES:-$${F2_AFRICA_SAMPLES:-$$(for d in hybrid-african frankenstein-v3-african; do test -s "$(E2E_DIR)/$$d/manifest.json" && { echo "$(E2E_DIR)/$$d"; break; }; done)}}"; \
 	U="$${HYBRID_AFRICA_E2E_URL:-$${F2_AFRICA_E2E_URL:-ws://127.0.0.1:8773/v1/session}}"; \
 	HYBRID_AFRICA_SAMPLES="$$A" HYBRID_AFRICA_E2E_URL="$$U" HYBRID_AFRICA_SCEN_URL="$$U" $(HYBRID_PYTHON) -m pytest -q -s \
 		hybrid/tests/gpu/test_africa_dialogue_e2e.py hybrid/tests/gpu/test_africa_scenarios_e2e.py --gpu
-e2e-samples: ## download the recorded e2e caller lines (PART=v2|v3|all: hybrid-multi / hybrid-african / both) to E2E_DIR
+e2e-samples: ## download the recorded e2e caller lines (PART=multi|african|all; v2|v3 still work) to E2E_DIR
 	$(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part $${PART:-all} --out "$(E2E_DIR)"
 traces: ## the hybrid server's trace store: sessions; SESSION=<id suffix> for a timeline, SPANS=1 for durations
 	$(HYBRID_PYTHON) -m hybrid.obs "$(HYBRID_TRACE_DIR)/f2_traces.sqlite" $(if $(SESSION),--session $(SESSION)) \
@@ -125,7 +125,7 @@ test-hybrid-multi-gpu: ## hybrid-multi profile: unit tests + GPU smoke tests on 
 test-hybrid-multi-e2e: ## hybrid-multi profile end to end per language from the recorded callers (HYBRID_E2E_LANGS=it,de to pick)
 	set -a; . "$(MULTI_ENV)"; set +a; HYBRID_E2E_LANGS="$${HYBRID_E2E_LANGS:-$${F2_E2E_LANGS:-$(call envv,LANGS)}}" HYBRID_E2E=1 \
 		PYTHONPATH="$(CURDIR)/v2/src" \
-		HYBRID_SAMPLES="$${HYBRID_SAMPLES:-$${F2_SAMPLES:-$$(test -s "$(E2E_DIR)/frankenstein-v2/manifest.json" && echo "$(E2E_DIR)/frankenstein-v2")}}" \
+		HYBRID_SAMPLES="$${HYBRID_SAMPLES:-$${F2_SAMPLES:-$$(for d in hybrid-multi frankenstein-v2; do test -s "$(E2E_DIR)/$$d/manifest.json" && { echo "$(E2E_DIR)/$$d"; break; }; done)}}" \
 		HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) -m pytest -q -s hybrid/tests/gpu/test_e2e_samples.py --gpu
 # the old names (Frankenstein v2 = hybrid-multi, v3 = hybrid-african)
 f2-setup: hybrid-multi-setup

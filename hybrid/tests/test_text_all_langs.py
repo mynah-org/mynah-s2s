@@ -347,3 +347,13 @@ def test_codes_use_the_language_letter_names():
     assert normalize("AB-1234", "it") == "a bi uno due tre quattro"
     assert normalize("AB-1234", "sw") == "ei bi moja mbili tatu nne"
     assert normalize("AB-1234", "ru") == "а бэ один два три четыре"
+
+
+def test_e2e_samples_new_folder_names_with_the_old_ones_as_fallback():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fetch", Path(__file__).parents[1] / "scripts" / "fetch_e2e_samples.py")
+    F = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(F)
+    assert F.folders("all") == ["hybrid-multi", "hybrid-african"]
+    assert F.folders("all", ["frankenstein-v2/a", "frankenstein-v3-african/b"]) == ["frankenstein-v2", "frankenstein-v3-african"]
+    assert F.folders("v3", ["hybrid-african/x", "frankenstein-v3-african/x"]) == ["hybrid-african"]

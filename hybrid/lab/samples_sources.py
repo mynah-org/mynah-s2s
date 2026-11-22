@@ -39,7 +39,7 @@ def render(vmap: dict, sources: dict, talkers: dict) -> str:
     tal = "\n".join(f"| {k} | {v['source']} | {v['licence']} |" for k, v in sorted(talkers.items()))
     return f"""# Demo samples: sources and licences
 
-Recorded with the Frankenstein v2 engine (hybrid/lab/demo_dialogue_check.py, packed by pack_samples.py):
+Recorded with the hybrid engine (hybrid/lab/demo_dialogue_check.py, packed by pack_samples.py):
 `lines/` are the simulated caller's lines, `dialogues/` whole demo dialogues (caller and agent). Every voice is either
 a predefined voice of the talker model or a reference voice offered for speech synthesis, cloned by the talker; no
 voice was cloned from a recording made for another purpose.

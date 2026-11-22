@@ -1,6 +1,6 @@
-"""Download and set up Frankenstein v3, the African profile (docs/hybrid-african.md), and write its env file.
+"""Download and set up the hybrid-african profile (docs/hybrid-african.md), and write its env file.
 
-  ears    nineninesix/tyger                                    turn-taking (the same bundle as Frankenstein v2)
+  ears    nineninesix/tyger                                    turn-taking (the same bundle as hybrid-multi)
   ASR     gabrione/omniasr-ctc-v2-safetensors                  Omni CTC v2, one size (3b / 1b / 300m), bf16 or int4
   LLM     gabrione/afriqueqwen3.5-4b-50langs-instruct-tools    AfriqueQwen 4B 50Langs Instruct + our tool LoRA, merged
                                                                (without it the model never calls the store's tools)

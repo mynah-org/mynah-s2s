@@ -1,4 +1,4 @@
-"""The web UI's Frankenstein v2 side (webui/server.py, pure Python): the Traces API over the engine's SQLite store,
+"""The web UI's hybrid engine side (webui/server.py, pure Python): the Traces API over the engine's SQLite store,
 the demo-dialogue script, and the page routing (v2 page at /, the lab page at /lab)."""
 
 import json

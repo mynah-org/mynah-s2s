@@ -1,4 +1,4 @@
-"""Download the Frankenstein v2 models from Hugging Face for a set of languages, and write the paths to an env file.
+"""Download the hybrid-multi models from Hugging Face for a set of languages, and write the paths to an env file.
 
     python hybrid/scripts/setup_multi.py --langs it,en,fr            # the tested languages (default)
     python hybrid/scripts/setup_multi.py --langs de,es --dry-run    # what would be fetched, and its size

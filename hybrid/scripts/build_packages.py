@@ -189,7 +189,7 @@ tags: [text-to-speech, pocket-tts, weight-delta, multilingual]
 ---
 # Pocket TTS language deltas
 
-Language packages for [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), as used by the Frankenstein v2
+Language packages for [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), as used by the hybrid
 engine of [mynah-s2s](https://github.com/mynah-org/mynah-s2s). Each language is a small delta against one English
 base model per family (24-layer and 6-layer), stored in this repository as `en/<family>/base`.
 
@@ -207,7 +207,7 @@ transformer weights.
 
 ## Status
 
-Checked with the Frankenstein v2 engine (int4, 24-layer when the language has it, else 6-layer). The checks use
+Checked with the hybrid engine (int4, 24-layer when the language has it, else 6-layer). The checks use
 synthetic speech and one short scenario per language; they are not a quality evaluation.
 
 | code | status |

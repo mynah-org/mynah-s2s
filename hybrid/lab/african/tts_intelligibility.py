@@ -7,7 +7,7 @@ and the real WER is what the talker loses (a voice that is hard to understand, a
                                 hybrid/lab/african/data/africa_texts_v6.json (no real audio) -> <out>/texts.json
     tts   (AfricaTTS's Python): every sentence in the language's default voice and in a fixed second voice (the e2e
                                 caller's) -> <out>/wav/<lang>/<i>.<voice>.wav
-    say   (engine Python)     : the same, but spoken by a running Frankenstein server's own talker (demo.say: the
+    say   (engine Python)     : the same, but spoken by a running hybrid server's own talker (demo.say: the
                                 session's caller voice), so any engine is measured the same way, e.g. Pocket TTS with
                                 its per-language delta packages on v2 -> <out>/wav/<lang>/<i>.server.wav
     asr   (engine Python)     : Omni on the real and the synthetic audio -> <out>/report.json, <out>/report.md

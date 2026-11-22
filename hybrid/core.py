@@ -1,4 +1,4 @@
-"""Frankenstein v2 session pipeline (model-free orchestration; every model sits behind a plugin).
+"""Hybrid engine session pipeline (model-free orchestration; every model sits behind a plugin).
 
 One ``Pipeline`` per session, advanced by ``step(user_pcm16k)`` once per 80 ms input step (the session clock):
 

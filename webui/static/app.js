@@ -116,7 +116,7 @@ function handleJson(msg) {
   addActivity(msg);
 }
 
-// Debug switch: the engine's short per-event lines (Frankenstein v2 sends them as msg.log); kept per browser.
+// Debug switch: the engine's short per-event lines (the hybrid engine sends them as msg.log); kept per browser.
 const DEBUG_MAX_LINES = 400;
 function debugOn() { return $("debugToggle")?.checked; }
 function addDebugLine(line) {
@@ -205,7 +205,7 @@ function stopSample() { if (state.sampleRun) state.sampleRun.cancelled = true; s
 function playPcm(buffer) { if (!state.audioOut) state.audioOut = new AudioContext({sampleRate:22050}); const ctx = state.audioOut; if (ctx.state === "suspended") ctx.resume(); const pcm = new Int16Array(buffer); const data = ctx.createBuffer(1, pcm.length, 22050); const channel = data.getChannelData(0); for (let i=0;i<pcm.length;i++) channel[i] = pcm[i] / 32768; const src = ctx.createBufferSource(); src.buffer = data; src.connect(ctx.destination); state.nextPlayback = Math.max(state.nextPlayback, ctx.currentTime) + data.duration; src.start(Math.max(ctx.currentTime, state.nextPlayback - data.duration)); (state.sources = state.sources || []).push(src); src.onended = () => { state.sources = (state.sources || []).filter((x) => x !== src); }; }
 // Frankenstein engine: a barge-in cancels the reply server-side and sends "audio.flush": drop what is still queued
 function flushPlayback() { (state.sources || []).forEach((src) => { try { src.stop(); } catch (_) {} }); state.sources = []; if (state.audioOut) state.nextPlayback = state.audioOut.currentTime; }
-// The engine's served languages (Frankenstein v2: the talker's language folder), tested ones marked; the static list
+// The engine's served languages (hybrid engine: the talker's language folder), tested ones marked; the static list
 // in index.html stays when the server does not send one.
 function fillLanguages(list) {
   const sel = $("languageSelect"); if (!sel || !Array.isArray(list) || !list.length) return;

@@ -1,4 +1,4 @@
-"""Test tiers for Frankenstein v2, so a plain ``pytest hybrid/tests`` runs anywhere (CI, a laptop):
+"""Test tiers for the hybrid engine, so a plain ``pytest hybrid/tests`` runs anywhere (CI, a laptop):
 
 * default            pure Python + numpy: control, pipeline, LLM plugin logic, tools, tracing, text. No torch, no GPU,
                      no weights, no network. Seconds.

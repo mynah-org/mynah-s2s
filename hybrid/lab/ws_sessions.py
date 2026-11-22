@@ -1,4 +1,4 @@
-"""Concurrent WebSocket client sessions against a Frankenstein v2 server (directly or through the web UI bridge).
+"""Concurrent WebSocket client sessions against a hybrid server (directly or through the web UI bridge).
 
 Each client streams a 16 kHz track in real time (80 ms PCM16 chunks, then tail silence), with its own language, and
 records: the events, the agent audio received (22.05 kHz) with arrival times, its own send times. From those it

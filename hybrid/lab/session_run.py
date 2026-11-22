@@ -1,4 +1,4 @@
-"""Frankenstein v2 end-to-end session runs (GPU host), the v1 G-run protocol on the v2 stack.
+"""Hybrid engine end-to-end session runs (GPU host), the v1 G-run protocol on the v2 stack.
 
   arm A  the fixed 52 s Italian user track (v1's frozen session: U1 store question, U2 order question with name +
          postcode, U3 out of scope, U4 a barge-in over the agent), paced in real time

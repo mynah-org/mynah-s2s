@@ -1,4 +1,4 @@
-"""Frankenstein v2 behind V2's Session / Engine contract (``chunk_samples``, ``open``, ``step``, ``fc_active``,
+"""The hybrid engine behind V2's Session / Engine contract (``chunk_samples``, ``open``, ``step``, ``fc_active``,
 ``close``), so V2's Session and WebSocket server run it unchanged (a separate engine: ENGINE=hybrid; v1 and
 the VoiceChat engine are untouched).
 

@@ -1,4 +1,4 @@
-"""Multi-session WebSocket server for Frankenstein v2: the V2 wire format, several concurrent sessions, each with its
+"""Multi-session WebSocket server for the hybrid engine: the V2 wire format, several concurrent sessions, each with its
 own language, on one set of shared resources (ears process, LLM model, talker process).
 
 Wire (as mynah_v2.transport.ws_server, optional fields added):

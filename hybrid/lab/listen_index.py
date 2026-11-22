@@ -16,7 +16,7 @@ def main():  # pragma: no cover - file plumbing
     run, ld = Path(sys.argv[1]), Path(sys.argv[2])
     ld.mkdir(parents=True, exist_ok=True)
     info = json.load(open(run / "run.json"))
-    rows = [f"<h1>Frankenstein v2 — {html.escape(run.name)}</h1><p>Mixes: <b>stream</b> = session clock (L user, "
+    rows = [f"<h1>Hybrid engine — {html.escape(run.name)}</h1><p>Mixes: <b>stream</b> = session clock (L user, "
             "R agent as heard), <b>wall</b> = wall clock (shows the loop lag), <b>agent</b> = agent channel only.</p>"]
     for arm, a in info.get("arms", {}).items():
         if a.get("status") != "DONE":

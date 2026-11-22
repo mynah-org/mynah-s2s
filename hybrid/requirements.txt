@@ -1,4 +1,4 @@
-# Frankenstein v2 runtime (one GPU process: ears + Qwen3.5 + Pocket TTS). Install torch first, with the CUDA build for
+# Hybrid engine runtime (one GPU process: ears + Qwen3.5 + Pocket TTS). Install torch first, with the CUDA build for
 # your driver (https://pytorch.org/get-started/locally/); triton comes with it on Linux.
 torch>=2.6
 triton>=3.2

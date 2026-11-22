@@ -612,7 +612,7 @@ def main():
                             v2_ws=args.v2_ws, profile=args.profile, audio_root=audio_root)
     httpd.engine = args.engine                   # reported by /api/config: the page shows LANGUAGE/VOICE only for frankenstein
     httpd.ws_port = args.ws_port                 # reported by /api/config: the page connects to it (any UI port)
-    httpd.trace_db = args.trace_db or None       # Frankenstein v2 Traces tab (read-only)
+    httpd.trace_db = args.trace_db or None       # hybrid engine: Traces tab (read-only)
     http_thread = threading.Thread(target=httpd.serve_forever, name="webui-http", daemon=True)
     http_thread.start()
     browser_host = args.advertise_host or ("127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Derived from tyger-s2s `app/plugins/ears/tyger/controller.py` and `bundle.py` @97d011d (Copyright the tyger-s2s
-# authors, Apache License 2.0, see LICENSES/Apache-2.0.txt). Modified for Frankenstein v2: module definition kept
+# authors, Apache License 2.0, see LICENSES/Apache-2.0.txt). Modified for the hybrid engine: module definition kept
 # (tensor names must match the bundle), loader reduced to the parts we use (checksums, strict load), a one-frame step
 # for a single session added.
 """The turn-taking GRU (~14M parameters, fp32) that reads layer 15 of the Nemotron 3.5 ASR encoder.

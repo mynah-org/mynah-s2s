@@ -1,4 +1,4 @@
-"""Observability for Frankenstein v2: short log lines, a small per-server SQLite trace store, and a viewer.
+"""Observability for the hybrid engine: short log lines, a small per-server SQLite trace store, and a viewer.
 
 The session Tracer (``tracing.py``) emits every event once; this module only listens (``Tracer.sink``), so nothing
 here can change what a session does. Three consumers, all optional:
@@ -305,7 +305,7 @@ def show(db_path: str, session: str | None = None, spans: bool = False, last: in
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Frankenstein v2 trace store viewer")
+    ap = argparse.ArgumentParser(description="Hybrid engine trace store viewer")
     ap.add_argument("db")
     ap.add_argument("--session", help="session id (a unique suffix is enough); without it: list the sessions")
     ap.add_argument("--spans", action="store_true", help="spans with durations instead of the timeline")

@@ -1,4 +1,4 @@
-"""Event tracing for Frankenstein v2: one JSONL line per event, {"ev", "t_ns", "session_id", "model_step", ...}
+"""Event tracing for the hybrid engine: one JSONL line per event, {"ev", "t_ns", "session_id", "model_step", ...}
 (the V2 / v1 line format; ``model_step`` = the 80 ms step). Names are validated so traces stay greppable.
 
 Families:

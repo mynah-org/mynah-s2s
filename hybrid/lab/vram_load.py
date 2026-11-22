@@ -1,4 +1,4 @@
-"""GPU memory of a running Frankenstein server with C concurrent sessions: the capacity numbers of docs/modes.md.
+"""GPU memory of a running hybrid server with C concurrent sessions: the capacity numbers of docs/modes.md.
 
 For each C in --cs, C store dialogues (the web UI's demo lines, languages cycled from --langs) run at once against
 the server, while a thread samples `nvidia-smi --query-compute-apps` every half second and sums every process on
