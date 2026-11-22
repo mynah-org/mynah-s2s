@@ -74,7 +74,7 @@ def espeak_ng() -> str:  # pragma: no cover - system library
 
 # The phoneme talker runs in the engine's own process (single runtime): pocket-tts (MIT) goes into the engine's
 # environment without its dependencies (they would replace the engine's torch), plus the light ones it imports.
-ENGINE_PHONEME_PIP = ["einops", "sentencepiece", "tokenizers", "safetensors", "scipy", "pyyaml", "soundfile"]
+ENGINE_PHONEME_PIP = ["einops", "sentencepiece", "tokenizers", "safetensors", "scipy", "pyyaml", "soundfile", "requests"]
 ENGINE_PHONEME_NODEPS = ["pocket-tts>=4.0.1,<5"]
 ENGINE_AFRICA_NODEPS = ["africa-tts==0.5.2", "africa-g2p==0.3.5"]   # AfricaTTS's model + G2P in the engine's process
 
