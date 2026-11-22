@@ -79,6 +79,7 @@ ENGINE_PHONEME_PIP = ["einops==0.8.2", "sentencepiece==0.2.3", "tokenizers==0.23
                       "scipy==1.18.1", "pyyaml==6.0.4", "soundfile==0.14.0", "requests==2.34.2", "pydantic==2.14.4"]
 ENGINE_PHONEME_NODEPS = ["pocket-tts==4.0.1"]
 ENGINE_AFRICA_NODEPS = ["africa-tts==0.5.2", "africa-g2p==0.3.5"]   # AfricaTTS's model + G2P in the engine's process
+ENGINE_AFRICA_PIP = ["librosa==1.0.1"]          # the one-process African profile loads audio with it (ears, Omni)
 
 
 # never reinstalled from a talker package's dependencies: the engine's own CUDA build stays
@@ -110,9 +111,9 @@ def engine_phoneme_pip(base_python: str, africa: bool = False) -> None:  # pragm
                            "[r for n in sys.argv[1:] for r in (m.requires(n) or [])]))", *names],
                           check=True, capture_output=True, text=True).stdout
     import json
-    subprocess.run([base_python, "-m", "pip", "install", "-q", *ENGINE_PHONEME_PIP, *other_deps(json.loads(deps))],
-                   check=True)
-    subprocess.run([base_python, "-c", "import pocket_tts, torch, yaml, soundfile" + (", africa_tts, africa_g2p" if africa else "")],
+    subprocess.run([base_python, "-m", "pip", "install", "-q", *ENGINE_PHONEME_PIP,
+                    *(ENGINE_AFRICA_PIP if africa else []), *other_deps(json.loads(deps))], check=True)
+    subprocess.run([base_python, "-c", "import pocket_tts, torch, yaml, soundfile" + (", africa_tts, africa_g2p, librosa" if africa else "")],
                    check=True)
 
 

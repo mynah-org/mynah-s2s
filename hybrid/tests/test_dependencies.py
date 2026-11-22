@@ -36,9 +36,13 @@ def test_pip_and_uv_pin_the_same_runtime():
 
 
 def test_the_setup_installs_the_pinned_versions():
-    from hybrid.scripts.setup_african import (ENGINE_AFRICA_NODEPS, ENGINE_PHONEME_NODEPS, ENGINE_PHONEME_PIP,
-                                              TALKER_PIP)
+    from hybrid.scripts.setup_african import (ENGINE_AFRICA_NODEPS, ENGINE_AFRICA_PIP, ENGINE_PHONEME_NODEPS,
+                                              ENGINE_PHONEME_PIP, TALKER_PIP)
     p = project()
     known = {**pins(p["dependencies"]), **pins(p["optional-dependencies"]["african"])}
-    for name, ver in pins(ENGINE_PHONEME_NODEPS + ENGINE_PHONEME_PIP + ENGINE_AFRICA_NODEPS + TALKER_PIP).items():
+    for name, ver in pins(ENGINE_PHONEME_NODEPS + ENGINE_PHONEME_PIP + ENGINE_AFRICA_NODEPS + ENGINE_AFRICA_PIP
+                          + TALKER_PIP).items():
         assert known.get(name) == ver, (name, ver, known.get(name))
+    # everything the african extra pins goes into the engine's own environment (one-process server)
+    engine = pins(ENGINE_PHONEME_NODEPS + ENGINE_PHONEME_PIP + ENGINE_AFRICA_NODEPS + ENGINE_AFRICA_PIP)
+    assert set(pins(p["optional-dependencies"]["african"])) <= set(engine) | set(pins(p["dependencies"]))
