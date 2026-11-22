@@ -15,6 +15,16 @@ of open models (ears, LLM with tools, talker), with a model mix for 15 languages
 | **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 18.9 GiB idle, 23.4 GiB with 8 sessions (AfricaTTS, Omni 1B int4); 23.5 GiB with `TALKER=phonemes` |
 | **voicechat** (NVIDIA 11B) | English | `make setup-all` | `make voicechat` | 46 GB or more |
 
+One command on a Linux machine with an NVIDIA GPU (a venv, torch for the driver's CUDA, the requirements, the
+models; the HF token from `$HF_TOKEN` or `~/.hf_token`):
+
+```bash
+bash scripts/install.sh                          # hybrid-multi, 15 languages; then: make hybrid-multi HYBRID_PYTHON=.venv/bin/python
+bash scripts/install.sh all --phonemes --e2e     # both profiles, both talkers, the recorded callers for the e2e tests
+```
+
+Or step by step:
+
 ```bash
 pip install -r hybrid/requirements.txt     # torch with CUDA first (https://pytorch.org/get-started/locally/)
 export HF_TOKEN=...                               # a read token; kyutai/pocket-tts is gated: accept its terms first

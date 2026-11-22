@@ -79,7 +79,7 @@ TRACE_DB = --trace-db $(HYBRID_TRACE_DIR)/f2_traces.sqlite
 hybrid-multi-setup: ## hybrid-multi profile: download ears, the HYBRID_LLM brain (Qwen3.5 4B), Pocket TTS for HYBRID_LANGS (it,en,fr); TALKER=phonemes: + the 14-language phoneme talker
 	$(HYBRID_PYTHON) hybrid/scripts/setup_multi.py --llm $(HYBRID_LLM) --langs $(HYBRID_LANGS) --hf-home $(HYBRID_HF_HOME) \
 		--env-file $(MULTI_ENV) $(if $(filter phonemes-eu,$(MULTI_TALKER_MODE)),--phonemes)
-	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part v2 --out "$(E2E_DIR)"; fi
+	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part multi --out "$(E2E_DIR)"; fi
 hybrid-multi-plan: ## hybrid-multi profile: what hybrid-multi-setup would download, with sizes (nothing downloaded)
 	$(HYBRID_PYTHON) hybrid/scripts/setup_multi.py --llm $(HYBRID_LLM) --langs $(HYBRID_LANGS) --hf-home $(HYBRID_HF_HOME) --dry-run \
 		$(if $(filter phonemes-eu,$(MULTI_TALKER_MODE)),--phonemes)
@@ -92,7 +92,7 @@ hybrid-multi: ## hybrid-multi profile (15 languages, recommended): server + web 
 hybrid-african-setup: ## hybrid-african profile: download ears, Omni CTC v2 (AFRICAN_OMNI=1b|3b|300m), AfriqueQwen + tool LoRA, AfricaTTS; TALKER=phonemes: + the phoneme talker
 	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --env-file $(AFRICAN_ENV) \
 		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)
-	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part v3 --out "$(E2E_DIR)"; fi
+	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part african --out "$(E2E_DIR)"; fi
 hybrid-african-plan: ## hybrid-african profile: what hybrid-african-setup would download, with sizes (nothing downloaded)
 	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --dry-run \
 		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)

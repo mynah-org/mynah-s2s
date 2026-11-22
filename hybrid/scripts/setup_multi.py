@@ -121,6 +121,7 @@ def plan(langs: list, llm: str, voice: str, talker: str = "packages", packages_r
 
 def check_langs(raw: str, talker: str = "packages") -> list:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from hybrid import langs as LG
     codes = [x.strip().lower() for x in raw.split(",") if x.strip()]
     ok = LG.known() if talker == "packages" else list(POCKET)
@@ -162,7 +163,13 @@ def main(argv=None) -> int:
                     help="also the phoneme-input Pocket talker (make hybrid-multi TALKER=phonemes)")
     a = ap.parse_args(argv)
     langs = check_langs(a.langs, a.talker)
-    untested = [x for x in langs if x not in TESTED]
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from hybrid import langs as LG
+    untested = [x for x in langs if x not in TESTED and LG.status(x) != "e2e"]
+    recorded = [x for x in langs if x not in TESTED and LG.status(x) == "e2e"]
+    if recorded:
+        print(f"NOTE: {recorded} are tested end to end on recorded callers; the tool-call suites and listening checks "
+              f"cover {list(TESTED)} (docs/hybrid-multi-languages.md).")
     if untested:
         print(f"NOTE: {untested} are not tested end to end yet (docs/hybrid-multi-languages.md).")
     try:
