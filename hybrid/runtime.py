@@ -387,6 +387,13 @@ class InProcTalker:
         return c["samples"] / 24000 - (now - c["t0"])
 
 
+def repeat_guard_on(a) -> bool:
+    """--repeat-guard on|off|auto (auto, the default: on for every profile; it holds back only a sentence that starts
+    like the answer's first one, a few tokens)."""
+    v = str(getattr(a, "repeat_guard", "auto") or "auto")
+    return v != "off"
+
+
 class InProcLLM:
     """Qwen (qwen_own) for every session: chunked prefill + batched greedy decode; the QwenLLM client protocol."""
     releases_slots = True
@@ -579,6 +586,17 @@ class InProcLLM:
             self.box.put(key[0], {"ev": "end", "ss": key[0], "rid": key[1], "n": a["n"], "first_ms": a.get("first_ms")})
             del self.active[key]
 
+    def fail_all(self, err: str) -> int:
+        """A decode step raised: every request being decoded ends now (its session gets "end", never a hang)."""
+        n = 0
+        for key, a in list(self.active.items()):
+            self._log_end(a, "error")
+            self.box.put(key[0], {"ev": "end", "ss": key[0], "rid": key[1], "n": a.get("n", 0),
+                                  "first_ms": a.get("first_ms"), "error": str(err)[:300]})
+            del self.active[key]
+            n += 1
+        return n
+
     def _log_end(self, a, kind):
         """Per-request timeline (submitted -> prefill start -> first token -> end), for the scheduler summary."""
         tr = dict(a.get("trace", {}))
@@ -671,6 +689,9 @@ class ThreadedLLM(threading.Thread):
                     import traceback
                     traceback.print_exc()
                     self.err = repr(e)
+                    fail = getattr(self.inner, "fail_all", None)
+                    if fail is not None:                  # the requests it was decoding end now, never hang
+                        fail(self.err)
 
 
 class ThreadedEars(threading.Thread):
@@ -1030,7 +1051,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
             q = QwenOwn(a.qwen_model, device=dev, mode=a.qwen_mode, slots=max(slots, int(getattr(a, "qwen_slots", 0))), max_len=getattr(a, "qwen_max_len", 8192))
             return q, {"load_s": round(time.monotonic() - t0, 1), **q.footprint(), **sched.mem(), "rss_peak_gb": rss()}
         q, ready["llm"] = sched.call(load_llm, timeout=1800)
-        inner = InProcLLM(sched, q, repeat_guard=getattr(a, "llm_choice", "") == "afrique")
+        inner = InProcLLM(sched, q, repeat_guard=repeat_guard_on(a))
         if str(getattr(a, "llm_thread", "on")) != "off":
             t0 = time.monotonic()
             n = sched.call(lambda: q.warm_graphs(), timeout=1800)     # all captures before any session runs

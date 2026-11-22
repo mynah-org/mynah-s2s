@@ -144,12 +144,16 @@ def stress_index(ps: list):
 def train_stress(items: list) -> dict:
     """[(letters, stress-marked phones)] -> {word ending (1..4 letters, "" = any): stressed vowel from the end}."""
     c: dict = defaultdict(Counter)
+    marked = 0
     for ls, ps in items:
         k = stress_index(ps)
         if k is None:
             continue
+        marked += 1
         for n in range(0, 5):
             c["".join(ls[-n:]) if n else ""][k] += 1
+    if marked < 0.5 * max(1, len(items)):
+        return None                                       # a table without word stress (rule G2P): none placed
     best = {k: v.most_common(1)[0][0] for k, v in c.items()}
     keep = {"": best.get("", 1)}
     for k, v in best.items():                             # only the endings that change the answer

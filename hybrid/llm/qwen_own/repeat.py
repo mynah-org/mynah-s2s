@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-_FIRST = re.compile(r"^(.{10,}?[.!?。።])(\s|$)", re.S)
+_FIRST = re.compile(r"^(.{10,}?(?:[.!?።።।؟](?=\s|$)|[。！？]))", re.S)   # CJK marks need no space
 
 
 def repeat_state(text: str) -> tuple:

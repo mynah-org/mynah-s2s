@@ -57,3 +57,9 @@ def test_rules_read_unseen_words_and_chain_after_the_table():
     assert g.word("cighegnoca") == toy_ipa("cighegnoca")
     lex = LexiconG2P({"ciao": "tʃˈao"}, fallback=ChainFallback([g]))
     assert lex.phonemize(["ciao", "gnocchiche"[:0] + "chigeta"]) == ["tʃˈao", toy_ipa("chigeta")]
+
+
+def test_a_table_without_stress_gets_no_stress():
+    t = {w: toy_ipa(w).replace("ˈ", "") for w in toy_table()}
+    ev = evaluate(t, held=0.05)
+    assert ev["word_acc"] == 1.0, ev

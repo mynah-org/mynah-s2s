@@ -40,6 +40,8 @@ def add_args(ap) -> None:
     ap.add_argument("--profile", default=env("HYBRID_PROFILE", ""), choices=["", "hybrid-multi", "hybrid-african"],
                     help="the profile's defaults (hybrid/profiles.py): hybrid-african = --talker africa --llm-preset "
                          "afrique --runtime procs; explicit flags win")
+    ap.add_argument("--repeat-guard", default=env("HYBRID_REPEAT_GUARD", "auto"), choices=["auto", "on", "off"],
+                    help="cut an answer that repeats its first sentence (auto = on for every profile)")
     ap.add_argument("--llm-preset", dest="llm_choice", default=env("HYBRID_LLM", "qwen4b"),
                     choices=["qwen4b", "moe", "moe-awq", "nano", "afrique"],
                     help="the brain (env HYBRID_LLM): qwen4b = Qwen3.5-4B int8 (recommended), moe = Qwen3.6-35B-A3B "
@@ -503,10 +505,11 @@ def start_qwen(a, log_dir: Path):  # pragma: no cover - process
     generate stand-in (llm/qwen_server.py); both speak the same JSON lines."""
     if a.runtime == "single":
         return _single(a, log_dir)["llm"]
+    from hybrid.runtime import repeat_guard_on
     from hybrid.tts.procs import PocketProc               # generic JSON-lines process, replies routed by "ss"
     if a.qwen_src:
         argv = [a.qwen_python, "-m", "hybrid.llm.qwen_own.server", "--model", a.qwen_model, "--mode",
-                a.qwen_mode, "--slots", str(a.qwen_slots)] + (["--repeat-guard"] if a.llm_choice == "afrique" else [])
+                a.qwen_mode, "--slots", str(a.qwen_slots)] + (["--repeat-guard"] if repeat_guard_on(a) else [])
         env = child_env(a, {"PYTHONPATH": a.qwen_src})
     else:
         argv = [a.qwen_python, str(ROOT / "hybrid" / "llm" / "qwen_server.py"), "--model", a.qwen_model]
