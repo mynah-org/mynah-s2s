@@ -78,3 +78,9 @@ def test_lexicon_spells_codes_and_acronyms():
 def test_lexicon_splits_a_word_on_inner_punctuation():
     lex = PF.LexiconG2P({"euro": "ˈeuro", "le": "le"})
     assert lex.phonemize(["euro.Le", "euro,le"]) == ["ˈeurole", "ˈeurole"]
+
+
+def test_lexicon_reads_grouped_numbers_and_times():
+    lex = PF.LexiconG2P({"10000": "tsˈeːntaʊzənt", "22": "tsvˈaɪʊnttsvantsɪç", "0": "nˈʊl", "3": "dɾˈaɪ", "5": "fˈʏnf"})
+    assert lex.phonemize(["10.000", "22:00", "3,5", "10,000"]) == \
+        ["tsˈeːntaʊzənt", "tsvˈaɪʊnttsvantsɪçnˈʊl", "dɾˈaɪfˈʏnf", "tsˈeːntaʊzənt"]

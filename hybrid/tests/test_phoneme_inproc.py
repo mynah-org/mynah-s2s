@@ -1,13 +1,14 @@
 """The in-process phoneme talker's bookkeeping (admission, pacing, cancel, events) with a fake continuous sampler."""
 import numpy as np
 
-from hybrid.tts.phonemes.inproc import InProcPhonemeTalker
+from hybrid.tts.phonemes.inproc import InProcPhonemeTalker, chunk_text
 
 
 class FakeCT:
     """Slots that each speak ``frames`` frames of 1920 samples, then end (the ContinuousPhonemeTTS API)."""
 
     def __init__(self, slots=2, frames=3):
+        self.cap = 768
         self.keys = [None] * slots
         self.left = [0] * slots
         self.stopped = [False] * slots
@@ -61,11 +62,22 @@ class FakeSched:
         return {}
 
 
+class FakeLat:
+    shape = (62, 32)
+
+    def __init__(self, path):
+        self.path = path
+
+
 class FakeTTS:
     sr = 24000
+    max_frames = 375
 
     def voice_latents(self, path):
-        return path
+        return FakeLat(path)
+
+    def tokens(self, ipa):
+        return ipa.split()                     # one token per word: easy budgets in the tests
 
 
 class FakeFront:
@@ -146,3 +158,25 @@ def test_voice_and_mem_reply_on_the_shared_box():
     assert t.wait("voice", 1.0)["lang"] == "it"
     t.control({"op": "mem", "id": "m"})
     assert t.wait("mem", 1.0)["slots_busy"] == 0
+
+
+def test_chunk_text_cuts_at_sentences_then_commas_then_words():
+    n = lambda t: len(t.split())                                   # noqa: E731
+    assert chunk_text("uno due tre", n, 5) == ["uno due tre"]
+    assert chunk_text("Uno due tre. Quattro cinque sei.", n, 4) == ["Uno due tre.", "Quattro cinque sei."]
+    assert chunk_text("a b, c d, e f", n, 4) == ["a b, c d,", "e f"]
+    assert chunk_text("a b c d e f g h", n, 3) == ["a b", "c d", "e f", "g h"]
+    assert chunk_text("parolalunghissima", n, 0) == ["parolalunghissima"] and chunk_text("  ", n, 3) == []
+
+
+def test_a_long_text_is_spoken_in_order_as_pieces_with_one_done():
+    t, _ = make(slots=2, frames=2)
+    t.ct.cap = 375 + 3 + 62 + 3                                    # a slot holds 3 text tokens (words here)
+    say(t, "a", "a1", "uno due tre. quattro cinque sei. sette")
+    say(t, "b", "b1", "ciao")
+    drain(t)
+    ev = t.poll("a")
+    assert [e["ev"] for e in ev].count("done") == 1 and ev[-1]["ev"] == "done"
+    assert ev[-1]["audio_s"] == round(3 * 2 * 1920 / 24000, 2)    # three pieces, two frames each
+    assert [k for k in t.ct.admitted if k[0] == "a"] == [("a", "a1")] * 3 and t.stats["chunked"] == 1
+    assert [e["ev"] for e in t.poll("b")][-1] == "done"

@@ -17,6 +17,36 @@ import threading
 import time
 
 
+def chunk_text(text: str, ntok, budget: int) -> list:
+    """A text the model's KV slot cannot hold in one row -> pieces it can, in order (pure): cut at sentence marks,
+    then at commas, then between words (halves); neighbours are packed back together while they fit. ``ntok(t)``:
+    the model's token count of piece t. As the delta talker's chunker (tts/pocket/own.py split_sentences), whose
+    pieces always fit a slot."""
+    import re
+    text = (text or "").strip()
+    if not text or ntok(text) <= budget:
+        return [text] if text else []
+    parts = [p for p in re.split(r"(?<=[.!?;:。！？።])\s+", text) if p]
+    if len(parts) == 1:
+        parts = [p for p in re.split(r"(?<=[,،、፣])\s+", text) if p]
+    if len(parts) == 1:
+        words = text.split()
+        if len(words) == 1:
+            return [text]                                  # one word longer than a slot: the caller reports it
+        h = len(words) // 2
+        parts = [" ".join(words[:h]), " ".join(words[h:])]
+    out = []
+    for p in parts:
+        out += chunk_text(p, ntok, budget)
+    packed: list = []
+    for p in out:
+        if packed and ntok(packed[-1] + " " + p) <= budget:
+            packed[-1] += " " + p
+        else:
+            packed.append(p)
+    return packed
+
+
 class InProcPhonemeTalker:  # pragma: no cover - torch / weights (the pure parts are tested through FakeCT)
     def __init__(self, sched, tts, front, langs, voices: dict, resolve_voice, slots: int = 8, capacity: int = 768,
                  graphs: bool = True, precision: str = "w4", ahead_s: float = 1.5, ct=None, boxes=None):
@@ -85,20 +115,28 @@ class InProcPhonemeTalker:  # pragma: no cover - torch / weights (the pure parts
             try:
                 if m["lang"] not in self.langs:
                     raise ValueError(f"language {m['lang']!r} not served (served: {list(self.langs)})")
-                be = self.front.backend(m["lang"])
+                lang = m["lang"]
+                be = self.front.backend(lang)
                 n0 = getattr(be, "oov", 0)
-                ipa = self.front.ipa(m.get("text", ""), m["lang"])
+                lat = self._latents(m.get("voice", ""), lang)
+                text = m.get("text", "")
+                budget = self.ct.cap - self.tts.max_frames - 3 - int(lat.shape[0])   # text tokens a slot holds
+                pieces = chunk_text(text, lambda t: len(self.tts.tokens(self.front.ipa(t, lang))), budget) \
+                    if budget > 0 else [text]
+                ipas = [x for x in (self.front.ipa(p, lang) for p in pieces) if x]
                 k = getattr(be, "oov", 0) - n0
                 if k > 0:                                    # words the table lacks (dropped or sent to a fallback)
                     self.stats["oov"] = self.stats.get("oov", 0) + k
-                    print(f"PHONEME_OOV {m['lang']} {' '.join(be.oov_words[-k:])}", file=sys.stderr, flush=True)
-                self.stats["words"] = self.stats.get("words", 0) + len((m.get("text") or "").split())
-                if not ipa:                                  # punctuation / symbols only: nothing to say
+                    print(f"PHONEME_OOV {lang} {' '.join(be.oov_words[-k:])}", file=sys.stderr, flush=True)
+                self.stats["words"] = self.stats.get("words", 0) + len((text or "").split())
+                if not ipas:                                 # punctuation / symbols only: nothing to say
                     self.box.put(ss, {"ev": "done", "ss": ss, "sid": m["sid"], "cancelled": False, "audio_s": 0.0,
                                       "first_audio_ms": None})
                     return
-                lat = self._latents(m.get("voice", ""), m["lang"])
-                self.waiting.append((dict(m, t_arr=time.monotonic()), ipa, lat))
+                if len(ipas) > 1:
+                    self.stats["chunked"] = self.stats.get("chunked", 0) + 1
+                meta = dict(m, t_arr=time.monotonic(), _rest=collections.deque(ipas[1:]), _lat=lat)
+                self.waiting.append((meta, ipas[0], lat))
             except Exception as e:  # noqa: BLE001
                 self.box.put(ss, {"ev": "error", "ss": ss, "sid": m.get("sid"), "error": f"{type(e).__name__}: {e}"})
         elif op == "mem":
@@ -141,8 +179,9 @@ class InProcPhonemeTalker:  # pragma: no cover - torch / weights (the pure parts
                 self.waiting.popleft()
                 self.box.put(m["ss"], {"ev": "error", "ss": m["ss"], "sid": m["sid"], "error": str(e)[:300]})
                 continue
-            self.waiting.popleft()
-            self.live[k] = {"m": m, "first": None, "t0a": None, "n": 0, "stopping": False}
+            self.waiting.popleft()                           # a later piece of a text carries the earlier ones' audio
+            self.live[k] = {"m": m, "first": m.get("_first"), "t0a": m.get("_t0a"), "n": m.get("_n", 0),
+                            "stopping": False}
             self.stats["rows"] += 1
             did = True
         if not self.ct.busy():
@@ -170,7 +209,13 @@ class InProcPhonemeTalker:  # pragma: no cover - torch / weights (the pure parts
                     self.box.put(m["ss"], {"ev": "audio", "ss": m["ss"], "sid": m["sid"], "pcm": x})
                 else:
                     self.live.pop(k)
-                    self._done(k, r, cancelled=bool(x.get("stopped")) or r["stopping"])
+                    cancelled = bool(x.get("stopped")) or r["stopping"]
+                    rest = m.get("_rest")
+                    if rest and not cancelled:               # the text's next piece, before anything else
+                        m.update(_first=r["first"], _t0a=r["t0a"], _n=r["n"])
+                        self.waiting.appendleft((m, rest.popleft(), m["_lat"]))
+                    else:
+                        self._done(k, r, cancelled=cancelled)
             self.stats["steps"] += 1
             did = True
             stopping = False

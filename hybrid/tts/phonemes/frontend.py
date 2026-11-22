@@ -159,6 +159,13 @@ class LexiconG2P:
     def lookup(self, w: str):
         t = self.t
         p = t.get(w) or t.get(w.lower()) or t.get(w.capitalize())
+        if p is None and w[:1].isdigit() and all(c.isdigit() or c in ".,:" for c in w):
+            import re                                      # numbers: 10.000 / 10,000 as 10000; 22:00, 3,5 by groups
+            if re.fullmatch(r"\d{1,3}([.,]\d{3})+", w) and t.get(re.sub(r"[.,]", "", w)):
+                return t.get(re.sub(r"[.,]", "", w))
+            groups = [g.lstrip("0") or "0" for g in re.split(r"[.,:]", w) if g]
+            parts = [t.get(g) for g in groups]
+            return "".join(parts) if parts and all(parts) else None
         if p is None and any(c in w.strip(".,;:!?-/") for c in ".,;:!?-/"):   # "three-seater", "euro.Le": its parts
             import re
             parts = [self.lookup(x) for x in re.split(r"[.,;:!?/-]+", w) if x]
