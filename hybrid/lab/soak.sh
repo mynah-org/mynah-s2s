@@ -6,7 +6,7 @@
 #             [ROUNDS=3] [HYBRID_PYTHON=...]          (quick: ROUNDS=1 CASES=8x3,16x15)
 set -o pipefail
 cd "$(dirname "$0")/../.."
-PY=${HYBRID_PYTHON:-python3}; OUT=${SOAK_OUT:-$(mktemp -d /tmp/soak-XXXX)}
+PY=${HYBRID_PYTHON:-python3}; OUT=${SOAK_OUT:-$(mktemp -d /tmp/soak-XXXX)}; mkdir -p "$OUT"
 CONFIGS=${CONFIGS:-"delta-cap3 delta-cap6 delta-cap15 phonemes"}
 CASES=${CASES:-4x3,8x3,16x3,24x3,8x4,16x4,8x8,16x15}; ROUNDS=${ROUNDS:-3}
 L15=it,en,fr,de,es,pt,nl,ko,tr,ja,cs,hi,pl,ru,et; L14=it,en,fr,de,es,pt,nl,ko,tr,cs,hi,pl,ru,et

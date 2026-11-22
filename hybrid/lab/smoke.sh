@@ -9,7 +9,7 @@
 set -o pipefail
 cd "$(dirname "$0")/../.."
 PROFILE=${PROFILE:-hybrid-multi}; PY=${HYBRID_PYTHON:-python3}; TALKER=${TALKER:-}
-OUT=${SMOKE_OUT:-$(mktemp -d /tmp/smoke-XXXX)}
+OUT=${SMOKE_OUT:-$(mktemp -d /tmp/smoke-XXXX)}; mkdir -p "$OUT"
 fail() { echo "SMOKE_FAIL $*"; [ -n "${pg:-}" ] && kill -TERM -- -"$pg" 2>/dev/null; exit 1; }
 
 EX=""; [ -n "$TALKER" ] && EX=phonemes; [ "$PROFILE" = hybrid-african ] && EX=african${TALKER:+,phonemes}
