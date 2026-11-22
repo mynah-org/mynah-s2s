@@ -45,7 +45,7 @@ def letters(word: str) -> list:
     """A word -> its letters, lower case, each with its combining marks (Devanagari vowel signs, accents) (pure)."""
     out = []
     for ch in unicodedata.normalize("NFC", word.lower()):
-        if out and unicodedata.combining(ch):
+        if out and unicodedata.category(ch).startswith("M"):   # vowel signs / virama / nukta of their letter
             out[-1] += ch
         else:
             out.append(ch)
@@ -257,7 +257,8 @@ class ContextG2P:
 
 def usable(word: str, ipa: str) -> bool:
     """A table entry fit for training: one alphabetic word, one IPA word (pure)."""
-    return bool(word) and word.isalpha() and " " not in ipa.strip() and len(word) <= 30
+    letters_only = all(c.isalpha() or unicodedata.category(c).startswith("M") for c in word)
+    return bool(word) and letters_only and " " not in ipa.strip() and len(word) <= 30
 
 
 def evaluate(table: dict, held: float = 0.02, seed: int = 0, iters: int = 4, limit: int = 0) -> dict:

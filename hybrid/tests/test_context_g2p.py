@@ -63,3 +63,8 @@ def test_a_table_without_stress_gets_no_stress():
     t = {w: toy_ipa(w).replace("ˈ", "") for w in toy_table()}
     ev = evaluate(t, held=0.05)
     assert ev["word_acc"] == 1.0, ev
+
+
+def test_words_with_combining_vowel_signs_are_used_for_training():
+    from hybrid.tts.phonemes.context_g2p import usable
+    assert usable("नमस्ते", "nəməsteː") and usable("किताब", "kɪtaːb") and not usable("abc1", "x")
