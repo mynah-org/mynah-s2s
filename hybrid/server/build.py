@@ -121,6 +121,9 @@ def add_args(ap) -> None:
     ap.add_argument("--africa-temperature", type=float, default=0.3)
     ap.add_argument("--africa-emit-ms", type=float, default=160.0)
     ap.add_argument("--africa-codeswitch", default="on", choices=["on", "off"])
+    ap.add_argument("--africa-english-lexicon", default=env("HYBRID_ENGLISH_LEXICON", ""),
+                    help="single runtime: the English word table for AfricaTTS's code-switched English words "
+                         "(the setup's lexicon/en.tsv; without it they use the language's own rules, never espeak-ng)")
     ap.add_argument("--africa-guard", action=argparse.BooleanOptionalAction, default=True,
                     help="wrap the ears with the energy/hangover guard (default on for the African profile)")
     ap.add_argument("--africa-no-tools", action=argparse.BooleanOptionalAction, default=False,

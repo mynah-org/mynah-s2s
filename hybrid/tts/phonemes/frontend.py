@@ -200,12 +200,30 @@ class LexiconG2P:
         return out
 
 
+class SpellFallback:
+    """For the words a table lacks (names, brands, new words): the English table (another espeak reading, usually
+    right for names), else the word spelled with the language's own letter names. Never silence."""
+
+    def __init__(self, own: dict, english: dict | None):
+        self.en = LexiconG2P(english, keep_stress=True) if english else None
+        self.letters = {c: own.get(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+
+    def phonemize(self, words: list) -> list:
+        out = self.en.phonemize(words) if self.en else [""] * len(words)
+        return [p or "".join(self.letters.get(c.upper()) or "" for c in w if c.isalpha()) for w, p in zip(words, out)]
+
+
 def lexicon_factory(root, fallback=None):
     """A backend factory over ``root/<lang>.tsv`` (the model folder's lexicon/); ``fallback``: a backend name used for
-    the words a table lacks (e.g. "rules" for the African languages), or None."""
+    the words a table lacks (e.g. "rules" for the African languages), "spell" (SpellFallback), or None."""
     def make(lang, keep_stress=False):
-        fb = BACKENDS[fallback](lang, keep_stress) if fallback else None
-        return LexiconG2P(read_lexicon(Path(root) / f"{lang}.tsv"), keep_stress, fb)
+        table = read_lexicon(Path(root) / f"{lang}.tsv")
+        if fallback == "spell":
+            en = Path(root) / "en.tsv"
+            fb = SpellFallback(table, read_lexicon(en) if en.exists() and lang != "en" else None)
+        else:
+            fb = BACKENDS[fallback](lang, keep_stress) if fallback else None
+        return LexiconG2P(table, keep_stress, fb)
     return make
 
 

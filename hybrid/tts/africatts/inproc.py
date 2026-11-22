@@ -10,6 +10,8 @@ CC-BY-NC-4.0 (non-commercial)."""
 
 from __future__ import annotations
 
+import sys
+
 from hybrid.tts.africatts.langs import lang3
 
 try:                                                       # the sampler class needs torch only when built
@@ -31,6 +33,41 @@ class AfricaFront:
         return self.to_ipa(text or "", lang3(lang), codeswitch=self.codeswitch) if (text or "").strip() else ""
 
 
+class TableEnglish:
+    """africa-g2p's English backend (phonemizer + espeak-ng, GPL-3.0) replaced by a word table made with the same
+    espeak-ng (the EU phoneme model's ``lexicon/en.tsv``): ``phonemize([text]) -> [IPA]`` per word, stress kept
+    (africa-g2p removes it), words joined by spaces; a word the table lacks is spelled from its letters."""
+
+    def __init__(self, table: dict):
+        from hybrid.tts.phonemes.frontend import LexiconG2P
+        self.lex = LexiconG2P(table, keep_stress=True)
+        self.letters = {c: table.get(c) for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"}
+
+    def phonemize(self, texts, strip=True, njobs=1, **kw):
+        import re
+        out = []
+        for text in texts:
+            ws = [w for w in re.split(r"\s+", re.sub(r"[^\w'’-]+", " ", text or "")) if w]
+            ipa = self.lex.phonemize(ws)
+            ipa = [p or "".join(self.letters.get(c.upper()) or "" for c in w if c.isalpha())
+                   for w, p in zip(ws, ipa)]
+            out.append(" ".join(x for x in ipa if x))
+        return out
+
+
+def use_english_table(path) -> bool:
+    """Point africa-g2p's English (code-switched words) at our word table instead of espeak-ng (pure Python)."""
+    from pathlib import Path
+    if not path or not Path(path).is_file():
+        return False
+    from africa_g2p import english
+    from hybrid.tts.phonemes.frontend import read_lexicon
+    backend = TableEnglish(read_lexicon(path))
+    english._backend.cache_clear()
+    english._backend = lambda voice: backend
+    return True
+
+
 class AfricaPocket(PhonemeBatchTTS):  # pragma: no cover - torch / weights
     @classmethod
     def from_africa(cls, name: str, device: str = "cuda", temp: float = 0.3, emit_frames: int = 2,
@@ -43,6 +80,7 @@ class AfricaPocket(PhonemeBatchTTS):  # pragma: no cover - torch / weights
                    n_steps=int(getattr(m, "sampler_decode_steps", None) or DEFAULTS["n_steps"]),
                    max_frames=max_frames, emit_frames=emit_frames)
         self.africa, self.noise_clamp = at, getattr(m, "noise_clamp", None)
+        self.min_frames_before_eos = int(getattr(m, "_MIN_FRAMES_BEFORE_EOS", 0) or 0)   # as AfricaTTS generates
         self.info = {"model": "africa-tts", "folder": str(at.folder), "n_steps": self.n_steps,
                      "eos_threshold": self.eos_threshold, "frames_after_eos": self.eos_countdown,
                      "noise_clamp": self.noise_clamp}
@@ -80,7 +118,14 @@ def start_africa_talker(a, sched):  # pragma: no cover - torch / weights
     tts = AfricaPocket.from_africa(name, device=a.africa_device, temp=a.africa_temperature, emit_frames=emit_frames)
     voices = {c: tts.default_voice(c) for c in langs}
     folder = os.environ.get("HYBRID_AGENT_VOICES", "")     # the setup's per-language agent voices, if any
-    front = AfricaFront(to_ipa, codeswitch=a.africa_codeswitch == "on")
+    codeswitch = a.africa_codeswitch == "on"
+    english = getattr(a, "africa_english_lexicon", "") or os.environ.get("HYBRID_ENGLISH_LEXICON", "")
+    table = use_english_table(english)
+    if codeswitch and not table:                           # never espeak-ng in this process: no English words then
+        print("AfricaTTS: no English word table (HYBRID_ENGLISH_LEXICON): code-switched English words are read "
+              "with the language's own rules", file=sys.stderr, flush=True)
+        codeswitch = False
+    front = AfricaFront(to_ipa, codeswitch=codeswitch)
     t = InProcPhonemeTalker(sched, tts, front, langs, voices, resolve_voice,
                             slots=int(getattr(a, "phoneme_batch_size", 8) or 8),
                             capacity=max(1024, int(getattr(a, "phoneme_kv_capacity", 768))),   # 512 frames + prompt
@@ -89,5 +134,6 @@ def start_africa_talker(a, sched):  # pragma: no cover - torch / weights
                             ahead_s=float(getattr(a, "phoneme_ahead_s", 1.5)))
     for c in langs:
         t.preload(c)
-    t.ready.update({"backend": "africa-tts-inproc", "agent_voices": folder, **tts.info})
+    t.ready.update({"backend": "africa-tts-inproc", "agent_voices": folder, "codeswitch": codeswitch,
+                    "english_table": bool(table), **tts.info})
     return t

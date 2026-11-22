@@ -375,13 +375,17 @@ class SlotEnds:
 
     def __init__(self, n: int, countdown: int = 1, max_frames: int = 375):
         self.n, self.cd0, self.max_frames = n, int(countdown), int(max_frames)
+        self.limit = [self.max_frames] * n              # each row's own frame limit (<= max_frames)
+        self.min_eos = [0] * n                         # frames before an EOS may count
         self.t0 = [None] * n                           # start step; None = free
         self.countdown = [-1] * n
         self.end = [None] * n                          # frames kept once ended
         self.stopped = [False] * n
 
-    def start(self, b: int, t: int) -> None:
+    def start(self, b: int, t: int, limit: int | None = None, min_eos: int = 0) -> None:
         self.t0[b], self.countdown[b], self.end[b], self.stopped[b] = t, -1, None, False
+        self.limit[b] = min(self.max_frames, int(limit)) if limit else self.max_frames
+        self.min_eos[b] = int(min_eos)
 
     def running(self, b: int) -> bool:
         return self.t0[b] is not None and self.end[b] is None
@@ -398,14 +402,14 @@ class SlotEnds:
             if not self.running(b):
                 continue
             rel = t - self.t0[b]
-            if fired[b] and self.countdown[b] < 0:
+            if fired[b] and self.countdown[b] < 0 and rel >= self.min_eos[b]:
                 self.countdown[b] = self.cd0
             if self.countdown[b] > 0:
                 self.countdown[b] -= 1
             if self.countdown[b] == 0:
                 self.end[b] = rel
                 continue
-            if rel + 1 >= self.max_frames:
+            if rel + 1 >= self.limit[b]:
                 self.end[b] = rel + 1
             keep.append(b)
         return keep
@@ -422,6 +426,14 @@ def rebase_amount(offset: int, live_pads: list, context: int | None = None) -> i
     if context is not None:
         s = max(s, offset - int(context) - 1) if live_pads else offset
     return max(0, min(s, offset))
+
+
+def frame_limit(n_tokens: int, max_frames: int, frame_rate: float = 12.5) -> int:
+    """A row's frame limit from its text length (pure): the delta talker's rule (tts/pocket/own.py max_gen_len,
+    3 tokens a second + 2 s), never above ``max_frames``: a row that misses its EOS stops near its text's length
+    instead of babbling for max_frames."""
+    import math
+    return max(1, min(int(max_frames), math.ceil((max(0, n_tokens) / 3.0 + 2.0) * frame_rate)))
 
 
 def admit_plan(offset: int, w: int, max_frames: int, capacity: int, live_pads: list) -> tuple:
@@ -761,7 +773,9 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
                 self.pad_t[r] = lows[j]
                 self.x_buf[r] = fl.bos_emb.view(1, -1)
             self._reset_mimi_row(b)
-        self.ends.start(b, self.t)
+        n_tok = int(row.shape[0]) - int(voice.shape[0]) - 1   # the text's tokens (row = [voice start, voice, text])
+        self.ends.start(b, self.t, limit=frame_limit(n_tok, self.tts.max_frames),
+                        min_eos=int(getattr(self.tts, "min_frames_before_eos", 0) or 0))
         self.keys[b] = key
         self.pending[b], self.started[b] = [], False
         return True

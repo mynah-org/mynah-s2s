@@ -84,3 +84,11 @@ def test_lexicon_reads_grouped_numbers_and_times():
     lex = PF.LexiconG2P({"10000": "tsˈeːntaʊzənt", "22": "tsvˈaɪʊnttsvantsɪç", "0": "nˈʊl", "3": "dɾˈaɪ", "5": "fˈʏnf"})
     assert lex.phonemize(["10.000", "22:00", "3,5", "10,000"]) == \
         ["tsˈeːntaʊzənt", "tsvˈaɪʊnttsvantsɪçnˈʊl", "dɾˈaɪfˈʏnf", "tsˈeːntaʊzənt"]
+
+
+def test_a_missing_word_is_never_silent(tmp_path):
+    BL.write_table(tmp_path / "it.tsv", {"ciao": "t͡ʃˈao", "X": "ˈiks", "Y": "ˈipsilon"})
+    BL.write_table(tmp_path / "en.tsv", {"fjordby": "fjˈɔːdbi"})
+    be = {"lexicon": PF.lexicon_factory(tmp_path, "spell")}
+    f = PF.PhonemeFrontend({"it": "lexicon"}, backends=be, keep_stress=True)
+    assert f.ipa("Ciao Fjordby XY", "it") == "t͡ʃˈao fjˈɔːdbi ˈiksˈipsilon"

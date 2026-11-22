@@ -324,8 +324,10 @@ def test_setup_african_phonemes_adds_the_repo_and_the_env_paths():
     import setup_african as S
     assert S.PHONEMES not in [r for r, *_ in S.plan("1b", "int4")]
     assert [r for r, *_ in S.plan("1b", "int4", True)][-1] == S.PHONEMES
-    paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.TTS: "/t", S.PHONEMES: "/p"}
+    assert S.ENGLISH_TABLE[0] in [r for r, *_ in S.plan("1b", "int4")]
+    paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.TTS: "/t", S.PHONEMES: "/p", S.ENGLISH_TABLE[0]: "/en"}
     env = S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
+    assert env["HYBRID_ENGLISH_LEXICON"] == "/en/lexicon/en.tsv"
     assert env["HYBRID_PHONEME_AFRICA_MODEL"] == "/p" and "HYBRID_PHONEME_PYTHON" not in env   # in the engine
     del paths[S.PHONEMES]
     assert "HYBRID_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
@@ -417,7 +419,7 @@ def test_admit_plan_with_step_rebases_never_overflows():
 def test_inproc_g2p_plan_needs_a_table_for_espeak_languages():
     from hybrid.tts.phonemes.inproc_build import g2p_plan
     plan, missing = g2p_plan({"it": "espeak", "sw": "rules", "yo": "africa-g2p", "de": "espeak"}, {"it", "sw"})
-    assert plan == {"it": ("lexicon", None), "sw": ("lexicon", "rules"), "yo": ("africa-g2p", None)}
+    assert plan == {"it": ("lexicon", "spell"), "sw": ("lexicon", "rules"), "yo": ("africa-g2p", None)}
     assert missing == ["de"]
 
 
@@ -444,7 +446,7 @@ def test_africa_front_reads_through_africatts_g2p():
 def test_inproc_g2p_plan_falls_back_to_our_rules_for_espeak_languages():
     from hybrid.tts.phonemes.inproc_build import g2p_plan
     plan, _ = g2p_plan({"sw": "espeak", "am": "espeak", "zu": "rules"}, {"sw", "am", "zu"}, {"sw", "zu"})
-    assert plan == {"sw": ("lexicon", "rules"), "am": ("lexicon", None), "zu": ("lexicon", "rules")}
+    assert plan == {"sw": ("lexicon", "rules"), "am": ("lexicon", "spell"), "zu": ("lexicon", "rules")}
 
 
 def test_phoneme_voices_take_the_setups_native_voice_per_language(monkeypatch):
@@ -464,3 +466,22 @@ def test_multi_setup_downloads_the_phoneme_voices():
     steps = SM.plan(["it"], "qwen4b", "alba-mackenna/casual.wav", phonemes=True)
     voices = [p for r, p, _ in steps if r == SM.VOICES][0]
     assert set(SM.PHONEME_VOICES.values()) <= set(voices) and voices[0] == "alba-mackenna/casual.wav"
+
+
+def test_slot_limits_follow_the_text_and_an_early_eos_waits():
+    assert PB.frame_limit(30, 375) == 150 and PB.frame_limit(3000, 375) == 375 and PB.frame_limit(0, 375) == 25
+    e = PB.SlotEnds(2, countdown=1, max_frames=375)
+    e.start(0, 0, limit=4, min_eos=2)
+    assert e.step(0, [True, False]) == [0]                 # an EOS at frame 0 is too early: the row goes on
+    assert e.step(1, [False, False]) == [0]
+    assert e.step(2, [True, False]) == [] and e.end[0] == 2   # from frame 2 the EOS counts (countdown 1: ends now)
+    e.start(1, 0, limit=3)
+    for t in range(3):
+        e.step(t, [False, False])
+    assert e.end[1] == 3                                    # its own limit, not max_frames
+
+
+def test_africatts_english_words_come_from_our_table():
+    from hybrid.tts.africatts.inproc import TableEnglish
+    b = TableEnglish({"hello": "həlˈoʊ", "world": "wˈɜːld", "M": "ˈɛm", "H": "ˈeɪt͡ʃ"})
+    assert b.phonemize(["Hello, world!", "MH", "zq"]) == ["həlˈoʊ wˈɜːld", "ˈɛmˈeɪt͡ʃ", ""]

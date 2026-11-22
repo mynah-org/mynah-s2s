@@ -31,6 +31,7 @@ OMNI = "gabrione/omniasr-ctc-v2-safetensors"
 LLM = "gabrione/afriqueqwen3.5-4b-50langs-instruct-tools"
 TTS = "AfriSpeech/africa-tts"
 PHONEMES = "gabrione/pocket-tts-phonemes-africa"
+ENGLISH_TABLE = ("gabrione/pocket-tts-phonemes-multilang", ["lexicon/en.tsv"])   # AfricaTTS's English words, no espeak
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
 ENV_KEY = {"3b": "HYBRID_OMNI_3B_SAFETENSORS", "1b": "HYBRID_OMNI_1B_SAFETENSORS", "300m": "HYBRID_OMNI_300_SAFETENSORS"}
 TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
@@ -47,6 +48,7 @@ def plan(size: str, precision: str, phonemes: bool = False) -> list:
     """(repo, allow_patterns or None, role) in download order."""
     out = [(EARS, None, "ears"), (OMNI, omni_files(size, precision), f"ASR Omni CTC v2 {size} {precision}"),
            (LLM, None, "LLM with the store tools"), (TTS, TTS_FILES, "talker AfricaTTS")]
+    out.append((ENGLISH_TABLE[0], ENGLISH_TABLE[1], "English word table (AfricaTTS's code-switched words)"))
     return out + ([(PHONEMES, None, "talker phoneme Pocket (opt-in)")] if phonemes else [])
 
 
@@ -58,6 +60,8 @@ def env_lines(paths: dict, size: str, precision: str, venv_python: str, hf_home:
             "HYBRID_AFRICA_PYTHON": venv_python, "HYBRID_AFRICA_HF_HOME": hf_home, "HYBRID_AFRICA_LANGS": langs,
             "HYBRID_CALLER_VOICE": str(Path(paths[TTS]) / "voices" / CALLER), "HF_HOME": hf_home,
             "HYBRID_AGENT_VOICES": str(Path(paths[TTS]) / "voices"),       # <lang3>.wav per language, the agent's
+            **({"HYBRID_ENGLISH_LEXICON": str(Path(paths[ENGLISH_TABLE[0]]) / ENGLISH_TABLE[1][0])}
+               if ENGLISH_TABLE[0] in paths else {}),
             **({"HYBRID_PHONEME_AFRICA_MODEL": paths[PHONEMES]} if PHONEMES in paths else {})}
 
 

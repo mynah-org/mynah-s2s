@@ -18,7 +18,7 @@ def g2p_plan(g2p: dict, tables: set, rule_langs: set = frozenset()) -> tuple:
     plan, missing = {}, []
     for lang, name in g2p.items():
         if lang in tables:
-            fb = ("rules" if lang in rule_langs else None) if name == "espeak" else name
+            fb = ("rules" if lang in rule_langs else "spell") if name == "espeak" else name
             plan[lang] = ("lexicon", fb)
         elif name == "espeak":
             missing.append(lang)
