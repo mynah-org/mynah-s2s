@@ -167,6 +167,13 @@ class _Lang:
         self.voices.clear()
 
 
+def preload_order(spec: str) -> list:
+    """--pocket-preload "it,en,fr,..." -> the load order (pure): reversed, so the languages listed first are the most
+    recently loaded ones and stay resident (the first --talker-vram-langs on the GPU, the first --talker-host-langs in
+    RAM) whatever the caches' sizes; loading in the listed order kept the last ones instead."""
+    return list(reversed([x for x in spec.split(",") if x]))
+
+
 def load_room(a):
     """-> callable: is there a memory margin for one more talker language (the server's --min-free-vram-gb and
     --min-free-ram-gb, the same margins its session admission uses)? None when no margin is set."""
@@ -1058,7 +1065,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
         talker = InProcTalker(sched, langs, default_voice=dv, names=names)
         talker.native_root = getattr(a, "pocket_voices", "") or os.environ.get("HYBRID_POCKET_VOICES", "")
         sched.talker = talker
-        for lang in [x for x in getattr(a, "pocket_preload", "").split(",") if x]:   # models + default voice, now
+        for lang in preload_order(getattr(a, "pocket_preload", "")):   # models + default voice, now
             t0 = time.monotonic()
             sched.call(lambda lang=lang: talker.preload(lang))
             ready[f"talker_{lang}"] = {"load_s": round(time.monotonic() - t0, 1), **sched.mem(), "rss_peak_gb": rss()}

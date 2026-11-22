@@ -205,3 +205,15 @@ def test_talker_captures_its_graphs_at_start_for_every_resident_family(monkeypat
     assert InProcTalker.warm_graphs(t) == 4 and len(made) == 1     # one table per shared pool, captured once
     t.step_mode = "own"
     assert InProcTalker.warm_graphs(t) == 0
+
+
+def test_preload_keeps_the_first_listed_languages_resident():
+    from hybrid.runtime import preload_order
+    assert preload_order("it,en,fr") == ["fr", "en", "it"]
+    order = preload_order("it,en,fr,de,es,pt")
+    c, _, _ = make(vram=4, host=8, hard=True)
+    for n in order:
+        c.want(n)
+        settle(c, [n])
+    assert set(c.resident) == {"it", "en", "fr", "de"}       # the first four listed, not the last four
+    assert preload_order("") == [] and preload_order("it,") == ["it"]
