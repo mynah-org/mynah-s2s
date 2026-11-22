@@ -166,8 +166,7 @@ async function start(mode, lines) {
       S.mic = { stream };
     } catch (e) { fail(`Microphone unavailable: ${e.name || e}`); return; }
   }
-  const proto = location.protocol === "https:" ? "wss" : "ws";
-  const ws = new WebSocket(`${proto}://${location.hostname}:${S.cfg.ws_port}/ws`);
+  const ws = new WebSocket(wsUrl(location, S.cfg.ws_port));
   ws.binaryType = "arraybuffer"; S.ws = ws;
   // a scenario whose demo lines are not written in this language: the demo dialogue is the store's (its lines exist
   // in every language), with the store's own instructions
@@ -191,6 +190,12 @@ function onSessionCreated(m) {
   act("ok", "Session open", `${m.language}${m.voice ? " · voice " + m.voice : ""}`);
   $("demoBtn").textContent = "■ End"; $("demoBtn").disabled = false;
   if (S.mode === "mic") startMic(); else startDemo();
+}
+
+// plain http (local / SSH tunnel): the bridge's own WebSocket port; https: a TLS proxy in front (webui/README.md)
+// serves the page and /ws on one origin, so the socket goes to the page's own host and port
+function wsUrl(loc, wsPort) {
+  return loc.protocol === "https:" ? `wss://${loc.host}/ws` : `ws://${loc.hostname}:${wsPort}/ws`;
 }
 
 function startMic() {

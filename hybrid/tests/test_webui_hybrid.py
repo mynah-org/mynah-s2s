@@ -132,3 +132,19 @@ def test_playback_keeps_a_jitter_buffer_after_the_queue_runs_dry():
     src += "console.log(startAt(10.5, 10.0), startAt(0, 10.0), startAt(9.9, 10.0));"
     out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
     assert out == ["10.5", "10.25", "10.25"]
+
+
+def test_websocket_goes_through_the_page_origin_behind_https():
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
+    src = re.search(r"function wsUrl\(.*?\n}\n", js, re.S).group(0)
+    src += ('console.log(wsUrl({protocol: "http:", hostname: "127.0.0.1", host: "127.0.0.1:8787"}, 8788));'
+            'console.log(wsUrl({protocol: "https:", hostname: "203.0.113.5", host: "203.0.113.5:16849"}, 8788));')
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["ws://127.0.0.1:8788/ws", "wss://203.0.113.5:16849/ws"]

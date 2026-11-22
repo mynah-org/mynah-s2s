@@ -156,3 +156,30 @@ have a separate permission prompt; audio playback starts after that user click.
 The bridge listens on two small localhost ports: HTTP `8787`, WebSocket `8788`.
 It deliberately has no persistence or auth and is intended as a local lab
 prototype, not an internet-facing deployment.
+
+Without a tunnel, put a TLS proxy with a password in front of both ports, on
+one origin: over HTTPS the hybrid page opens its WebSocket at `/ws` of its own
+host and port. A Caddy example (self-signed certificate: the browser warns once;
+with a real domain drop `tls internal` and Caddy gets a certificate itself):
+
+```
+{
+	admin off
+	default_sni <public-ip>
+}
+https://<public-ip>:<port> {
+	tls internal
+	basic_auth {
+		<user> <hash from: caddy hash-password>
+	}
+	handle /ws* {
+		reverse_proxy 127.0.0.1:8788
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8787
+	}
+}
+```
+
+Anyone who reaches the port can use the GPU behind it: keep the password and
+stop the proxy when done.
