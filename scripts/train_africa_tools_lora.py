@@ -203,9 +203,18 @@ def main():
     ap.add_argument("--flows-copies", type=int, default=1, help="v8: copies of every flow with other caller names and codes")
     ap.add_argument("--store-copies", type=int, default=1,
                     help="v8: the store dialogues repeated, so the flows do not drown them (8b: 84 store vs 2091 flows)")
+    ap.add_argument("--tools-shape", default="served", choices=["served", "legacy"],
+                    help="served (default): the store's tools exactly as the server offers them (tenant order and "
+                         "descriptions, OpenAI shape, hybrid/lab/african/tool_format.py); legacy: this script's bare "
+                         "TOOLS list, which lora4..lora9 were trained on")
     ap.add_argument("--asr-file", default="", help="v7: the ASR variants (lab/african/asr_augment.py asr.json); lab-only "
                     "data, made from AfricaTTS output, so not in the repository")
     a = ap.parse_args()
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from hybrid.lab.african.tool_format import openai_tools, served_tools
+    store_tools = served_tools() if a.tools_shape == "served" else TOOLS
+    print("TOOLS_SHAPE", a.tools_shape, [t.get("function", t)["name"] for t in store_tools], flush=True)
     from transformers import AutoModelForCausalLM, AutoTokenizer
     from peft import LoraConfig, get_peft_model
     tok = AutoTokenizer.from_pretrained(a.model, trust_remote_code=True)
@@ -252,7 +261,9 @@ def main():
         random.shuffle(data)
         for case in data:
             msgs, target = case[1], case[2]
-            tools = case[5] if len(case) > 5 else TOOLS      # v8 flows carry their own tools
+            tools = case[5] if len(case) > 5 else store_tools   # v8 flows carry their own tools
+            if a.tools_shape == "served":
+                tools = openai_tools(tools)                  # the shape the server renders (idempotent)
             prefix = tok.apply_chat_template(msgs, tools=tools, tokenize=False, add_generation_prompt=True,
                                              enable_thinking=False)          # as the server renders it
             full = prefix + target + tok.eos_token

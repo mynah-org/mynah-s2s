@@ -52,12 +52,19 @@ def main():
                     "the LoRA training); the server's store prompt measures the served condition")
     ap.add_argument("--tools-file", default="", help="a JSON list of tool schemas offered instead of the store's "
                     "(e.g. hybrid/lab/african/unseen_tools.py: tools the LoRA never saw)")
+    ap.add_argument("--tools-shape", default="served", choices=["served", "legacy"],
+                    help="served (default): the tools in the shape and order the server offers them; legacy: the "
+                         "training script's bare TOOLS list (how lora4..lora9 were measured)")
     a = ap.parse_args()
     system = Path(a.system_file).read_text().strip() if a.system_file else ""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from hybrid.lab.african.tool_format import openai_tools, served_tools
     from scripts.train_africa_tools_lora import TOOLS
+    TOOLS = served_tools() if a.tools_shape == "served" else TOOLS
     if a.tools_file:
         TOOLS = json.loads(Path(a.tools_file).read_text())
+    if a.tools_shape == "served":
+        TOOLS = openai_tools(TOOLS)
     from hybrid.llm.qwen_own import QwenOwn
     rows = json.loads(Path(a.heldout).read_text())
     eng = QwenOwn(a.model, device="cuda", mode="int8", slots=1, max_len=4096)
