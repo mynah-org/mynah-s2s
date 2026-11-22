@@ -1,0 +1,121 @@
+"""Malformed-call retries, required-parameter checks and result grounding of the Qwen client (African profile)."""
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required,  # noqa: E402
+                             result_numbers, tool_retry_for)
+from hybrid.tests.test_llm_plugins import FakeQwenProc, drain  # noqa: E402
+
+SEARCH = ("<tool_call>\n<function=search_catalog>\n<parameter=query>\nsofa\n</parameter>\n</function>\n"
+          "</tool_call>")
+SCHEMAS = [{"type": "function", "function": {"name": "search_catalog", "description": "",
+                                             "parameters": {"type": "object", "required": ["query"]}}}]
+RESULT = json.dumps({"items": [{"name": "Fjordby", "price_eur": 499}]})
+
+
+def said(evs):
+    return "".join(e["text"] for e in evs if e["ev"] == "text")
+
+
+def client(replies, retry=2, ground=True, lang="yo"):
+    proc = FakeQwenProc(replies)
+    q = QwenLLM(proc, "s", "sys", SCHEMAS, {"search_catalog": lambda a: RESULT}, lang)
+    q.tool_retry, q.ground = retry, ground
+    return proc, q
+
+
+def test_pure_helpers():
+    assert missing_required(SCHEMAS, "search_catalog", {}) == ["query"]
+    assert missing_required(SCHEMAS, "search_catalog", {"query": ""}) == ["query"]
+    assert missing_required(SCHEMAS, "search_catalog", {"query": "sofa"}) == []
+    assert missing_required(SCHEMAS, "nope", {}) == []
+    assert result_numbers([RESULT, json.dumps({"error": "x", "code": 42})]) == {"499"}
+    assert grounded("O jẹ́ euro 499.", {"499"}) and not grounded("Mi ò ní àga.", {"499"})
+    assert grounded("4,55 euro", {"4.55"}) and grounded("499 euro", {"499.0"}) and grounded("anything", set())
+
+
+def test_auto_settings_follow_the_profile():
+    assert tool_retry_for(NS(talker="africa", tool_retry="auto")) == 2
+    assert tool_retry_for(NS(talker="swap", tool_retry="auto")) == 0
+    assert tool_retry_for(NS(talker="swap", tool_retry="1")) == 1
+    assert grounding_for(NS(talker="africa", tool_grounding="auto"))
+    assert not grounding_for(NS(talker="swap", tool_grounding="auto"))
+    assert grounding_for(NS(talker="swap", tool_grounding="on"))
+    assert not grounding_for(NS(talker="africa", tool_grounding="off"))
+
+
+def test_a_malformed_call_is_answered_and_retried():
+    proc, q = client(["<tool_call>\n<function=search_catalog>\nsofa", SEARCH, "Fjordby jẹ́ euro 499."])
+    q.submit(1, [{"role": "user", "content": "Ṣé ẹ ní àga?"}])
+    evs = drain(q)
+    assert q.retries == 1 and [e["name"] for e in evs if e["ev"] == "tool"] == ["search_catalog"]
+    assert proc.sent[1]["messages"][-1] == {"role": "tool", "content": MALFORMED}
+    assert said(evs) == "Fjordby jẹ́ euro 499." and "<" not in said(evs)
+
+
+def test_retries_stop_at_the_limit():
+    bad = "<tool_call>\n<function=search_catalog>\nsofa"
+    proc, q = client([bad, bad, bad], retry=2)
+    q.submit(1, [{"role": "user", "content": "Ṣé ẹ ní àga?"}])
+    evs = drain(q)
+    assert q.retries == 2 and len(proc.sent) == 3 and evs[-1]["ev"] == "done"
+    assert said(evs)                                         # never an empty turn (the out-of-scope phrase)
+
+
+def test_no_retry_when_off():
+    proc, q = client(["<tool_call>\n<function=search_catalog>\nsofa"], retry=0)
+    q.submit(1, [{"role": "user", "content": "x"}])
+    drain(q)
+    assert q.retries == 0 and len(proc.sent) == 1
+
+
+def test_a_missing_required_parameter_is_reported_without_calling_the_backend():
+    calls = []
+    proc = FakeQwenProc(["<tool_call>\n<function=search_catalog>\n</function>\n</tool_call>", SEARCH, "499 euro."])
+    q = QwenLLM(proc, "s", "sys", SCHEMAS, {"search_catalog": lambda a: (calls.append(a), RESULT)[1]}, "yo")
+    q.submit(1, [{"role": "user", "content": "x"}])
+    evs = drain(q)
+    first = [e for e in evs if e["ev"] == "tool"][0]
+    assert json.loads(first["result"]) == {"error": "missing required parameter", "missing": ["query"]}
+    assert calls == [{"query": "sofa"}]
+
+
+def test_a_reply_that_ignores_the_result_is_regenerated_and_never_spoken():
+    proc, q = client([SEARCH, "Mi ò ní àga ìjọkọ.", "A ní Fjordby, euro 499."])
+    q.submit(1, [{"role": "user", "content": "Ṣé ẹ ní àga?"}])
+    evs = drain(q)
+    assert q.regrounds == 1 and said(evs) == "A ní Fjordby, euro 499."
+    assert "(Tell the caller the values" in proc.sent[2]["messages"][-1]["content"]
+
+
+def test_the_regenerated_reply_is_spoken_even_if_still_ungrounded():
+    proc, q = client([SEARCH, "Mi ò ní.", "Mi ò ní rárá."])
+    q.submit(1, [{"role": "user", "content": "x"}])
+    evs = drain(q)
+    assert q.regrounds == 1 and said(evs) == "Mi ò ní rárá." and len(proc.sent) == 3
+
+
+def test_a_grounded_reply_is_spoken_once_without_regeneration():
+    proc, q = client([SEARCH, "Fjordby jẹ́ euro 499."])
+    q.submit(1, [{"role": "user", "content": "x"}])
+    evs = drain(q)
+    assert q.regrounds == 0 and said(evs) == "Fjordby jẹ́ euro 499." and len(proc.sent) == 2
+
+
+def test_grounding_off_speaks_as_it_streams():
+    proc, q = client([SEARCH, "Mi ò ní àga."], ground=False)
+    q.submit(1, [{"role": "user", "content": "x"}])
+    evs = drain(q)
+    assert q.regrounds == 0 and said(evs) == "Mi ò ní àga."
+    assert len([e for e in evs if e["ev"] == "text"]) > 1     # streamed in pieces, not held
+
+
+def test_the_stack_reports_what_is_active():
+    from hybrid.server.build import tools_label
+    assert tools_label(NS(talker="africa", tool_retry="auto", tool_grounding="auto")) == "retry 2, grounding on"
+    assert tools_label(NS(talker="swap", tool_retry="auto", tool_grounding="auto")) == "retry 0, grounding off"

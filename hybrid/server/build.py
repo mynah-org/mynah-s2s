@@ -43,6 +43,13 @@ def add_args(ap) -> None:
     ap.add_argument("--respell", default=env("HYBRID_RESPELL", ""),
                     help="pronunciation overrides, a TSV of lang <TAB> written <TAB> spoken ('*' = every language): "
                          "brand and product names said the tenant's way, before the number normaliser")
+    ap.add_argument("--tool-retry", default=env("HYBRID_TOOL_RETRY", "auto"),
+                    help="auto|N: a tool call the model opened but wrote wrongly is answered with the expected format "
+                         "and retried up to N times per request (auto: 2 on the African profile, 0 elsewhere)")
+    ap.add_argument("--tool-grounding", default=env("HYBRID_TOOL_GROUNDING", "auto"), choices=["auto", "on", "off"],
+                    help="hold a reply after a tool result until it says one of the result's values, else regenerate "
+                         "it once with a reminder (auto: on for the African profile; costs the reply's generation "
+                         "time before speech, only after tools whose results carry numbers)")
     ap.add_argument("--repeat-guard", default=env("HYBRID_REPEAT_GUARD", "auto"), choices=["auto", "on", "off"],
                     help="cut an answer that repeats its first sentence (auto = on for every profile)")
     ap.add_argument("--llm-preset", dest="llm_choice", default=env("HYBRID_LLM", "qwen4b"),
@@ -287,7 +294,15 @@ def stack(a, talker_ready: dict | None = None) -> dict:
     return {"mode": profiles.of(a),
             "turns": "Tyger GRU" + (" + energy guard" if africa and getattr(a, "africa_guard", False) else ""),
             "asr": asr, "llm": llm, **({"llm_model": model} if model else {}),
+            "tools": tools_label(a),
             "talker": talker_label(a, talker_ready)}
+
+
+def tools_label(a) -> str:
+    """The tool-call safety nets really active (pure): malformed-call retries and result grounding."""
+    from hybrid.llm.qwen import grounding_for, tool_retry_for
+    n, g = tool_retry_for(a), grounding_for(a)
+    return f"retry {n}" + (", grounding on" if g else ", grounding off")
 
 
 def talker_label(a, ready: dict | None = None) -> str:
@@ -601,6 +616,9 @@ def qwen_factory(a, proc, spec):  # pragma: no cover - process
         if router:
             from hybrid.llm.africa import RoutedQwenLLM
             llm = RoutedQwenLLM(llm, lang)
+        if not (no_tools or router):
+            from hybrid.llm.qwen import grounding_for, tool_retry_for
+            llm.tool_retry, llm.ground = tool_retry_for(a), grounding_for(a)
         llm.backend, llm.ledger = backend, led
         return llm
     return make

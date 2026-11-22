@@ -93,6 +93,60 @@ def narrates_lookup(text: str, lang: str) -> bool:
     return bool(NARRATES.get(lang, NARRATES["en"]).search(text or ""))
 
 
+# ---- tool-call retries and result grounding (language-agnostic; on by default for the African profile) ----
+MALFORMED = json.dumps({"error": "malformed tool call", "message": (
+    "Call a function exactly as: <tool_call>\n<function=NAME>\n<parameter=ARG>\nVALUE\n</parameter>\n</function>\n"
+    "</tool_call>, with NAME one of the listed functions, or answer the caller without a call.")})
+GROUND_REMINDER = "(Tell the caller the values of the tool result above, numbers in digits.)"
+_NUM = re.compile(r"\d+(?:[.,]\d+)?")
+
+
+def missing_required(schemas: list, name: str, args: dict) -> list:
+    """The required parameters of tool ``name`` that a call left out or empty (pure; [] for an unknown tool)."""
+    for s in schemas or []:
+        f = s.get("function", s)
+        if f.get("name") == name:
+            req = (f.get("parameters") or {}).get("required") or []
+            return [k for k in req if k not in (args or {}) or args[k] in ("", None)]
+    return []
+
+
+def result_numbers(results: list) -> set:
+    """The numbers a round's tool results carry (error results excluded), as text (pure)."""
+    out = set()
+    for r in results:
+        try:
+            if isinstance(json.loads(r), dict) and json.loads(r).get("error"):
+                continue
+        except (ValueError, TypeError):
+            pass
+        out.update(_NUM.findall(str(r)))
+    return out
+
+
+def grounded(reply: str, numbers: set) -> bool:
+    """Whether a reply says at least one of the tool results' numbers (pure). No numbers in the results: always.
+    "4,55" and "4.55" match, as does an integer part ("499" for "499.0")."""
+    if not numbers:
+        return True
+    norm = lambda x: x.replace(",", ".")                  # noqa: E731
+    want = {norm(n) for n in numbers} | {norm(n).split(".")[0] for n in numbers}
+    return any(norm(n) in want for n in _NUM.findall(reply or ""))
+
+
+def tool_retry_for(a) -> int:
+    """--tool-retry auto|N -> N: 2 for the African profile (a 4B fine-tuned for many languages fumbles a call more
+    often than the standard model), 0 elsewhere (pure)."""
+    v = str(getattr(a, "tool_retry", "auto"))
+    return (2 if getattr(a, "talker", "") == "africa" else 0) if v == "auto" else max(0, int(v))
+
+
+def grounding_for(a) -> bool:
+    """--tool-grounding auto|on|off -> on for the African profile (pure)."""
+    v = getattr(a, "tool_grounding", "auto")
+    return getattr(a, "talker", "") == "africa" if v == "auto" else v == "on"
+
+
 class SpeechSplitter:
     """Streaming text -> (speakable deltas, call markup). Text after ``<tool_call>`` is never spoken; a partial tag
     at the end is held back until it is decided."""
@@ -203,6 +257,10 @@ class QwenLLM:
         self.strip_think = False               # African base model: drop literal think tags before TTS
         self.raw_prompt = None                 # African base model: completion prompt instead of chat template
         self.stops = None                      # optional model-process stop strings (African completion prompt)
+        self.tool_retry = 0                    # malformed calls answered with MALFORMED and retried, per request
+        self.ground = False                    # hold a post-tool reply until it is checked against the results
+        self.retries = 0                       # malformed-call retries done (all requests)
+        self.regrounds = 0                     # post-tool replies regenerated because they said none of the values
 
     def _gen(self, rid, msgs, assistant_prefix=None):
         if self.raw_prompt is not None and not assistant_prefix:
@@ -253,7 +311,11 @@ class QwenLLM:
             box: list = []
             x = {"c": c, "rec": box, "call_id": f"call{self.n_started + 1}", "t_done": None}
             self.n_started += 1
-            if c["name"] in self.tools:
+            miss = missing_required(self.schemas, c["name"], c["arguments"]) if c["name"] in self.tools else []
+            if miss:                            # the backend is not called: the model is told what is missing
+                fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
+                                                             "missing": m}))
+            elif c["name"] in self.tools:
                 fut = pool.submit(self.tools[c["name"]], c["arguments"], box)
             else:
                 fut = pool.submit(lambda n=c["name"]: json.dumps({"error": f"unknown tool {n}"}))
@@ -274,7 +336,7 @@ class QwenLLM:
                             "names": [c["c"]["name"] for c in w["calls"] if not c["fut"].done()]})
             return
         del j["wait"]
-        statuses = []
+        statuses, results = [], []
         for x in w["calls"]:
             c, fut = x["c"], x["fut"]
             if not fut.done():
@@ -294,6 +356,7 @@ class QwenLLM:
             self.calls.append(ev)
             out.append(ev)
             j["msgs"].append({"role": "tool", "content": res})
+            results.append(res)
         if self.lang != "en" and j["msgs"] and j["msgs"][-1]["role"] == "tool":
             # tool results are English JSON: without a reminder the reply after them can drift into English
             # (seen in Russian), which the session's talker cannot speak
@@ -310,7 +373,23 @@ class QwenLLM:
             return
         j["round"] += 1
         j["split"] = SpeechSplitter()
+        nums = result_numbers(results) if self.ground else set()
+        j["hold"], j["nums"], j["held"] = bool(nums), nums, ""   # the reply is spoken once it says a value
         self._gen(rid, j["msgs"])
+
+    def _say(self, rid, j, text, out):
+        """Speak ``text`` now, or keep it while the reply is held for the grounding check."""
+        if not text:
+            return
+        if j.get("hold"):
+            j["held"] += text
+            return
+        j["text"] += text
+        out.append({"ev": "text", "rid": rid, "text": text})
+
+    def _release(self, rid, j, out):
+        held, j["hold"], j["held"] = j.get("held", ""), False, ""
+        self._say(rid, j, held, out)
 
     def poll(self):
         out = []
@@ -327,9 +406,7 @@ class QwenLLM:
                 if getattr(self, "strip_think", False):
                     txt = j.setdefault("cf", CompletionFilter()).feed(txt)
                 say, in_call = j["split"].feed(txt)
-                if say:
-                    j["text"] += say
-                    out.append({"ev": "text", "rid": rid, "text": say})
+                self._say(rid, j, say, out)
                 if in_call and not j["decided"]:
                     j["decided"] = True
                     out.append({"ev": "decided", "rid": rid})
@@ -337,13 +414,12 @@ class QwenLLM:
                 sp = j["split"]
                 calls = parse_calls(sp.call) if sp.in_call else []
                 if (not calls and self.force_calls and not j.get("forced") and j["round"] < self.max_rounds
-                        and not m.get("cancelled") and narrates_lookup(j["text"] + sp.buf, self.lang)):
+                        and not m.get("cancelled") and narrates_lookup(j["text"] + j.get("held", "") + sp.buf, self.lang)):
                     j["forced"] = True                  # once per request: continue the turn with the call opened
                     self.forced += 1
-                    rest = sp.flush()
-                    if rest:
-                        j["text"] += rest
-                        out.append({"ev": "text", "rid": rid, "text": rest})
+                    self._say(rid, j, sp.flush(), out)
+                    if j.get("hold"):
+                        self._release(rid, j, out)
                     j["said_before_call"] = j["text"]
                     sp2 = SpeechSplitter()
                     sp2.in_call, sp2.call = True, FORCE_PREFIX.lstrip("\n")
@@ -353,6 +429,18 @@ class QwenLLM:
                         out.append({"ev": "decided", "rid": rid})
                     self._gen(rid, j["msgs"] + [], assistant_prefix=j["text"] + FORCE_PREFIX)
                     continue
+                if (not calls and sp.in_call and j.get("retries", 0) < self.tool_retry
+                        and not m.get("cancelled")):
+                    # a call was opened but cannot be read: say so to the model and let it try again
+                    j["retries"] = j.get("retries", 0) + 1
+                    self.retries += 1
+                    j["msgs"] += [{"role": "assistant", "content": sp.call},
+                                  {"role": "tool", "content": MALFORMED}]
+                    j["split"] = SpeechSplitter()
+                    self._gen(rid, j["msgs"])
+                    continue
+                if calls and j.get("hold"):
+                    self._release(rid, j, out)          # what it said before its next call
                 if calls and j["round"] < self.max_rounds:
                     j["msgs"].append({"role": "assistant", "content": (j.pop("said_before_call", "") + "\n" + sp.call)
                                       .lstrip("\n")})
@@ -361,10 +449,22 @@ class QwenLLM:
                 else:
                     if "cf" in j:                       # the completion filter's held-back tail
                         say, _ = sp.feed(j["cf"].flush())
-                        if say:
-                            j["text"] += say
-                            out.append({"ev": "text", "rid": rid, "text": say})
+                        self._say(rid, j, say, out)
                     rest = sp.flush()
+                    if j.get("hold"):
+                        reply = j["held"] + rest
+                        if (not grounded(reply, j["nums"]) and not j.get("regrounded")
+                                and not m.get("cancelled") and j["msgs"] and j["msgs"][-1]["role"] == "tool"):
+                            # the reply says none of the results' values (it ignored or garbled them): once more,
+                            # with a reminder; nothing of the first reply was spoken
+                            j["regrounded"] = True
+                            self.regrounds += 1
+                            j["msgs"][-1] = dict(j["msgs"][-1],
+                                                 content=f"{j['msgs'][-1]['content']}\n{GROUND_REMINDER}")
+                            j["split"], j["held"] = SpeechSplitter(), ""
+                            self._gen(rid, j["msgs"])
+                            continue
+                        self._release(rid, j, out)
                     if rest:
                         j["text"] += rest
                         out.append({"ev": "text", "rid": rid, "text": rest})
