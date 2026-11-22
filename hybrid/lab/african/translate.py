@@ -41,6 +41,9 @@ def main():  # pragma: no cover - model run
                     "master (e.g. lab/african/unseen_tools.py --write-master)")
     a = ap.parse_args()
     master = json.loads(Path(a.master).read_text()) if a.master else M.MASTER
+    # a master value is the English text, or {"text", "keep": [tokens the translation must write verbatim]}
+    keep = {k: (v.get("keep") or []) if isinstance(v, dict) else [] for k, v in master.items()}
+    master = {k: v["text"] if isinstance(v, dict) else v for k, v in master.items()}
     tok = AutoTokenizer.from_pretrained(a.model)
     tok.padding_side = "left"
     model = AutoModelForCausalLM.from_pretrained(a.model, torch_dtype=torch.bfloat16).to("cuda")   # no accelerate needed
@@ -65,7 +68,7 @@ def main():  # pragma: no cover - model run
     result = {}
     t0 = time.monotonic()
     for lang in [x for x in a.langs.split(",") if x]:
-        name = M.LANGS[lang][0]
+        name = M.lang_name(lang)
         done = {k: v for k, v in (prev.get(lang) or {}).items() if v.get("ok") and k in master}
         keys = [k for k in master if k not in done]
         cands = {k: [] for k in keys}
@@ -73,7 +76,7 @@ def main():  # pragma: no cover - model run
             fwd = gen([TO.format(lang=name, text=master[k]) for k in keys], sample=s > 0)
             back = gen([BACK.format(lang=name, text=t) for t in fwd], sample=False)
             for k, t, b in zip(keys, fwd, back):
-                ok, why = M.accept(master[k], t, b)
+                ok, why = M.accept_kept(master[k], t, b, keep[k])
                 cands[k].append({"text": t, "back": b, "ok": ok, "why": why, "chrf": M.chrf(master[k], b)})
         result[lang] = dict(done)
         for k in keys:

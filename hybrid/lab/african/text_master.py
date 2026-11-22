@@ -17,6 +17,22 @@ LANGS = {
     "rw": ("Kinyarwanda", "kin"), "am": ("Amharic", "amh"),
 }
 
+# More languages of AfriqueQwen3.5-50Langs, for training data only (the engine does not serve them): more surface
+# variety for the same tool skills, and languages held out to measure whether a LoRA carries to an unseen language.
+EXTRA_LANGS = {
+    "af": ("Afrikaans", "afr"), "so": ("Somali", "som"), "om": ("Oromo", "gaz"), "ny": ("Nyanja", "nya"),
+    "st": ("Southern Sotho", "sot"), "tn": ("Tswana", "tsn"), "ti": ("Tigrinya", "tir"), "rn": ("Rundi", "run"),
+    "ln": ("Lingala", "lin"), "wo": ("Wolof", "wol"), "ts": ("Tsonga", "tso"), "tw": ("Twi", "twi"),
+    "ee": ("Ewe", "ewe"), "nso": ("Northern Sotho", "nso"), "ss": ("Swati", "ssw"), "ki": ("Kikuyu", "kik"),
+    "luo": ("Luo", "luo"), "bem": ("Bemba", "bem"), "mg": ("Malagasy", "plt"),
+}
+
+
+def lang_name(code: str) -> str:
+    """The English name of a served or extra language (pure)."""
+    return (LANGS.get(code) or EXTRA_LANGS[code])[0]
+
+
 PRODUCTS = {      # key -> English product phrase (the catalogue's own term is the tool query, kept in English)
     "sofa3": "three-seat sofa", "sofa2": "two-seat sofa", "bookcase": "bookcase", "wardrobe": "wardrobe",
     "lamp": "floor lamp", "table": "dining table", "kidbed": "children's bed",
@@ -118,3 +134,14 @@ def accept(master: str, translation: str, back: str, min_chrf: float = 0.45) -> 
     if c < min_chrf:
         return False, f"back translation chrF {c}"
     return True, f"chrF {c}"
+
+
+def accept_kept(master: str, translation: str, back: str, keep=()) -> tuple:
+    """accept(), and every token of ``keep`` (the values a tool call takes from the sentence: cities, names, codes)
+    written verbatim in the translation (pure)."""
+    ok, why = accept(master, translation, back)
+    if ok:
+        lost = [k for k in keep if k not in (translation or "")]
+        if lost:
+            return False, f"kept tokens changed: {lost}"
+    return ok, why

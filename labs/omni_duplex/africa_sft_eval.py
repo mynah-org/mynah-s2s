@@ -70,8 +70,9 @@ def main():
     eng = QwenOwn(a.model, device="cuda", mode="int8", slots=1, max_len=4096)
     s = eng.open(); out = []
     for i, r in enumerate(rows):
-        msgs = ([{"role": "system", "content": system}] if system else []) + r["messages"]
-        ids = eng.chat_ids(msgs, tools=TOOLS)
+        sysm = r.get("system") or system            # generic rows carry their own system prompt and tools
+        msgs = ([{"role": "system", "content": sysm}] if sysm else []) + r["messages"]
+        ids = eng.chat_ids(msgs, tools=r.get("tools") or TOOLS)
         # A final sentence is one line; a tool call necessarily contains newlines.
         stop = ("</tool_call>",) if r.get("tool") else ("\n", "</tool_call>")
         text = "".join(e.get("text", "") for e in eng.generate(s, ids, max_new=a.max_new, stop=stop))
@@ -97,7 +98,11 @@ def main():
         target_tokens = set(norm_tokens(target))
         target_overlap = len(set(toks) & target_tokens) / max(1, len(target_tokens))
         final_f1 = f1(target, text) if (not expected and target) else None
-        out.append({"i": i, "lang": r["lang"], "expected": expected, "got": name, "ok_tool": ok_tool,
+        from hybrid.llm.qwen import grounded, result_numbers
+        res_msgs = [m["content"] for m in r["messages"] if m.get("role") == "tool"]
+        nums = result_numbers(res_msgs) if (not expected and res_msgs) else set()
+        out.append({"i": i, "lang": r["lang"], "split": r.get("split", ""), "expected": expected,
+                    "grounded": grounded(text, nums) if nums else None, "got": name, "ok_tool": ok_tool,
                     "ok_args": ok_args, "nonempty": nonempty, "final_f1": final_f1,
                     "lang_hit": (lang_hits > 0) or (target_overlap > 0),
                     "lang_ratio": round(lang_ratio, 3), "target_overlap": round(target_overlap, 3), "text": text[:300]})
@@ -111,6 +116,16 @@ def main():
                "final_f1": round(sum(x["final_f1"] or 0 for x in final_rows) / max(1, len(final_rows)), 3),
                "final_lang_hit": round(sum(x["lang_hit"] for x in final_rows) / max(1, len(final_rows)), 3),
                "tool_rows": len(tool_rows), "final_rows": len(final_rows),
+               "grounded": (lambda g: round(sum(g) / len(g), 3) if g else None)(
+                   [x["grounded"] for x in final_rows if x["grounded"] is not None]),
+               "by_split": {sp: {"tool_choice": round(sum(x["ok_tool"] for x in tool_rows if x["split"] == sp)
+                                                  / max(1, sum(1 for x in tool_rows if x["split"] == sp)), 3),
+                                 "tool_args": round(sum(x["ok_args"] for x in tool_rows if x["split"] == sp)
+                                                    / max(1, sum(1 for x in tool_rows if x["split"] == sp)), 3),
+                                 "no_tool": round(sum(x["ok_tool"] for x in final_rows if x["split"] == sp)
+                                                  / max(1, sum(1 for x in final_rows if x["split"] == sp)), 3),
+                                 "n": sum(1 for x in out if x["split"] == sp)}
+                            for sp in sorted({x["split"] for x in out if x["split"]})},
                "by_tool": {t: {"n": sum(x["expected"] == t for x in out),
                                "choice": sum(x["ok_tool"] and x["expected"] == t for x in out),
                                "args": sum(x["ok_args"] and x["expected"] == t for x in out)}

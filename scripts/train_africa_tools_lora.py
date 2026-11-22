@@ -192,7 +192,7 @@ def main():
     ap.add_argument("--model", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--steps", type=int, default=600); ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--rank", type=int, default=16); ap.add_argument("--heldout-out", default="")
-    ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6", "v7", "v8"],
+    ap.add_argument("--data", default="v6", choices=["v4", "v5", "v6", "v7", "v8", "v10"],
                     help="v7: v6 + the translated dialogues with the caller's sentences as Omni heard AfricaTTS say them "
                          "(--asr-file, lab/african/asr_augment.py); v6: v5 + the translated dialogues of ten languages (hybrid/lab/african/data/africa_texts_v6.json); "
                          "v5 (hybrid/lab/african/sft_data.py): multi-turn dialogues, the store backend's "
@@ -203,6 +203,10 @@ def main():
     ap.add_argument("--flows-copies", type=int, default=1, help="v8: copies of every flow with other caller names and codes")
     ap.add_argument("--store-copies", type=int, default=1,
                     help="v8: the store dialogues repeated, so the flows do not drown them (8b: 84 store vs 2091 flows)")
+    ap.add_argument("--generic-texts", default="", help="v10: lab/african/translate.py output for "
+                    "generic_tools.master() (tool skills on varied schemas, hybrid/lab/african/generic_tools.py)")
+    ap.add_argument("--generic-copies", type=int, default=2, help="v10: copies of every generic episode with other tool "
+                    "names and tool lists")
     ap.add_argument("--tools-shape", default="served", choices=["served", "legacy"],
                     help="served (default): the store's tools exactly as the server offers them (tenant order and "
                          "descriptions, OpenAI shape, hybrid/lab/african/tool_format.py); legacy: this script's bare "
@@ -225,14 +229,23 @@ def main():
                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"])
     model = get_peft_model(model, cfg); model.train(); model.print_trainable_parameters()
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=a.lr)
-    if a.data == "v8":
+    if a.data in ("v8", "v10"):
         import sys
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from hybrid.lab.african import sft_data as D, flows as FL
         system = Path(a.system_file).read_text().strip() if a.system_file else ""
         texts = json.loads(Path(a.flows_texts).read_text()) if a.flows_texts else {}
         flows = FL.cases(texts, ["en"] + sorted(texts), FL.served_system, copies=a.flows_copies)
-        data = D.cases("train", system) * a.store_copies + flows; random.seed(1234); random.shuffle(data)
+        data = D.cases("train", system) * a.store_copies + flows
+        if a.data == "v10":                         # + the generic tool skills, in every translated language
+            from hybrid.lab.african import generic_tools as G
+            gt = json.loads(Path(a.generic_texts).read_text()) if a.generic_texts else {}
+            langs = [x for x in ["en"] + sorted(gt) if x not in G.HELD_LANGS]
+            gen = G.cases(gt, langs, FL.served_system, copies=a.generic_copies)
+            print("v10 generic", len(gen), "cases, langs", langs, "per lang",
+                  {x: sum(1 for c in gen if c[0] == x) for x in langs}, flush=True)
+            data += gen
+        random.seed(1234); random.shuffle(data)
         held = D.cases("held")
         print("v8 store", len(D.cases("train", system)), "x", a.store_copies, "flows", len(flows),
               "of which city", sum(1 for c in flows if c[5] is FL.DOMAINS["city"]["tools"]), "langs", ["en"] + sorted(texts),
