@@ -1,0 +1,57 @@
+[project]
+name = "mynah-s2s"
+version = "0.4.0"
+description = "Realtime speech-to-speech voice agents on one GPU: the hybrid engine (ears, LLM, talker in one process)"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+# The hybrid engine's runtime (hybrid/requirements.txt says the same for pip users). torch comes from the PyTorch
+# CUDA index below on Linux; scripts/install.sh picks the index for the driver's CUDA instead.
+dependencies = [
+  "torch>=2.6",
+  "triton>=3.2; sys_platform == 'linux'",
+  "safetensors>=0.4",
+  "tokenizers>=0.20",
+  "jinja2>=3.1",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "websockets>=12",
+  "soxr>=0.3",
+  "huggingface_hub>=0.25",
+]
+
+[project.optional-dependencies]
+# the phoneme talker (pocket-tts runs in the engine's process; its torch requirement is the engine's torch)
+phonemes = [
+  "pocket-tts>=4.0.1,<5",
+  "einops>=0.4",
+  "sentencepiece>=0.2.1",
+  "pyyaml>=6",
+  "soundfile>=0.12",
+  "requests>=2.20",
+  "pydantic>=2",
+]
+# the hybrid-african profile: AfricaTTS (weights CC-BY-NC-4.0) and its G2P, in the engine's process
+african = [
+  "pocket-tts>=4.0.1,<5",
+  "einops>=0.4",
+  "sentencepiece>=0.2.1",
+  "pyyaml>=6",
+  "soundfile>=0.12",
+  "requests>=2.20",
+  "pydantic>=2",
+  "africa-tts==0.5.2",
+  "africa-g2p==0.3.5",
+  "librosa>=0.10",
+]
+test = ["pytest>=8,<9.2"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

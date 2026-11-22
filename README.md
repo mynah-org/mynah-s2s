@@ -23,6 +23,13 @@ bash scripts/install.sh                          # hybrid-multi, 15 languages; t
 bash scripts/install.sh all --phonemes --e2e     # both profiles, both talkers, the recorded callers for the e2e tests
 ```
 
+With uv, the locked environment (`pyproject.toml` + `uv.lock`; torch from the PyTorch CUDA 13.0 index on Linux;
+`scripts/install.sh` picks the index for older drivers):
+
+```bash
+uv sync --extra phonemes --extra test          # hybrid-multi; --extra african for the African profile
+```
+
 Or step by step:
 
 ```bash
