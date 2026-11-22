@@ -128,3 +128,17 @@ def test_second_pass_can_be_switched_off():
     p, be, llm, tr = make(script, lambda sid, pcm, lang: "Perfekt", cfg=C(enabled=False))
     _run(p, 30)
     assert be.transcribed == [] and llm.submitted[0][1][-1]["content"] == "und auf Wiedersehen"
+
+
+def test_choose_keeps_the_stream_when_the_offline_pass_heard_somebody_else():
+    """Seen live: a TV in the room. The stream followed the caller; the offline pass of the whole turn added a dozen
+    words of the film in front, and replaced a right transcript with a wrong one."""
+    stream = ". Te l'ho detto mi serve un divano"
+    offline = "Il curios io sempre pensato di con l'età, è portato per troppo te l'ho detto, mi serve un divano."
+    assert choose(stream, offline) == (stream, "streaming")
+    # a dropped onset of a short turn (up to 4 words) and of a long one (up to its own length) still wins
+    assert choose("divano a tre posti", "Avete un divano a tre posti")[1] == "offline"
+    assert choose("e la consegna a domicilio è possibile", "Perfetto grazie e la consegna a domicilio è possibile")[1] \
+        == "offline"
+    # nothing streamed: the offline transcript is all there is
+    assert choose("", "Buongiorno vorrei restituire un ordine") == ("Buongiorno vorrei restituire un ordine", "offline")

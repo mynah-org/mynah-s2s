@@ -103,11 +103,24 @@ def _norm(s: str) -> str:
     return "".join(re.findall(r"\w", (s or "").lower()))
 
 
+MAX_ONSET_WORDS = 4                          # words a dropped onset adds, at least ("Perfekt, vielen Dank" + ...)
+
+
 def choose(streaming: str, offline) -> tuple:
     """-> (text, which): the offline transcript when it heard clearly more than the stream (at least 3 more
-    letters or digits), else the streaming text. A missing or empty offline transcript keeps the stream."""
+    letters or digits), else the streaming text. A missing or empty offline transcript keeps the stream.
+
+    The offline pass hears the whole turn's audio, background voices included (a TV in the room): a dropped onset
+    adds a few words, so the offline text wins only when it adds at most max(MAX_ONSET_WORDS, the stream's own
+    word count) words. More than that is somebody else talking, and the stream, which followed the caller, stays."""
     if not offline or not _norm(offline):
         return streaming, "streaming"
+    if len(_norm(offline)) < len(_norm(streaming)) + 3:
+        return streaming, "streaming"
+    said, heard = len(re.findall(r"\w+", streaming or "")), len(re.findall(r"\w+", offline))
+    if said and heard - said > max(MAX_ONSET_WORDS, said):
+        return streaming, "streaming"
+    return offline.strip(), "offline"
     if len(_norm(offline)) >= len(_norm(streaming)) + 3:
         return offline.strip(), "offline"
     return streaming, "streaming"
