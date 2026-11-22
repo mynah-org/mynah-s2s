@@ -134,6 +134,16 @@ def grounded(reply: str, numbers: set) -> bool:
     return any(norm(n) in want for n in _NUM.findall(reply or ""))
 
 
+def note_caller_turn(backend, messages) -> None:
+    """Tell the store backend a caller turn arrived (pure but for the backend's list): its per-turn budget of
+    unproductive tool calls resets on new caller input, counted by its user_activity (the length of ``_said``).
+    Nothing appended it in the hybrid engine, so two empty searches early in a call denied every later tool call."""
+    said = getattr(backend, "_said", None)
+    if said is None or not messages or messages[-1].get("role") != "user":
+        return
+    said.append(str(messages[-1].get("content") or ""))
+
+
 def tool_retry_for(a) -> int:
     """--tool-retry auto|N -> N: 2 for the African profile (a 4B fine-tuned for many languages fumbles a call more
     often than the standard model), 0 elsewhere (pure)."""
@@ -284,6 +294,7 @@ class QwenLLM:
         return f"<tool_call>\n<function={name}>\n{ps}</function>\n</tool_call>"
 
     def submit(self, rid, messages):
+        note_caller_turn(getattr(self, "backend", None), messages)
         self.last_msgs = list(messages)
         self.jobs[rid] = {"msgs": list(messages), "round": 0, "split": SpeechSplitter(), "text": "", "decided": False}
         self._gen(rid, self.jobs[rid]["msgs"])
