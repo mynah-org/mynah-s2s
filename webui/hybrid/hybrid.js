@@ -323,9 +323,13 @@ function onAudio(buf) {
   const end = play(b);
   if (peak > 300) S.loudUntil = end;
 }
+// when the queue has run dry, start the next chunk JITTER_S late: the audio arrives in bursts over a remote link
+// (an SSH tunnel to a GPU box), and 50 ms of margin turned every late packet into an audible gap in the reply
+const JITTER_S = 0.25;
+function startAt(nextPlay, now) { return nextPlay >= now + 0.02 ? nextPlay : now + JITTER_S; }
 function play(b) {
   const ctx = S.outCtx, src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
-  S.nextPlay = Math.max(S.nextPlay, ctx.currentTime + 0.05); src.start(S.nextPlay); S.nextPlay += b.duration;
+  S.nextPlay = startAt(S.nextPlay, ctx.currentTime); src.start(S.nextPlay); S.nextPlay += b.duration;
   S.sources.push(src); src.onended = () => { S.sources = S.sources.filter((x) => x !== src); };
   return S.nextPlay;
 }

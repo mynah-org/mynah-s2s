@@ -114,3 +114,21 @@ def test_microphone_is_not_muted_by_queued_silence():
     src = fn + "".join(f"console.log(agentAudible({','.join(map(str, a))}));" for a, _ in cases)
     out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
     assert out == [str(want).lower() for _, want in cases]
+
+
+def test_playback_keeps_a_jitter_buffer_after_the_queue_runs_dry():
+    """Chunks queue back to back while audio is buffered; a starved queue restarts 250 ms ahead (not 50 ms), so a
+    late packet over a remote link does not cut the reply into pieces."""
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
+    src = re.search(r"const JITTER_S = .*?\nfunction startAt\(.*?\n", js, re.S).group(0)
+    assert "S.nextPlay = startAt(S.nextPlay, ctx.currentTime)" in js
+    src += "console.log(startAt(10.5, 10.0), startAt(0, 10.0), startAt(9.9, 10.0));"
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
+    assert out == ["10.5", "10.25", "10.25"]
