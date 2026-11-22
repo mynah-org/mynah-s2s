@@ -119,3 +119,15 @@ def test_the_stack_reports_what_is_active():
     from hybrid.server.build import tools_label
     assert tools_label(NS(talker="africa", tool_retry="auto", tool_grounding="auto")) == "retry 2, grounding on"
     assert tools_label(NS(talker="swap", tool_retry="auto", tool_grounding="auto")) == "retry 0, grounding off"
+
+
+def test_a_server_without_its_setup_says_what_to_run(tmp_path):
+    import pytest
+    from hybrid.server.build import check_setup
+    with pytest.raises(SystemExit, match="setup"):
+        check_setup(NS(ears_bundle=""))
+    with pytest.raises(SystemExit, match="setup"):
+        check_setup(NS(ears_bundle=str(tmp_path)))
+    (tmp_path / "nemotron").mkdir()
+    (tmp_path / "nemotron" / "config.json").write_text("{}")
+    check_setup(NS(ears_bundle=str(tmp_path)))

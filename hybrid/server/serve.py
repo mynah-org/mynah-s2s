@@ -95,6 +95,7 @@ def main():  # pragma: no cover - GPU
         base = {os.environ.get("HYBRID_QWEN_MODEL", ""), os.environ.get("HYBRID_AFRIQUE_QWEN", "")}
         if lora and (not a.qwen_model or a.qwen_model in base):
             a.qwen_model = lora
+    B.check_setup(a)
     B.resolve_llm(a)
     B.talker_mode(a, check_runtime=True)         # a wrong --talker-mode / --talker / --runtime fails before any load
     td = Path(a.trace_dir)

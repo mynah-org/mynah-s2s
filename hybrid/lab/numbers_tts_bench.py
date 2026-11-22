@@ -44,10 +44,21 @@ NATURAL = {
     "xh": "I-odolo yakho yi-R250, iya kufika nge-11:30.",
     "ig": "Ihe ị zụrụ bụ ₦4,500, ọ ga-abịa na 22/11 n'elekere 9:00.",
     "sn": "Odha yako ndeye $20, ichasvika 22/11 na 12:30.",
+    "pt": "A sua encomenda AB-1234 custa 49,90 € e chega a 22/11/2026 às 10:30.",
+    "nl": "Uw bestelling AB-1234 kost € 49,90 en komt op 22/11/2026 om 10:30.",
+    "ko": "주문하신 AB-1234는 49,900원이고 2026년 11월 22일 10:30에 도착합니다.",
+    "tr": "AB-1234 numaralı siparişiniz 49,90 TL ve 22.11.2026 saat 10:30'da gelecek.",
+    "ja": "ご注文AB-1234は4,990円で、2026年11月22日10:30に届きます。",
+    "cs": "Vaše objednávka AB-1234 stojí 499 Kč a dorazí 22. 11. 2026 v 10:30.",
+    "hi": "आपका ऑर्डर AB-1234 ₹499 का है और 22/11/2026 को 10:30 बजे पहुँचेगा।",
+    "pl": "Twoje zamówienie AB-1234 kosztuje 49,90 zł i dotrze 22.11.2026 o 10:30.",
+    "et": "Teie tellimus AB-1234 maksab 49,90 € ja saabub 22.11.2026 kell 10:30.",
 }
 PRICE = {"it": "49,90 €", "fr": "49,90 €", "es": "49,90 €", "de": "49,90 €", "en": "$49.90", "ru": "1 500 ₽",
          "sw": "KSh 1,500", "lg": "USh 50,000", "ha": "₦2,500", "yo": "₦2,500", "ig": "₦2,500", "zu": "R150",
-         "xh": "R150", "am": "250 ብር", "rw": "RWF 5,000", "sn": "$20"}
+         "xh": "R150", "am": "250 ብር", "rw": "RWF 5,000", "sn": "$20", "pt": "49,90 €", "nl": "€ 49,90",
+         "ko": "49,900원", "tr": "49,90 TL", "ja": "4,990円", "cs": "499 Kč", "hi": "₹499", "pl": "49,90 zł",
+         "et": "49,90 €"}
 COMMA_DECIMAL = {"it", "fr", "es", "de", "ru", "rw", "pt", "nl", "pl", "cs", "tr", "et"}
 
 

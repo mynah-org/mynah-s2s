@@ -62,6 +62,7 @@ def engine():
     B.add_args(ap)
     a = ap.parse_args(["--talker-vram-langs", os.environ.get("HYBRID_E2E_VRAM_LANGS", "3"), "--pocket-preload", ""]
                       + os.environ.get("HYBRID_E2E_ARGS", "").split())      # e.g. --lab-scripts DIR on a lab box
+    B.check_setup(a)
     B.resolve_llm(a)
     ears = B.start_ears(a, out)
     spec = B.tenant(a)

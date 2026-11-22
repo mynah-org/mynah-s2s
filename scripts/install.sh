@@ -34,7 +34,8 @@ say() { printf '\n[install] %s\n' "$*"; }
 # 1. the GPU and the driver's CUDA version -> the torch wheel index
 command -v nvidia-smi >/dev/null || { echo "no nvidia-smi: an NVIDIA GPU and its driver are needed"; exit 1; }
 GPU=$(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader | head -1)
-CUDA=$(nvidia-smi | sed -n 's/.*CUDA Version: *\([0-9]*\)\.\([0-9]*\).*/\1\2/p' | head -1)
+# "CUDA Version: 13.0" (older drivers) or "CUDA UMD Version: 13.4" (newer ones), in the header or in -q
+CUDA=$( { nvidia-smi; nvidia-smi -q; } 2>/dev/null | sed -n 's/.*CUDA \(UMD \)\{0,1\}Version *: *\([0-9][0-9]*\)\.\([0-9]*\).*/\2\3/p' | head -1)
 CUDA=${CUDA:-0}
 if   [ "$CUDA" -ge 130 ]; then IDX=cu130
 elif [ "$CUDA" -ge 128 ]; then IDX=cu128
@@ -56,6 +57,7 @@ PY="$(cd "$VENV" && pwd)/bin/python"
 "$PY" -c 'import torch; assert torch.cuda.is_available()' 2>/dev/null \
   || "$PY" -m uv pip install --python "$PY" torch --index-url "https://download.pytorch.org/whl/$IDX"
 "$PY" -m uv pip install --python "$PY" -r hybrid/requirements.txt
+"$PY" -m uv pip install --python "$PY" pytest      # make test-engine
 "$PY" -c 'import torch; assert torch.cuda.is_available(), "torch does not see the GPU"; print("[install] torch", torch.__version__, "on", torch.cuda.get_device_name(0))'
 [ "$MODELS" = 1 ] || { say "environment ready ($PY); models not downloaded (--no-models)"; exit 0; }
 

@@ -254,6 +254,16 @@ def session_lang(code: str):
         return SessionLanguage(code, x.asr_locale, x.name, x.pocket)
 
 
+def check_setup(a) -> None:
+    """Fail at once, with what to do, when the models are not set up (pure but for the file checks): the serve
+    targets read the paths from the env file the setup writes; without it the ears bundle path is empty."""
+    b = getattr(a, "ears_bundle", "") or ""
+    if not b or not (Path(b) / "nemotron" / "config.json").exists():
+        raise SystemExit(f"the ears bundle is missing ({b or 'HYBRID_EARS_BUNDLE not set'}): run the profile's setup "
+                         "first (make hybrid-multi-setup / make hybrid-african-setup, or bash scripts/install.sh); it "
+                         "downloads the models and writes the env file the serve and test targets read")
+
+
 def resolve_llm(a) -> None:
     """Fill --llm-backend / --qwen-mode from --llm-preset when they were not given (call right after parse_args)."""
     from hybrid import profiles
