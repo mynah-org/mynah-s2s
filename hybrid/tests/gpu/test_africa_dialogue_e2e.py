@@ -27,17 +27,22 @@ LANGS = [x for x in os.environ.get("HYBRID_AFRICA_E2E_LANGS", "sw,sn,lg,zu,xh,ha
 FIRST_LINE_RATIO = {"sw": 0.7}           # 0.6 elsewhere: Omni reads most of these languages less well than Swahili
 PARALLEL = int(os.environ.get("HYBRID_AFRICA_E2E_PARALLEL", "3"))
 _RESULTS: dict = {}
+_SKIPPED: set = set()             # asked languages the server's talker does not serve
 
 
 def results():
-    if not _RESULTS:
+    if not _RESULTS and not _SKIPPED:
         sys.path.insert(0, str(ROOT / "webui"))
         sys.path.insert(0, str(ROOT))
         from server import DEMO_SCRIPT
         from hybrid.lab.demo_dialogue_check import run_many
         out = Path(os.environ.get("HYBRID_AFRICA_E2E_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-e2e-"))
         out.mkdir(parents=True, exist_ok=True)
-        jobs = [(lang, DEMO_SCRIPT[lang], None) for lang in LANGS]
+        from hybrid.lab.demo_dialogue_check import served_or_skip
+        run, skip = served_or_skip(URL, LANGS)            # a talker serves only its own languages
+        _SKIPPED.update(skip)
+        print("AFRICA_E2E_LANGS run", run, "not served", skip, flush=True)
+        jobs = [(lang, DEMO_SCRIPT[lang], None) for lang in run]
         from hybrid.lab.demo_dialogue_check import load_recorded
         smp = os.environ.get("HYBRID_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
         rec = load_recorded(smp) if smp else None
@@ -51,7 +56,10 @@ def results():
 @pytest.mark.skipif(not URL, reason="set HYBRID_AFRICA_E2E_URL to a running African server")
 @pytest.mark.parametrize("lang", LANGS)
 def test_african_store_dialogue(lang):
-    r = results()[f"store:{lang}"]
+    done = results()
+    if lang in _SKIPPED:
+        pytest.skip(f"{lang} is not served by this server's talker")
+    r = done[f"store:{lang}"]
     assert not r["errors"], r["errors"]
     assert r["lines"][0].get("ratio", 0) >= FIRST_LINE_RATIO.get(lang, 0.6), ("ASR", r["lines"][0])
     assert all(x.get("answered") for x in r["lines"]), ("answers", r["lines"])

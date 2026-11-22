@@ -17,3 +17,11 @@ def test_repeated_languages_keep_one_result_each():
     jobs = V.jobs_for(8, ["it", "en", "fr"], {"it": [], "en": [], "fr": []})
     keys = job_keys(jobs)
     assert len(set(keys)) == 8 and keys[:4] == ["store:it", "store:en", "store:fr", "store:it#2"]
+
+
+def test_unserved_languages_are_split_off_not_run():
+    from hybrid.lab.demo_dialogue_check import split_served
+    langs = ["sw", "sn", "lg", "xh", "ig", "yo"]
+    assert split_served(langs, ["sw", "lg", "yo", "zu"]) == (["sw", "lg", "yo"], ["sn", "xh", "ig"])
+    assert split_served(langs, None) == (langs, [])        # a server that does not list its languages: run all
+    assert split_served(["sw"], []) == ([], ["sw"])

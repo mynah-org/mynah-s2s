@@ -225,6 +225,29 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
     return r
 
 
+async def probe_languages(url):  # pragma: no cover - needs a server
+    """The language codes a running server serves (its health probe's server.ready), None when it does not say."""
+    import websockets
+    sep = "&" if "?" in url else "?"
+    async with websockets.connect(url + sep + "probe=1", max_size=2 ** 24) as ws:
+        msg = json.loads(await asyncio.wait_for(ws.recv(), 30))
+    langs = msg.get("languages")
+    return None if langs is None else [x["code"] if isinstance(x, dict) else x for x in langs]
+
+
+def split_served(langs, served) -> tuple:
+    """(the asked languages the server serves, those it does not), order kept; served None = all of them (pure)."""
+    if served is None:
+        return list(langs), []
+    s = set(served)
+    return [x for x in langs if x in s], [x for x in langs if x not in s]
+
+
+def served_or_skip(url, langs) -> tuple:  # pragma: no cover - needs a server
+    """split_served against the server at url: what a test should run, and what it should skip (not served)."""
+    return split_served(langs, asyncio.run(probe_languages(url)))
+
+
 def job_keys(jobs) -> list:
     """One result key per job: "<scenario|store>:<lang>", with "#2", "#3"... for repeats of the same pair (pure)."""
     seen, keys = {}, []

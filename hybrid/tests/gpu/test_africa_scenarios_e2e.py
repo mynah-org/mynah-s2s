@@ -29,6 +29,7 @@ IDS = [x for x in os.environ.get("HYBRID_AFRICA_SCEN_IDS", "restaurant,weather,t
 PARALLEL = int(os.environ.get("HYBRID_AFRICA_SCEN_PARALLEL", "3"))
 CASES = [(sc, lang) for sc in IDS for lang in LANGS if SC.SCENARIOS[sc].demo.get(lang)]
 _RESULTS: dict = {}
+_SKIPPED: set = set()             # asked languages the server's talker does not serve
 
 # what each scenario must have called (the tool names in order of first use do not matter)
 NEEDS = {"restaurant": {"check_availability", "book_table"}, "weather": {"get_weather"},
@@ -36,11 +37,15 @@ NEEDS = {"restaurant": {"check_availability", "book_table"}, "weather": {"get_we
 
 
 def results():
-    if not _RESULTS:
+    if not _RESULTS and not _SKIPPED:
         from hybrid.lab.demo_dialogue_check import run_many
         out = Path(os.environ.get("HYBRID_AFRICA_SCEN_OUT", "") or tempfile.mkdtemp(prefix="f2-africa-scen-"))
         out.mkdir(parents=True, exist_ok=True)
-        jobs = [(lang, SC.SCENARIOS[sc].demo[lang], sc) for sc, lang in CASES]
+        from hybrid.lab.demo_dialogue_check import served_or_skip
+        run, skip = served_or_skip(URL, LANGS)            # a talker serves only its own languages
+        _SKIPPED.update(skip)
+        print("AFRICA_SCEN_LANGS run", run, "not served", skip, flush=True)
+        jobs = [(lang, SC.SCENARIOS[sc].demo[lang], sc) for sc, lang in CASES if lang in run]
         from hybrid.lab.demo_dialogue_check import load_recorded
         smp = os.environ.get("HYBRID_AFRICA_SAMPLES", "")         # recorded caller lines (the e2e samples dataset)
         rec = load_recorded(smp) if smp else None
@@ -57,7 +62,10 @@ def results():
 @pytest.mark.skipif(not URL, reason="set HYBRID_AFRICA_SCEN_URL to a running African server")
 @pytest.mark.parametrize("sc,lang", CASES)
 def test_african_scenario(sc, lang):
-    r = results()[f"{sc}:{lang}"]
+    done = results()
+    if lang in _SKIPPED:
+        pytest.skip(f"{lang} is not served by this server's talker")
+    r = done[f"{sc}:{lang}"]
     assert not r["errors"], r["errors"]
     assert all(x.get("answered") for x in r["lines"]), ("answers", r["lines"])
     assert NEEDS[sc] <= set(r["tools"]), ("tools", r["tools"])
