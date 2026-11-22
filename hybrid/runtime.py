@@ -167,6 +167,23 @@ class _Lang:
         self.voices.clear()
 
 
+def load_room(a):
+    """-> callable: is there a memory margin for one more talker language (the server's --min-free-vram-gb and
+    --min-free-ram-gb, the same margins its session admission uses)? None when no margin is set."""
+    mv, mr = float(getattr(a, "min_free_vram_gb", 0) or 0), float(getattr(a, "min_free_ram_gb", 0) or 0)
+    if not mv and not mr:
+        return None
+
+    def room():
+        import torch
+        from .server.multi import host_ram_available_gb
+        if mv and torch.cuda.is_available() and torch.cuda.mem_get_info()[0] / 2 ** 30 < mv:
+            return False
+        ram = host_ram_available_gb()
+        return not (mr and ram is not None and ram < mr)
+    return room
+
+
 class InProcTalker:
     """Pocket talker for every session (our runtime, tts/pocket/own.py). Languages live in a ``TalkerLangs`` cache
     (VRAM / host / disk LRU tiers): a language that is not resident is loaded on the loader thread while every other
@@ -1013,7 +1030,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
         dv = next(iter(vs.values()), "")
         langs = TalkerLangs(fetch, build, vram_langs=int(getattr(a, "talker_vram_langs", 4)),
                             host_langs=int(getattr(a, "talker_host_langs", 8)),
-                            hard=getattr(a, "talker_vram_cap", "soft") == "hard")
+                            hard=getattr(a, "talker_vram_cap", "soft") == "hard", room=load_room(a))
         talker = InProcTalker(sched, langs, default_voice=dv, names=names)
         talker.native_root = getattr(a, "pocket_voices", "") or os.environ.get("HYBRID_POCKET_VOICES", "")
         sched.talker = talker

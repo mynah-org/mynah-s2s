@@ -27,7 +27,7 @@ from collections import OrderedDict
 
 class TalkerLangs:
     def __init__(self, fetch, build, vram_langs: int = 4, host_langs: int = 8, clock=time.monotonic,
-                 on_event=None, hard: bool = False):
+                 on_event=None, hard: bool = False, room=None):
         """fetch(name) -> host object (package in RAM); build(name, host_obj) -> resident object (model + voices).
         on_event(dict): optional listener for load / evict events (tracing)."""
         self.fetch, self.build = fetch, build
@@ -37,6 +37,7 @@ class TalkerLangs:
         self.host: OrderedDict = OrderedDict()            # name -> host object (loader thread only)
         self.loading: dict = {}                           # name -> t_requested
         self.hard = bool(hard)
+        self.room = room                                  # callable -> bool: memory margin left for one more load
         self.queued: OrderedDict = OrderedDict()          # hard cap: name -> t_requested, waiting for a VRAM slot
         self._in_use = lambda name: False                 # the last predicates poll() got
         self._busy = lambda name: False
@@ -80,8 +81,16 @@ class TalkerLangs:
         return "loading"
 
     def _admit(self) -> bool:
-        """Hard cap: is there a VRAM slot for one more language (evicting the least recently used one that is not
-        speaking if needed)? Always True with the soft cap."""
+        """Is there room for one more language? Hard cap: a VRAM slot (evicting the least recently used language that
+        is not speaking if needed). Either cap: the memory margin (``room``), freeing an idle language first; without
+        it the load waits ("queued") instead of running the GPU or the host out of memory."""
+        if self.room is not None and not self._has_room():
+            victim = next((n for n in self.resident if not self._busy(n)), None)
+            if victim is None:
+                return False
+            self._drop(victim)
+            if not self._has_room():
+                return False
         if not self.hard or len(self.resident) + len(self.loading) < self.vram_langs:
             return True
         victim = next((n for n in self.resident if not self._busy(n)), None)
@@ -89,6 +98,12 @@ class TalkerLangs:
             return False
         self._drop(victim)
         return True
+
+    def _has_room(self) -> bool:
+        try:
+            return bool(self.room())
+        except Exception:  # noqa: BLE001 - a failed measurement never blocks a load
+            return True
 
     def _drop(self, victim):
         obj = self.resident.pop(victim)

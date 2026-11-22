@@ -18,7 +18,7 @@ class Obj:
         self.closed = True
 
 
-def make(gates=None, vram=2, host=3, fail=(), hard=False):
+def make(gates=None, vram=2, host=3, fail=(), hard=False, room=None):
     fetched, built = [], []
 
     def fetch(name):
@@ -32,7 +32,7 @@ def make(gates=None, vram=2, host=3, fail=(), hard=False):
     def build(name, h):
         built.append((name, h))
         return Obj(name)
-    return TalkerLangs(fetch, build, vram_langs=vram, host_langs=host, hard=hard), fetched, built
+    return TalkerLangs(fetch, build, vram_langs=vram, host_langs=host, hard=hard, room=room), fetched, built
 
 
 def settle(c, names, in_use=lambda n: False, limit=3.0):
@@ -155,3 +155,21 @@ def test_soft_cap_stays_the_default():
     assert c.want("fr") == "loading"                 # over the cap while it speaks (the old behaviour)
     settle(c, ["fr"], in_use=lambda n: n in busy)
     assert len(c.resident) == 2 and c.stats()["cap"] == "soft"
+
+
+def test_no_memory_margin_queues_the_load_after_freeing_an_idle_language():
+    mem = {"ok": False}
+    c, _, _ = make(vram=4, room=lambda: mem["ok"] or len(c.resident) < 1)
+    c.want("it")
+    settle(c, ["it"])
+    assert c.want("fr") == "loading"                 # no margin, but "it" was idle: freed, then room
+    settle(c, ["fr"])
+    assert list(c.resident) == ["fr"]
+    speaking = {"fr"}
+    c.poll(lambda n: n in speaking)
+    assert c.want("en") == "queued"                  # no margin and nothing idle: wait, never OOM
+    for _ in range(10):
+        c.poll(lambda n: n in speaking)
+    assert "en" not in c.resident and not c.loading
+    mem["ok"] = True                                 # memory came back
+    settle(c, ["en"], in_use=lambda n: n in speaking)
