@@ -22,7 +22,7 @@ async function boot() {
   $("speakers").checked = recall("f2.speakers") !== "false";
   $("speakers").addEventListener("change", () => remember("f2.speakers", $("speakers").checked));
   $("lang").addEventListener("change", () => { remember("f2.lang", $("lang").value); fillScenarios(); showScenario(true); });
-  $("scenario").addEventListener("change", () => { remember("f2.scenario", $("scenario").value); showScenario(true); });
+  $("scenario").addEventListener("change", () => { remember("f2.scenario.v2", $("scenario").value); showScenario(true); });
   $("voice").addEventListener("change", () => remember("f2.voice", $("voice").value));
   if (location.hash === "#traces") showTab("traces");
   await refreshConfig();
@@ -114,14 +114,16 @@ function showLanguages(list) {
 
 // ------------------------------------------------------------------ scenarios
 function scenario() { return (S.scenarios || []).find((x) => x.id === $("scenario").value) || null; }
-// the scenarios offered for the selected language: the store always (the server's own tenant), the others when they
-// have demo lines or examples in that language (an African session cannot run the Italian / English / French lines)
+// the scenarios offered for the selected language: the free voice assistant (the default) and the store (the server's
+// own tenant) always, the others when they have demo lines or examples in that language (an African session cannot
+// run the Italian / English / French lines)
+const ALWAYS = ["assistant", "store"];
 function fillScenarios() {
   const lang = $("lang").value;
-  const ok = (x) => x.id === "store" || (x.languages || []).includes(lang);
+  const ok = (x) => ALWAYS.includes(x.id) || (x.languages || []).includes(lang);
   const list = (S.scenarios || []).filter(ok);
   fill($("scenario"), list.length ? list.map((x) => [x.id, x.title[lang] || x.title.en || x.id]) : [["store", "Furniture store"]],
-    recall("f2.scenario") || "store");
+    recall("f2.scenario.v2") || (list.some((x) => x.id === "assistant") ? "assistant" : "store"));
 }
 function loc(d, lang) { return d ? (d[lang] ?? d.en ?? Object.values(d)[0]) : undefined; }
 function showScenario(resetPrompt) {
@@ -215,7 +217,10 @@ function startMic() {
     // speakers: the microphone hears the agent and the engine would take it for a barge-in; while the agent is
     // audible (and 600 ms after), send silence instead (no spoken interruptions then; headphones keep them)
     const audible = S.outCtx && agentAudible(S.loudUntil, S.outCtx.currentTime, S.agentLoud, performance.now());
-    sendPcm($("speakers").checked && audible ? new Float32Array(x.length) : x);
+    let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
+    const db = 10 * Math.log10(sum / x.length + 1e-12);
+    S.gate = echoGate(S.gate, db, $("speakers").checked && audible, x.length / ctx.sampleRate * 1000);
+    sendPcm(S.gate.pass ? x : new Float32Array(x.length));
   };
   src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
   S.mic.proc = proc; S.mic.src = src;
@@ -227,6 +232,25 @@ function startMic() {
 // streams silence between replies too, so the queue never empties and the microphone stayed muted for good.
 function agentAudible(loudUntil, ctxNow, lastLoudMs, nowMs) {
   return (loudUntil || 0) > ctxNow || nowMs - (lastLoudMs || 0) < 600;
+}
+// speakers mode: while the agent is audible the microphone hears it back, and the engine would take that for a
+// barge-in. Learn the echo's level then and let the microphone through only when it is clearly louder (the caller
+// talking over the agent: 10 dB over the echo for 160 ms), and keep it open for a second after; else send silence.
+const GATE = { over_db: 10, open_ms: 160, hold_ms: 1000, warm_ms: 300 };
+function echoGate(g, db, audible, ms) {
+  g = g || { floor: null, warm: 0, loud: 0, hold: 0 };
+  if (!audible) return { floor: g.floor, warm: 0, loud: 0, hold: 0, pass: true };
+  const n = { ...g, warm: g.warm + ms };
+  if (n.floor === null || n.warm <= GATE.warm_ms) {                  // the first 300 ms of a reply: echo only
+    n.floor = n.floor === null ? db : 0.7 * n.floor + 0.3 * db;
+    return { ...n, loud: 0, hold: 0, pass: false };
+  }
+  const above = db > n.floor + GATE.over_db;
+  n.loud = above ? g.loud + ms : 0;
+  n.hold = n.loud >= GATE.open_ms ? GATE.hold_ms : Math.max(0, g.hold - ms);
+  if (!above && n.hold === 0) n.floor = 0.9 * n.floor + 0.1 * db;    // follow the echo, not the caller
+  n.pass = n.hold > 0;
+  return n;
 }
 function meter(v) { const el = $("micLevel"); if (el) el.style.transform = `scaleX(${Math.min(1, v * 4).toFixed(3)})`; }
 
@@ -252,7 +276,7 @@ function teardown(label) {
   if (S.pump) { clearInterval(S.pump); S.pump = null; }
   clearInterval(S.timer); S.timer = null;
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
-  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0;
+  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
 }

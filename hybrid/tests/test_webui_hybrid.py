@@ -148,3 +148,32 @@ def test_websocket_goes_through_the_page_origin_behind_https():
             'console.log(wsUrl({protocol: "https:", hostname: "203.0.113.5", host: "203.0.113.5:16849"}, 8788));')
     out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
     assert out == ["ws://127.0.0.1:8788/ws", "wss://203.0.113.5:16849/ws"]
+
+
+def test_echo_gate_lets_a_caller_talk_over_the_agent_but_not_its_echo():
+    """speakers mode: the agent's echo (about -50 dB here) stays muted; the caller talking 20 dB louder for 160 ms
+    opens the microphone and keeps it open for a second; with the agent silent everything passes."""
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
+    src = re.search(r"const GATE = .*?\nfunction echoGate\(.*?\n}\n", js, re.S).group(0)
+    assert "S.gate = echoGate(S.gate, db, $(\"speakers\").checked && audible" in js
+    src += """
+    let g = null; const out = [];
+    const run = (db, audible, n) => { for (let i = 0; i < n; i++) { g = echoGate(g, db, audible, 40); } out.push(g.pass); };
+    run(-30, false, 3);          // agent silent: the caller passes
+    run(-50, true, 20);          // agent talking, only its echo: muted (learning the floor)
+    run(-52, true, 10);          // still echo
+    run(-30, true, 2);           // the caller, 80 ms: not yet
+    run(-30, true, 3);           // 200 ms: open
+    run(-55, true, 10);          // a pause of 400 ms inside the hold: still open
+    run(-55, true, 30);          // after the hold: muted again
+    console.log(JSON.stringify(out));
+    """
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "[true,false,false,false,true,true,false]"
