@@ -225,6 +225,11 @@ class InProcTalker:
         return name in self.name_of.values() or any(c["name"] == name for c in self.cur.values()) or \
             any(j["name"] == name for q in self.jobs.values() for j in q)
 
+    def _speaking(self, name):
+        """A language with a reply being spoken or queued now (the hard VRAM cap never evicts it)."""
+        return any(c["name"] == name for c in self.cur.values()) or \
+            any(j["name"] == name for q in self.jobs.values() for j in q)
+
     def preload(self, lang, timeout=600.0):
         """Server start only: load a language and its default voice before sessions arrive (blocking)."""
         return self.langs.ensure(self.names(lang, None), timeout, self._in_use)
@@ -334,7 +339,7 @@ class InProcTalker:
         now = time.monotonic()
         with self.lock:
             floor = dict(self.floor)
-        self.langs.poll(self._in_use)                       # publish finished loads, evict unused ones
+        self.langs.poll(self._in_use, self._speaking)       # publish finished loads, evict unused ones
         for ss in list(self.cur):                           # cancelled rows stop at once
             if self.cur[ss]["epoch"] < floor.get(ss, 0):
                 self._finish(ss, self.cur[ss], cancelled=True)
@@ -1007,7 +1012,8 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
         vs = voices(a) if hasattr(a, "voice") else {}
         dv = next(iter(vs.values()), "")
         langs = TalkerLangs(fetch, build, vram_langs=int(getattr(a, "talker_vram_langs", 4)),
-                            host_langs=int(getattr(a, "talker_host_langs", 8)))
+                            host_langs=int(getattr(a, "talker_host_langs", 8)),
+                            hard=getattr(a, "talker_vram_cap", "soft") == "hard")
         talker = InProcTalker(sched, langs, default_voice=dv, names=names)
         talker.native_root = getattr(a, "pocket_voices", "") or os.environ.get("HYBRID_POCKET_VOICES", "")
         sched.talker = talker

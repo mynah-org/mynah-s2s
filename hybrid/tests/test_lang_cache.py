@@ -18,7 +18,7 @@ class Obj:
         self.closed = True
 
 
-def make(gates=None, vram=2, host=3, fail=()):
+def make(gates=None, vram=2, host=3, fail=(), hard=False):
     fetched, built = [], []
 
     def fetch(name):
@@ -32,7 +32,7 @@ def make(gates=None, vram=2, host=3, fail=()):
     def build(name, h):
         built.append((name, h))
         return Obj(name)
-    return TalkerLangs(fetch, build, vram_langs=vram, host_langs=host), fetched, built
+    return TalkerLangs(fetch, build, vram_langs=vram, host_langs=host, hard=hard), fetched, built
 
 
 def settle(c, names, in_use=lambda n: False, limit=3.0):
@@ -117,3 +117,41 @@ def test_talker_counts_an_open_sessions_language_as_in_use_between_replies():
     assert not InProcTalker._in_use(t, "fr")
     t.name_of.clear()
     assert not InProcTalker._in_use(t, "it@03")      # closed: evictable
+
+
+def test_hard_cap_never_exceeds_the_vram_languages_and_queues_the_rest():
+    c, _, _ = make(vram=2, hard=True)
+    speaking = {"it", "fr"}
+    for n in ("it", "fr"):
+        c.want(n)
+    settle(c, ["it", "fr"], in_use=lambda n: n in speaking)
+    assert c.want("en") == "queued"                  # both slots speaking: en waits, nothing over the cap
+    for _ in range(20):
+        c.poll(lambda n: n in speaking)
+        assert len(c.resident) + len(c.loading) <= 2
+    speaking.discard("fr")                           # fr stops speaking: en takes its slot
+    settle(c, ["en"], in_use=lambda n: n in speaking)
+    assert set(c.resident) == {"it", "en"} and not c.queued and c.evictions == 1
+    assert c.stats()["cap"] == "hard" and c.stats()["queue_wait_ms_max"] is not None
+
+
+def test_hard_cap_takes_the_slot_of_an_idle_open_language_not_a_speaking_one():
+    c, _, _ = make(vram=2, hard=True)
+    for n in ("it", "fr"):
+        c.want(n)
+    settle(c, ["it", "fr"])
+    c.get("fr")                                      # it: least recent
+    c.poll(in_use=lambda n: n in ("it", "fr"), busy=lambda n: n == "fr")   # it open but idle, fr speaking
+    assert c.want("en") == "loading"                 # a slot at once: it evicted (its session reloads later)
+    settle(c, ["en"], in_use=lambda n: n in ("it", "fr"))
+    assert set(c.resident) == {"fr", "en"}
+
+
+def test_soft_cap_stays_the_default():
+    c, _, _ = make(vram=1)
+    busy = {"it"}
+    c.want("it")
+    settle(c, ["it"], in_use=lambda n: n in busy)
+    assert c.want("fr") == "loading"                 # over the cap while it speaks (the old behaviour)
+    settle(c, ["fr"], in_use=lambda n: n in busy)
+    assert len(c.resident) == 2 and c.stats()["cap"] == "soft"

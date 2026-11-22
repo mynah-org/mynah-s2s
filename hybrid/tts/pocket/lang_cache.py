@@ -1,8 +1,11 @@
 """Talker languages: which are resident on the GPU, and loading the others CONCURRENTLY (never on the scheduler).
 
 Three tiers, each an LRU:
-  VRAM   ``vram_langs`` ready models (soft cap: a language in use is never evicted; when every resident language is
-         in use, a new one is loaded anyway and the cache shrinks back once they are free)
+  VRAM   ``vram_langs`` ready models. Soft cap (default): a language in use is never evicted; when every resident
+         language is in use, a new one is loaded anyway and the cache shrinks back once they are free. Hard cap
+         (``hard=True``): never more than ``vram_langs`` resident or loading; a new language takes the slot of the
+         least recently used one that is not speaking (its idle sessions reload it on their next reply), else it
+         waits ("queued") until one stops speaking. GPU memory then stays bounded whatever the callers ask.
   host   ``host_langs`` packages kept in (pinned) host RAM, so a re-load skips the disk
   disk   the package directory (or a checkpoint)
 
@@ -24,7 +27,7 @@ from collections import OrderedDict
 
 class TalkerLangs:
     def __init__(self, fetch, build, vram_langs: int = 4, host_langs: int = 8, clock=time.monotonic,
-                 on_event=None):
+                 on_event=None, hard: bool = False):
         """fetch(name) -> host object (package in RAM); build(name, host_obj) -> resident object (model + voices).
         on_event(dict): optional listener for load / evict events (tracing)."""
         self.fetch, self.build = fetch, build
@@ -33,6 +36,11 @@ class TalkerLangs:
         self.resident: OrderedDict = OrderedDict()        # name -> built object (LRU order: oldest first)
         self.host: OrderedDict = OrderedDict()            # name -> host object (loader thread only)
         self.loading: dict = {}                           # name -> t_requested
+        self.hard = bool(hard)
+        self.queued: OrderedDict = OrderedDict()          # hard cap: name -> t_requested, waiting for a VRAM slot
+        self._in_use = lambda name: False                 # the last predicates poll() got
+        self._busy = lambda name: False
+        self.queue_waits: list = []                       # hard cap: ms a language waited for its slot
         self.failed: dict = {}                            # name -> error text (last failure)
         self._q: queue.Queue = queue.Queue()
         self._done: queue.Queue = queue.Queue()
@@ -59,13 +67,42 @@ class TalkerLangs:
             return "ready"
         if name in self.failed:
             return f"failed: {self.failed[name]}"
-        if name not in self.loading:
-            self.loading[name] = self.clock()
-            self._q.put(name)
+        if name in self.loading:
+            return "loading"
+        if name in self.queued:
+            return "queued"
+        if not self._admit():
+            self.queued[name] = self.clock()
+            self._emit({"ev": "queued", "name": name})
+            return "queued"
+        self.loading[name] = self.clock()
+        self._q.put(name)
         return "loading"
 
-    def poll(self, in_use=lambda name: False) -> list:
-        """Publish finished loads and evict down to ``vram_langs``; -> the names that became ready."""
+    def _admit(self) -> bool:
+        """Hard cap: is there a VRAM slot for one more language (evicting the least recently used one that is not
+        speaking if needed)? Always True with the soft cap."""
+        if not self.hard or len(self.resident) + len(self.loading) < self.vram_langs:
+            return True
+        victim = next((n for n in self.resident if not self._busy(n)), None)
+        if victim is None:
+            return False
+        self._drop(victim)
+        return True
+
+    def _drop(self, victim):
+        obj = self.resident.pop(victim)
+        self.evictions += 1
+        self._emit({"ev": "evicted", "name": victim})
+        close = getattr(obj, "close", None)
+        if close is not None:
+            close()
+
+    def poll(self, in_use=lambda name: False, busy=None) -> list:
+        """Publish finished loads, evict down to ``vram_langs`` and (hard cap) start the queued loads that now have a
+        slot; -> the names that became ready. in_use(name): an open session speaks it (never evicted by the soft
+        cap); busy(name): it is speaking right now (never evicted by the hard cap; default: in_use)."""
+        self._in_use, self._busy = in_use, busy or in_use
         ready = []
         while True:
             try:
@@ -83,6 +120,13 @@ class TalkerLangs:
             self._emit({"ev": "loaded", "name": name, **info})
             ready.append(name)
         self._evict(in_use, keep=set(ready))
+        for name in list(self.queued):                    # hard cap: oldest request first
+            if not self._admit():
+                break
+            t_req = self.queued.pop(name)
+            self.queue_waits.append(round((self.clock() - t_req) * 1000, 1))
+            self.loading[name] = t_req                    # its wait_ms counts the queue too
+            self._q.put(name)
         return ready
 
     def _evict(self, in_use, keep=()):
@@ -90,12 +134,7 @@ class TalkerLangs:
             victim = next((n for n in self.resident if n not in keep and not in_use(n)), None)
             if victim is None:
                 return                                    # everything resident is in use: soft cap
-            obj = self.resident.pop(victim)
-            self.evictions += 1
-            self._emit({"ev": "evicted", "name": victim})
-            close = getattr(obj, "close", None)
-            if close is not None:
-                close()
+            self._drop(victim)
 
     def ensure(self, name, timeout: float = 300.0, in_use=lambda name: False):
         """Blocking load (server start / preload only, never from a running session)."""
@@ -121,7 +160,9 @@ class TalkerLangs:
             by[tier] = {"n": len(ls), "build_ms_p50": pct([x["build_ms"] for x in ls], .5),
                         "total_ms_p50": pct([x["fetch_ms"] + x["build_ms"] for x in ls], .5),
                         "total_ms_max": max([x["fetch_ms"] + x["build_ms"] for x in ls], default=None)}
-        return {"resident": list(self.resident), "host": len(self.host), "loading": list(self.loading),
+        return {"cap": "hard" if self.hard else "soft", "vram_langs": self.vram_langs, "queued": list(self.queued),
+                "queue_wait_ms_max": max(self.queue_waits, default=None),
+                "resident": list(self.resident), "host": len(self.host), "loading": list(self.loading),
                 "loads": len(self.loads), "evictions": self.evictions, "host_evictions": self.host_evictions,
                 "failed": dict(self.failed), "by_tier": by,
                 "wait_ms_p50": pct([x.get("wait_ms") for x in self.loads], .5),
