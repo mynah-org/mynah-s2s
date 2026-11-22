@@ -70,3 +70,12 @@ def test_http_health_route():
 def test_host_ram_reading_is_a_number_or_none():
     v = host_ram_available_gb()
     assert v is None or v > 0
+
+
+def test_health_carries_the_talker_cache_and_never_fails_on_it():
+    s = server()
+    s.talker_stats = lambda: {"cap": "hard", "vram_langs": 3, "resident": ["it", "en", "fr"], "queued": ["de"]}
+    code, body = s.health()
+    assert code == 200 and body["talker"]["cap"] == "hard" and body["talker"]["queued"] == ["de"]
+    s.talker_stats = lambda: 1 / 0
+    assert s.health()[0] == 200

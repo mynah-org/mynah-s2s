@@ -9,7 +9,7 @@ GROUP ?=
 
 .DEFAULT_GOAL := help
 .PHONY: hybrid-multi-setup hybrid-multi-plan hybrid-multi-serve hybrid-multi hybrid-african-setup hybrid-african-plan hybrid-african-serve hybrid-african test-engine \
-	test-engine-torch test-hybrid-multi-gpu test-hybrid-multi-e2e test-hybrid-african-e2e hybrid-multi-lang-suite traces help setup setup-all setup-tts setup-asr doctor ws-check corpus test-cpu test-gpu demo e2e-fc e2e-corpus multi multi-notools \
+	smoke test-engine-torch test-hybrid-multi-gpu test-hybrid-multi-e2e test-hybrid-african-e2e hybrid-multi-lang-suite traces help setup setup-all setup-tts setup-asr doctor ws-check corpus test-cpu test-gpu demo e2e-fc e2e-corpus multi multi-notools \
         multi-mixed custom serve int4-pack w8-pack client webui webui-gpu asr score reproduce \
         f2 f2-setup f2-plan f2-serve f2-webui f2-traces f2-lang-suite test-f2 test-f2-torch test-f2-gpu test-f2-e2e e2e-samples \
         f3 f3-setup f3-plan f3-serve test-f3-e2e voicechat
@@ -122,6 +122,8 @@ hybrid-multi-lang-suite: ## hybrid-multi profile language suite (opt-in, GPU): t
 test-hybrid-multi-gpu: ## hybrid-multi profile: unit tests + GPU smoke tests on the real models (after hybrid-multi-setup)
 	set -a; . "$(MULTI_ENV)"; set +a; PYTHONPATH="$(CURDIR)/v2/src" HF_HUB_OFFLINE=1 $(HYBRID_PYTHON) -m pytest -q \
 		hybrid/tests --gpu
+smoke: ## GPU gate of a machine (~5 min, run it first): pinned environment, server READY, /health, 1 then 8 sessions, alive after (PROFILE=hybrid-multi|hybrid-african, TALKER=phonemes)
+	PROFILE=$(or $(PROFILE),hybrid-multi) TALKER=$(TALKER) HYBRID_PYTHON=$(HYBRID_PYTHON) bash hybrid/lab/smoke.sh
 test-hybrid-multi-e2e: ## hybrid-multi profile end to end per language from the recorded callers (HYBRID_E2E_LANGS=it,de to pick)
 	set -a; . "$(MULTI_ENV)"; set +a; HYBRID_E2E_LANGS="$${HYBRID_E2E_LANGS:-$${F2_E2E_LANGS:-$(call envv,LANGS)}}" HYBRID_E2E=1 \
 		PYTHONPATH="$(CURDIR)/v2/src" \

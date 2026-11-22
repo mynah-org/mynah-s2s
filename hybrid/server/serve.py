@@ -160,7 +160,8 @@ def main():  # pragma: no cover - GPU
                           voices=lambda: voice_names(res),
                           make_caller=lambda sid, lang, voice: res.make_talker(sid, lang, voice_for(res, voice, lang)),
                           scenarios=SC.public, stack=B.stack(a, getattr(pocket, "ready", None)),
-                          resources=free_memory, min_vram_gb=a.min_free_vram_gb, min_ram_gb=a.min_free_ram_gb)
+                          resources=free_memory, min_vram_gb=a.min_free_vram_gb, min_ram_gb=a.min_free_ram_gb,
+                          talker_stats=getattr(getattr(pocket, "langs", None), "stats", None))
         try:
             asyncio.run(srv.serve(a.host, a.port, ready=lambda: print(
                 f"READY port={a.port} " + json.dumps(loads, default=str), flush=True)))

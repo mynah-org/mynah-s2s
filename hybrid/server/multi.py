@@ -161,7 +161,7 @@ def host_ram_available_gb():
 class MultiServer:
     def __init__(self, make_pipeline, max_sessions: int = 4, idle_timeout_s: float = 60.0, profile: str = "f2",
                  languages=None, voices=None, make_caller=None, scenarios=None, stack=None,
-                 resources=None, min_vram_gb: float = 0.0, min_ram_gb: float = 0.0):
+                 resources=None, min_vram_gb: float = 0.0, min_ram_gb: float = 0.0, talker_stats=None):
         """languages: callable -> [{"code", "name", "tested"}], the languages a session may ask for (sent with the
         health probe's server.ready, so the web UI lists them). voices: callable -> voice names (also in
         server.ready). make_caller(sid, lang, voice) -> a talker client for the demo dialogue's caller (None: no
@@ -174,6 +174,7 @@ class MultiServer:
         self.resources = resources           # callable -> (free GPU GB, available host GB): the admission check
         self.min_vram_gb, self.min_ram_gb = min_vram_gb, min_ram_gb
         self.refused = 0
+        self.talker_stats = talker_stats     # callable -> the talker language cache's stats (GET /health)
         self.active: dict = {}
         self.lock = threading.Lock()
 
@@ -325,6 +326,13 @@ class MultiServer:
                 "max_sessions": self.max_sessions, "refused": self.refused,
                 "free_vram_gb": None if vram is None else round(vram, 2),
                 "free_ram_gb": None if ram is None else round(ram, 2)}
+        if self.talker_stats is not None:
+            try:
+                st = dict(self.talker_stats())
+                body["talker"] = {k: st.get(k) for k in ("cap", "vram_langs", "resident", "loading", "queued", "host",
+                                                         "loads", "evictions", "queue_wait_ms_max", "wait_ms_max")}
+            except Exception:  # noqa: BLE001 - the health answer never fails on the stats
+                pass
         return (200 if why is None else 503), body
 
     def _http(self, connection, request):
