@@ -78,6 +78,7 @@ class CrossStep:
         self.scratch = pool.free.pop()           # padding rows of a graph bucket write their KV here
         self.graphs = graphs and self.dev.type == "cuda"
         self.g: dict = {}                         # bucket -> (graph, static inputs, static outputs)
+        self.frozen = False                       # capture_all() done: a missing bucket runs eager, never captured
         self.mempool = None
         self.fused, _ = P._pocket_swap()
         self.stats = {"captures": 0, "replays": 0, "eager": 0, "assigns": 0}
@@ -206,6 +207,21 @@ class CrossStep:
                 "rc": torch.zeros(self.G, dtype=torch.int32, device=dev),
                 "noise": torch.zeros(n, self.ldim, device=dev)}
 
+    def capture_all(self) -> int:
+        """Capture every row bucket now, then freeze. A capture while other threads use the GPU (the LLM's prefill,
+        the language loader, the ears) is not safe even with thread_local capture: on a discrete GPU a lazy capture
+        at a new concurrency level stalled the whole server for 40-50 s and then crashed it (segmentation fault).
+        So every capture happens at server start, before any session; returns how many were captured."""
+        n = 0
+        if self.graphs:
+            for b in BUCKETS:
+                if b not in self.g:
+                    self._graph(b)
+                    n += 1
+            torch.cuda.synchronize(self.dev)
+        self.frozen = True
+        return n
+
     def _graph(self, n):
         hit = self.g.get(n)
         if hit is not None:
@@ -259,6 +275,8 @@ class CrossStep:
                             dtype=torch.long).to(dev, non_blocking=True)
         grc = torch.tensor(r0 + counts, dtype=torch.int32).to(dev, non_blocking=True)
         n = next((x for x in BUCKETS if x >= B), None) if self.graphs else None
+        if n is not None and n not in self.g and self.frozen:
+            n = None                              # never capture while serving: this bucket runs eager
         if n is not None and n not in self.g:
             try:
                 self._graph(n)

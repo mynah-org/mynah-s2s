@@ -242,6 +242,24 @@ class InProcTalker:
         return name in self.name_of.values() or any(c["name"] == name for c in self.cur.values()) or \
             any(j["name"] == name for q in self.jobs.values() for j in q)
 
+    def warm_graphs(self) -> int:
+        """Server start, on the GPU scheduler thread, after the preloads: the delta talker's cross-language table and
+        every CUDA graph of its row buckets, before any session (a capture while serving can stall and crash the
+        server). Returns the number of graphs captured."""
+        if self.step_mode != "cross":
+            return 0
+        from .tts.pocket.cross_step import CrossStep
+        n = 0
+        for name in list(self.langs.resident):
+            b = getattr(self.langs.resident[name], "batch", None)
+            pool = getattr(b, "pool", None)
+            if pool is None or getattr(b.m, "base", None) is None:
+                continue
+            if getattr(pool, "cross", None) is None:
+                pool.cross = CrossStep(pool, b.m)
+            n += pool.cross.capture_all()
+        return n
+
     def _speaking(self, name):
         """A language with a reply being spoken or queued now (the hard VRAM cap never evicts it)."""
         return any(c["name"] == name for c in self.cur.values()) or \
@@ -1038,6 +1056,9 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
             t0 = time.monotonic()
             sched.call(lambda lang=lang: talker.preload(lang))
             ready[f"talker_{lang}"] = {"load_s": round(time.monotonic() - t0, 1), **sched.mem(), "rss_peak_gb": rss()}
+        t0 = time.monotonic()
+        graphs = sched.call(talker.warm_graphs)            # before any session: never captured while serving
+        ready["talker_graphs"] = {"captured": graphs, "s": round(time.monotonic() - t0, 1)}
         talker.ready = {"ev": "ready", "inproc": True}
         return talker, catalog
 

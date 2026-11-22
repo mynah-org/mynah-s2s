@@ -173,3 +173,26 @@ def test_no_memory_margin_queues_the_load_after_freeing_an_idle_language():
     assert "en" not in c.resident and not c.loading
     mem["ok"] = True                                 # memory came back
     settle(c, ["en"], in_use=lambda n: n in speaking)
+
+
+def test_talker_captures_its_graphs_at_start_for_every_resident_family(monkeypatch):
+    import types
+    from types import SimpleNamespace as NS
+    from hybrid.runtime import InProcTalker
+    made = []
+
+    class FakeCross:
+        def __init__(self, pool, m):
+            made.append(m)
+
+        def capture_all(self):
+            return 4
+    monkeypatch.setitem(sys.modules, "hybrid.tts.pocket.cross_step", types.SimpleNamespace(CrossStep=FakeCross))
+    pool = NS(cross=None)
+    m = NS(base=object())
+    res = {"it": NS(batch=NS(pool=pool, m=m)), "fr": NS(batch=NS(pool=pool, m=m)),
+           "xx": NS(batch=NS(pool=None, m=m))}
+    t = NS(step_mode="cross", langs=NS(resident=res))
+    assert InProcTalker.warm_graphs(t) == 8 and len(made) == 1     # one table per shared pool, built once
+    t.step_mode = "own"
+    assert InProcTalker.warm_graphs(t) == 0
