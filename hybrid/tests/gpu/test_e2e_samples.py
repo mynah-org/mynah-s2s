@@ -65,13 +65,15 @@ def engine():
     B.resolve_llm(a)
     ears = B.start_ears(a, out)
     spec = B.tenant(a)
-    talker = B.start_pocket(a, out)
+    talker = B.start_talker(a, out)                     # the server's talker: delta, or --talker-mode phonemes-eu
     qproc = B.start_qwen(a, out)
     res = Resources(ears=ears, make_llm=B.qwen_factory(a, qproc, spec), make_talker=B.talker_factory(a, talker),
                     voices=B.voices(a), voice_map=B.voice_map(a), second_pass=getattr(a, "asr_second_pass", "on") == "on", ears_thr=B.thresholds(a),
                     trace_dir=str(out))
     if getattr(talker, "catalog", None) is not None:
         res.languages = talker.catalog.languages
+    elif B.talker_languages(a) is not None:
+        res.languages = B.talker_languages(a)
     srv = MultiServer(lambda sid, lang, voice, prompt, sink, **kw: make_pipeline(res, sid, lang, voice, prompt, sink,
                                                                                  **kw), max_sessions=PARALLEL + 1)
     ready = threading.Event()
@@ -103,7 +105,8 @@ def results():
     out.mkdir(parents=True, exist_ok=True)
 
     def report(r):
-        st = e["talker"].langs.stats()
+        langs = getattr(e["talker"], "langs", None)
+        st = langs.stats() if hasattr(langs, "stats") else {}   # the delta talker's language cache
         print("E2E", json.dumps({"lang": r["lang"], "pass": r["pass"], "tools": r["tools"],
                                  "lines": [(x.get("ratio"), x.get("answered")) for x in r["lines"]],
                                  "wall_s": r.get("wall_s"), "errors": r["errors"],
