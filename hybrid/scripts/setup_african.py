@@ -34,7 +34,7 @@ PHONEMES = "gabrione/pocket-tts-phonemes-africa"
 ENGLISH_TABLE = ("gabrione/pocket-tts-phonemes-multilang", ["lexicon/en.tsv"])   # AfricaTTS's English words, no espeak
 OMNI_FILE = {"3b": "omni3b_v2", "1b": "omni1b_v2", "300m": "omni300m_v2"}
 ENV_KEY = {"3b": "HYBRID_OMNI_3B_SAFETENSORS", "1b": "HYBRID_OMNI_1B_SAFETENSORS", "300m": "HYBRID_OMNI_300_SAFETENSORS"}
-TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts>=4.0.1,<5", "librosa"]
+TALKER_PIP = ["africa-tts==0.5.2", "pocket-tts==4.0.1", "librosa==1.0.1"]
 TTS_FILES = ["config.yaml", "model.safetensors", "tokenizer.json", "voices/*", "README.md"]   # not the mobile G2P
 CALLER = "kin.wav"                     # a voice of another language as the demo caller, so it differs from the agent's
 
@@ -74,8 +74,10 @@ def espeak_ng() -> str:  # pragma: no cover - system library
 
 # The phoneme talker runs in the engine's own process (single runtime): pocket-tts (MIT) goes into the engine's
 # environment without its dependencies (they would replace the engine's torch), plus the light ones it imports.
-ENGINE_PHONEME_PIP = ["einops", "sentencepiece", "tokenizers", "safetensors", "scipy", "pyyaml", "soundfile", "requests"]
-ENGINE_PHONEME_NODEPS = ["pocket-tts>=4.0.1,<5"]
+# exact versions: the same as pyproject.toml's phonemes / african extras (a test keeps them equal)
+ENGINE_PHONEME_PIP = ["einops==0.8.2", "sentencepiece==0.2.3", "tokenizers==0.23.3", "safetensors==0.8.0",
+                      "scipy==1.18.1", "pyyaml==6.0.4", "soundfile==0.14.0", "requests==2.34.2", "pydantic==2.14.4"]
+ENGINE_PHONEME_NODEPS = ["pocket-tts==4.0.1"]
 ENGINE_AFRICA_NODEPS = ["africa-tts==0.5.2", "africa-g2p==0.3.5"]   # AfricaTTS's model + G2P in the engine's process
 
 

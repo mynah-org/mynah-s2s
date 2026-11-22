@@ -3,47 +3,48 @@ name = "mynah-s2s"
 version = "0.4.0"
 description = "Realtime speech-to-speech voice agents on one GPU: the hybrid engine (ears, LLM, talker in one process)"
 license = {text = "MIT"}
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 # The hybrid engine's runtime (hybrid/requirements.txt says the same for pip users). torch comes from the PyTorch
 # CUDA index below on Linux; scripts/install.sh picks the index for the driver's CUDA instead.
 dependencies = [
-  "torch==2.13.0",            # the version the engine is validated with (lab machines); 2.14.1 crashed under load
-  "triton>=3.2; sys_platform == 'linux'",
-  "safetensors>=0.4",
-  "tokenizers>=0.20",
-  "jinja2>=3.1",
-  "numpy>=1.26",
-  "scipy>=1.11",
-  "websockets>=14",
-  "soxr>=0.3",
-  "huggingface_hub>=0.25",
+  # exact versions, validated together on a clean GPU machine (2026-11-22); uv.lock pins the rest
+  "torch==2.13.0",            # 2.14.1 segfaulted under concurrent sessions
+  "triton==3.7.1; sys_platform == 'linux'",
+  "safetensors==0.8.0",
+  "tokenizers==0.23.3",
+  "jinja2==3.1.6",
+  "numpy==2.5.5",
+  "scipy==1.18.1",
+  "websockets==17.4",
+  "soxr==1.1.0",
+  "huggingface_hub==2.4.0",
 ]
 
 [project.optional-dependencies]
 # the phoneme talker (pocket-tts runs in the engine's process; its torch requirement is the engine's torch)
 phonemes = [
-  "pocket-tts>=4.0.1,<5",
-  "einops>=0.4",
-  "sentencepiece>=0.2.1",
-  "pyyaml>=6",
-  "soundfile>=0.12",
-  "requests>=2.20",
-  "pydantic>=2",
+  "pocket-tts==4.0.1",
+  "einops==0.8.2",
+  "sentencepiece==0.2.3",
+  "pyyaml==6.0.4",
+  "soundfile==0.14.0",
+  "requests==2.34.2",
+  "pydantic==2.14.4",
 ]
 # the hybrid-african profile: AfricaTTS (weights CC-BY-NC-4.0) and its G2P, in the engine's process
 african = [
-  "pocket-tts>=4.0.1,<5",
-  "einops>=0.4",
-  "sentencepiece>=0.2.1",
-  "pyyaml>=6",
-  "soundfile>=0.12",
-  "requests>=2.20",
-  "pydantic>=2",
+  "pocket-tts==4.0.1",
+  "einops==0.8.2",
+  "sentencepiece==0.2.3",
+  "pyyaml==6.0.4",
+  "soundfile==0.14.0",
+  "requests==2.34.2",
+  "pydantic==2.14.4",
   "africa-tts==0.5.2",
   "africa-g2p==0.3.5",
-  "librosa>=0.10",
+  "librosa==1.0.1",
 ]
-test = ["pytest>=8,<9.2"]
+test = ["pytest==9.1.1"]
 
 [tool.uv]
 package = false

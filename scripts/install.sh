@@ -45,7 +45,7 @@ elif [ "$CUDA" -ge 124 ]; then IDX=cu124
 else echo "driver CUDA ${CUDA} too old: torch needs CUDA 12.4 or newer (update the NVIDIA driver)"; exit 1; fi
 say "GPU: $GPU, driver CUDA ${CUDA:0:2}.${CUDA:2}: torch from the $IDX index"
 command -v python3 >/dev/null || { echo "python3 (3.10 or newer) is needed"; exit 1; }
-python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "python3 3.10 or newer is needed"; exit 1; }
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || { echo "python3 3.12 or newer is needed"; exit 1; }
 command -v make >/dev/null || { echo "make is needed (apt install make)"; exit 1; }
 
 # 2. the environment
@@ -60,7 +60,7 @@ PY="$(cd "$VENV" && pwd)/bin/python"
 "$PY" -c "import torch, sys; sys.exit(torch.__version__.split('+')[0] != '$TORCH')" \
   || "$PY" -m uv pip install --python "$PY" --reinstall "torch==$TORCH" --index-url "https://download.pytorch.org/whl/$IDX"
 "$PY" -m uv pip install --python "$PY" -r hybrid/requirements.txt
-"$PY" -m uv pip install --python "$PY" pytest      # make test-engine
+"$PY" -m uv pip install --python "$PY" pytest==9.1.1      # make test-engine (the pyproject's test extra)
 "$PY" -c 'import torch; assert torch.cuda.is_available(), "torch does not see the GPU"; print("[install] torch", torch.__version__, "on", torch.cuda.get_device_name(0))'
 [ "$MODELS" = 1 ] || { say "environment ready ($PY); models not downloaded (--no-models)"; exit 0; }
 
