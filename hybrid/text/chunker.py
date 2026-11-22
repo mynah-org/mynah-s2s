@@ -18,7 +18,7 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
-from .normalize import LANGS, normalize, split_safe
+from .normalize import normalize, resolve, split_safe
 
 _END = re.compile(r"[.!?…]+[\"')\]»”’]*\s|[。！？।॥።፧؟]+[\"')\]»”’」』]*\s*")
 _CLAUSE = ",;:、，；،፣፤"
@@ -61,7 +61,7 @@ def clean_for_speech(text: str) -> str:
 
 
 def speech_text(text: str, lang: str) -> str:
-    t = normalize(text, lang) if lang in LANGS else text
+    t = normalize(text, lang) if resolve(lang) else text
     return clean_for_speech(t)
 
 

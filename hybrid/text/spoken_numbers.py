@@ -220,6 +220,7 @@ def ground_codes(args: dict, user_texts: list, lang: str) -> tuple:
     """Every model we tried garbles Italian spoken postcodes on its own ("uno zero uno due uno" -> "01201", E report).
     For a code-like argument whose value is NOT among the codes the caller said (transcripts of this session), take the
     caller's code that is an anagram of it or within edit distance 2 (unique match only). -> (args, fixes)."""
+    lang = _lang(lang)
     cands = []
     for t in user_texts or []:
         for c in codes_in(t, lang):
@@ -240,8 +241,16 @@ def ground_codes(args: dict, user_texts: list, lang: str) -> tuple:
     return out, fixes
 
 
+def _lang(lang: str) -> str:
+    """The language the numbers of ``lang`` are said in (its own, or borrowed: hybrid.text.normalize.resolve)."""
+    from hybrid.text.normalize import resolve
+    r = resolve(lang) if lang not in _DIG else None
+    return r[0] if r else lang
+
+
 def normalize_args(args: dict, lang: str) -> dict:
     """A copy of tool arguments with spoken numbers turned into digits (strings only, nested dicts included)."""
+    lang = _lang(lang)
     out = {}
     for k, v in (args or {}).items():
         if isinstance(v, str):

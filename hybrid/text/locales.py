@@ -98,7 +98,7 @@ SPEC = {**EU, **AFRICA}
 CURRENCY_SIGNS = {"€": "EUR", "$": "USD", "US$": "USD", "£": "GBP", "¥": "JPY", "₩": "KRW", "₹": "INR", "₽": "RUB",
                   "zł": "PLN", "Kč": "CZK", "₺": "TRY", "KSh": "KES", "Ksh": "KES", "TSh": "TZS", "USh": "UGX",
                   "FRw": "RWF", "RF": "RWF", "₦": "NGN", "R": "ZAR", "Br": "ETB", "GH₵": "GHS", "₵": "GHS",
-                  "FCFA": "XOF", "CFA": "XOF", "CHF": "CHF", "Fr.": "CHF"}
+                  "FCFA": "XOF", "F CFA": "XOF", "CFA": "XOF", "CHF": "CHF", "Fr.": "CHF"}
 CURRENCY_CODES = "EUR USD GBP CHF JPY KRW INR RUB PLN CZK TRY KES TZS UGX RWF NGN ZAR ETB GHS XOF".split()
 
 

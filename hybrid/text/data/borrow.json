@@ -1,0 +1,6785 @@
+{
+"source": "cldr",
+"note": "numbers of a language without number rules, said in the official language of its likely region (CLDR likelySubtags / territoryInfo)",
+"alias": {
+"aam": "aas",
+"aar": "aa",
+"abk": "ab",
+"adp": "dz",
+"afr": "af",
+"agp": "apf",
+"ais": "ami",
+"ajp": "apc",
+"ajt": "aeb",
+"aju": "jrb",
+"aka": "ak",
+"alb": "sq",
+"als": "sq",
+"amh": "am",
+"ara": "ar",
+"arb": "ar",
+"arg": "an",
+"arm": "hy",
+"asd": "snz",
+"asm": "as",
+"aue": "ktz",
+"ava": "av",
+"ave": "ae",
+"aym": "ay",
+"ayr": "ay",
+"ayx": "nun",
+"aze": "az",
+"azj": "az",
+"bak": "ba",
+"bam": "bm",
+"baq": "eu",
+"baz": "nvo",
+"bcc": "bal",
+"bcl": "bik",
+"bel": "be",
+"ben": "bn",
+"bgm": "bcg",
+"bh": "bho",
+"bhk": "fbl",
+"bic": "bir",
+"bih": "bho",
+"bis": "bi",
+"bjd": "drl",
+"bjq": "bzc",
+"bkb": "ebk",
+"blg": "iba",
+"bod": "bo",
+"bos": "bs",
+"bre": "br",
+"btb": "beb",
+"bul": "bg",
+"bur": "my",
+"bxk": "luy",
+"bxr": "bua",
+"cat": "ca",
+"ccq": "rki",
+"ces": "cs",
+"cha": "ch",
+"che": "ce",
+"chi": "zh",
+"chu": "cu",
+"chv": "cv",
+"cjr": "mom",
+"cka": "cmr",
+"cld": "syr",
+"cmk": "xch",
+"cmn": "zh",
+"cnr": "sr",
+"cor": "kw",
+"cos": "co",
+"coy": "pij",
+"cqu": "quh",
+"cre": "cr",
+"cwd": "cr",
+"cym": "cy",
+"cze": "cs",
+"daf": "dnj",
+"dan": "da",
+"dap": "njz",
+"deu": "de",
+"dgo": "doi",
+"dhd": "mwr",
+"dik": "din",
+"diq": "zza",
+"dit": "dif",
+"div": "dv",
+"djl": "dze",
+"dkl": "aqd",
+"drh": "mn",
+"drr": "kzk",
+"drw": "fa",
+"dud": "uth",
+"duj": "dwu",
+"dut": "nl",
+"dwl": "dbt",
+"dzo": "dz",
+"ekk": "et",
+"ell": "el",
+"elp": "amq",
+"emk": "man",
+"eng": "en",
+"epo": "eo",
+"esk": "ik",
+"est": "et",
+"eus": "eu",
+"ewe": "ee",
+"fao": "fo",
+"fas": "fa",
+"fat": "ak",
+"fij": "fj",
+"fin": "fi",
+"fra": "fr",
+"fre": "fr",
+"fry": "fy",
+"fuc": "ff",
+"ful": "ff",
+"gav": "dev",
+"gaz": "om",
+"gbc": "wny",
+"gbo": "grb",
+"geo": "ka",
+"ger": "de",
+"gfx": "vaj",
+"ggn": "gvr",
+"ggo": "esg",
+"ggr": "gtu",
+"gio": "aou",
+"gla": "gd",
+"gle": "ga",
+"glg": "gl",
+"gli": "kzk",
+"glv": "gv",
+"gno": "gon",
+"gom": "kok",
+"gre": "el",
+"grn": "gn",
+"gti": "nyc",
+"gug": "gn",
+"guj": "gu",
+"guv": "duz",
+"gya": "gba",
+"hat": "ht",
+"hau": "ha",
+"hbs": "sr",
+"hdn": "hai",
+"hea": "hmn",
+"heb": "he",
+"her": "hz",
+"him": "srx",
+"hin": "hi",
+"hmo": "ho",
+"hrr": "jal",
+"hrv": "hr",
+"hun": "hu",
+"hye": "hy",
+"ibi": "opa",
+"ibo": "ig",
+"ice": "is",
+"ido": "io",
+"iii": "ii",
+"ike": "iu",
+"iku": "iu",
+"ile": "ie",
+"ill": "ilm",
+"ilw": "gal",
+"in": "id",
+"ina": "ia",
+"ind": "id",
+"ipk": "ik",
+"isl": "is",
+"ita": "it",
+"iw": "he",
+"izi": "eza",
+"jar": "jgk",
+"jav": "jv",
+"jeg": "oyb",
+"ji": "yi",
+"jpn": "ja",
+"jw": "jv",
+"kal": "kl",
+"kan": "kn",
+"kas": "ks",
+"kat": "ka",
+"kau": "kr",
+"kaz": "kk",
+"kdv": "zkd",
+"kgc": "tdf",
+"kgd": "ncq",
+"kgh": "kml",
+"kgm": "plu",
+"khk": "mn",
+"khm": "km",
+"kik": "ki",
+"kin": "rw",
+"kir": "ky",
+"kmr": "ku",
+"knc": "kr",
+"kng": "kg",
+"koj": "kwv",
+"kom": "kv",
+"kon": "kg",
+"kor": "ko",
+"kpp": "jkm",
+"kpv": "kv",
+"krm": "bmf",
+"ktr": "dtp",
+"kua": "kj",
+"kur": "ku",
+"kvs": "gdj",
+"kwq": "yam",
+"kxe": "tvd",
+"kxl": "kru",
+"kzh": "dgl",
+"kzj": "dtp",
+"kzt": "dtp",
+"lak": "ksp",
+"lao": "lo",
+"lat": "la",
+"lav": "lv",
+"lbk": "bnc",
+"leg": "enl",
+"lii": "raq",
+"lim": "li",
+"lin": "ln",
+"lit": "lt",
+"llo": "ngt",
+"lmm": "rmx",
+"ltz": "lb",
+"lub": "lu",
+"lug": "lg",
+"lvs": "lv",
+"mac": "mk",
+"mah": "mh",
+"mal": "ml",
+"mao": "mi",
+"mar": "mr",
+"may": "ms",
+"meg": "cir",
+"mgx": "jbk",
+"mhr": "chm",
+"mkd": "mk",
+"mlg": "mg",
+"mlt": "mt",
+"mnk": "man",
+"mnt": "wnn",
+"mo": "ro",
+"mof": "xnt",
+"mol": "ro",
+"mon": "mn",
+"mri": "mi",
+"msa": "ms",
+"mst": "mry",
+"mup": "raj",
+"mwd": "dmw",
+"mwj": "vaj",
+"mya": "my",
+"myd": "aog",
+"myt": "mry",
+"nad": "xny",
+"nau": "na",
+"nav": "nv",
+"nbf": "nru",
+"nbl": "nr",
+"nbx": "ekc",
+"ncp": "kdz",
+"nde": "nd",
+"ndo": "ng",
+"nep": "ne",
+"nld": "nl",
+"nln": "azd",
+"nlr": "nrk",
+"nno": "nn",
+"nns": "nbr",
+"nnx": "ngv",
+"nob": "nb",
+"nom": "cbr",
+"noo": "dtd",
+"nor": "no",
+"npi": "ne",
+"nts": "pij",
+"nxu": "bpp",
+"nya": "ny",
+"oci": "oc",
+"ojg": "oj",
+"oji": "oj",
+"ori": "or",
+"orm": "om",
+"ory": "or",
+"oss": "os",
+"oun": "vaj",
+"pan": "pa",
+"pat": "kxr",
+"pbu": "ps",
+"pcr": "adx",
+"per": "fa",
+"pes": "fa",
+"pli": "pi",
+"plt": "mg",
+"pmc": "huw",
+"pmk": "crr",
+"pmu": "phr",
+"pnb": "lah",
+"pol": "pl",
+"por": "pt",
+"ppa": "bfy",
+"ppr": "lcq",
+"prp": "gu",
+"prs": "fa",
+"pry": "prt",
+"pus": "ps",
+"puz": "pub",
+"que": "qu",
+"quz": "qu",
+"rmr": "emx",
+"rmy": "rom",
+"roh": "rm",
+"ron": "ro",
+"rum": "ro",
+"run": "rn",
+"rus": "ru",
+"sag": "sg",
+"san": "sa",
+"sap": "aqt",
+"sca": "hle",
+"scc": "sr",
+"scr": "hr",
+"sgl": "isk",
+"sh": "sr",
+"sin": "si",
+"skk": "oyb",
+"slk": "sk",
+"slo": "sk",
+"slv": "sl",
+"smd": "kmb",
+"sme": "se",
+"smo": "sm",
+"sna": "sn",
+"snb": "iba",
+"snd": "sd",
+"som": "so",
+"sot": "st",
+"spa": "es",
+"spy": "kln",
+"sqi": "sq",
+"src": "sc",
+"srd": "sc",
+"srp": "sr",
+"ssw": "ss",
+"sul": "sgd",
+"sum": "ulw",
+"sun": "su",
+"swa": "sw",
+"swc": "sw",
+"swe": "sv",
+"swh": "sw",
+"szd": "umi",
+"tah": "ty",
+"tam": "ta",
+"tat": "tt",
+"tdu": "dtp",
+"tel": "te",
+"tgg": "bjp",
+"tgk": "tg",
+"tgl": "fil",
+"tha": "th",
+"thc": "tpo",
+"thw": "ola",
+"thx": "oyb",
+"tib": "bo",
+"tid": "itd",
+"tie": "ras",
+"tir": "ti",
+"tkk": "twm",
+"tl": "fil",
+"tlw": "weo",
+"tmk": "tdg",
+"tmp": "tyj",
+"tne": "kak",
+"tnf": "fa",
+"ton": "to",
+"tpw": "tpn",
+"tsf": "taj",
+"tsn": "tn",
+"tso": "ts",
+"ttq": "tmh",
+"tuk": "tk",
+"tur": "tr",
+"tw": "ak",
+"twi": "ak",
+"uig": "ug",
+"ukr": "uk",
+"umu": "del",
+"unp": "wro",
+"uok": "ema",
+"urd": "ur",
+"uzb": "uz",
+"uzn": "uz",
+"ven": "ve",
+"vie": "vi",
+"vol": "vo",
+"wel": "cy",
+"wgw": "wgb",
+"wit": "nol",
+"wiw": "nwo",
+"wln": "wa",
+"wol": "wo",
+"xba": "cax",
+"xho": "xh",
+"xia": "acn",
+"xkh": "waw",
+"xpe": "kpe",
+"xrq": "dmw",
+"xsj": "suj",
+"xsl": "den",
+"xss": "zko",
+"ybd": "rki",
+"ydd": "yi",
+"yen": "ynq",
+"yid": "yi",
+"yiy": "yrm",
+"yma": "lrr",
+"ymt": "mtm",
+"yor": "yo",
+"yos": "zom",
+"yuu": "yug",
+"zai": "zap",
+"zha": "za",
+"zho": "zh",
+"zir": "scv",
+"zkb": "kjh",
+"zsm": "ms",
+"zul": "zu",
+"zyb": "za"
+},
+"borrow": {
+"aa": {
+"from": "am",
+"region": "ET"
+},
+"aab": {
+"from": "en",
+"region": "NG"
+},
+"aae": {
+"from": "it",
+"region": "IT"
+},
+"aal": {
+"from": "fr",
+"region": "CM"
+},
+"aao": {
+"from": "ar",
+"region": "DZ"
+},
+"ab": {
+"from": "ka",
+"region": "GE"
+},
+"abb": {
+"from": "fr",
+"region": "CM"
+},
+"abi": {
+"from": "fr",
+"region": "CI"
+},
+"abn": {
+"from": "en",
+"region": "NG"
+},
+"abr": {
+"from": "en",
+"region": "GH"
+},
+"abs": {
+"from": "id",
+"region": "ID"
+},
+"abv": {
+"from": "ar",
+"region": "BH"
+},
+"acd": {
+"from": "en",
+"region": "GH"
+},
+"ach": {
+"from": "sw",
+"region": "UG"
+},
+"acm": {
+"from": "ar",
+"region": "IQ"
+},
+"acw": {
+"from": "ar",
+"region": "SA"
+},
+"acx": {
+"from": "ar",
+"region": "OM"
+},
+"acz": {
+"from": "ar",
+"region": "SD"
+},
+"ada": {
+"from": "en",
+"region": "GH"
+},
+"ade": {
+"from": "fr",
+"region": "TG"
+},
+"adf": {
+"from": "ar",
+"region": "OM"
+},
+"adh": {
+"from": "sw",
+"region": "UG"
+},
+"adj": {
+"from": "fr",
+"region": "CI"
+},
+"adx": {
+"from": "zh",
+"region": "CN"
+},
+"ady": {
+"from": "ru",
+"region": "RU"
+},
+"aeb": {
+"from": "ar",
+"region": "TN"
+},
+"aec": {
+"from": "ar",
+"region": "EG"
+},
+"ael": {
+"from": "fr",
+"region": "CM"
+},
+"afb": {
+"from": "ar",
+"region": "KW"
+},
+"afo": {
+"from": "en",
+"region": "NG"
+},
+"agq": {
+"from": "fr",
+"region": "CM"
+},
+"ags": {
+"from": "fr",
+"region": "CM"
+},
+"aha": {
+"from": "en",
+"region": "GH"
+},
+"ahl": {
+"from": "fr",
+"region": "TG"
+},
+"ahs": {
+"from": "en",
+"region": "NG"
+},
+"aiw": {
+"from": "am",
+"region": "ET"
+},
+"ajg": {
+"from": "fr",
+"region": "BJ"
+},
+"akp": {
+"from": "en",
+"region": "GH"
+},
+"aks": {
+"from": "fr",
+"region": "TG"
+},
+"aku": {
+"from": "fr",
+"region": "CM"
+},
+"ala": {
+"from": "en",
+"region": "NG"
+},
+"ald": {
+"from": "fr",
+"region": "CI"
+},
+"aln": {
+"from": "sq",
+"region": "XK"
+},
+"alo": {
+"from": "id",
+"region": "ID"
+},
+"alw": {
+"from": "am",
+"region": "ET"
+},
+"alz": {
+"from": "fr",
+"region": "CD"
+},
+"amb": {
+"from": "en",
+"region": "NG"
+},
+"amf": {
+"from": "am",
+"region": "ET"
+},
+"amu": {
+"from": "es",
+"region": "MX"
+},
+"an": {
+"from": "es",
+"region": "ES"
+},
+"anc": {
+"from": "en",
+"region": "NG"
+},
+"ank": {
+"from": "en",
+"region": "NG"
+},
+"ann": {
+"from": "en",
+"region": "NG"
+},
+"anp": {
+"from": "hi",
+"region": "IN"
+},
+"anu": {
+"from": "am",
+"region": "ET"
+},
+"anv": {
+"from": "fr",
+"region": "CM"
+},
+"anw": {
+"from": "en",
+"region": "NG"
+},
+"any": {
+"from": "fr",
+"region": "CI"
+},
+"aom": {
+"from": "en",
+"region": "PG"
+},
+"apc": {
+"from": "ar",
+"region": "SY"
+},
+"apd": {
+"from": "fr",
+"region": "TG"
+},
+"arn": {
+"from": "es",
+"region": "CL"
+},
+"arq": {
+"from": "ar",
+"region": "DZ"
+},
+"ars": {
+"from": "ar",
+"region": "SA"
+},
+"ary": {
+"from": "ar",
+"region": "MA"
+},
+"arz": {
+"from": "ar",
+"region": "EG"
+},
+"as": {
+"from": "hi",
+"region": "IN"
+},
+"asa": {
+"from": "sw",
+"region": "TZ"
+},
+"asg": {
+"from": "en",
+"region": "NG"
+},
+"asj": {
+"from": "fr",
+"region": "CM"
+},
+"ast": {
+"from": "es",
+"region": "ES"
+},
+"atg": {
+"from": "en",
+"region": "NG"
+},
+"ato": {
+"from": "fr",
+"region": "CM"
+},
+"avi": {
+"from": "fr",
+"region": "CI"
+},
+"avl": {
+"from": "ar",
+"region": "EG"
+},
+"avn": {
+"from": "en",
+"region": "GH"
+},
+"avu": {
+"from": "en",
+"region": "SS"
+},
+"awo": {
+"from": "en",
+"region": "NG"
+},
+"ayb": {
+"from": "fr",
+"region": "BJ"
+},
+"ayl": {
+"from": "ar",
+"region": "LY"
+},
+"ayp": {
+"from": "ar",
+"region": "IQ"
+},
+"azo": {
+"from": "fr",
+"region": "CM"
+},
+"ba": {
+"from": "ru",
+"region": "RU"
+},
+"bag": {
+"from": "fr",
+"region": "CM"
+},
+"bal": {
+"from": "en",
+"region": "PK"
+},
+"bas": {
+"from": "fr",
+"region": "CM"
+},
+"bav": {
+"from": "fr",
+"region": "CM"
+},
+"bax": {
+"from": "fr",
+"region": "CM"
+},
+"bba": {
+"from": "fr",
+"region": "BJ"
+},
+"bbj": {
+"from": "fr",
+"region": "CM"
+},
+"bbk": {
+"from": "fr",
+"region": "CM"
+},
+"bbl": {
+"from": "ka",
+"region": "GE"
+},
+"bbq": {
+"from": "fr",
+"region": "CM"
+},
+"bbu": {
+"from": "en",
+"region": "NG"
+},
+"bce": {
+"from": "fr",
+"region": "CM"
+},
+"bci": {
+"from": "fr",
+"region": "CI"
+},
+"bcn": {
+"from": "en",
+"region": "NG"
+},
+"bcq": {
+"from": "am",
+"region": "ET"
+},
+"bcs": {
+"from": "en",
+"region": "NG"
+},
+"bcv": {
+"from": "en",
+"region": "NG"
+},
+"bcw": {
+"from": "fr",
+"region": "CM"
+},
+"bcy": {
+"from": "en",
+"region": "NG"
+},
+"bda": {
+"from": "fr",
+"region": "SN"
+},
+"bde": {
+"from": "en",
+"region": "NG"
+},
+"bdh": {
+"from": "en",
+"region": "SS"
+},
+"bdj": {
+"from": "en",
+"region": "SS"
+},
+"bdm": {
+"from": "fr",
+"region": "TD"
+},
+"bds": {
+"from": "sw",
+"region": "TZ"
+},
+"bdu": {
+"from": "fr",
+"region": "CM"
+},
+"beb": {
+"from": "fr",
+"region": "CM"
+},
+"bec": {
+"from": "fr",
+"region": "CM"
+},
+"beh": {
+"from": "fr",
+"region": "BJ"
+},
+"bej": {
+"from": "ar",
+"region": "SD"
+},
+"bem": {
+"from": "en",
+"region": "ZM"
+},
+"beq": {
+"from": "fr",
+"region": "CG"
+},
+"bet": {
+"from": "fr",
+"region": "CI"
+},
+"bev": {
+"from": "fr",
+"region": "CI"
+},
+"bew": {
+"from": "id",
+"region": "ID"
+},
+"bex": {
+"from": "en",
+"region": "SS"
+},
+"bez": {
+"from": "sw",
+"region": "TZ"
+},
+"bfa": {
+"from": "en",
+"region": "SS"
+},
+"bfd": {
+"from": "fr",
+"region": "CM"
+},
+"bfj": {
+"from": "fr",
+"region": "CM"
+},
+"bfm": {
+"from": "fr",
+"region": "CM"
+},
+"bfo": {
+"from": "fr",
+"region": "BF"
+},
+"bft": {
+"from": "en",
+"region": "PK"
+},
+"bgc": {
+"from": "hi",
+"region": "IN"
+},
+"bgn": {
+"from": "en",
+"region": "PK"
+},
+"bgp": {
+"from": "en",
+"region": "PK"
+},
+"bhb": {
+"from": "hi",
+"region": "IN"
+},
+"bhh": {
+"from": "he",
+"region": "IL"
+},
+"bho": {
+"from": "hi",
+"region": "IN"
+},
+"bhp": {
+"from": "id",
+"region": "ID"
+},
+"bhr": {
+"from": "fr",
+"region": "MG"
+},
+"bhs": {
+"from": "fr",
+"region": "CM"
+},
+"bhy": {
+"from": "fr",
+"region": "CD"
+},
+"bib": {
+"from": "fr",
+"region": "BF"
+},
+"bim": {
+"from": "en",
+"region": "GH"
+},
+"bin": {
+"from": "en",
+"region": "NG"
+},
+"biv": {
+"from": "en",
+"region": "GH"
+},
+"bjj": {
+"from": "hi",
+"region": "IN"
+},
+"bjk": {
+"from": "en",
+"region": "PG"
+},
+"bjn": {
+"from": "id",
+"region": "ID"
+},
+"bjo": {
+"from": "fr",
+"region": "CF"
+},
+"bjt": {
+"from": "fr",
+"region": "SN"
+},
+"bjv": {
+"from": "fr",
+"region": "TD"
+},
+"bjw": {
+"from": "fr",
+"region": "CI"
+},
+"bkc": {
+"from": "fr",
+"region": "CM"
+},
+"bkh": {
+"from": "fr",
+"region": "CM"
+},
+"bkm": {
+"from": "fr",
+"region": "CM"
+},
+"bkv": {
+"from": "en",
+"region": "NG"
+},
+"bkw": {
+"from": "fr",
+"region": "CG"
+},
+"bky": {
+"from": "en",
+"region": "NG"
+},
+"ble": {
+"from": "pt",
+"region": "GW"
+},
+"blm": {
+"from": "en",
+"region": "SS"
+},
+"blo": {
+"from": "fr",
+"region": "BJ"
+},
+"blt": {
+"from": "vi",
+"region": "VN"
+},
+"bm": {
+"from": "fr",
+"region": "ML"
+},
+"bma": {
+"from": "en",
+"region": "NG"
+},
+"bmm": {
+"from": "fr",
+"region": "MG"
+},
+"bmo": {
+"from": "fr",
+"region": "CM"
+},
+"bmq": {
+"from": "fr",
+"region": "ML"
+},
+"bmv": {
+"from": "fr",
+"region": "CM"
+},
+"bn": {
+"from": "en",
+"region": "BD"
+},
+"bng": {
+"from": "es",
+"region": "GQ"
+},
+"bni": {
+"from": "fr",
+"region": "CD"
+},
+"bnm": {
+"from": "es",
+"region": "GQ"
+},
+"bnn": {
+"from": "zh",
+"region": "TW"
+},
+"bns": {
+"from": "hi",
+"region": "IN"
+},
+"bo": {
+"from": "zh",
+"region": "CN"
+},
+"bol": {
+"from": "en",
+"region": "NG"
+},
+"bom": {
+"from": "en",
+"region": "NG"
+},
+"bot": {
+"from": "en",
+"region": "SS"
+},
+"bou": {
+"from": "sw",
+"region": "TZ"
+},
+"bov": {
+"from": "en",
+"region": "GH"
+},
+"box": {
+"from": "fr",
+"region": "BF"
+},
+"boy": {
+"from": "fr",
+"region": "CF"
+},
+"boz": {
+"from": "fr",
+"region": "ML"
+},
+"bqc": {
+"from": "fr",
+"region": "BJ"
+},
+"bqg": {
+"from": "fr",
+"region": "TG"
+},
+"bqj": {
+"from": "fr",
+"region": "SN"
+},
+"bqp": {
+"from": "en",
+"region": "NG"
+},
+"bqx": {
+"from": "en",
+"region": "NG"
+},
+"br": {
+"from": "fr",
+"region": "FR"
+},
+"bra": {
+"from": "hi",
+"region": "IN"
+},
+"brh": {
+"from": "en",
+"region": "PK"
+},
+"bri": {
+"from": "fr",
+"region": "CM"
+},
+"brx": {
+"from": "hi",
+"region": "IN"
+},
+"bsc": {
+"from": "fr",
+"region": "SN"
+},
+"bsh": {
+"from": "fa",
+"region": "AF"
+},
+"bsj": {
+"from": "en",
+"region": "NG"
+},
+"bsk": {
+"from": "en",
+"region": "PK"
+},
+"bsp": {
+"from": "fr",
+"region": "GN"
+},
+"bsq": {
+"from": "en",
+"region": "LR"
+},
+"bss": {
+"from": "fr",
+"region": "CM"
+},
+"bsw": {
+"from": "am",
+"region": "ET"
+},
+"btg": {
+"from": "fr",
+"region": "CI"
+},
+"btm": {
+"from": "id",
+"region": "ID"
+},
+"btt": {
+"from": "en",
+"region": "NG"
+},
+"btv": {
+"from": "en",
+"region": "PK"
+},
+"buc": {
+"from": "fr",
+"region": "YT"
+},
+"bud": {
+"from": "fr",
+"region": "TG"
+},
+"buf": {
+"from": "fr",
+"region": "CD"
+},
+"bug": {
+"from": "id",
+"region": "ID"
+},
+"bui": {
+"from": "fr",
+"region": "CG"
+},
+"bum": {
+"from": "fr",
+"region": "CM"
+},
+"buo": {
+"from": "en",
+"region": "PG"
+},
+"bus": {
+"from": "en",
+"region": "NG"
+},
+"buu": {
+"from": "fr",
+"region": "CD"
+},
+"bux": {
+"from": "en",
+"region": "NG"
+},
+"buy": {
+"from": "en",
+"region": "SL"
+},
+"bva": {
+"from": "fr",
+"region": "TD"
+},
+"bvm": {
+"from": "fr",
+"region": "CM"
+},
+"bwc": {
+"from": "en",
+"region": "ZM"
+},
+"bwj": {
+"from": "fr",
+"region": "BF"
+},
+"bwo": {
+"from": "am",
+"region": "ET"
+},
+"bwr": {
+"from": "en",
+"region": "NG"
+},
+"bwt": {
+"from": "fr",
+"region": "CM"
+},
+"bwu": {
+"from": "en",
+"region": "GH"
+},
+"bxf": {
+"from": "en",
+"region": "PG"
+},
+"byc": {
+"from": "en",
+"region": "NG"
+},
+"byn": {
+"from": "en",
+"region": "ER"
+},
+"bys": {
+"from": "en",
+"region": "NG"
+},
+"byv": {
+"from": "fr",
+"region": "CM"
+},
+"byx": {
+"from": "en",
+"region": "PG"
+},
+"bza": {
+"from": "en",
+"region": "LR"
+},
+"bzc": {
+"from": "fr",
+"region": "MG"
+},
+"bzw": {
+"from": "en",
+"region": "NG"
+},
+"cad": {
+"from": "en",
+"region": "US"
+},
+"cce": {
+"from": "pt",
+"region": "MZ"
+},
+"ccg": {
+"from": "en",
+"region": "NG"
+},
+"cch": {
+"from": "en",
+"region": "NG"
+},
+"ce": {
+"from": "ru",
+"region": "RU"
+},
+"ceb": {
+"from": "en",
+"region": "PH"
+},
+"cen": {
+"from": "en",
+"region": "NG"
+},
+"cfa": {
+"from": "en",
+"region": "NG"
+},
+"cgg": {
+"from": "sw",
+"region": "UG"
+},
+"chm": {
+"from": "ru",
+"region": "RU"
+},
+"cho": {
+"from": "en",
+"region": "US"
+},
+"chq": {
+"from": "es",
+"region": "MX"
+},
+"cic": {
+"from": "en",
+"region": "US"
+},
+"cjk": {
+"from": "pt",
+"region": "AO"
+},
+"ckb": {
+"from": "ar",
+"region": "IQ"
+},
+"ckl": {
+"from": "en",
+"region": "NG"
+},
+"cko": {
+"from": "en",
+"region": "GH"
+},
+"ckr": {
+"from": "en",
+"region": "PG"
+},
+"cky": {
+"from": "en",
+"region": "NG"
+},
+"cla": {
+"from": "en",
+"region": "NG"
+},
+"cll": {
+"from": "en",
+"region": "GH"
+},
+"cme": {
+"from": "fr",
+"region": "BF"
+},
+"cnh": {
+"from": "my",
+"region": "MM"
+},
+"co": {
+"from": "fr",
+"region": "FR"
+},
+"cop": {
+"from": "ar",
+"region": "EG"
+},
+"cou": {
+"from": "fr",
+"region": "SN"
+},
+"cpy": {
+"from": "es",
+"region": "PE"
+},
+"csk": {
+"from": "fr",
+"region": "SN"
+},
+"csw": {
+"from": "en",
+"region": "CA"
+},
+"cte": {
+"from": "es",
+"region": "MX"
+},
+"ctl": {
+"from": "es",
+"region": "MX"
+},
+"cu": {
+"from": "ru",
+"region": "RU"
+},
+"cut": {
+"from": "es",
+"region": "MX"
+},
+"cuv": {
+"from": "fr",
+"region": "CM"
+},
+"cux": {
+"from": "es",
+"region": "MX"
+},
+"cv": {
+"from": "ru",
+"region": "RU"
+},
+"cwa": {
+"from": "sw",
+"region": "TZ"
+},
+"cwt": {
+"from": "fr",
+"region": "SN"
+},
+"daa": {
+"from": "fr",
+"region": "TD"
+},
+"dae": {
+"from": "fr",
+"region": "CM"
+},
+"dag": {
+"from": "en",
+"region": "GH"
+},
+"dar": {
+"from": "ru",
+"region": "RU"
+},
+"dav": {
+"from": "sw",
+"region": "KE"
+},
+"dbd": {
+"from": "en",
+"region": "NG"
+},
+"dbq": {
+"from": "fr",
+"region": "CM"
+},
+"dcc": {
+"from": "hi",
+"region": "IN"
+},
+"dec": {
+"from": "ar",
+"region": "SD"
+},
+"deg": {
+"from": "en",
+"region": "NG"
+},
+"dga": {
+"from": "en",
+"region": "GH"
+},
+"dgd": {
+"from": "fr",
+"region": "BF"
+},
+"dgh": {
+"from": "en",
+"region": "NG"
+},
+"dgi": {
+"from": "fr",
+"region": "BF"
+},
+"dhm": {
+"from": "pt",
+"region": "AO"
+},
+"did": {
+"from": "en",
+"region": "SS"
+},
+"dig": {
+"from": "sw",
+"region": "KE"
+},
+"din": {
+"from": "en",
+"region": "SS"
+},
+"dip": {
+"from": "en",
+"region": "SS"
+},
+"dje": {
+"from": "fr",
+"region": "NE"
+},
+"dks": {
+"from": "en",
+"region": "SS"
+},
+"dmf": {
+"from": "en",
+"region": "NG"
+},
+"dmk": {
+"from": "en",
+"region": "PK"
+},
+"dml": {
+"from": "en",
+"region": "PK"
+},
+"dnj": {
+"from": "fr",
+"region": "CI"
+},
+"dnn": {
+"from": "fr",
+"region": "BF"
+},
+"dno": {
+"from": "fr",
+"region": "CD"
+},
+"doi": {
+"from": "hi",
+"region": "IN"
+},
+"dop-benin": {
+"from": "en",
+"region": null
+},
+"dop-benin2": {
+"from": "en",
+"region": null
+},
+"dow": {
+"from": "fr",
+"region": "CM"
+},
+"dru": {
+"from": "zh",
+"region": "TW"
+},
+"dsb": {
+"from": "de",
+"region": "DE"
+},
+"dsh": {
+"from": "sw",
+"region": "KE"
+},
+"dty": {
+"from": "ne",
+"region": "NP"
+},
+"dua": {
+"from": "fr",
+"region": "CM"
+},
+"dug": {
+"from": "sw",
+"region": "KE"
+},
+"dur": {
+"from": "fr",
+"region": "CM"
+},
+"dv": {
+"from": "en",
+"region": "MV"
+},
+"dyi": {
+"from": "fr",
+"region": "CI"
+},
+"dyo": {
+"from": "fr",
+"region": "SN"
+},
+"dyu": {
+"from": "fr",
+"region": "BF"
+},
+"dz": {
+"from": "ne",
+"region": "BT"
+},
+"dzd": {
+"from": "en",
+"region": "NG"
+},
+"dzg": {
+"from": "fr",
+"region": "TD"
+},
+"ebo": {
+"from": "fr",
+"region": "CG"
+},
+"ebr": {
+"from": "fr",
+"region": "CI"
+},
+"ebu": {
+"from": "sw",
+"region": "KE"
+},
+"efi": {
+"from": "en",
+"region": "NG"
+},
+"ego": {
+"from": "en",
+"region": "NG"
+},
+"eiv": {
+"from": "en",
+"region": "PG"
+},
+"eka": {
+"from": "en",
+"region": "NG"
+},
+"ekm": {
+"from": "fr",
+"region": "CM"
+},
+"eko": {
+"from": "pt",
+"region": "MZ"
+},
+"ekr": {
+"from": "en",
+"region": "NG"
+},
+"elm": {
+"from": "en",
+"region": "NG"
+},
+"ema": {
+"from": "en",
+"region": "NG"
+},
+"enn": {
+"from": "en",
+"region": "NG"
+},
+"esu": {
+"from": "en",
+"region": "US"
+},
+"etn": {
+"from": "en",
+"region": "VU"
+},
+"eto": {
+"from": "fr",
+"region": "CM"
+},
+"ets": {
+"from": "en",
+"region": "NG"
+},
+"etu": {
+"from": "en",
+"region": "NG"
+},
+"etx": {
+"from": "en",
+"region": "NG"
+},
+"eu": {
+"from": "es",
+"region": "ES"
+},
+"ewo": {
+"from": "fr",
+"region": "CM"
+},
+"ext": {
+"from": "es",
+"region": "ES"
+},
+"eyo": {
+"from": "sw",
+"region": "KE"
+},
+"eza": {
+"from": "en",
+"region": "NG"
+},
+"fak": {
+"from": "fr",
+"region": "CM"
+},
+"fan": {
+"from": "es",
+"region": "GQ"
+},
+"ffm": {
+"from": "fr",
+"region": "ML"
+},
+"fia": {
+"from": "ar",
+"region": "SD"
+},
+"fip": {
+"from": "sw",
+"region": "TZ"
+},
+"fkk": {
+"from": "en",
+"region": "NG"
+},
+"flr": {
+"from": "fr",
+"region": "CD"
+},
+"fmp": {
+"from": "fr",
+"region": "CM"
+},
+"fng": {
+"from": "en",
+"region": "ZA"
+},
+"fod": {
+"from": "fr",
+"region": "BJ"
+},
+"fon": {
+"from": "fr",
+"region": "BJ"
+},
+"frr": {
+"from": "de",
+"region": "DE"
+},
+"fub": {
+"from": "fr",
+"region": "CM"
+},
+"fue": {
+"from": "fr",
+"region": "BJ"
+},
+"fuf": {
+"from": "fr",
+"region": "GN"
+},
+"fuh": {
+"from": "fr",
+"region": "NE"
+},
+"fui": {
+"from": "fr",
+"region": "TD"
+},
+"fuq": {
+"from": "fr",
+"region": "NE"
+},
+"fur": {
+"from": "it",
+"region": "IT"
+},
+"fuv": {
+"from": "en",
+"region": "NG"
+},
+"fy": {
+"from": "nl",
+"region": "NL"
+},
+"gaa": {
+"from": "en",
+"region": "GH"
+},
+"gab": {
+"from": "fr",
+"region": "TD"
+},
+"gba": {
+"from": "fr",
+"region": "CF"
+},
+"gbm": {
+"from": "hi",
+"region": "IN"
+},
+"gbr": {
+"from": "en",
+"region": "NG"
+},
+"gbv": {
+"from": "fr",
+"region": "CF"
+},
+"gby": {
+"from": "en",
+"region": "NG"
+},
+"gcc": {
+"from": "en",
+"region": "PG"
+},
+"gd": {
+"from": "en",
+"region": "GB"
+},
+"gde": {
+"from": "en",
+"region": "NG"
+},
+"gdf": {
+"from": "en",
+"region": "NG"
+},
+"gej": {
+"from": "fr",
+"region": "TG"
+},
+"gel": {
+"from": "en",
+"region": "NG"
+},
+"ges": {
+"from": "id",
+"region": "ID"
+},
+"gez": {
+"from": "am",
+"region": "ET"
+},
+"gfe": {
+"from": "en",
+"region": null
+},
+"ggg": {
+"from": "en",
+"region": "PK"
+},
+"gha": {
+"from": "ar",
+"region": "LY"
+},
+"gho": {
+"from": "ar",
+"region": "MA"
+},
+"gid": {
+"from": "fr",
+"region": "CM"
+},
+"gig": {
+"from": "en",
+"region": "PK"
+},
+"giz": {
+"from": "fr",
+"region": "CM"
+},
+"gjk": {
+"from": "en",
+"region": "PK"
+},
+"gjn": {
+"from": "en",
+"region": "GH"
+},
+"gju": {
+"from": "en",
+"region": "PK"
+},
+"gkp": {
+"from": "fr",
+"region": "GN"
+},
+"gl": {
+"from": "es",
+"region": "ES"
+},
+"glw": {
+"from": "en",
+"region": "NG"
+},
+"gmv": {
+"from": "am",
+"region": "ET"
+},
+"gn": {
+"from": "es",
+"region": "PY"
+},
+"gna": {
+"from": "fr",
+"region": "BF"
+},
+"gnd": {
+"from": "fr",
+"region": "CM"
+},
+"gng": {
+"from": "fr",
+"region": "TG"
+},
+"goa": {
+"from": "fr",
+"region": "CI"
+},
+"god": {
+"from": "fr",
+"region": "CI"
+},
+"gog": {
+"from": "sw",
+"region": "TZ"
+},
+"gol": {
+"from": "en",
+"region": "LR"
+},
+"gou": {
+"from": "fr",
+"region": "CM"
+},
+"gqa": {
+"from": "en",
+"region": "NG"
+},
+"gqr": {
+"from": "fr",
+"region": "TD"
+},
+"grb": {
+"from": "en",
+"region": "LR"
+},
+"grr": {
+"from": "en",
+"region": null
+},
+"gsl": {
+"from": "fr",
+"region": "SN"
+},
+"gso": {
+"from": "fr",
+"region": "CF"
+},
+"gsw": {
+"from": "de",
+"region": "CH"
+},
+"gu": {
+"from": "hi",
+"region": "IN"
+},
+"gud": {
+"from": "fr",
+"region": "CI"
+},
+"gui": {
+"from": "es",
+"region": "BO"
+},
+"guk": {
+"from": "am",
+"region": "ET"
+},
+"gur": {
+"from": "en",
+"region": "GH"
+},
+"guw": {
+"from": "fr",
+"region": "BJ"
+},
+"gux": {
+"from": "fr",
+"region": "BF"
+},
+"guz": {
+"from": "sw",
+"region": "KE"
+},
+"gv": {
+"from": "en",
+"region": "IM"
+},
+"gvl": {
+"from": "fr",
+"region": "TD"
+},
+"gwa": {
+"from": "fr",
+"region": "CI"
+},
+"gwc": {
+"from": "en",
+"region": "PK"
+},
+"gwd": {
+"from": "am",
+"region": "ET"
+},
+"gwe": {
+"from": "sw",
+"region": "TZ"
+},
+"gwr": {
+"from": "sw",
+"region": "UG"
+},
+"gwt": {
+"from": "fa",
+"region": "AF"
+},
+"gxx": {
+"from": "fr",
+"region": "CI"
+},
+"gyz": {
+"from": "en",
+"region": "NG"
+},
+"hag": {
+"from": "en",
+"region": "GH"
+},
+"hah": {
+"from": "en",
+"region": "PG"
+},
+"hao": {
+"from": "en",
+"region": "PG"
+},
+"har": {
+"from": "am",
+"region": "ET"
+},
+"hau-niger": {
+"from": "en",
+"region": null
+},
+"hau-nigeria": {
+"from": "en",
+"region": null
+},
+"haw": {
+"from": "en",
+"region": "US"
+},
+"hay": {
+"from": "sw",
+"region": "TZ"
+},
+"haz": {
+"from": "fa",
+"region": "AF"
+},
+"hbb": {
+"from": "en",
+"region": "NG"
+},
+"hbn": {
+"from": "ar",
+"region": "SD"
+},
+"hdy": {
+"from": "am",
+"region": "ET"
+},
+"hem": {
+"from": "fr",
+"region": "CD"
+},
+"hia": {
+"from": "en",
+"region": "NG"
+},
+"hkk": {
+"from": "en",
+"region": "PG"
+},
+"hla": {
+"from": "en",
+"region": "PG"
+},
+"hnj": {
+"from": "en",
+"region": "US"
+},
+"hno": {
+"from": "en",
+"region": "PK"
+},
+"hoj": {
+"from": "hi",
+"region": "IN"
+},
+"hsb": {
+"from": "de",
+"region": "DE"
+},
+"ht": {
+"from": "fr",
+"region": "HT"
+},
+"hts": {
+"from": "sw",
+"region": "TZ"
+},
+"hue": {
+"from": "es",
+"region": "MX"
+},
+"hul": {
+"from": "en",
+"region": "PG"
+},
+"hux": {
+"from": "es",
+"region": "PE"
+},
+"hwo": {
+"from": "en",
+"region": "NG"
+},
+"hz": {
+"from": "en",
+"region": "NA"
+},
+"ia": {
+"from": "en",
+"region": "001"
+},
+"ibb": {
+"from": "en",
+"region": "NG"
+},
+"iby": {
+"from": "en",
+"region": "NG"
+},
+"ich": {
+"from": "en",
+"region": "NG"
+},
+"ida": {
+"from": "sw",
+"region": "KE"
+},
+"idc": {
+"from": "en",
+"region": "NG"
+},
+"idu": {
+"from": "en",
+"region": "NG"
+},
+"ie": {
+"from": "et",
+"region": "EE"
+},
+"ife": {
+"from": "fr",
+"region": "TG"
+},
+"igb": {
+"from": "en",
+"region": "NG"
+},
+"ige": {
+"from": "en",
+"region": "NG"
+},
+"igl": {
+"from": "en",
+"region": "NG"
+},
+"igo": {
+"from": "en",
+"region": "PG"
+},
+"ii": {
+"from": "zh",
+"region": "CN"
+},
+"ijc": {
+"from": "en",
+"region": "NG"
+},
+"ijn": {
+"from": "en",
+"region": "NG"
+},
+"ik": {
+"from": "en",
+"region": "US"
+},
+"ikk": {
+"from": "en",
+"region": "NG"
+},
+"ikw": {
+"from": "en",
+"region": "NG"
+},
+"ikz": {
+"from": "sw",
+"region": "TZ"
+},
+"ilb": {
+"from": "en",
+"region": "ZM"
+},
+"io": {
+"from": "en",
+"region": "001"
+},
+"iqw": {
+"from": "en",
+"region": "NG"
+},
+"iri": {
+"from": "en",
+"region": "NG"
+},
+"irk": {
+"from": "sw",
+"region": "TZ"
+},
+"ish": {
+"from": "en",
+"region": "NG"
+},
+"isn": {
+"from": "sw",
+"region": "TZ"
+},
+"iso": {
+"from": "en",
+"region": "NG"
+},
+"its": {
+"from": "en",
+"region": "NG"
+},
+"itw": {
+"from": "en",
+"region": "NG"
+},
+"itz": {
+"from": "es",
+"region": "GT"
+},
+"iu": {
+"from": "en",
+"region": "CA"
+},
+"izr": {
+"from": "en",
+"region": "NG"
+},
+"izz": {
+"from": "en",
+"region": "NG"
+},
+"jab": {
+"from": "en",
+"region": "NG"
+},
+"jal": {
+"from": "id",
+"region": "ID"
+},
+"jax": {
+"from": "id",
+"region": "ID"
+},
+"jbn": {
+"from": "ar",
+"region": "LY"
+},
+"jbo": {
+"from": "en",
+"region": "001"
+},
+"jgo": {
+"from": "fr",
+"region": "CM"
+},
+"jib": {
+"from": "en",
+"region": "NG"
+},
+"jid": {
+"from": "en",
+"region": "NG"
+},
+"jit": {
+"from": "sw",
+"region": "TZ"
+},
+"jmc": {
+"from": "sw",
+"region": "TZ"
+},
+"jmx": {
+"from": "es",
+"region": "MX"
+},
+"jns": {
+"from": "hi",
+"region": "IN"
+},
+"jow": {
+"from": "fr",
+"region": "ML"
+},
+"jqr": {
+"from": "es",
+"region": "PE"
+},
+"jrb": {
+"from": "he",
+"region": "IL"
+},
+"jub": {
+"from": "en",
+"region": "NG"
+},
+"juk": {
+"from": "en",
+"region": "NG"
+},
+"jum": {
+"from": "ar",
+"region": "SD"
+},
+"juo": {
+"from": "en",
+"region": "NG"
+},
+"jv": {
+"from": "id",
+"region": "ID"
+},
+"kaa": {
+"from": "ru",
+"region": "UZ"
+},
+"kab": {
+"from": "ar",
+"region": "DZ"
+},
+"kai": {
+"from": "en",
+"region": "NG"
+},
+"kaj": {
+"from": "en",
+"region": "NG"
+},
+"kam": {
+"from": "sw",
+"region": "KE"
+},
+"kbd": {
+"from": "ru",
+"region": "RU"
+},
+"kbl": {
+"from": "fr",
+"region": "TD"
+},
+"kbn": {
+"from": "fr",
+"region": "CF"
+},
+"kbo": {
+"from": "en",
+"region": "SS"
+},
+"kbp": {
+"from": "fr",
+"region": "TG"
+},
+"kbr": {
+"from": "am",
+"region": "ET"
+},
+"kbt": {
+"from": "en",
+"region": "PG"
+},
+"kby": {
+"from": "fr",
+"region": "NE"
+},
+"kcc": {
+"from": "en",
+"region": "NG"
+},
+"kcg": {
+"from": "en",
+"region": "NG"
+},
+"kcn": {
+"from": "sw",
+"region": "UG"
+},
+"kcq": {
+"from": "en",
+"region": "NG"
+},
+"kde": {
+"from": "sw",
+"region": "TZ"
+},
+"kdh": {
+"from": "fr",
+"region": "TG"
+},
+"kdj": {
+"from": "sw",
+"region": "UG"
+},
+"kdl": {
+"from": "en",
+"region": "NG"
+},
+"kdn": {
+"from": "sn",
+"region": "ZW"
+},
+"kdx": {
+"from": "en",
+"region": "NG"
+},
+"kea": {
+"from": "pt",
+"region": "CV"
+},
+"kec": {
+"from": "ar",
+"region": "SD"
+},
+"ken": {
+"from": "fr",
+"region": "CM"
+},
+"keo": {
+"from": "sw",
+"region": "UG"
+},
+"ker": {
+"from": "fr",
+"region": "TD"
+},
+"keu": {
+"from": "fr",
+"region": "TG"
+},
+"kfe": {
+"from": "hi",
+"region": "IN"
+},
+"kfk": {
+"from": "hi",
+"region": "IN"
+},
+"kfp": {
+"from": "hi",
+"region": "IN"
+},
+"kgp": {
+"from": "pt",
+"region": "BR"
+},
+"khg": {
+"from": "zh",
+"region": "CN"
+},
+"khq": {
+"from": "fr",
+"region": "ML"
+},
+"khw": {
+"from": "en",
+"region": "PK"
+},
+"khy": {
+"from": "fr",
+"region": "CD"
+},
+"ki": {
+"from": "sw",
+"region": "KE"
+},
+"kia": {
+"from": "fr",
+"region": "TD"
+},
+"kiz": {
+"from": "sw",
+"region": "TZ"
+},
+"kj": {
+"from": "en",
+"region": "NA"
+},
+"kjc": {
+"from": "id",
+"region": "ID"
+},
+"kjk": {
+"from": "id",
+"region": "ID"
+},
+"kkj": {
+"from": "fr",
+"region": "CM"
+},
+"kln": {
+"from": "sw",
+"region": "KE"
+},
+"kls": {
+"from": "en",
+"region": "PK"
+},
+"klu": {
+"from": "en",
+"region": "LR"
+},
+"kma": {
+"from": "en",
+"region": "GH"
+},
+"kmb": {
+"from": "pt",
+"region": "AO"
+},
+"kmw": {
+"from": "fr",
+"region": "CD"
+},
+"kmy": {
+"from": "en",
+"region": "NG"
+},
+"kn": {
+"from": "hi",
+"region": "IN"
+},
+"kna": {
+"from": "en",
+"region": "NG"
+},
+"knf": {
+"from": "pt",
+"region": "GW"
+},
+"knk": {
+"from": "en",
+"region": "SL"
+},
+"knn": {
+"from": "hi",
+"region": "IN"
+},
+"kno": {
+"from": "en",
+"region": "SL"
+},
+"kok": {
+"from": "hi",
+"region": "IN"
+},
+"kol": {
+"from": "en",
+"region": "PG"
+},
+"koo": {
+"from": "sw",
+"region": "UG"
+},
+"kpe": {
+"from": "en",
+"region": "LR"
+},
+"kpo": {
+"from": "fr",
+"region": "TG"
+},
+"kpz": {
+"from": "sw",
+"region": "UG"
+},
+"kqo": {
+"from": "en",
+"region": "LR"
+},
+"kqp": {
+"from": "fr",
+"region": "TD"
+},
+"kqs": {
+"from": "fr",
+"region": "GN"
+},
+"kr": {
+"from": "en",
+"region": "NG"
+},
+"krb": {
+"from": "en",
+"region": "US"
+},
+"kri": {
+"from": "en",
+"region": "SL"
+},
+"krs": {
+"from": "en",
+"region": "SS"
+},
+"krw": {
+"from": "en",
+"region": "LR"
+},
+"krx": {
+"from": "fr",
+"region": "SN"
+},
+"ks": {
+"from": "hi",
+"region": "IN"
+},
+"ksb": {
+"from": "sw",
+"region": "TZ"
+},
+"ksd": {
+"from": "en",
+"region": "PG"
+},
+"ksf": {
+"from": "fr",
+"region": "CM"
+},
+"ksh": {
+"from": "de",
+"region": "DE"
+},
+"ksp": {
+"from": "fr",
+"region": "CF"
+},
+"kss": {
+"from": "en",
+"region": "LR"
+},
+"ktb": {
+"from": "am",
+"region": "ET"
+},
+"ktj": {
+"from": "fr",
+"region": "CI"
+},
+"kto": {
+"from": "en",
+"region": "PG"
+},
+"ktz": {
+"from": "en",
+"region": "NA"
+},
+"ku": {
+"from": "tr",
+"region": "TR"
+},
+"kub": {
+"from": "en",
+"region": "NG"
+},
+"kuh": {
+"from": "en",
+"region": "NG"
+},
+"kuj": {
+"from": "sw",
+"region": "TZ"
+},
+"kus": {
+"from": "en",
+"region": "GH"
+},
+"kvj": {
+"from": "fr",
+"region": "CM"
+},
+"kvx": {
+"from": "en",
+"region": "PK"
+},
+"kw": {
+"from": "en",
+"region": "GB"
+},
+"kwm": {
+"from": "en",
+"region": "NA"
+},
+"kxp": {
+"from": "en",
+"region": "PK"
+},
+"kxv": {
+"from": "hi",
+"region": "IN"
+},
+"kya": {
+"from": "sw",
+"region": "TZ"
+},
+"kyf": {
+"from": "fr",
+"region": "CI"
+},
+"kyq": {
+"from": "fr",
+"region": "TD"
+},
+"kyx": {
+"from": "en",
+"region": "PG"
+},
+"kzr": {
+"from": "fr",
+"region": "CM"
+},
+"la": {
+"from": "it",
+"region": "VA"
+},
+"lad": {
+"from": "he",
+"region": "IL"
+},
+"lag": {
+"from": "sw",
+"region": "TZ"
+},
+"lah": {
+"from": "en",
+"region": "PK"
+},
+"lai": {
+"from": "en",
+"region": "MW"
+},
+"laj": {
+"from": "sw",
+"region": "UG"
+},
+"lam": {
+"from": "en",
+"region": "ZM"
+},
+"lap": {
+"from": "fr",
+"region": "TD"
+},
+"lch": {
+"from": "pt",
+"region": "AO"
+},
+"lcm": {
+"from": "en",
+"region": "PG"
+},
+"ldb": {
+"from": "en",
+"region": "NG"
+},
+"ldd": {
+"from": "en",
+"region": "NG"
+},
+"ldk": {
+"from": "en",
+"region": "NG"
+},
+"lee": {
+"from": "fr",
+"region": "BF"
+},
+"lef": {
+"from": "en",
+"region": "GH"
+},
+"leh": {
+"from": "en",
+"region": "ZM"
+},
+"lgg": {
+"from": "sw",
+"region": "UG"
+},
+"lgq": {
+"from": "en",
+"region": "GH"
+},
+"lia": {
+"from": "en",
+"region": "SL"
+},
+"lig": {
+"from": "en",
+"region": "GH"
+},
+"lij": {
+"from": "it",
+"region": "IT"
+},
+"lik": {
+"from": "fr",
+"region": "CD"
+},
+"lip": {
+"from": "en",
+"region": "GH"
+},
+"lir": {
+"from": "en",
+"region": "LR"
+},
+"liy": {
+"from": "fr",
+"region": "CF"
+},
+"lkb": {
+"from": "sw",
+"region": "KE"
+},
+"lkt": {
+"from": "en",
+"region": "US"
+},
+"lky": {
+"from": "en",
+"region": "SS"
+},
+"lla": {
+"from": "en",
+"region": "NG"
+},
+"lld": {
+"from": "it",
+"region": "IT"
+},
+"lln": {
+"from": "fr",
+"region": "TD"
+},
+"lma": {
+"from": "fr",
+"region": "GN"
+},
+"lmd": {
+"from": "ar",
+"region": "SD"
+},
+"lme": {
+"from": "fr",
+"region": "TD"
+},
+"lmo": {
+"from": "it",
+"region": "IT"
+},
+"lmp": {
+"from": "fr",
+"region": "CM"
+},
+"ln": {
+"from": "fr",
+"region": "CD"
+},
+"lnl": {
+"from": "fr",
+"region": "CF"
+},
+"lns": {
+"from": "fr",
+"region": "CM"
+},
+"lnu": {
+"from": "en",
+"region": "NG"
+},
+"loa": {
+"from": "id",
+"region": "ID"
+},
+"lob": {
+"from": "fr",
+"region": "BF"
+},
+"log": {
+"from": "fr",
+"region": "CD"
+},
+"loi": {
+"from": "fr",
+"region": "CI"
+},
+"lok": {
+"from": "en",
+"region": "SL"
+},
+"lol": {
+"from": "fr",
+"region": "CD"
+},
+"lom": {
+"from": "en",
+"region": "LR"
+},
+"loq": {
+"from": "fr",
+"region": "CD"
+},
+"lot": {
+"from": "en",
+"region": "SS"
+},
+"loz": {
+"from": "en",
+"region": "ZM"
+},
+"lpx": {
+"from": "en",
+"region": "SS"
+},
+"lrk": {
+"from": "en",
+"region": "PK"
+},
+"lss": {
+"from": "en",
+"region": "PK"
+},
+"ltg": {
+"from": "lv",
+"region": "LV"
+},
+"lth": {
+"from": "sw",
+"region": "UG"
+},
+"lto": {
+"from": "sw",
+"region": "KE"
+},
+"lu": {
+"from": "fr",
+"region": "CD"
+},
+"lua": {
+"from": "fr",
+"region": "CD"
+},
+"luc": {
+"from": "sw",
+"region": "UG"
+},
+"lue": {
+"from": "en",
+"region": "ZM"
+},
+"luj": {
+"from": "fr",
+"region": "CD"
+},
+"lul": {
+"from": "en",
+"region": "SS"
+},
+"lun": {
+"from": "en",
+"region": "ZM"
+},
+"luo": {
+"from": "sw",
+"region": "KE"
+},
+"lus": {
+"from": "hi",
+"region": "IN"
+},
+"luw": {
+"from": "fr",
+"region": "CM"
+},
+"luy": {
+"from": "sw",
+"region": "KE"
+},
+"lwg": {
+"from": "sw",
+"region": "KE"
+},
+"lwo": {
+"from": "en",
+"region": "SS"
+},
+"mab": {
+"from": "es",
+"region": "MX"
+},
+"maf": {
+"from": "fr",
+"region": "CM"
+},
+"mai": {
+"from": "hi",
+"region": "IN"
+},
+"man": {
+"from": "en",
+"region": "GM"
+},
+"mas": {
+"from": "sw",
+"region": "KE"
+},
+"mau": {
+"from": "es",
+"region": "MX"
+},
+"maw": {
+"from": "en",
+"region": "GH"
+},
+"max": {
+"from": "id",
+"region": "ID"
+},
+"mbo": {
+"from": "fr",
+"region": "CM"
+},
+"mbu": {
+"from": "en",
+"region": "NG"
+},
+"mcf": {
+"from": "es",
+"region": "PE"
+},
+"mck": {
+"from": "pt",
+"region": "AO"
+},
+"mcn": {
+"from": "fr",
+"region": "TD"
+},
+"mcp": {
+"from": "fr",
+"region": "CM"
+},
+"mcu": {
+"from": "fr",
+"region": "CM"
+},
+"mcx": {
+"from": "fr",
+"region": "CF"
+},
+"mda": {
+"from": "en",
+"region": "NG"
+},
+"mdd": {
+"from": "fr",
+"region": "CM"
+},
+"mde": {
+"from": "fr",
+"region": "TD"
+},
+"mdf": {
+"from": "ru",
+"region": "RU"
+},
+"mdj": {
+"from": "fr",
+"region": "CD"
+},
+"mdm": {
+"from": "fr",
+"region": "CD"
+},
+"mdy": {
+"from": "am",
+"region": "ET"
+},
+"mek": {
+"from": "en",
+"region": "PG"
+},
+"men": {
+"from": "en",
+"region": "SL"
+},
+"meq": {
+"from": "fr",
+"region": "CM"
+},
+"mer": {
+"from": "sw",
+"region": "KE"
+},
+"meu": {
+"from": "en",
+"region": "PG"
+},
+"mev": {
+"from": "en",
+"region": "LR"
+},
+"mey": {
+"from": "fr",
+"region": "SN"
+},
+"mfb": {
+"from": "id",
+"region": "ID"
+},
+"mfe": {
+"from": "en",
+"region": "MU"
+},
+"mfg": {
+"from": "fr",
+"region": "GN"
+},
+"mfh": {
+"from": "fr",
+"region": "CM"
+},
+"mfi": {
+"from": "fr",
+"region": "CM"
+},
+"mfk": {
+"from": "fr",
+"region": "CM"
+},
+"mfm": {
+"from": "en",
+"region": "NG"
+},
+"mfn": {
+"from": "en",
+"region": "NG"
+},
+"mfo": {
+"from": "en",
+"region": "NG"
+},
+"mfq": {
+"from": "fr",
+"region": "TG"
+},
+"mfv": {
+"from": "fr",
+"region": "SN"
+},
+"mg": {
+"from": "fr",
+"region": "MG"
+},
+"mgc": {
+"from": "en",
+"region": "SS"
+},
+"mgd": {
+"from": "en",
+"region": "SS"
+},
+"mge": {
+"from": "fr",
+"region": "TD"
+},
+"mgg": {
+"from": "fr",
+"region": "CM"
+},
+"mgh": {
+"from": "pt",
+"region": "MZ"
+},
+"mgi": {
+"from": "en",
+"region": "NG"
+},
+"mgo": {
+"from": "fr",
+"region": "CM"
+},
+"mgq": {
+"from": "sw",
+"region": "TZ"
+},
+"mhi": {
+"from": "sw",
+"region": "UG"
+},
+"mhk": {
+"from": "fr",
+"region": "CM"
+},
+"mhn": {
+"from": "it",
+"region": "IT"
+},
+"mho": {
+"from": "en",
+"region": "ZM"
+},
+"mi": {
+"from": "en",
+"region": "NZ"
+},
+"mic": {
+"from": "en",
+"region": "CA"
+},
+"mif": {
+"from": "fr",
+"region": "CM"
+},
+"mig": {
+"from": "es",
+"region": "MX"
+},
+"miu": {
+"from": "es",
+"region": "MX"
+},
+"mkf": {
+"from": "en",
+"region": "NG"
+},
+"mki": {
+"from": "en",
+"region": "PK"
+},
+"mkl": {
+"from": "fr",
+"region": "BJ"
+},
+"mkw": {
+"from": "fr",
+"region": "CG"
+},
+"ml": {
+"from": "hi",
+"region": "IN"
+},
+"mlq": {
+"from": "fr",
+"region": "SN"
+},
+"mlw": {
+"from": "fr",
+"region": "CM"
+},
+"mmo": {
+"from": "en",
+"region": "PG"
+},
+"mmu": {
+"from": "fr",
+"region": "CM"
+},
+"mmy": {
+"from": "fr",
+"region": "TD"
+},
+"mn": {
+"from": "kk",
+"region": "MN"
+},
+"mne": {
+"from": "fr",
+"region": "TD"
+},
+"mnf": {
+"from": "fr",
+"region": "CM"
+},
+"mnh": {
+"from": "fr",
+"region": "CD"
+},
+"mni": {
+"from": "hi",
+"region": "IN"
+},
+"moa": {
+"from": "fr",
+"region": "CI"
+},
+"moh": {
+"from": "en",
+"region": "CA"
+},
+"mos": {
+"from": "fr",
+"region": "BF"
+},
+"moz": {
+"from": "fr",
+"region": "TD"
+},
+"mpe": {
+"from": "am",
+"region": "ET"
+},
+"mpg": {
+"from": "fr",
+"region": "TD"
+},
+"mqb": {
+"from": "fr",
+"region": "CM"
+},
+"mqu": {
+"from": "en",
+"region": "SS"
+},
+"mqy": {
+"from": "id",
+"region": "ID"
+},
+"mr": {
+"from": "hi",
+"region": "IN"
+},
+"mrj": {
+"from": "ru",
+"region": "RU"
+},
+"mrr": {
+"from": "hi",
+"region": "IN"
+},
+"mrt": {
+"from": "en",
+"region": "NG"
+},
+"msc": {
+"from": "fr",
+"region": "GN"
+},
+"mse": {
+"from": "fr",
+"region": "TD"
+},
+"msh": {
+"from": "fr",
+"region": "MG"
+},
+"msw": {
+"from": "pt",
+"region": "GW"
+},
+"mtr": {
+"from": "hi",
+"region": "IN"
+},
+"mtu": {
+"from": "es",
+"region": "MX"
+},
+"mtx": {
+"from": "es",
+"region": "MX"
+},
+"mua": {
+"from": "fr",
+"region": "CM"
+},
+"mug": {
+"from": "fr",
+"region": "CM"
+},
+"muh": {
+"from": "en",
+"region": "SS"
+},
+"mui": {
+"from": "id",
+"region": "ID"
+},
+"mur": {
+"from": "en",
+"region": "SS"
+},
+"mus": {
+"from": "en",
+"region": "US"
+},
+"muy": {
+"from": "fr",
+"region": "CM"
+},
+"mve": {
+"from": "en",
+"region": "PK"
+},
+"mvy": {
+"from": "en",
+"region": "PK"
+},
+"mwe": {
+"from": "sw",
+"region": "TZ"
+},
+"mwm": {
+"from": "fr",
+"region": "TD"
+},
+"mxs": {
+"from": "es",
+"region": "MX"
+},
+"mxu": {
+"from": "fr",
+"region": "CM"
+},
+"mxx": {
+"from": "fr",
+"region": "CI"
+},
+"mxy": {
+"from": "es",
+"region": "MX"
+},
+"myb": {
+"from": "fr",
+"region": "TD"
+},
+"mye": {
+"from": "fr",
+"region": "GA"
+},
+"myf": {
+"from": "am",
+"region": "ET"
+},
+"myk": {
+"from": "fr",
+"region": "ML"
+},
+"myo": {
+"from": "en",
+"region": null
+},
+"myv": {
+"from": "ru",
+"region": "RU"
+},
+"myx": {
+"from": "sw",
+"region": "UG"
+},
+"mzj": {
+"from": "en",
+"region": "LR"
+},
+"mzk": {
+"from": "en",
+"region": "NG"
+},
+"mzl": {
+"from": "es",
+"region": "MX"
+},
+"mzm": {
+"from": "en",
+"region": "NG"
+},
+"mzn": {
+"from": "fa",
+"region": "IR"
+},
+"mzw": {
+"from": "en",
+"region": "GH"
+},
+"nal": {
+"from": "en",
+"region": "PG"
+},
+"nan": {
+"from": "zh",
+"region": "CN"
+},
+"nap": {
+"from": "it",
+"region": "IT"
+},
+"naq": {
+"from": "en",
+"region": "NA"
+},
+"nat": {
+"from": "en",
+"region": "NG"
+},
+"naw": {
+"from": "en",
+"region": "GH"
+},
+"nba": {
+"from": "pt",
+"region": "AO"
+},
+"nbh": {
+"from": "en",
+"region": "NG"
+},
+"ncf": {
+"from": "en",
+"region": "PG"
+},
+"nco": {
+"from": "en",
+"region": "PG"
+},
+"ncr": {
+"from": "fr",
+"region": "CM"
+},
+"ncu": {
+"from": "en",
+"region": "GH"
+},
+"ncx": {
+"from": "es",
+"region": "MX"
+},
+"nd": {
+"from": "sn",
+"region": "ZW"
+},
+"ndb": {
+"from": "fr",
+"region": "CM"
+},
+"ndi": {
+"from": "en",
+"region": "NG"
+},
+"nds": {
+"from": "de",
+"region": "DE"
+},
+"ndv": {
+"from": "fr",
+"region": "SN"
+},
+"ndz": {
+"from": "en",
+"region": "SS"
+},
+"ney": {
+"from": "fr",
+"region": "CI"
+},
+"nfr": {
+"from": "en",
+"region": "GH"
+},
+"ng": {
+"from": "en",
+"region": "NA"
+},
+"nga": {
+"from": "fr",
+"region": "CD"
+},
+"ngb": {
+"from": "fr",
+"region": "CD"
+},
+"ngb-zaire": {
+"from": "en",
+"region": null
+},
+"ngb-zaire2": {
+"from": "en",
+"region": null
+},
+"ngc": {
+"from": "fr",
+"region": "CD"
+},
+"nge": {
+"from": "fr",
+"region": "CM"
+},
+"ngh": {
+"from": "en",
+"region": "ZA"
+},
+"ngi": {
+"from": "en",
+"region": "NG"
+},
+"ngj": {
+"from": "fr",
+"region": "CM"
+},
+"ngl": {
+"from": "pt",
+"region": "MZ"
+},
+"ngn": {
+"from": "fr",
+"region": "CM"
+},
+"ngz": {
+"from": "fr",
+"region": "CG"
+},
+"nhb": {
+"from": "fr",
+"region": "CI"
+},
+"nhg": {
+"from": "es",
+"region": "MX"
+},
+"nhi": {
+"from": "es",
+"region": "MX"
+},
+"nhn": {
+"from": "es",
+"region": "MX"
+},
+"nhq": {
+"from": "es",
+"region": "MX"
+},
+"nhr": {
+"from": "en",
+"region": "BW"
+},
+"nhu": {
+"from": "fr",
+"region": "CM"
+},
+"nhw": {
+"from": "es",
+"region": "MX"
+},
+"nie": {
+"from": "fr",
+"region": "TD"
+},
+"nih": {
+"from": "sw",
+"region": "TZ"
+},
+"nim": {
+"from": "sw",
+"region": "TZ"
+},
+"nin": {
+"from": "en",
+"region": "NG"
+},
+"niy": {
+"from": "fr",
+"region": "CD"
+},
+"nja": {
+"from": "en",
+"region": "NG"
+},
+"nko": {
+"from": "en",
+"region": "GH"
+},
+"nla": {
+"from": "fr",
+"region": "CM"
+},
+"nlv": {
+"from": "es",
+"region": "MX"
+},
+"nmg": {
+"from": "fr",
+"region": "CM"
+},
+"nmn": {
+"from": "en",
+"region": "BW"
+},
+"nmq": {
+"from": "sn",
+"region": "ZW"
+},
+"nmz": {
+"from": "fr",
+"region": "TG"
+},
+"nnb": {
+"from": "fr",
+"region": "CD"
+},
+"nnh": {
+"from": "fr",
+"region": "CM"
+},
+"nnw": {
+"from": "fr",
+"region": "BF"
+},
+"noe": {
+"from": "hi",
+"region": "IN"
+},
+"nqo": {
+"from": "fr",
+"region": "GN"
+},
+"nr": {
+"from": "en",
+"region": "ZA"
+},
+"nse": {
+"from": "en",
+"region": "ZM"
+},
+"nso": {
+"from": "en",
+"region": "ZA"
+},
+"ntk": {
+"from": "sw",
+"region": "TZ"
+},
+"ntr": {
+"from": "en",
+"region": "GH"
+},
+"nuj": {
+"from": "sw",
+"region": "UG"
+},
+"nup": {
+"from": "en",
+"region": "NG"
+},
+"nus": {
+"from": "en",
+"region": "SS"
+},
+"nv": {
+"from": "en",
+"region": "US"
+},
+"nwb": {
+"from": "fr",
+"region": "CI"
+},
+"nxd": {
+"from": "fr",
+"region": "CD"
+},
+"ny": {
+"from": "en",
+"region": "MW"
+},
+"nyb": {
+"from": "en",
+"region": "GH"
+},
+"nyj": {
+"from": "fr",
+"region": "CD"
+},
+"nym": {
+"from": "sw",
+"region": "TZ"
+},
+"nyn": {
+"from": "sw",
+"region": "UG"
+},
+"nyu": {
+"from": "pt",
+"region": "MZ"
+},
+"nyy": {
+"from": "sw",
+"region": "TZ"
+},
+"nza": {
+"from": "fr",
+"region": "CM"
+},
+"nzd": {
+"from": "fr",
+"region": "CD"
+},
+"nzi": {
+"from": "en",
+"region": "GH"
+},
+"oc": {
+"from": "fr",
+"region": "FR"
+},
+"odk": {
+"from": "en",
+"region": "PK"
+},
+"odu": {
+"from": "en",
+"region": "NG"
+},
+"ogc": {
+"from": "en",
+"region": "NG"
+},
+"ogo": {
+"from": "en",
+"region": "NG"
+},
+"okr": {
+"from": "en",
+"region": "NG"
+},
+"oku": {
+"from": "fr",
+"region": "CM"
+},
+"old": {
+"from": "sw",
+"region": "TZ"
+},
+"om": {
+"from": "am",
+"region": "ET"
+},
+"onw": {
+"from": "en",
+"region": null
+},
+"or": {
+"from": "hi",
+"region": "IN"
+},
+"orc": {
+"from": "sw",
+"region": "KE"
+},
+"oru": {
+"from": "en",
+"region": "PK"
+},
+"os": {
+"from": "ka",
+"region": "GE"
+},
+"osa": {
+"from": "en",
+"region": "US"
+},
+"otr": {
+"from": "ar",
+"region": "SD"
+},
+"ozm": {
+"from": "fr",
+"region": "CM"
+},
+"pa": {
+"from": "hi",
+"region": "IN"
+},
+"pae": {
+"from": "fr",
+"region": "CD"
+},
+"pap": {
+"from": "nl",
+"region": "CW"
+},
+"pbi": {
+"from": "fr",
+"region": "CM"
+},
+"pbs": {
+"from": "es",
+"region": "MX"
+},
+"pbt": {
+"from": "fa",
+"region": "AF"
+},
+"pcm": {
+"from": "en",
+"region": "NG"
+},
+"pex": {
+"from": "en",
+"region": "PG"
+},
+"pfe": {
+"from": "fr",
+"region": "CM"
+},
+"phl": {
+"from": "en",
+"region": "PK"
+},
+"phr": {
+"from": "en",
+"region": "PK"
+},
+"pip": {
+"from": "en",
+"region": "NG"
+},
+"pis": {
+"from": "en",
+"region": "SB"
+},
+"piy": {
+"from": "en",
+"region": "NG"
+},
+"pko": {
+"from": "sw",
+"region": "KE"
+},
+"plk": {
+"from": "en",
+"region": "PK"
+},
+"pmq": {
+"from": "es",
+"region": "MX"
+},
+"pms": {
+"from": "it",
+"region": "IT"
+},
+"pmy": {
+"from": "id",
+"region": "ID"
+},
+"pny": {
+"from": "fr",
+"region": "CM"
+},
+"pnz": {
+"from": "fr",
+"region": "CF"
+},
+"poc": {
+"from": "es",
+"region": "GT"
+},
+"poe": {
+"from": "es",
+"region": "MX"
+},
+"pov": {
+"from": "pt",
+"region": "GW"
+},
+"pow": {
+"from": "es",
+"region": "MX"
+},
+"prg": {
+"from": "pl",
+"region": "PL"
+},
+"prq": {
+"from": "es",
+"region": "PE"
+},
+"ps": {
+"from": "fa",
+"region": "AF"
+},
+"pst": {
+"from": "en",
+"region": "PK"
+},
+"pua": {
+"from": "es",
+"region": "MX"
+},
+"puu": {
+"from": "fr",
+"region": "GA"
+},
+"pwn": {
+"from": "zh",
+"region": "TW"
+},
+"pze": {
+"from": "en",
+"region": "NG"
+},
+"quc": {
+"from": "es",
+"region": "GT"
+},
+"qug": {
+"from": "es",
+"region": "EC"
+},
+"qum": {
+"from": "es",
+"region": "GT"
+},
+"qup": {
+"from": "es",
+"region": "PE"
+},
+"qur": {
+"from": "es",
+"region": "PE"
+},
+"qus": {
+"from": "es",
+"region": "AR"
+},
+"quv": {
+"from": "es",
+"region": "GT"
+},
+"qux": {
+"from": "es",
+"region": "PE"
+},
+"quy": {
+"from": "es",
+"region": "PE"
+},
+"qva": {
+"from": "es",
+"region": "PE"
+},
+"qvi": {
+"from": "es",
+"region": "EC"
+},
+"qvj": {
+"from": "es",
+"region": "EC"
+},
+"qvl": {
+"from": "es",
+"region": "PE"
+},
+"qwa": {
+"from": "es",
+"region": "PE"
+},
+"qws": {
+"from": "es",
+"region": "PE"
+},
+"qxa": {
+"from": "es",
+"region": "PE"
+},
+"qxp": {
+"from": "es",
+"region": "PE"
+},
+"qxt": {
+"from": "es",
+"region": "PE"
+},
+"qxu": {
+"from": "es",
+"region": "PE"
+},
+"qxw": {
+"from": "es",
+"region": "PE"
+},
+"rag": {
+"from": "sw",
+"region": "KE"
+},
+"raj": {
+"from": "hi",
+"region": "IN"
+},
+"rel": {
+"from": "sw",
+"region": "KE"
+},
+"rhg": {
+"from": "my",
+"region": "MM"
+},
+"rif": {
+"from": "ar",
+"region": "MA"
+},
+"rim": {
+"from": "sw",
+"region": "TZ"
+},
+"rm": {
+"from": "de",
+"region": "CH"
+},
+"rmt": {
+"from": "fa",
+"region": "IR"
+},
+"rn": {
+"from": "fr",
+"region": "BI"
+},
+"rng": {
+"from": "pt",
+"region": "MZ"
+},
+"rob": {
+"from": "id",
+"region": "ID"
+},
+"rof": {
+"from": "sw",
+"region": "TZ"
+},
+"roo": {
+"from": "en",
+"region": "PG"
+},
+"rth": {
+"from": "id",
+"region": "ID"
+},
+"rub": {
+"from": "sw",
+"region": "UG"
+},
+"ruc": {
+"from": "sw",
+"region": "UG"
+},
+"rup": {
+"from": "ro",
+"region": "RO"
+},
+"rwk": {
+"from": "sw",
+"region": "TZ"
+},
+"sa": {
+"from": "hi",
+"region": "IN"
+},
+"saa": {
+"from": "fr",
+"region": "TD"
+},
+"sad": {
+"from": "sw",
+"region": "TZ"
+},
+"sag-central_african_republic": {
+"from": "en",
+"region": null
+},
+"sag-congo": {
+"from": "en",
+"region": null
+},
+"sah": {
+"from": "ru",
+"region": "RU"
+},
+"saq": {
+"from": "sw",
+"region": "KE"
+},
+"sat": {
+"from": "hi",
+"region": "IN"
+},
+"sau": {
+"from": "id",
+"region": "ID"
+},
+"sav": {
+"from": "fr",
+"region": "SN"
+},
+"say": {
+"from": "en",
+"region": "NG"
+},
+"sba": {
+"from": "fr",
+"region": "TD"
+},
+"sbd": {
+"from": "fr",
+"region": "BF"
+},
+"sbk": {
+"from": "sw",
+"region": "TZ"
+},
+"sbn": {
+"from": "en",
+"region": "PK"
+},
+"sbp": {
+"from": "sw",
+"region": "TZ"
+},
+"sc": {
+"from": "it",
+"region": "IT"
+},
+"scl": {
+"from": "en",
+"region": "PK"
+},
+"scn": {
+"from": "it",
+"region": "IT"
+},
+"sd": {
+"from": "en",
+"region": "PK"
+},
+"sdh": {
+"from": "fa",
+"region": "IR"
+},
+"sef": {
+"from": "fr",
+"region": "CI"
+},
+"sef-cote_d_ivoire": {
+"from": "en",
+"region": null
+},
+"sef-cote_d_ivoire2": {
+"from": "en",
+"region": null
+},
+"seh": {
+"from": "pt",
+"region": "MZ"
+},
+"sei": {
+"from": "es",
+"region": "MX"
+},
+"ses": {
+"from": "fr",
+"region": "ML"
+},
+"sev": {
+"from": "fr",
+"region": "CI"
+},
+"sfw": {
+"from": "en",
+"region": "GH"
+},
+"sg": {
+"from": "fr",
+"region": "CF"
+},
+"she": {
+"from": "am",
+"region": "ET"
+},
+"shi": {
+"from": "ar",
+"region": "MA"
+},
+"shk": {
+"from": "en",
+"region": "SS"
+},
+"shn": {
+"from": "my",
+"region": "MM"
+},
+"shr": {
+"from": "fr",
+"region": "CD"
+},
+"shu": {
+"from": "fr",
+"region": "TD"
+},
+"shy": {
+"from": "ar",
+"region": "DZ"
+},
+"si": {
+"from": "ta",
+"region": "LK"
+},
+"sid": {
+"from": "am",
+"region": "ET"
+},
+"sig": {
+"from": "en",
+"region": "GH"
+},
+"sil": {
+"from": "en",
+"region": "GH"
+},
+"sip": {
+"from": "hi",
+"region": "IN"
+},
+"siw": {
+"from": "en",
+"region": "PG"
+},
+"siz": {
+"from": "ar",
+"region": "EG"
+},
+"sjr": {
+"from": "en",
+"region": "PG"
+},
+"skg": {
+"from": "fr",
+"region": "MG"
+},
+"skr": {
+"from": "en",
+"region": "PK"
+},
+"sld": {
+"from": "fr",
+"region": "BF"
+},
+"sma": {
+"from": "sv",
+"region": "SE"
+},
+"smj": {
+"from": "sv",
+"region": "SE"
+},
+"smn": {
+"from": "fi",
+"region": "FI"
+},
+"sms": {
+"from": "fi",
+"region": "FI"
+},
+"snc": {
+"from": "en",
+"region": "PG"
+},
+"snf": {
+"from": "fr",
+"region": "SN"
+},
+"snk": {
+"from": "fr",
+"region": "ML"
+},
+"snk-senegal": {
+"from": "en",
+"region": null
+},
+"snm": {
+"from": "sw",
+"region": "UG"
+},
+"snw": {
+"from": "en",
+"region": "GH"
+},
+"so": {
+"from": "ar",
+"region": "SO"
+},
+"sok": {
+"from": "fr",
+"region": "TD"
+},
+"sol": {
+"from": "en",
+"region": "PG"
+},
+"sop": {
+"from": "fr",
+"region": "CD"
+},
+"sor": {
+"from": "fr",
+"region": "TD"
+},
+"soy": {
+"from": "fr",
+"region": "BJ"
+},
+"spp": {
+"from": "fr",
+"region": "ML"
+},
+"sps": {
+"from": "en",
+"region": "PG"
+},
+"sro": {
+"from": "it",
+"region": "IT"
+},
+"srr": {
+"from": "fr",
+"region": "SN"
+},
+"ss": {
+"from": "en",
+"region": "ZA"
+},
+"ssc": {
+"from": "sw",
+"region": "TZ"
+},
+"ssi": {
+"from": "en",
+"region": null
+},
+"ssl": {
+"from": "en",
+"region": "GH"
+},
+"ssn": {
+"from": "sw",
+"region": "KE"
+},
+"ssy": {
+"from": "en",
+"region": "ER"
+},
+"st": {
+"from": "en",
+"region": "ZA"
+},
+"ste": {
+"from": "id",
+"region": "ID"
+},
+"sua": {
+"from": "en",
+"region": "PG"
+},
+"suk": {
+"from": "sw",
+"region": "TZ"
+},
+"suq": {
+"from": "am",
+"region": "ET"
+},
+"sur": {
+"from": "en",
+"region": "NG"
+},
+"sus": {
+"from": "fr",
+"region": "GN"
+},
+"sva": {
+"from": "ka",
+"region": "GE"
+},
+"swb": {
+"from": "fr",
+"region": "YT"
+},
+"sym": {
+"from": "fr",
+"region": "BF"
+},
+"syr": {
+"from": "ar",
+"region": "IQ"
+},
+"szg": {
+"from": "fr",
+"region": "CD"
+},
+"szl": {
+"from": "pl",
+"region": "PL"
+},
+"szv": {
+"from": "fr",
+"region": "CM"
+},
+"szy": {
+"from": "zh",
+"region": "TW"
+},
+"tan": {
+"from": "en",
+"region": "NG"
+},
+"taq": {
+"from": "fr",
+"region": "ML"
+},
+"tar": {
+"from": "es",
+"region": "MX"
+},
+"tay": {
+"from": "zh",
+"region": "TW"
+},
+"taz": {
+"from": "ar",
+"region": "SD"
+},
+"tbf": {
+"from": "en",
+"region": "PG"
+},
+"tbt": {
+"from": "fr",
+"region": "CD"
+},
+"tbz": {
+"from": "fr",
+"region": "BJ"
+},
+"tcd": {
+"from": "en",
+"region": "GH"
+},
+"tcf": {
+"from": "es",
+"region": "MX"
+},
+"tcy": {
+"from": "hi",
+"region": "IN"
+},
+"tdn": {
+"from": "id",
+"region": "ID"
+},
+"tdx": {
+"from": "fr",
+"region": "MG"
+},
+"te": {
+"from": "hi",
+"region": "IN"
+},
+"ted": {
+"from": "fr",
+"region": "CI"
+},
+"tem": {
+"from": "en",
+"region": "SL"
+},
+"teo": {
+"from": "sw",
+"region": "UG"
+},
+"tex": {
+"from": "en",
+"region": "SS"
+},
+"tg": {
+"from": "ru",
+"region": "TJ"
+},
+"tgc": {
+"from": "en",
+"region": "PG"
+},
+"tgw": {
+"from": "fr",
+"region": "CI"
+},
+"the": {
+"from": "ne",
+"region": "NP"
+},
+"thk": {
+"from": "sw",
+"region": "KE"
+},
+"thq": {
+"from": "ne",
+"region": "NP"
+},
+"thr": {
+"from": "ne",
+"region": "NP"
+},
+"thv": {
+"from": "ar",
+"region": "DZ"
+},
+"thz": {
+"from": "fr",
+"region": "NE"
+},
+"ti": {
+"from": "am",
+"region": "ET"
+},
+"tig": {
+"from": "en",
+"region": "ER"
+},
+"tik": {
+"from": "fr",
+"region": "CM"
+},
+"tio": {
+"from": "en",
+"region": "PG"
+},
+"tiv": {
+"from": "en",
+"region": "NG"
+},
+"tk": {
+"from": "ru",
+"region": "TM"
+},
+"tkg": {
+"from": "fr",
+"region": "MG"
+},
+"tkt": {
+"from": "ne",
+"region": "NP"
+},
+"tli": {
+"from": "en",
+"region": "US"
+},
+"tll": {
+"from": "fr",
+"region": "CD"
+},
+"tlp": {
+"from": "es",
+"region": "MX"
+},
+"tmc": {
+"from": "fr",
+"region": "TD"
+},
+"tmh": {
+"from": "fr",
+"region": "NE"
+},
+"tn": {
+"from": "en",
+"region": "ZA"
+},
+"tng": {
+"from": "fr",
+"region": "TD"
+},
+"tnr": {
+"from": "fr",
+"region": "SN"
+},
+"to": {
+"from": "en",
+"region": "TO"
+},
+"tod": {
+"from": "fr",
+"region": "GN"
+},
+"tog": {
+"from": "en",
+"region": "MW"
+},
+"toh": {
+"from": "pt",
+"region": "MZ"
+},
+"toi": {
+"from": "en",
+"region": "ZM"
+},
+"tok": {
+"from": "en",
+"region": "001"
+},
+"toq": {
+"from": "en",
+"region": "SS"
+},
+"tpi": {
+"from": "en",
+"region": "PG"
+},
+"tpl": {
+"from": "es",
+"region": "MX"
+},
+"tpm": {
+"from": "en",
+"region": "GH"
+},
+"tpz": {
+"from": "en",
+"region": "PG"
+},
+"tqp": {
+"from": "en",
+"region": "PG"
+},
+"trc": {
+"from": "es",
+"region": "MX"
+},
+"trp": {
+"from": "hi",
+"region": "IN"
+},
+"trq": {
+"from": "es",
+"region": "MX"
+},
+"trv": {
+"from": "zh",
+"region": "TW"
+},
+"trw": {
+"from": "en",
+"region": "PK"
+},
+"ts": {
+"from": "en",
+"region": "ZA"
+},
+"tsa": {
+"from": "fr",
+"region": "CG"
+},
+"tsc": {
+"from": "pt",
+"region": "MZ"
+},
+"tsp": {
+"from": "fr",
+"region": "BF"
+},
+"tsv": {
+"from": "fr",
+"region": "GA"
+},
+"tsw": {
+"from": "en",
+"region": "NG"
+},
+"tt": {
+"from": "ru",
+"region": "RU"
+},
+"ttj": {
+"from": "sw",
+"region": "UG"
+},
+"ttr": {
+"from": "en",
+"region": "NG"
+},
+"ttu": {
+"from": "en",
+"region": "PG"
+},
+"tui": {
+"from": "fr",
+"region": "CM"
+},
+"tul": {
+"from": "en",
+"region": "NG"
+},
+"tum": {
+"from": "en",
+"region": "MW"
+},
+"tuq": {
+"from": "fr",
+"region": "TD"
+},
+"tuv": {
+"from": "sw",
+"region": "KE"
+},
+"tuy": {
+"from": "sw",
+"region": "KE"
+},
+"tuz": {
+"from": "fr",
+"region": "BF"
+},
+"tvo": {
+"from": "id",
+"region": "ID"
+},
+"tvu": {
+"from": "fr",
+"region": "CM"
+},
+"twq": {
+"from": "fr",
+"region": "NE"
+},
+"twu": {
+"from": "id",
+"region": "ID"
+},
+"txs": {
+"from": "id",
+"region": "ID"
+},
+"txy": {
+"from": "fr",
+"region": "MG"
+},
+"tyv": {
+"from": "ru",
+"region": "RU"
+},
+"tyx": {
+"from": "fr",
+"region": "CG"
+},
+"tzm": {
+"from": "ar",
+"region": "MA"
+},
+"uba": {
+"from": "en",
+"region": "NG"
+},
+"udl": {
+"from": "fr",
+"region": "CM"
+},
+"udu": {
+"from": "ar",
+"region": "SD"
+},
+"ug": {
+"from": "zh",
+"region": "CN"
+},
+"uki": {
+"from": "hi",
+"region": "IN"
+},
+"ukv": {
+"from": "en",
+"region": "SS"
+},
+"umb": {
+"from": "pt",
+"region": "AO"
+},
+"ur": {
+"from": "en",
+"region": "PK"
+},
+"urh": {
+"from": "en",
+"region": "NG"
+},
+"ush": {
+"from": "en",
+"region": "PK"
+},
+"uth": {
+"from": "en",
+"region": "NG"
+},
+"utr": {
+"from": "en",
+"region": "NG"
+},
+"uz": {
+"from": "ru",
+"region": "UZ"
+},
+"vag": {
+"from": "en",
+"region": "GH"
+},
+"vai": {
+"from": "en",
+"region": "LR"
+},
+"var": {
+"from": "es",
+"region": "MX"
+},
+"ve": {
+"from": "en",
+"region": "ZA"
+},
+"ver": {
+"from": "en",
+"region": "NG"
+},
+"vif": {
+"from": "fr",
+"region": "CG"
+},
+"vmc": {
+"from": "es",
+"region": "MX"
+},
+"vmj": {
+"from": "es",
+"region": "MX"
+},
+"vmm": {
+"from": "es",
+"region": "MX"
+},
+"vmp": {
+"from": "es",
+"region": "MX"
+},
+"vmw": {
+"from": "pt",
+"region": "MZ"
+},
+"vmz": {
+"from": "es",
+"region": "MX"
+},
+"vo": {
+"from": "en",
+"region": "001"
+},
+"vot": {
+"from": "ru",
+"region": "RU"
+},
+"vro": {
+"from": "et",
+"region": "EE"
+},
+"vun": {
+"from": "sw",
+"region": "TZ"
+},
+"vut": {
+"from": "fr",
+"region": "CM"
+},
+"wa": {
+"from": "nl",
+"region": "BE"
+},
+"wae": {
+"from": "de",
+"region": "CH"
+},
+"wal": {
+"from": "am",
+"region": "ET"
+},
+"wan": {
+"from": "fr",
+"region": "CI"
+},
+"wbi": {
+"from": "sw",
+"region": "TZ"
+},
+"wbl": {
+"from": "en",
+"region": "PK"
+},
+"wbp": {
+"from": "en",
+"region": "AU"
+},
+"wci": {
+"from": "fr",
+"region": "TG"
+},
+"weh": {
+"from": "fr",
+"region": "CM"
+},
+"weo": {
+"from": "id",
+"region": "ID"
+},
+"wes": {
+"from": "fr",
+"region": "CM"
+},
+"wib": {
+"from": "fr",
+"region": "BF"
+},
+"wja": {
+"from": "en",
+"region": "NG"
+},
+"wji": {
+"from": "en",
+"region": "NG"
+},
+"wmw": {
+"from": "pt",
+"region": "MZ"
+},
+"wo": {
+"from": "fr",
+"region": "SN"
+},
+"wob": {
+"from": "fr",
+"region": "CI"
+},
+"wof": {
+"from": "en",
+"region": "GM"
+},
+"wwa": {
+"from": "fr",
+"region": "BJ"
+},
+"xed": {
+"from": "fr",
+"region": "CM"
+},
+"xhe": {
+"from": "en",
+"region": "PK"
+},
+"xka": {
+"from": "en",
+"region": "PK"
+},
+"xmd": {
+"from": "fr",
+"region": "CM"
+},
+"xmf": {
+"from": "ka",
+"region": "GE"
+},
+"xmg": {
+"from": "fr",
+"region": "CM"
+},
+"xmv": {
+"from": "fr",
+"region": "MG"
+},
+"xmw": {
+"from": "fr",
+"region": "MG"
+},
+"xnr": {
+"from": "hi",
+"region": "IN"
+},
+"xnz": {
+"from": "ar",
+"region": "EG"
+},
+"xog": {
+"from": "sw",
+"region": "UG"
+},
+"xon": {
+"from": "en",
+"region": "GH"
+},
+"xrb": {
+"from": "fr",
+"region": "BF"
+},
+"xsm": {
+"from": "en",
+"region": "GH"
+},
+"xsn": {
+"from": "en",
+"region": "NG"
+},
+"xtc": {
+"from": "ar",
+"region": "SD"
+},
+"xti": {
+"from": "es",
+"region": "MX"
+},
+"xtu": {
+"from": "es",
+"region": "MX"
+},
+"xuo": {
+"from": "fr",
+"region": "TD"
+},
+"yam": {
+"from": "fr",
+"region": "CM"
+},
+"yao": {
+"from": "pt",
+"region": "MZ"
+},
+"yaq": {
+"from": "es",
+"region": "MX"
+},
+"yas": {
+"from": "fr",
+"region": "CM"
+},
+"yat": {
+"from": "fr",
+"region": "CM"
+},
+"yav": {
+"from": "fr",
+"region": "CM"
+},
+"yay": {
+"from": "en",
+"region": "NG"
+},
+"yba": {
+"from": "en",
+"region": "NG"
+},
+"ybb": {
+"from": "fr",
+"region": "CM"
+},
+"ydg": {
+"from": "en",
+"region": "PK"
+},
+"yer": {
+"from": "en",
+"region": "NG"
+},
+"yes": {
+"from": "en",
+"region": "NG"
+},
+"yi": {
+"from": "uk",
+"region": "UA"
+},
+"yko": {
+"from": "fr",
+"region": "CM"
+},
+"yns": {
+"from": "fr",
+"region": "CD"
+},
+"yre": {
+"from": "fr",
+"region": "CI"
+},
+"yrl": {
+"from": "pt",
+"region": "BR"
+},
+"yun": {
+"from": "en",
+"region": "NG"
+},
+"za": {
+"from": "zh",
+"region": "CN"
+},
+"zag": {
+"from": "ar",
+"region": "SD"
+},
+"zen": {
+"from": "ar",
+"region": "MR"
+},
+"zga": {
+"from": "sw",
+"region": "TZ"
+},
+"zgh": {
+"from": "ar",
+"region": "MA"
+},
+"zin": {
+"from": "sw",
+"region": "TZ"
+},
+"ziw": {
+"from": "sw",
+"region": "TZ"
+},
+"zne": {
+"from": "fr",
+"region": "CD"
+},
+"zoc": {
+"from": "es",
+"region": "MX"
+},
+"zoh": {
+"from": "es",
+"region": "MX"
+},
+"zor": {
+"from": "es",
+"region": "MX"
+},
+"zpv": {
+"from": "es",
+"region": "MX"
+},
+"zpy": {
+"from": "es",
+"region": "MX"
+},
+"ztg": {
+"from": "es",
+"region": "MX"
+},
+"ztn": {
+"from": "es",
+"region": "MX"
+},
+"ztp": {
+"from": "es",
+"region": "MX"
+},
+"zts": {
+"from": "es",
+"region": "MX"
+},
+"ztu": {
+"from": "es",
+"region": "MX"
+},
+"zza": {
+"from": "tr",
+"region": "TR"
+}
+},
+"known": {
+"africatts": [
+"aa",
+"aab",
+"abi",
+"abn",
+"abr",
+"acd",
+"ach",
+"acz",
+"ada",
+"ade",
+"adh",
+"adj",
+"aeb",
+"ael",
+"af",
+"afo",
+"agq",
+"ags",
+"aha",
+"aiw",
+"ajg",
+"ak",
+"akp",
+"aks",
+"aku",
+"ald",
+"alw",
+"alz",
+"am",
+"amb",
+"amf",
+"anc",
+"ank",
+"ann",
+"anu",
+"anv",
+"any",
+"apd",
+"ar",
+"arq",
+"ary",
+"arz",
+"asg",
+"asj",
+"atg",
+"ato",
+"avi",
+"avn",
+"avu",
+"ayb",
+"azo",
+"bag",
+"bas",
+"bav",
+"bax",
+"bba",
+"bbj",
+"bbk",
+"bbq",
+"bci",
+"bcn",
+"bcq",
+"bcv",
+"bcw",
+"bcy",
+"bde",
+"bdh",
+"bdj",
+"bds",
+"bdu",
+"bec",
+"beh",
+"bej",
+"bem",
+"beq",
+"bet",
+"bev",
+"bex",
+"bez",
+"bfa",
+"bfd",
+"bfj",
+"bfm",
+"bfo",
+"bhs",
+"bhy",
+"bib",
+"bim",
+"bin",
+"biv",
+"bjo",
+"bjt",
+"bjv",
+"bjw",
+"bkc",
+"bkh",
+"bkm",
+"bkv",
+"bkw",
+"bky",
+"ble",
+"blm",
+"bm",
+"bma",
+"bmo",
+"bmv",
+"bng",
+"bni",
+"bol",
+"bom",
+"bot",
+"bov",
+"box",
+"boy",
+"boz",
+"bqc",
+"bqj",
+"bqp",
+"bqx",
+"bri",
+"bsc",
+"bsp",
+"bsq",
+"bss",
+"bsw",
+"btg",
+"btt",
+"buc",
+"bud",
+"buf",
+"bui",
+"bum",
+"bus",
+"buu",
+"buy",
+"bva",
+"bvm",
+"bwc",
+"bwj",
+"bwo",
+"bwr",
+"bwt",
+"bwu",
+"byn",
+"byv",
+"bza",
+"bzw",
+"cce",
+"cen",
+"cgg",
+"cjk",
+"ckl",
+"cko",
+"cla",
+"cll",
+"cme",
+"cop",
+"cou",
+"csk",
+"cuv",
+"cwa",
+"cwt",
+"daa",
+"dae",
+"dag",
+"dbd",
+"dbq",
+"dec",
+"dga",
+"dgd",
+"dgi",
+"dhm",
+"did",
+"dig",
+"din",
+"dip",
+"dks",
+"dmf",
+"dnj",
+"dnn",
+"dno",
+"dop-benin",
+"dop-benin2",
+"dow",
+"dsh",
+"dua",
+"dug",
+"dur",
+"dyi",
+"dyo",
+"dyu",
+"dzd",
+"ebo",
+"ebr",
+"ebu",
+"ee",
+"efi",
+"ego",
+"eka",
+"ekm",
+"el",
+"ema",
+"en",
+"enn",
+"es",
+"etn",
+"eto",
+"etu",
+"etx",
+"ewo",
+"eza",
+"fak",
+"ff",
+"ffm",
+"fia",
+"fip",
+"flr",
+"fmp",
+"fng",
+"fod",
+"fon",
+"fub",
+"fue",
+"fuf",
+"fuh",
+"fuq",
+"fuv",
+"gaa",
+"gab",
+"gba",
+"gbr",
+"gbv",
+"gde",
+"gdf",
+"gej",
+"gel",
+"gez",
+"gfe",
+"gha",
+"gho",
+"gid",
+"giz",
+"gjn",
+"gkp",
+"glw",
+"gmv",
+"gna",
+"gnd",
+"gng",
+"goa",
+"god",
+"gog",
+"gol",
+"gou",
+"gqa",
+"gqr",
+"grb",
+"grr",
+"gsl",
+"gso",
+"gud",
+"guk",
+"gur",
+"guw",
+"gux",
+"guz",
+"gvl",
+"gwa",
+"gwd",
+"gwr",
+"gxx",
+"gyz",
+"ha",
+"hag",
+"har",
+"hau-niger",
+"hau-nigeria",
+"hay",
+"hbb",
+"hbn",
+"hdy",
+"hts",
+"hwo",
+"hz",
+"ibb",
+"iby",
+"ich",
+"idc",
+"idu",
+"ife",
+"ig",
+"igb",
+"ige",
+"igl",
+"igo",
+"ijn",
+"ikk",
+"ikw",
+"ikz",
+"ilb",
+"iqw",
+"iri",
+"irk",
+"isn",
+"iso",
+"izr",
+"izz",
+"jab",
+"jbn",
+"jgo",
+"jib",
+"jid",
+"jit",
+"jow",
+"jub",
+"jum",
+"kab",
+"kam",
+"kbn",
+"kbo",
+"kbp",
+"kbr",
+"kby",
+"kcc",
+"kcg",
+"kcn",
+"kcq",
+"kde",
+"kdh",
+"kdj",
+"kdl",
+"kdn",
+"kdx",
+"kea",
+"kec",
+"ken",
+"keo",
+"ker",
+"khq",
+"khy",
+"ki",
+"kia",
+"kiz",
+"kkj",
+"kln",
+"klu",
+"kma",
+"kmb",
+"kmw",
+"knf",
+"knk",
+"kno",
+"koo",
+"kpe",
+"kpz",
+"kqp",
+"kqs",
+"kr",
+"krb",
+"kri",
+"krs",
+"krw",
+"krx",
+"ksb",
+"ksf",
+"ksp",
+"kss",
+"ktb",
+"ktj",
+"ktz",
+"kub",
+"kuj",
+"kus",
+"kvj",
+"kya",
+"kyf",
+"kyq",
+"kzr",
+"lad",
+"lag",
+"lai",
+"laj",
+"lam",
+"lap",
+"lch",
+"ldb",
+"ldd",
+"ldk",
+"lee",
+"lef",
+"leh",
+"lg",
+"lgg",
+"lgq",
+"lia",
+"lig",
+"lik",
+"lip",
+"liy",
+"lky",
+"lla",
+"lln",
+"lma",
+"lmd",
+"lme",
+"lmp",
+"ln",
+"lnl",
+"lns",
+"lob",
+"log",
+"loi",
+"lok",
+"lol",
+"lom",
+"loq",
+"lot",
+"loz",
+"lpx",
+"lth",
+"lu",
+"luc",
+"lue",
+"luj",
+"lul",
+"lun",
+"luw",
+"luy",
+"lwo",
+"maf",
+"man",
+"mas",
+"maw",
+"mbu",
+"mck",
+"mcn",
+"mcp",
+"mcu",
+"mda",
+"mdj",
+"mdm",
+"mdy",
+"men",
+"meq",
+"mer",
+"mev",
+"mey",
+"mfb",
+"mfe",
+"mfg",
+"mfh",
+"mfi",
+"mfk",
+"mfm",
+"mfn",
+"mfo",
+"mfq",
+"mfv",
+"mg",
+"mgc",
+"mgd",
+"mge",
+"mgh",
+"mgo",
+"mgq",
+"mhi",
+"mho",
+"mif",
+"mkf",
+"mkl",
+"mkw",
+"mlw",
+"mmo",
+"mmu",
+"mmy",
+"mnf",
+"mnh",
+"moa",
+"mos",
+"moz",
+"mpe",
+"mpg",
+"mqb",
+"mqu",
+"msc",
+"mse",
+"mua",
+"mug",
+"muh",
+"mur",
+"muy",
+"mwe",
+"mwm",
+"mxx",
+"myb",
+"mye",
+"myf",
+"myk",
+"myo",
+"myx",
+"mzj",
+"mzk",
+"mzm",
+"mzw",
+"naq",
+"nat",
+"naw",
+"nba",
+"ncr",
+"ncu",
+"ndb",
+"ndi",
+"ndv",
+"ndz",
+"ney",
+"nfr",
+"ng",
+"nga",
+"ngb",
+"ngb-zaire",
+"ngb-zaire2",
+"ngc",
+"nge",
+"ngh",
+"ngi",
+"ngj",
+"ngl",
+"ngn",
+"ngz",
+"nhb",
+"nhr",
+"nhu",
+"nhw",
+"nie",
+"nih",
+"nim",
+"nin",
+"niy",
+"nko",
+"nla",
+"nmn",
+"nmq",
+"nnb",
+"nnh",
+"nnw",
+"nqo",
+"nse",
+"nso",
+"ntk",
+"ntr",
+"nuj",
+"nup",
+"nus",
+"nwb",
+"nxd",
+"ny",
+"nyb",
+"nyj",
+"nym",
+"nyy",
+"nza",
+"nzd",
+"nzi",
+"odu",
+"ogc",
+"okr",
+"oku",
+"old",
+"onw",
+"otr",
+"ozm",
+"pae",
+"pbi",
+"pfe",
+"pko",
+"pny",
+"pnz",
+"pov",
+"puu",
+"pze",
+"rel",
+"rif",
+"rim",
+"rmt",
+"rn",
+"rng",
+"rub",
+"ruc",
+"rw",
+"rwk",
+"saa",
+"sad",
+"sag-central_african_republic",
+"sag-congo",
+"sav",
+"sba",
+"sbd",
+"sbk",
+"sef",
+"sef-cote_d_ivoire",
+"sef-cote_d_ivoire2",
+"seh",
+"ses",
+"sev",
+"sfw",
+"sg",
+"she",
+"shi",
+"shk",
+"shr",
+"shu",
+"shy",
+"sig",
+"sil",
+"siz",
+"sld",
+"sn",
+"snf",
+"snk",
+"snk-senegal",
+"snm",
+"snw",
+"sok",
+"sop",
+"sor",
+"soy",
+"spp",
+"srr",
+"ss",
+"ssc",
+"ssl",
+"ssn",
+"ssy",
+"suk",
+"suq",
+"sur",
+"sus",
+"sw",
+"swb",
+"sym",
+"szg",
+"szv",
+"tan",
+"taq",
+"taz",
+"tbt",
+"tbz",
+"tcd",
+"ted",
+"tem",
+"teo",
+"tex",
+"tgw",
+"thk",
+"thv",
+"thz",
+"ti",
+"tig",
+"tik",
+"tiv",
+"tll",
+"tmc",
+"tmh",
+"tng",
+"tnr",
+"tod",
+"tog",
+"toh",
+"toi",
+"toq",
+"tpm",
+"trc",
+"ts",
+"tsa",
+"tsc",
+"tsp",
+"tsv",
+"tsw",
+"ttr",
+"tui",
+"tum",
+"tuq",
+"tuz",
+"tvu",
+"tyx",
+"tzm",
+"uba",
+"udu",
+"ukv",
+"umb",
+"urh",
+"uth",
+"utr",
+"vag",
+"vai",
+"ve",
+"ver",
+"vif",
+"vmw",
+"vun",
+"vut",
+"wan",
+"wbi",
+"weh",
+"wib",
+"wmw",
+"wo",
+"wob",
+"wof",
+"wwa",
+"xed",
+"xh",
+"xmd",
+"xmg",
+"xnz",
+"xog",
+"xon",
+"xrb",
+"xsm",
+"xsn",
+"xtc",
+"xuo",
+"yam",
+"yao",
+"yas",
+"yat",
+"yav",
+"yba",
+"ybb",
+"yi",
+"yko",
+"yns",
+"yo",
+"yre",
+"yun",
+"zag",
+"zen",
+"zga",
+"zin",
+"ziw",
+"zne",
+"zu"
+],
+"omnivoice": [
+"aae",
+"aal",
+"aao",
+"ab",
+"abb",
+"abn",
+"abr",
+"abs",
+"abv",
+"acm",
+"acw",
+"acx",
+"adf",
+"adx",
+"ady",
+"aeb",
+"aec",
+"af",
+"afb",
+"afo",
+"ahl",
+"ahs",
+"ajg",
+"ak",
+"ala",
+"aln",
+"alo",
+"am",
+"amu",
+"an",
+"anc",
+"ank",
+"anp",
+"anw",
+"aom",
+"apc",
+"apd",
+"ar",
+"arq",
+"ars",
+"ary",
+"arz",
+"as",
+"ast",
+"avl",
+"awo",
+"ayl",
+"ayp",
+"az",
+"ba",
+"bag",
+"bas",
+"bax",
+"bba",
+"bbj",
+"bbl",
+"bbu",
+"bce",
+"bci",
+"bcs",
+"bcy",
+"bda",
+"bde",
+"bdm",
+"be",
+"beb",
+"bew",
+"bfd",
+"bft",
+"bg",
+"bgp",
+"bhb",
+"bhh",
+"bho",
+"bhp",
+"bhr",
+"bjj",
+"bjk",
+"bjn",
+"bjt",
+"bkh",
+"bkm",
+"bky",
+"bmm",
+"bmq",
+"bn",
+"bnm",
+"bnn",
+"bns",
+"bo",
+"bou",
+"bqg",
+"br",
+"bra",
+"brh",
+"bri",
+"brx",
+"bs",
+"bsh",
+"bsj",
+"bsk",
+"btm",
+"btv",
+"bug",
+"bum",
+"buo",
+"bux",
+"bwr",
+"bxf",
+"byc",
+"bys",
+"byv",
+"byx",
+"bzc",
+"bzw",
+"ca",
+"ccg",
+"ceb",
+"cen",
+"cfa",
+"cgg",
+"chm",
+"chq",
+"cjk",
+"ckb",
+"ckl",
+"ckr",
+"cky",
+"cnh",
+"cpy",
+"cs",
+"cte",
+"ctl",
+"cut",
+"cux",
+"cv",
+"cy",
+"da",
+"dag",
+"dar",
+"dav",
+"dbd",
+"dcc",
+"de",
+"deg",
+"dgh",
+"dje",
+"dmk",
+"dml",
+"doi",
+"dru",
+"dty",
+"dua",
+"dv",
+"dyu",
+"dzg",
+"ebr",
+"ebu",
+"ego",
+"eiv",
+"eko",
+"ekr",
+"el",
+"elm",
+"en",
+"eo",
+"es",
+"esu",
+"et",
+"eto",
+"ets",
+"etu",
+"eu",
+"ewo",
+"ext",
+"eyo",
+"fa",
+"fan",
+"ff",
+"ffm",
+"fi",
+"fia",
+"fil",
+"fip",
+"fkk",
+"fmp",
+"fr",
+"fub",
+"fue",
+"fuf",
+"fuh",
+"fui",
+"fuq",
+"fuv",
+"fy",
+"ga",
+"gba",
+"gbm",
+"gbr",
+"gby",
+"gcc",
+"gdf",
+"gej",
+"ges",
+"ggg",
+"gid",
+"gig",
+"giz",
+"gjk",
+"gju",
+"gl",
+"glw",
+"gn",
+"gol",
+"gsl",
+"gu",
+"gui",
+"gur",
+"guz",
+"gv",
+"gwc",
+"gwe",
+"gwt",
+"gyz",
+"ha",
+"hah",
+"hao",
+"haw",
+"haz",
+"hbb",
+"he",
+"hem",
+"hi",
+"hia",
+"hkk",
+"hla",
+"hno",
+"hoj",
+"hr",
+"hsb",
+"ht",
+"hu",
+"hue",
+"hul",
+"hux",
+"hwo",
+"hy",
+"hz",
+"ia",
+"ibb",
+"id",
+"ida",
+"idu",
+"ig",
+"ijc",
+"ijn",
+"ik",
+"ikw",
+"is",
+"ish",
+"iso",
+"it",
+"its",
+"itw",
+"itz",
+"ja",
+"jal",
+"jax",
+"jgo",
+"jmx",
+"jns",
+"jqr",
+"jrb",
+"juk",
+"juo",
+"jv",
+"ka",
+"kab",
+"kai",
+"kaj",
+"kam",
+"kbd",
+"kbl",
+"kbt",
+"kcq",
+"kdh",
+"kea",
+"keu",
+"kfe",
+"kfk",
+"kfp",
+"khg",
+"khw",
+"kj",
+"kjc",
+"kjk",
+"kk",
+"kln",
+"kls",
+"km",
+"kmy",
+"kn",
+"kna",
+"knn",
+"ko",
+"kok",
+"kol",
+"koo",
+"kpe",
+"kpo",
+"kqo",
+"ks",
+"ksd",
+"ksf",
+"kto",
+"ku",
+"kuh",
+"kvx",
+"kw",
+"kwm",
+"kxp",
+"ky",
+"kyx",
+"lag",
+"lah",
+"lb",
+"lcm",
+"ldb",
+"lg",
+"lij",
+"lir",
+"lkb",
+"lla",
+"ln",
+"lnu",
+"lo",
+"loa",
+"lrk",
+"lss",
+"lt",
+"ltg",
+"lto",
+"lua",
+"luo",
+"lus",
+"lv",
+"lwg",
+"mab",
+"maf",
+"mai",
+"mau",
+"max",
+"mbo",
+"mcf",
+"mcn",
+"mcx",
+"mdd",
+"mde",
+"mdf",
+"mek",
+"mer",
+"meu",
+"mfm",
+"mfn",
+"mfo",
+"mfv",
+"mg",
+"mgg",
+"mgi",
+"mhk",
+"mi",
+"mig",
+"miu",
+"mk",
+"mkf",
+"mki",
+"ml",
+"mlq",
+"mn",
+"mne",
+"mni",
+"mqy",
+"mr",
+"mrj",
+"mrr",
+"mrt",
+"ms",
+"mse",
+"msh",
+"msw",
+"mt",
+"mtr",
+"mtu",
+"mtx",
+"mua",
+"mug",
+"mui",
+"mve",
+"mvy",
+"mxs",
+"mxu",
+"mxy",
+"my",
+"myv",
+"mzl",
+"nal",
+"nan",
+"nap",
+"nb",
+"nbh",
+"ncf",
+"nco",
+"ncx",
+"ndi",
+"ne",
+"ng",
+"ngi",
+"nhg",
+"nhi",
+"nhn",
+"nhq",
+"nja",
+"nl",
+"nla",
+"nlv",
+"nmg",
+"nmz",
+"nn",
+"nnh",
+"no",
+"noe",
+"nso",
+"ny",
+"nyu",
+"oc",
+"odk",
+"odu",
+"ogo",
+"om",
+"or",
+"orc",
+"oru",
+"os",
+"pa",
+"pbs",
+"pbt",
+"pcm",
+"pex",
+"phl",
+"phr",
+"pip",
+"piy",
+"pko",
+"pl",
+"plk",
+"pmq",
+"pms",
+"pmy",
+"poc",
+"poe",
+"pow",
+"prq",
+"ps",
+"pst",
+"pt",
+"pua",
+"pwn",
+"qug",
+"qum",
+"qup",
+"qur",
+"qus",
+"quv",
+"qux",
+"quy",
+"qva",
+"qvi",
+"qvj",
+"qvl",
+"qwa",
+"qws",
+"qxa",
+"qxp",
+"qxt",
+"qxu",
+"qxw",
+"rag",
+"rm",
+"ro",
+"rob",
+"rof",
+"roo",
+"rth",
+"ru",
+"rup",
+"rw",
+"sa",
+"sah",
+"sat",
+"sau",
+"say",
+"sbn",
+"sc",
+"scl",
+"scn",
+"sd",
+"sei",
+"shu",
+"si",
+"sip",
+"siw",
+"sjr",
+"sk",
+"skg",
+"skr",
+"sl",
+"sn",
+"snc",
+"snk",
+"so",
+"sol",
+"sps",
+"sq",
+"sr",
+"sro",
+"ssi",
+"ste",
+"sua",
+"sv",
+"sva",
+"sw",
+"szy",
+"ta",
+"tan",
+"tar",
+"tay",
+"tbf",
+"tcf",
+"tcy",
+"tdn",
+"tdx",
+"te",
+"tg",
+"tgc",
+"th",
+"the",
+"thq",
+"thr",
+"thv",
+"ti",
+"tig",
+"tio",
+"tk",
+"tkg",
+"tkt",
+"tli",
+"tlp",
+"tn",
+"tok",
+"tpl",
+"tpz",
+"tqp",
+"tr",
+"trp",
+"trq",
+"trv",
+"trw",
+"tt",
+"ttj",
+"ttr",
+"ttu",
+"tui",
+"tul",
+"tuq",
+"tuv",
+"tuy",
+"tvo",
+"tvu",
+"twu",
+"txs",
+"txy",
+"udl",
+"ug",
+"uk",
+"uki",
+"umb",
+"ur",
+"ush",
+"uz",
+"vai",
+"var",
+"ver",
+"vi",
+"vmc",
+"vmj",
+"vmm",
+"vmp",
+"vmz",
+"vot",
+"vro",
+"wbl",
+"wci",
+"weo",
+"wes",
+"wja",
+"wji",
+"wo",
+"wof",
+"xh",
+"xhe",
+"xka",
+"xmf",
+"xmv",
+"xmw",
+"xti",
+"xtu",
+"yaq",
+"yav",
+"yay",
+"ydg",
+"yer",
+"yes",
+"yi",
+"yo",
+"yue",
+"zga",
+"zgh",
+"zh",
+"zoc",
+"zoh",
+"zor",
+"zpv",
+"zpy",
+"ztg",
+"ztn",
+"ztp",
+"zts",
+"ztu",
+"zu",
+"zza"
+]
+}
+}

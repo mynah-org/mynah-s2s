@@ -199,6 +199,73 @@ def build(cldr: Path, out: Path, langs: list) -> list:
     return done
 
 
+def language_aliases(cldr: Path) -> dict:
+    """ISO 639-3 / overlong / deprecated code -> CLDR code ("swa" -> "sw", "ibo" -> "ig", "swh" -> "sw")."""
+    root = ET.parse(cldr / "common" / "supplemental" / "supplementalMetadata.xml").getroot()
+    out = {}
+    for el in root.iter("languageAlias"):
+        t, r = el.get("type", ""), (el.get("replacement") or "").split(" ")[0]
+        if t and r and "_" not in t and re.fullmatch(r"[a-z]{2,3}", t) and re.fullmatch(r"[a-z]{2,3}(_\w+)?", r):
+            out[t] = r.split("_")[0]
+    return out
+
+
+def likely_regions(cldr: Path) -> dict:
+    """language -> its likely region ("wo" -> "SN") from CLDR likelySubtags."""
+    root = ET.parse(cldr / "common" / "supplemental" / "likelySubtags.xml").getroot()
+    out = {}
+    for el in root.iter("likelySubtag"):
+        f, t = el.get("from", ""), el.get("to", "")
+        if re.fullmatch(r"[a-z]{2,3}", f):
+            parts = t.split("_")
+            reg = next((x for x in parts[1:] if re.fullmatch(r"[A-Z]{2}|\d{3}", x)), "")
+            if reg:
+                out[f] = reg
+    return out
+
+
+def territory_languages(cldr: Path) -> dict:
+    """region -> [(language, official?, population %)] from CLDR territoryInfo."""
+    root = ET.parse(cldr / "common" / "supplemental" / "supplementalData.xml").getroot()
+    out = {}
+    for t in root.iter("territory"):
+        rows = []
+        for lp in t.findall("languagePopulation"):
+            st = lp.get("officialStatus", "")
+            rows.append((lp.get("type", "").split("_")[0], st in ("official", "de_facto_official"),
+                         float(lp.get("populationPercent", "0") or 0)))
+        if rows:
+            out[t.get("type")] = rows
+    return out
+
+
+def build_borrow(cldr: Path, numbers_dir: Path, out: Path, extra: dict) -> dict:
+    """For every language without number rules of its own (CLDR locales, and the codes other components can serve),
+    the language whose number words it borrows: the official language of its likely region that has number rules
+    (wo -> fr, tw -> en, om -> am), else English. Also the code aliases (ISO 639-3 -> CLDR)."""
+    alias = language_aliases(cldr)
+    likely = likely_regions(cldr)
+    terr = territory_languages(cldr)
+    have = {p.stem for p in numbers_dir.glob("*.json")}
+    cands = set(all_langs(cldr / "common" / "main"))
+    for codes in extra.values():
+        cands |= {alias.get(c, c) for c in codes}
+    borrow = {}
+    for lang in sorted(cands):
+        if lang in have:
+            continue
+        reg = likely.get(lang, "")
+        rows = sorted(terr.get(reg, []), key=lambda r: (not r[1], -r[2]))
+        donor = next((r[0] for r in rows if r[0] in have and r[0] != lang), "en")
+        borrow[lang] = {"from": donor, "region": reg or None}
+    data = {"source": "cldr", "note": "numbers of a language without number rules, said in the official language of "
+                                      "its likely region (CLDR likelySubtags / territoryInfo)",
+            "alias": dict(sorted(alias.items())), "borrow": borrow,
+            "known": {k: sorted({alias.get(c, c) for c in v}) for k, v in extra.items()}}
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    return data
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cldr", required=True)
@@ -206,9 +273,14 @@ def main():
     ap.add_argument("--langs", default="all", help="'all' = every CLDR language with spellout rules")
     ap.add_argument("--locale-out", default=str(Path(__file__).resolve().parents[1] / "text" / "data" / "locale"))
     ap.add_argument("--locale-langs", default="all", help="'all' = every CLDR base locale")
+    ap.add_argument("--extra-langs", default="", help='JSON {"component": [ISO 639-3 codes]}: languages other parts '
+                    "can serve (AfricaTTS, OmniVoice), given number words borrowed from their region's language")
     a = ap.parse_args()
     print("numbers", build(Path(a.cldr), Path(a.out), a.langs.split(",")))
     print("locales", build_locales(Path(a.cldr), Path(a.locale_out), a.locale_langs.split(",")))
+    extra = json.loads(Path(a.extra_langs).read_text()) if a.extra_langs else {}
+    b = build_borrow(Path(a.cldr), Path(a.out), Path(a.out).parent / "borrow.json", extra)
+    print("borrow", len(b["borrow"]), "languages,", len(b["alias"]), "aliases")
 
 
 if __name__ == "__main__":

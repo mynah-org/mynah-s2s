@@ -252,3 +252,21 @@ def test_every_cldr_language_has_a_working_normaliser():
     assert len(LANGS) >= 80
     bad = [lang for lang in LANGS if RAW.search(normalize(MIXED, lang))]
     assert not bad, bad
+
+
+def test_any_language_code_is_spoken_own_or_borrowed():
+    """Every CLDR locale and every code AfricaTTS / OmniVoice can serve gets numbers: its own rules, or the words of
+    its region's official language (marked "borrowed"); ISO 639-3 codes are read as their CLDR codes."""
+    import json
+    from hybrid.text.normalize import _borrow_table, covered, resolve
+    t = _borrow_table()
+    assert len(covered()) >= 1500
+    assert resolve("swa") == ("sw", "own") and resolve("lug") == ("lg", "own") and resolve("kin") == ("rw", "own")
+    assert resolve("wo") == ("fr", "borrowed") and resolve("om") == ("am", "borrowed") and resolve("ln")[0] == "fr"
+    assert resolve("xyz") is None
+    for comp, codes in t["known"].items():
+        lost = [c for c in codes if not resolve(c)]
+        assert len(lost) <= 0.02 * len(codes), (comp, len(lost), lost[:20])
+    out = normalize("Le 22/11/2026 à 10:30, 1 500 F CFA.", "wo")
+    assert not RAW.search(out) and "vingt-deux novembre" in out, out
+    assert json.dumps(t["borrow"]["wo"]) and normalize_args({"people": "deux"}, "wo") == {"people": "2"}

@@ -54,6 +54,32 @@ def languages() -> tuple:
 LANGS = languages()
 
 
+@lru_cache(maxsize=1)
+def _borrow_table() -> dict:
+    p = Path(__file__).resolve().parent / "data" / "borrow.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {"alias": {}, "borrow": {}}
+
+
+def resolve(lang: str):
+    """The language whose words this language's numbers are said in, and how: (lang, "own") for a language with
+    number rules (an ISO 639-3 code is read as its CLDR code: "swa" -> "sw"), (donor, "borrowed") for one without,
+    said in the official language of its likely region ("wo" -> "fr", "om" -> "am"); None for an unknown code."""
+    t = _borrow_table()
+    c = t["alias"].get(lang, lang)
+    if c in LANGS:
+        return c, "own"
+    b = t["borrow"].get(c)
+    if b and b.get("from") in LANGS:
+        return b["from"], "borrowed"
+    return None
+
+
+def covered() -> set:
+    """Every code the normaliser accepts: its own languages, the borrowed ones and their ISO 639-3 aliases."""
+    t = _borrow_table()
+    return set(LANGS) | {k for k in t["borrow"] if resolve(k)} | {k for k in t["alias"] if resolve(k)}
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # cardinals
 _EN_U = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen " \
@@ -328,6 +354,8 @@ def _spell(n: int, lang: str, kind: str = "numbering") -> str:
 
 def number_words(n: int, lang: str) -> str:
     """n in words in `lang` (negative numbers with the language's minus word)."""
+    if lang not in LANGS and resolve(lang):
+        lang = resolve(lang)[0]
     if lang in HAND:
         return _hand_number_words(n, lang)
     if n < 0:
@@ -584,8 +612,10 @@ def _say_address(s: str, lang: str) -> str:
 
 def normalize(text: str, lang: str) -> str:
     """The spoken form of `text` in `lang` (one of LANGS). Idempotent on text without digits or symbols."""
-    if lang not in LANGS:
+    r = resolve(lang)
+    if r is None:
         raise ValueError(f"unsupported language {lang!r}")
+    lang = r[0]
     t = _EMOJI.sub(" ", text)
     w = _words(lang)
 

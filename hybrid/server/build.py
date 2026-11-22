@@ -734,13 +734,18 @@ def text_coverage(langs) -> dict:
     from hybrid.text import rbnf
     from hybrid.text import spoken_numbers as SN
     from hybrid.text.locales import SPEC
-    from hybrid.text.normalize import LANGS
+    from hybrid.text.normalize import LANGS, resolve
     langs = list(langs or [])
-    SN.warm([c for c in langs if c in LANGS])
-    missing = [c for c in langs if c not in LANGS]
+    SN.warm([resolve(c)[0] for c in langs if resolve(c)])
+    missing = [c for c in langs if not resolve(c)]
+    borrowed = {c: resolve(c)[0] for c in langs if resolve(c) and resolve(c)[1] == "borrowed"}
     unverified = sorted(c for c in langs if c in SPEC and (SPEC[c].get("verified") is False or
                                                            getattr(rbnf._load(c), "verified", True) is False))
     if missing:
         print(f"TEXT: no number normaliser for {missing}: digits in their replies reach the talker as digits",
               file=sys.stderr, flush=True)
-    return {"normaliser": [c for c in langs if c in LANGS], "missing": missing, "unverified_patterns": unverified}
+    if borrowed:
+        print(f"TEXT: numbers said in another language (no number rules of their own): {borrowed}", file=sys.stderr,
+              flush=True)
+    return {"normaliser": [c for c in langs if c in LANGS], "borrowed": borrowed, "missing": missing,
+            "unverified_patterns": unverified}
