@@ -278,7 +278,9 @@ def main():
     a = ap.parse_args()
     print("numbers", build(Path(a.cldr), Path(a.out), a.langs.split(",")))
     print("locales", build_locales(Path(a.cldr), Path(a.locale_out), a.locale_langs.split(",")))
-    extra = json.loads(Path(a.extra_langs).read_text()) if a.extra_langs else {}
+    prev = Path(a.out).parent / "borrow.json"
+    extra = json.loads(Path(a.extra_langs).read_text()) if a.extra_langs else \
+        (json.loads(prev.read_text()).get("known", {}) if prev.is_file() else {})   # the lists already shipped
     b = build_borrow(Path(a.cldr), Path(a.out), Path(a.out).parent / "borrow.json", extra)
     print("borrow", len(b["borrow"]), "languages,", len(b["alias"]), "aliases")
 
