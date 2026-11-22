@@ -140,7 +140,9 @@ def main() -> None:  # pragma: no cover - needs a running server
     for c, k in parse_cases(a.cases):
         for r in range(a.rounds):
             t0 = time.time()
-            out = asyncio.run(run_many(a.url, jobs_for(c, langs[:k], DEMO_SCRIPT), tmp / f"c{c}k{k}r{r}", parallel=c))
+            d = tmp / f"c{c}k{k}r{r}"
+            d.mkdir(parents=True, exist_ok=True)          # run_lang saves each dialogue's audio there
+            out = asyncio.run(run_many(a.url, jobs_for(c, langs[:k], DEMO_SCRIPT), d, parallel=c))
             t1 = time.time()
             ok = sum(1 for v in out.values() if not v.get("errors") and all(x.get("answered") for x in v.get("lines", [])))
             lat = first_audio_ms(a.trace_db, t0 - 1, t1 + 1)
