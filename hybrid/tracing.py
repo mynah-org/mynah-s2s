@@ -33,7 +33,7 @@ EVENTS = frozenset({
     "llm.request", "llm.text", "llm.decided", "llm.tool", "llm.done", "llm.stale",
     "tool.started", "tool.completed", "tool.waiting",
     "tts.segment", "tts.first_audio", "tts.done", "tts.cancel", "tts.error",
-    "audio.release", "audio.flush", "audio.underrun", "audio.stale",
+    "audio.release", "audio.flush", "audio.underrun", "audio.stale", "audio.input",
     "history.agent", "history.drop_user",
     "engine.session", "engine.mem", "engine.teardown",
 })

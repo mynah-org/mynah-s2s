@@ -106,3 +106,27 @@ def test_soak_counts_stream_gaps_per_session():
             ("b", "engine.session"), ("b", "tts.cancel")]
     assert stream_gaps(rows) == {"underruns_per_session": 1.5, "cancels": 1, "sessions": 2}
     assert stream_gaps([]) == {"underruns_per_session": 0.0, "cancels": 0, "sessions": 0}
+
+
+def test_input_level_reports_what_the_microphone_sends():
+    import numpy as np
+    from hybrid.server.multi import input_level
+    assert input_level(np.zeros(0, np.float32)) == {"peak": 0.0, "rms_dbfs": None}
+    assert input_level(np.zeros(16000, np.float32)) == {"peak": 0.0, "rms_dbfs": None}
+    x = np.full(16000, 0.1, np.float32)
+    assert input_level(x) == {"peak": 0.1, "rms_dbfs": -20.0}
+
+
+def test_session_runner_traces_the_input_level_every_few_seconds():
+    import numpy as np
+    from hybrid.server import multi
+
+    class Tr:
+        def __init__(self): self.ev = []
+        def emit(self, ev, k=None, **f): self.ev.append((ev, f))
+
+    r = multi.SessionRunner(NS(sid="s", tr=Tr()), lambda m: None, None, lambda x: x)
+    for _ in range(6):
+        r._report_input(np.full(16000, 0.1, np.float32))
+    ev = r.p.tr.ev
+    assert [e for e, _ in ev] == ["audio.input"] and ev[0][1]["seconds"] == 5.0 and ev[0][1]["rms_dbfs"] == -20.0

@@ -288,6 +288,13 @@ function onJson(m) {
   } else if (ev === "audio.flush") {
     flushAudio(); if (S.agentMsg) S.agentMsg.classList.add("cut");
     act("warn", "Barge-in", "the agent stopped talking");
+  } else if (ev === "audio.input") {
+    // what the engine receives from the microphone, until the first turn is heard (a silent device shows here)
+    if (S.mode === "mic" && !S.turns) {
+      const quiet = m.rms_dbfs == null || m.rms_dbfs < -60 || m.peak < 0.01;
+      act(quiet ? "bad" : "", "Engine input", `${m.seconds} s · level ${m.rms_dbfs ?? "silence"} dBFS · peak ${m.peak}` +
+        (quiet ? " (almost silent: check the input device)" : ""));
+    }
   } else if (ev === "engine.teardown") {
     act("", "Engine closed the session", "");
   } else if (ev === "tts.error" || ev === "ears.error") {

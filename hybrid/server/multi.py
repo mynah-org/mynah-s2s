@@ -33,6 +33,18 @@ STEP = 1280
 OUT_SR = 22050
 
 
+INPUT_REPORT_S = 5.0
+
+
+def input_level(x) -> dict:
+    """Peak and RMS (dBFS) of a stretch of 16 kHz float input (pure): what the engine really receives from a
+    microphone (a silent or very quiet device shows here, the ears' events never start)."""
+    if not len(x):
+        return {"peak": 0.0, "rms_dbfs": None}
+    rms = float(np.sqrt(np.mean(np.square(x, dtype=np.float64))))
+    return {"peak": round(float(np.abs(x).max()), 4), "rms_dbfs": round(20 * np.log10(rms), 1) if rms > 0 else None}
+
+
 class SessionRunner(threading.Thread):
     def __init__(self, pipeline, send, out_rs, in_rs):
         super().__init__(daemon=True, name=f"f2-{pipeline.sid}")
@@ -43,6 +55,8 @@ class SessionRunner(threading.Thread):
         self.steps = 0
         self.step_ms: list = []
         self.error = None
+        self.inp: list = []                 # the input since the last audio.input report (16 kHz)
+        self.in_s = 0.0
 
     def push(self, pcm16: bytes) -> None:
         self.q.put(pcm16)
@@ -58,7 +72,9 @@ class SessionRunner(threading.Thread):
                 if item is None:
                     break
                 x = np.frombuffer(item, "<i2").astype(np.float32) / 32768.0
-                self.buf = np.concatenate([self.buf, self.in_rs(x)])
+                x16 = self.in_rs(x)
+                self.buf = np.concatenate([self.buf, x16])
+                self._report_input(x16)
                 while len(self.buf) >= STEP:
                     ch, self.buf = self.buf[:STEP], self.buf[STEP:]
                     t0 = time.monotonic()
@@ -79,6 +95,16 @@ class SessionRunner(threading.Thread):
                 pass
         finally:
             self.p.close()
+
+
+    def _report_input(self, x16) -> None:
+        self.inp.append(x16)
+        if sum(len(a) for a in self.inp) >= INPUT_REPORT_S * 16000:
+            x = np.concatenate(self.inp)
+            self.inp, self.in_s = [], self.in_s + len(x) / 16000
+            tr = getattr(self.p, "tr", None)
+            if tr is not None:
+                tr.emit("audio.input", self.steps, seconds=round(self.in_s, 1), **input_level(x))
 
 
 class CallerVoice(threading.Thread):
