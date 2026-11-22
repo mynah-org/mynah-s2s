@@ -180,3 +180,19 @@ def test_a_long_text_is_spoken_in_order_as_pieces_with_one_done():
     assert ev[-1]["audio_s"] == round(3 * 2 * 1920 / 24000, 2)    # three pieces, two frames each
     assert [k for k in t.ct.admitted if k[0] == "a"] == [("a", "a1")] * 3 and t.stats["chunked"] == 1
     assert [e["ev"] for e in t.poll("b")][-1] == "done"
+
+
+def test_words_none_readable_is_an_error_never_a_silent_done():
+    class Blind(FakeFront):
+        def ipa(self, text, lang):
+            return ""                          # a table that reads none of the words
+    s = FakeSched()
+    t = InProcPhonemeTalker(s, FakeTTS(), Blind(), ["it"], {}, lambda v, lang, vs: v or f"{lang}.wav",
+                            ct=FakeCT(2, 3))
+    say(t, "a", "a1", "parole illeggibili")
+    say(t, "a", "a2", "!")
+    drain(t)
+    ev = t.poll("a")
+    assert ev[0]["ev"] == "error" and ev[0]["sid"] == "a1" and "phonemized" in ev[0]["error"]
+    assert ev[1]["ev"] == "done" and ev[1]["sid"] == "a2"
+    assert t.stats["unreadable"] == 1

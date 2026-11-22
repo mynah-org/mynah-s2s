@@ -36,7 +36,7 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
     from hybrid.tts.phonemes import frontend as PF
     from hybrid.tts.phonemes.batch import DEFAULTS, PhonemeBatchTTS
     from hybrid.tts.phonemes.inproc import InProcPhonemeTalker
-    from hybrid.tts.phonemes.server import manifest_keep_stress, parse_voices, resolve_voice
+    from hybrid.tts.phonemes.server import check_manifest, manifest_keep_stress, parse_voices, resolve_voice
     model = a.phoneme_model or os.environ.get(PHONEME_ENV[mode], "")
     if not model:
         raise SystemExit(f"--talker-mode {mode} needs --phoneme-model DIR or {PHONEME_ENV[mode]}")
@@ -67,6 +67,7 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
                                cfg=a.phoneme_cfg, eos_threshold=a.phoneme_eos_threshold,
                                eos_countdown=DEFAULTS["eos_countdown"], max_frames=DEFAULTS["max_frames"],
                                voice_sec=DEFAULTS["voice_sec"], emit_frames=emit_frames)
+    check_manifest(langs, getattr(tts, "info", {}).get("languages"))   # an untrained language fails the start
     voices = parse_voices(phoneme_voices(a, mode))
     t = InProcPhonemeTalker(sched, tts, front, langs, voices, resolve_voice, slots=a.phoneme_batch_size,
                             capacity=getattr(a, "phoneme_kv_capacity", 768), graphs=getattr(a, "phoneme_graphs", "on") == "on",

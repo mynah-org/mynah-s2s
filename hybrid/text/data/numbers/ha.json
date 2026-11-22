@@ -1,0 +1,116 @@
+{
+"source": "ours",
+"verified": false,
+"lang": "ha",
+"note": "Hand-written by the engine's authors in CLDR RBNF syntax (CLDR has no spellout rules for this language). NOT verified by a native speaker yet.",
+"rulesets": {
+"spellout-numbering": [
+[
+"0",
+"sifili"
+],
+[
+"1",
+"ɗaya"
+],
+[
+"2",
+"biyu"
+],
+[
+"3",
+"uku"
+],
+[
+"4",
+"huɗu"
+],
+[
+"5",
+"biyar"
+],
+[
+"6",
+"shida"
+],
+[
+"7",
+"bakwai"
+],
+[
+"8",
+"takwas"
+],
+[
+"9",
+"tara"
+],
+[
+"10",
+"goma"
+],
+[
+"11",
+"goma sha →→"
+],
+[
+"20",
+"ashirin[ da →→]"
+],
+[
+"30",
+"talatin[ da →→]"
+],
+[
+"40",
+"arbaʼin[ da →→]"
+],
+[
+"50",
+"hamsin[ da →→]"
+],
+[
+"60",
+"sittin[ da →→]"
+],
+[
+"70",
+"sabaʼin[ da →→]"
+],
+[
+"80",
+"tamanin[ da →→]"
+],
+[
+"90",
+"casaʼin[ da →→]"
+],
+[
+"100",
+"ɗari[ da →→]"
+],
+[
+"200",
+"ɗari ←←[ da →→]"
+],
+[
+"1000",
+"dubu[ da →→]"
+],
+[
+"2000",
+"dubu ←←[ da →→]"
+],
+[
+"1000000",
+"miliyan ←←[ da →→]"
+],
+[
+"1000000000",
+"biliyan ←←[ da →→]"
+]
+]
+},
+"plurals": {},
+"ordinals": {}
+}

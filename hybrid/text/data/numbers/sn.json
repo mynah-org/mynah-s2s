@@ -1,0 +1,144 @@
+{
+"source": "ours",
+"verified": false,
+"lang": "sn",
+"note": "Hand-written by the engine's authors in CLDR RBNF syntax (CLDR has no spellout rules for this language). NOT verified by a native speaker yet.",
+"rulesets": {
+"spellout-numbering": [
+[
+"0",
+"ziro"
+],
+[
+"1",
+"poshi"
+],
+[
+"2",
+"piri"
+],
+[
+"3",
+"tatu"
+],
+[
+"4",
+"ina"
+],
+[
+"5",
+"shanu"
+],
+[
+"6",
+"tanhatu"
+],
+[
+"7",
+"nomwe"
+],
+[
+"8",
+"sere"
+],
+[
+"9",
+"pfumbamwe"
+],
+[
+"10",
+"gumi"
+],
+[
+"11",
+"gumi ne→→"
+],
+[
+"20",
+"makumi maviri[ ne→→]"
+],
+[
+"30",
+"makumi matatu[ ne→→]"
+],
+[
+"40",
+"makumi mana[ ne→→]"
+],
+[
+"50",
+"makumi mashanu[ ne→→]"
+],
+[
+"60",
+"makumi matanhatu[ ne→→]"
+],
+[
+"70",
+"makumi manomwe[ ne→→]"
+],
+[
+"80",
+"makumi masere[ ne→→]"
+],
+[
+"90",
+"makumi mapfumbamwe[ ne→→]"
+],
+[
+"100",
+"zana[ ne→→]"
+],
+[
+"200",
+"mazana maviri[ ne→→]"
+],
+[
+"300",
+"mazana matatu[ ne→→]"
+],
+[
+"400",
+"mazana mana[ ne→→]"
+],
+[
+"500",
+"mazana mashanu[ ne→→]"
+],
+[
+"600",
+"mazana matanhatu[ ne→→]"
+],
+[
+"700",
+"mazana manomwe[ ne→→]"
+],
+[
+"800",
+"mazana masere[ ne→→]"
+],
+[
+"900",
+"mazana mapfumbamwe[ ne→→]"
+],
+[
+"1000",
+"churu[ ne→→]"
+],
+[
+"2000",
+"zviuru ←←[ ne→→]"
+],
+[
+"1000000",
+"miriyoni ←←[ ne→→]"
+],
+[
+"1000000000",
+"bhiriyoni ←←[ ne→→]"
+]
+]
+},
+"plurals": {},
+"ordinals": {}
+}

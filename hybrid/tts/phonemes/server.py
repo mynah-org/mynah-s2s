@@ -71,6 +71,15 @@ def rss_gb(key="VmRSS"):
     return -1.0
 
 
+def check_manifest(langs, trained) -> None:
+    """A served language the model was not trained on is a start error, never a warning (it would be read as noise)."""
+    trained = set(trained or [])
+    extra = sorted(set(langs) - trained) if trained else []
+    if extra:
+        raise ValueError(f"languages {extra} are not in the phoneme model's manifest {sorted(trained)}: "
+                         "drop them from --phoneme-langs")
+
+
 def manifest_keep_stress(model_dir: str) -> bool:
     """Whether a frozen model was trained on IPA with word stress (its manifest.json "keep_stress", default no)."""
     m = _P(model_dir) / "manifest.json"
@@ -150,10 +159,7 @@ def main():  # pragma: no cover - model process
                                    eos_countdown=a.eos_countdown, max_frames=a.max_frames, voice_sec=a.voice_sec,
                                    emit_frames=emit_frames)
         sr = tts.sr or sr_probe
-        trained = set(tts.info.get("languages") or [])
-        if trained and not set(langs) <= trained:
-            print(f"WARNING: serving {sorted(set(langs) - trained)} not in the model's manifest {sorted(trained)}",
-                  file=sys.stderr, flush=True)
+        check_manifest(langs, tts.info.get("languages"))
     except Exception as e:  # noqa: BLE001 - a clean startup error, never a hung wait_ready
         emit({"ev": "error", "op": "load", "error": f"{type(e).__name__}: {str(e)[:400]}"})
         return

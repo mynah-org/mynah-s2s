@@ -721,3 +721,23 @@ def voices(a) -> dict:
         if os.environ.get("HYBRID_CALLER_VOICE"):             # setup's second voice: the demo dialogue's caller
             vs["caller"] = os.environ["HYBRID_CALLER_VOICE"]
     return vs
+
+
+def text_coverage(langs) -> dict:
+    """The text side of every served language, checked at start: the number normaliser (numbers, dates, times,
+    prices, units, codes), its number rules (CLDR or ours, verified or not) and the spoken-number tables of tool
+    arguments, built now. A served language the normaliser lacks is named (its replies keep their digits)."""
+    import sys
+    from hybrid.text import rbnf
+    from hybrid.text import spoken_numbers as SN
+    from hybrid.text.locales import SPEC
+    from hybrid.text.normalize import LANGS
+    langs = list(langs or [])
+    SN.warm([c for c in langs if c in LANGS])
+    missing = [c for c in langs if c not in LANGS]
+    unverified = sorted(c for c in langs if c in SPEC and (SPEC[c].get("verified") is False or
+                                                           getattr(rbnf._load(c), "verified", True) is False))
+    if missing:
+        print(f"TEXT: no number normaliser for {missing}: digits in their replies reach the talker as digits",
+              file=sys.stderr, flush=True)
+    return {"normaliser": [c for c in langs if c in LANGS], "missing": missing, "unverified_patterns": unverified}

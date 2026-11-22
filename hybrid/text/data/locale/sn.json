@@ -1,0 +1,91 @@
+{
+ "lang": "sn",
+ "months": [
+  "Ndira",
+  "Kukadzi",
+  "Kurume",
+  "Kubvumbi",
+  "Chivabvu",
+  "Chikumi",
+  "Chikunguru",
+  "Nyamavhuvhu",
+  "Gunyana",
+  "Gumiguru",
+  "Mbudzi",
+  "Zvita"
+ ],
+ "months_abbr": [
+  "Ndi",
+  "Kuk",
+  "Kur",
+  "Kub",
+  "Chv",
+  "Chk",
+  "Chg",
+  "Nya",
+  "Gun",
+  "Gum",
+  "Mbu",
+  "Zvi"
+ ],
+ "days": [
+  "Muvhuro",
+  "Chipiri",
+  "Chitatu",
+  "China",
+  "Chishanu",
+  "Mugovera",
+  "Svondo"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Dora re Amerika"
+  },
+  "GBP": {
+   "name": "Paundi ye Bhiriteni"
+  },
+  "CHF": {
+   "name": "Furenki re Swisi"
+  },
+  "JPY": {
+   "name": "Yeni ye Japani"
+  },
+  "INR": {
+   "name": "Rupe re India"
+  },
+  "KES": {
+   "name": "Shiringi ye Kenya"
+  },
+  "TZS": {
+   "name": "Shiringi re Tanzania"
+  },
+  "UGX": {
+   "name": "Shiringi re Uganda"
+  },
+  "RWF": {
+   "name": "Furenki re Ruwanda"
+  },
+  "NGN": {
+   "name": "Naira ye Nijeria"
+  },
+  "ZAR": {
+   "name": "Randi"
+  },
+  "ETB": {
+   "name": "Dhora re Etiopia"
+  },
+  "XOF": {
+   "name": "Furenki CFA BCEAO"
+  }
+ },
+ "units": {}
+}

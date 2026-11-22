@@ -1,0 +1,162 @@
+{
+"source": "ours",
+"verified": false,
+"lang": "lg",
+"note": "Hand-written by the engine's authors in CLDR RBNF syntax (CLDR has no spellout rules for this language). NOT verified by a native speaker yet.",
+"rulesets": {
+"spellout-numbering": [
+[
+"0",
+"ziro"
+],
+[
+"1",
+"emu"
+],
+[
+"2",
+"bbiri"
+],
+[
+"3",
+"ssatu"
+],
+[
+"4",
+"nnya"
+],
+[
+"5",
+"ttaano"
+],
+[
+"6",
+"mukaaga"
+],
+[
+"7",
+"musanvu"
+],
+[
+"8",
+"munaana"
+],
+[
+"9",
+"mwenda"
+],
+[
+"10",
+"kkumi"
+],
+[
+"11",
+"kkumi →%%na→"
+],
+[
+"20",
+"abiri[ →%%na→]"
+],
+[
+"30",
+"asatu[ →%%na→]"
+],
+[
+"40",
+"ana[ →%%na→]"
+],
+[
+"50",
+"ataano[ →%%na→]"
+],
+[
+"60",
+"nkaaga[ →%%na→]"
+],
+[
+"70",
+"nsanvu[ →%%na→]"
+],
+[
+"80",
+"kinaana[ →%%na→]"
+],
+[
+"90",
+"kyenda[ →%%na→]"
+],
+[
+"100",
+"kikumi[ →%%na→]"
+],
+[
+"200",
+"bibiri[ →%%na→]"
+],
+[
+"300",
+"bisatu[ →%%na→]"
+],
+[
+"400",
+"bina[ →%%na→]"
+],
+[
+"500",
+"bitaano[ →%%na→]"
+],
+[
+"600",
+"lukaaga[ →%%na→]"
+],
+[
+"700",
+"lusanvu[ →%%na→]"
+],
+[
+"800",
+"lunaana[ →%%na→]"
+],
+[
+"900",
+"lwenda[ →%%na→]"
+],
+[
+"1000",
+"lukumi[ →%%na→]"
+],
+[
+"2000",
+"enkumi ←←[ →%%na→]"
+],
+[
+"1000000",
+"akakadde[ →%%na→]"
+],
+[
+"2000000",
+"obukadde ←←[ →%%na→]"
+],
+[
+"1000000000",
+"akawumbi ←←[ →%%na→]"
+]
+],
+"%na": [
+[
+"0",
+""
+],
+[
+"1",
+"n'emu"
+],
+[
+"2",
+"na =%spellout-numbering="
+]
+]
+},
+"plurals": {},
+"ordinals": {}
+}

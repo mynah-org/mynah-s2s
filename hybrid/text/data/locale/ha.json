@@ -1,0 +1,250 @@
+{
+ "lang": "ha",
+ "months": [
+  "Janairu",
+  "Faburairu",
+  "Maris",
+  "Afirilu",
+  "Mayu",
+  "Yuni",
+  "Yuli",
+  "Agusta",
+  "Satumba",
+  "Oktoba",
+  "Nuwamba",
+  "Disamba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Fab",
+  "Mar",
+  "Afi",
+  "May",
+  "Yun",
+  "Yul",
+  "Agu",
+  "Sat",
+  "Okt",
+  "Nuw",
+  "Dis"
+ ],
+ "days": [
+  "Litinin",
+  "Talata",
+  "Laraba",
+  "Alhamis",
+  "Jummaʼa",
+  "Asabar",
+  "Lahadi"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro",
+   "count": {
+    "one": "Yuro",
+    "other": "Yuro"
+   }
+  },
+  "USD": {
+   "name": "Dalar Amurka",
+   "count": {
+    "one": "Dalar Amurka",
+    "other": "Dalar Amurka"
+   }
+  },
+  "GBP": {
+   "name": "Fam na Ingila",
+   "count": {
+    "one": "Fam na Ingila",
+    "other": "Fam na Ingila"
+   }
+  },
+  "CHF": {
+   "name": "Kuɗin Suwizalan",
+   "count": {
+    "one": "Kuɗin Suwizalan",
+    "other": "Kuɗin Suwizalan"
+   }
+  },
+  "JPY": {
+   "name": "Yen na ƙasar Japan",
+   "count": {
+    "one": "Yen na ƙasar Japan",
+    "other": "Yen na ƙasar Japan"
+   }
+  },
+  "KRW": {
+   "name": "Won na Koriya ta Kudu",
+   "count": {
+    "one": "Won na Koriya ta Kudu",
+    "other": "won na Koriya ta Kudu"
+   }
+  },
+  "INR": {
+   "name": "Kuɗin Indiya",
+   "count": {
+    "one": "Kuɗin Indiya",
+    "other": "Kuɗin Indiya"
+   }
+  },
+  "RUB": {
+   "name": "Ruble na ƙasar Rasha",
+   "count": {
+    "one": "Ruble na ƙasar Rasha",
+    "other": "Ruble na ƙasar Rasha"
+   }
+  },
+  "PLN": {
+   "name": "Kuɗin Polan",
+   "count": {
+    "one": "kuɗin Polan",
+    "other": "kuɗaɗen Polan"
+   }
+  },
+  "CZK": {
+   "name": "Kuɗin Czech",
+   "count": {
+    "one": "kuɗin Czech",
+    "other": "Kuɗin Czech"
+   }
+  },
+  "TRY": {
+   "name": "Kuɗin Turkiyya",
+   "count": {
+    "one": "Kuɗin Turkiyya",
+    "other": "Kuɗin Turkiyya"
+   }
+  },
+  "KES": {
+   "name": "Sulen Kenya",
+   "count": {
+    "one": "Sulen Kenya",
+    "other": "Sulen Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Sulen Tanzaniya",
+   "count": {
+    "one": "Sulen Tanzaniya",
+    "other": "Sulen Tanzaniya"
+   }
+  },
+  "UGX": {
+   "name": "Sule Yuganda",
+   "count": {
+    "one": "Sule Yuganda",
+    "other": "Sulallan Yuganda"
+   }
+  },
+  "RWF": {
+   "name": "Kuɗin Ruwanda",
+   "count": {
+    "one": "Kuɗin Ruwanda",
+    "other": "Kuɗin Ruwanda"
+   }
+  },
+  "NGN": {
+   "name": "Nairar Najeriya",
+   "count": {
+    "one": "Nairar Nijeriya",
+    "other": "Nairorin Najeriya"
+   }
+  },
+  "ZAR": {
+   "name": "Kuɗin Afirka Ta Kudu",
+   "count": {
+    "one": "Kuɗin Afirka Ta Kudu",
+    "other": "Kuɗin Afirka Ta Kudu"
+   }
+  },
+  "ETB": {
+   "name": "Kuɗin Habasha",
+   "count": {
+    "one": "Kuɗin Habasha",
+    "other": "Kuɗin Habasha"
+   }
+  },
+  "GHS": {
+   "name": "Sidi na Ghana",
+   "count": {
+    "one": "Sidi na Ghana",
+    "other": "Sidi na Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Kuɗin Sefa na Afirka Ta Yamma",
+   "count": {
+    "one": "Kuɗin Sefa na Afirka Ta Yamma",
+    "other": "Kuɗin Sefa na Afirka Ta Yamma"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "kilomita {0}",
+   "other": "kilomitoci {0}"
+  },
+  "m": {
+   "one": "mita {0}",
+   "other": "mitoci {0}"
+  },
+  "cm": {
+   "one": "sentimita {0}",
+   "other": "sentimitoci {0}"
+  },
+  "mm": {
+   "one": "milimita {0}",
+   "other": "milimitoci {0}"
+  },
+  "kg": {
+   "one": "kilogiram {0}",
+   "other": "kilogiramgiram {0}"
+  },
+  "g": {
+   "one": "giram {0}",
+   "other": "giram-giram {0}"
+  },
+  "l": {
+   "one": "lita {0}",
+   "other": "litoci {0}"
+  },
+  "ml": {
+   "one": "millimita {0}",
+   "other": "millimitoci {0}"
+  },
+  "°C": {
+   "one": "Digiri Selsiyas {0}",
+   "other": "digiri-digiri Selsiyas {0}"
+  },
+  "%": {
+   "one": "kaso {0}",
+   "other": "Kaso {0}"
+  },
+  "h": {
+   "one": "sa′a {0}",
+   "other": "sa′o′i {0}"
+  },
+  "min": {
+   "one": "minti {0}",
+   "other": "mintoci {0}"
+  },
+  "km/h": {
+   "one": "kilomita {0} a sa′a",
+   "other": "kilomitoci {0} a sa′a"
+  },
+  "GB": {
+   "one": "gigabyte {0}",
+   "other": "gigabytes {0}"
+  },
+  "MB": {
+   "one": "megabyte {0}",
+   "other": "megabytes {0}"
+  }
+ }
+}

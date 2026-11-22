@@ -1,0 +1,250 @@
+{
+ "lang": "it",
+ "months": [
+  "gennaio",
+  "febbraio",
+  "marzo",
+  "aprile",
+  "maggio",
+  "giugno",
+  "luglio",
+  "agosto",
+  "settembre",
+  "ottobre",
+  "novembre",
+  "dicembre"
+ ],
+ "months_abbr": [
+  "gen",
+  "feb",
+  "mar",
+  "apr",
+  "mag",
+  "giu",
+  "lug",
+  "ago",
+  "set",
+  "ott",
+  "nov",
+  "dic"
+ ],
+ "days": [
+  "lunedì",
+  "martedì",
+  "mercoledì",
+  "giovedì",
+  "venerdì",
+  "sabato",
+  "domenica"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dollaro statunitense",
+   "count": {
+    "one": "dollaro statunitense",
+    "other": "dollari statunitensi"
+   }
+  },
+  "GBP": {
+   "name": "sterlina britannica",
+   "count": {
+    "one": "sterlina britannica",
+    "other": "sterline britanniche"
+   }
+  },
+  "CHF": {
+   "name": "franco svizzero",
+   "count": {
+    "one": "franco svizzero",
+    "other": "franchi svizzeri"
+   }
+  },
+  "JPY": {
+   "name": "yen giapponese",
+   "count": {
+    "one": "yen giapponese",
+    "other": "yen giapponesi"
+   }
+  },
+  "KRW": {
+   "name": "won sudcoreano",
+   "count": {
+    "one": "won sudcoreano",
+    "other": "won sudcoreani"
+   }
+  },
+  "INR": {
+   "name": "rupia indiana",
+   "count": {
+    "one": "rupia indiana",
+    "other": "rupie indiane"
+   }
+  },
+  "RUB": {
+   "name": "rublo russo",
+   "count": {
+    "one": "rublo russo",
+    "other": "rubli russi"
+   }
+  },
+  "PLN": {
+   "name": "zloty polacco",
+   "count": {
+    "one": "zloty polacco",
+    "other": "zloty polacchi"
+   }
+  },
+  "CZK": {
+   "name": "corona ceca",
+   "count": {
+    "one": "corona ceca",
+    "other": "corone ceche"
+   }
+  },
+  "TRY": {
+   "name": "lira turca",
+   "count": {
+    "one": "lira turca",
+    "other": "lire turche"
+   }
+  },
+  "KES": {
+   "name": "scellino keniota",
+   "count": {
+    "one": "scellino keniota",
+    "other": "scellini kenioti"
+   }
+  },
+  "TZS": {
+   "name": "scellino della Tanzania",
+   "count": {
+    "one": "scellino della Tanzania",
+    "other": "scellini della Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "scellino ugandese",
+   "count": {
+    "one": "scellino ugandese",
+    "other": "scellini ugandesi"
+   }
+  },
+  "RWF": {
+   "name": "franco ruandese",
+   "count": {
+    "one": "franco ruandese",
+    "other": "franchi ruandesi"
+   }
+  },
+  "NGN": {
+   "name": "naira nigeriana",
+   "count": {
+    "one": "naira nigeriana",
+    "other": "naire nigeriane"
+   }
+  },
+  "ZAR": {
+   "name": "rand sudafricano",
+   "count": {
+    "one": "rand sudafricano",
+    "other": "rand sudafricani"
+   }
+  },
+  "ETB": {
+   "name": "birr etiope",
+   "count": {
+    "one": "birr etiope",
+    "other": "birr etiopi"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghanese",
+   "count": {
+    "one": "cedi ghanese",
+    "other": "cedi ghanesi"
+   }
+  },
+  "XOF": {
+   "name": "franco CFA BCEAO",
+   "count": {
+    "one": "franco CFA BCEAO",
+    "other": "franchi CFA BCEAO"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} chilometro",
+   "other": "{0} chilometri"
+  },
+  "m": {
+   "one": "{0} metro",
+   "other": "{0} metri"
+  },
+  "cm": {
+   "one": "{0} centimetro",
+   "other": "{0} centimetri"
+  },
+  "mm": {
+   "one": "{0} millimetro",
+   "other": "{0} millimetri"
+  },
+  "kg": {
+   "one": "{0} chilogrammo",
+   "other": "{0} chilogrammi"
+  },
+  "g": {
+   "one": "{0} grammo",
+   "other": "{0} grammi"
+  },
+  "l": {
+   "one": "{0} litro",
+   "other": "{0} litri"
+  },
+  "ml": {
+   "one": "{0} millilitro",
+   "other": "{0} millilitri"
+  },
+  "°C": {
+   "one": "{0} grado Celsius",
+   "other": "{0} gradi Celsius"
+  },
+  "%": {
+   "one": "{0} percento",
+   "other": "{0} percento"
+  },
+  "h": {
+   "one": "{0} ora",
+   "other": "{0} ore"
+  },
+  "min": {
+   "one": "{0} minuto",
+   "other": "{0} minuti"
+  },
+  "km/h": {
+   "one": "{0} chilometro orario",
+   "other": "{0} chilometri orari"
+  },
+  "GB": {
+   "one": "{0} gigabyte",
+   "other": "{0} gigabyte"
+  },
+  "MB": {
+   "one": "{0} megabyte",
+   "other": "{0} megabyte"
+  }
+ }
+}

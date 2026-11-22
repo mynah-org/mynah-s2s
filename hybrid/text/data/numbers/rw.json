@@ -1,0 +1,190 @@
+{
+"source": "ours",
+"verified": false,
+"lang": "rw",
+"note": "Hand-written by the engine's authors in CLDR RBNF syntax (CLDR has no spellout rules for this language). NOT verified by a native speaker yet.",
+"rulesets": {
+"spellout-numbering": [
+[
+"0",
+"zeru"
+],
+[
+"1",
+"rimwe"
+],
+[
+"2",
+"kabiri"
+],
+[
+"3",
+"gatatu"
+],
+[
+"4",
+"kane"
+],
+[
+"5",
+"gatanu"
+],
+[
+"6",
+"gatandatu"
+],
+[
+"7",
+"karindwi"
+],
+[
+"8",
+"umunani"
+],
+[
+"9",
+"icyenda"
+],
+[
+"10",
+"icumi"
+],
+[
+"11",
+"cumi na →→"
+],
+[
+"20",
+"makumyabiri[ na →→]"
+],
+[
+"30",
+"mirongo itatu[ na →→]"
+],
+[
+"40",
+"mirongo ine[ na →→]"
+],
+[
+"50",
+"mirongo itanu[ na →→]"
+],
+[
+"60",
+"mirongo itandatu[ na →→]"
+],
+[
+"70",
+"mirongo irindwi[ na →→]"
+],
+[
+"80",
+"mirongo inani[ na →→]"
+],
+[
+"90",
+"mirongo icyenda[ na →→]"
+],
+[
+"100",
+"ijana[ na →→]"
+],
+[
+"200",
+"magana abiri[ na →→]"
+],
+[
+"300",
+"magana atatu[ na →→]"
+],
+[
+"400",
+"magana ane[ na →→]"
+],
+[
+"500",
+"magana atanu[ na →→]"
+],
+[
+"600",
+"magana atandatu[ na →→]"
+],
+[
+"700",
+"magana arindwi[ na →→]"
+],
+[
+"800",
+"magana inani[ na →→]"
+],
+[
+"900",
+"magana cyenda[ na →→]"
+],
+[
+"1000",
+"igihumbi[ na →→]"
+],
+[
+"2000",
+"ibihumbi ←%%bi←[ na →→]"
+],
+[
+"1000000",
+"miliyoni ←←[ na →→]"
+],
+[
+"1000000000",
+"miliyari ←←[ na →→]"
+]
+],
+"%bi": [
+[
+"0",
+"zeru"
+],
+[
+"1",
+"kimwe"
+],
+[
+"2",
+"bibiri"
+],
+[
+"3",
+"bitatu"
+],
+[
+"4",
+"bine"
+],
+[
+"5",
+"bitanu"
+],
+[
+"6",
+"bitandatu"
+],
+[
+"7",
+"birindwi"
+],
+[
+"8",
+"umunani"
+],
+[
+"9",
+"icyenda"
+],
+[
+"10",
+"=%spellout-numbering="
+]
+]
+},
+"plurals": {},
+"ordinals": {}
+}

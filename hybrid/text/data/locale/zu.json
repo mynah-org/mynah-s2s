@@ -1,0 +1,197 @@
+{
+ "lang": "zu",
+ "months": [
+  "Januwari",
+  "Februwari",
+  "Mashi",
+  "Ephreli",
+  "Meyi",
+  "Juni",
+  "Julayi",
+  "Agasti",
+  "Septhemba",
+  "Okthoba",
+  "Novemba",
+  "Disemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mas",
+  "Eph",
+  "Mey",
+  "Jun",
+  "Jul",
+  "Aga",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Dis"
+ ],
+ "days": [
+  "UMsombuluko",
+  "ULwesibili",
+  "ULwesithathu",
+  "ULwesine",
+  "ULwesihlanu",
+  "UMgqibelo",
+  "ISonto"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "i-Euro",
+   "count": {
+    "one": "i-Euro",
+    "other": "i-Euro"
+   }
+  },
+  "USD": {
+   "name": "i-US Dollar",
+   "count": {
+    "one": "i-US Dollar",
+    "other": "i-US Dollar"
+   }
+  },
+  "GBP": {
+   "name": "i-British Pound",
+   "count": {
+    "one": "i-British Pound",
+    "other": "i-British Pound"
+   }
+  },
+  "CHF": {
+   "name": "i-Swiss Franc",
+   "count": {
+    "one": "i-Swiss Franc",
+    "other": "i-Swiss Franc"
+   }
+  },
+  "JPY": {
+   "name": "i-Japanese Yen",
+   "count": {
+    "one": "i-Japanese Yen",
+    "other": "i-Japanese Yen"
+   }
+  },
+  "KRW": {
+   "name": "i-South Korean Won",
+   "count": {
+    "one": "i-South Korean Won",
+    "other": "i-South Korean Won"
+   }
+  },
+  "INR": {
+   "name": "i-Indian Rupee",
+   "count": {
+    "one": "i-Indian Rupee",
+    "other": "i-Indian Rupee"
+   }
+  },
+  "RUB": {
+   "name": "i-Russian Ruble",
+   "count": {
+    "one": "i-Russian Ruble",
+    "other": "i-Russian Ruble"
+   }
+  },
+  "PLN": {
+   "name": "i-Polish Zloty",
+   "count": {
+    "one": "i-Polish Zloty",
+    "other": "i-Polish Zloty"
+   }
+  },
+  "CZK": {
+   "name": "i-Czech Republic Koruna",
+   "count": {
+    "one": "i-Czech Republic Koruna",
+    "other": "i-Czech Republic Koruna"
+   }
+  },
+  "TRY": {
+   "name": "i-Turkish Lira",
+   "count": {
+    "one": "i-Turkish Lira",
+    "other": "i-Turkish Lira"
+   }
+  },
+  "KES": {
+   "name": "i-Kenyan Shilling",
+   "count": {
+    "one": "i-Kenyan Shilling",
+    "other": "i-Kenyan Shilling"
+   }
+  },
+  "TZS": {
+   "name": "i-Tanzanian Shilling",
+   "count": {
+    "one": "i-Tanzanian Shilling",
+    "other": "i-Tanzanian Shilling"
+   }
+  },
+  "UGX": {
+   "name": "i-Ugandan Shilling",
+   "count": {
+    "one": "i-Ugandan Shilling",
+    "other": "i-Ugandan Shilling"
+   }
+  },
+  "RWF": {
+   "name": "i-Rwandan Franc",
+   "count": {
+    "one": "i-Rwandan Franc",
+    "other": "i-Rwandan Franc"
+   }
+  },
+  "NGN": {
+   "name": "i-Nigerian Naira",
+   "count": {
+    "one": "i-Nigerian Naira",
+    "other": "i-Nigerian Naira"
+   }
+  },
+  "ZAR": {
+   "name": "i-South African Rand",
+   "count": {
+    "one": "i-South African Rand",
+    "other": "i-South African Rand"
+   }
+  },
+  "ETB": {
+   "name": "i-Ethopian Birr",
+   "count": {
+    "one": "i-Ethopian Birr",
+    "other": "i-Ethopian Birr"
+   }
+  },
+  "GHS": {
+   "name": "i-Ghanaian Cedi",
+   "count": {
+    "one": "i-Ghanaian Cedi",
+    "other": "i-Ghanaian cedis"
+   }
+  },
+  "XOF": {
+   "name": "i-West African CFA Franc",
+   "count": {
+    "one": "i-West African CFA Franc",
+    "other": "i-West African CFA francs"
+   }
+  }
+ },
+ "units": {
+  "h": {
+   "one": "{0} ihora",
+   "other": "{0} amahora"
+  },
+  "min": {
+   "other": "{0} amaminithi"
+  }
+ }
+}

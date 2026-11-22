@@ -1,0 +1,91 @@
+{
+ "lang": "lg",
+ "months": [
+  "Janwaliyo",
+  "Febwaliyo",
+  "Marisi",
+  "Apuli",
+  "Maayi",
+  "Juuni",
+  "Julaayi",
+  "Agusito",
+  "Sebuttemba",
+  "Okitobba",
+  "Novemba",
+  "Desemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apu",
+  "Maa",
+  "Juu",
+  "Jul",
+  "Agu",
+  "Seb",
+  "Oki",
+  "Nov",
+  "Des"
+ ],
+ "days": [
+  "Balaza",
+  "Lwakubiri",
+  "Lwakusatu",
+  "Lwakuna",
+  "Lwakutaano",
+  "Lwamukaaga",
+  "Sabbiiti"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro"
+  },
+  "USD": {
+   "name": "Doola ey’Amerika"
+  },
+  "GBP": {
+   "name": "Pawundi ey’eBungereza"
+  },
+  "CHF": {
+   "name": "Faranga ey’eSwitizirandi"
+  },
+  "JPY": {
+   "name": "Yeni ey’eJapani"
+  },
+  "INR": {
+   "name": "Rupiya ey’eBuyindi"
+  },
+  "KES": {
+   "name": "Silingi ey’eKenya"
+  },
+  "TZS": {
+   "name": "Silingi ey’eTanzaniya"
+  },
+  "UGX": {
+   "name": "Silingi eya Yuganda"
+  },
+  "RWF": {
+   "name": "Faranga ey’eRwanda"
+  },
+  "NGN": {
+   "name": "Nayira ey’eNayijerya"
+  },
+  "ZAR": {
+   "name": "Randi ey’eSawusafirika"
+  },
+  "ETB": {
+   "name": "Biiru ey’Esyopya"
+  },
+  "XOF": {
+   "name": "Faranga ey’omu Afirika ey’ebugwanjuba"
+  }
+ },
+ "units": {}
+}

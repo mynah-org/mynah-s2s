@@ -1,0 +1,176 @@
+{
+ "lang": "ig",
+ "months": [
+  "Jenụwarị",
+  "Febrụwarị",
+  "Maachị",
+  "Epreel",
+  "Mee",
+  "Jun",
+  "Julaị",
+  "Ọgọọst",
+  "Septemba",
+  "Ọktoba",
+  "Novemba",
+  "Disemba"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Mọnde",
+  "Tiuzdee",
+  "Wenezdee",
+  "Tọọzdee",
+  "Fraịdee",
+  "Satọdee",
+  "Sọndee"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Euro",
+   "count": {
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "Dollar US",
+   "count": {
+    "other": "Dollars US"
+   }
+  },
+  "GBP": {
+   "name": "Pound British",
+   "count": {
+    "other": "Pound British"
+   }
+  },
+  "CHF": {
+   "name": "Ego Franc mba Switzerland",
+   "count": {
+    "other": "Ego Franc mba Switzerland"
+   }
+  },
+  "JPY": {
+   "name": "Yen Japan",
+   "count": {
+    "other": "Yen Japan"
+   }
+  },
+  "KRW": {
+   "name": "Ego Won Obodo South Korea",
+   "count": {
+    "other": "Ego Won Obodo South Korea"
+   }
+  },
+  "INR": {
+   "name": "Rupee India",
+   "count": {
+    "other": "Rupee India"
+   }
+  },
+  "RUB": {
+   "name": "Ruble Russia",
+   "count": {
+    "other": "Ruble Russia"
+   }
+  },
+  "PLN": {
+   "name": "Ego Zloty mba Poland",
+   "count": {
+    "other": "Ego Zloty mba Poland"
+   }
+  },
+  "CZK": {
+   "name": "Ego Koruna obodo Czech",
+   "count": {
+    "other": "Ego Koruna obodo Czech"
+   }
+  },
+  "TRY": {
+   "name": "Ego Lira obodo Turkey",
+   "count": {
+    "other": "Ego Lira obodo Turkey"
+   }
+  },
+  "KES": {
+   "name": "Ego Shilling obodo Kenya",
+   "count": {
+    "other": "Ego Shilling obodo Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Ego Shilling Obodo Tanzania",
+   "count": {
+    "other": "Ego Shillings Obodo Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Ego Shilling obodo Uganda",
+   "count": {
+    "other": "Ego shillings obodo Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Ego Franc obodo Rwanda",
+   "count": {
+    "other": "Ego Franc obodo Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "Naịra",
+   "count": {
+    "other": "Naịra"
+   }
+  },
+  "ZAR": {
+   "name": "Ego Rand obodo South Africa",
+   "count": {
+    "other": "Ego rand obodo South Africa"
+   }
+  },
+  "ETB": {
+   "name": "Ego Birr obodo Ethiopia",
+   "count": {
+    "other": "Ego birrs obodo Ethiopia"
+   }
+  },
+  "GHS": {
+   "name": "Ego Cedi obodo Ghana",
+   "count": {
+    "other": "Ego Cedi obodo Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Ego CFA Franc obodo West Africa",
+   "count": {
+    "other": "Ego CFA francs mba ọdịda anyanwụ Afrịka"
+   }
+  }
+ },
+ "units": {
+  "h": {
+   "other": "{0} Ọtụtụ awa"
+  },
+  "min": {
+   "other": "{0} nkeji"
+  }
+ }
+}

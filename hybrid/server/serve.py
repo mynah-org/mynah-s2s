@@ -125,8 +125,10 @@ def main():  # pragma: no cover - GPU
         res.languages = served
     elif cat is not None:                        # packages: every language folder is served, found by scanning
         res.languages = cat
+    from hybrid.server.engine import served_languages
+    text = B.text_coverage(served_languages(res))  # numbers / dates / tool arguments in every served language
     loads = {"load_s": round(time.monotonic() - t0, 1), "ears": ears.ready, "talker": pocket.ready,
-             "llm": llm_info}
+             "llm": llm_info, "text": text}
     (td / "server_loads.json").write_text(json.dumps(loads, indent=1, default=str))
     import asyncio
     if not a.v2_server:

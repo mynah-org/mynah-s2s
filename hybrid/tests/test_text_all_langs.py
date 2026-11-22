@@ -1,0 +1,214 @@
+"""Numbers, dates, times, prices, units and codes in EVERY engine language (pure, no model): the normaliser, its
+CLDR number rules against ICU, the chunker, the phoneme frontend and the spoken numbers of tool arguments.
+
+These fail fast when a language loses a feature: a digit reaching a talker, a token dropped, a sentence cut inside a
+number, a spoken quantity not turned into digits."""
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+import pytest  # noqa: E402
+
+from hybrid.text import rbnf  # noqa: E402
+from hybrid.text.chunker import Chunker, speech_text  # noqa: E402
+from hybrid.text.normalize import LANGS, normalize, number_words  # noqa: E402
+from hybrid.text.spoken_numbers import normalize_args, spoken_number  # noqa: E402
+
+EU = "it en fr de es pt nl ko tr ja cs hi pl ru et".split()          # hybrid-multi (delta: 15, phonemes: 14)
+AFRICA = "sw sn lg zu xh ha ig yo rw am".split()                    # hybrid-african (AfricaTTS: 10, phonemes: 7)
+ALL = EU + AFRICA
+GOLDEN = Path(__file__).parent / "data" / "rbnf_golden.tsv"
+
+# one mixed sentence per language: every format a reply may carry (the words around them are kept)
+MIXED = ("Ordine AB-1234: 3 pizze a 12,50 € il 22/11/2026 alle 20:30, sconto 15%, tel +254 712 345 678, "
+         "1.526.122 punti, -5°C, 2,5 kg, 3 km, KSh 500, ₦2,000, R150, 10pm, 2026-11-22, 22 Nov, 1000000000 volte, "
+         "scrivi a info@shop.example.com o www.shop.example.com 🙂 & co")
+KEPT = ["Ordine", "pizze", "sconto", "tel", "punti", "volte", "scrivi", "info", "shop", "example", "co"]
+RAW = re.compile(r"[0-9€$£%°₦@&+#]|KSh|\bR\d|🙂")
+
+# natural sentences, spoken form checked by reading (CLDR words; the African patterns are ours, unverified)
+NATURAL = [
+    ('de', 'Ihre Bestellung AB-1234 kostet 49,90 € und kommt am 22. November um 14:30 Uhr, bei -3 °C.',
+     'Ihre Bestellung A B eins zwei drei vier kostet neunundvierzig Euro neunzig und kommt am zweiundzwanzigste November um vierzehn Uhr dreißig, bei minus drei Grad Celsius.'),
+    ('es', 'Su pedido de 3 pizzas cuesta 12,50 € y llega el 22/11/2026 a las 21:15.',
+     'Su pedido de tres pizzas cuesta doce euros cincuenta y llega el veintidós de noviembre de dos mil veintiséis a las veintiuna y quince.'),
+    ('pt', 'O pedido custa 1.250,00 € e chega às 9.30, com 15% de desconto.',
+     'O pedido custa mil duzentos e cinquenta Euros e chega às nove e trinta, com quinze por cento de desconto.'),
+    ('nl', 'De bestelling kost € 7,50 en komt om 18:45 op 3 december.',
+     'De bestelling kost zeven euro vijftig en komt om achttien uur vijfenveertig op drie december.'),
+    ('pl', 'Zamówienie kosztuje 250 zł, dostawa 5 km, 22.11.2026 o 10:00.',
+     'Zamówienie kosztuje dwieście pięćdziesiąt złotych polskich, dostawa pięć kilometrów, dwadzieścia dwa listopada dwa tysiące dwadzieścia sześć o dziesięć.'),
+    ('cs', 'Objednávka stojí 1 200 Kč a přijede 5. 12. ve 13:20.',
+     'Objednávka stojí tisíc dvě stě českých korun a přijede pět prosince ve třináct dvacet.'),
+    ('ru', 'Заказ стоит 1 500 ₽, доставка 2,5 км, 22 ноября в 19:00.',
+     'Заказ стоит одна тысяча пятьсот российских рублей, доставка два запятая пять километра, двадцать второе ноября в девятнадцать часов.'),
+    ('tr', "Sipariş 350 ₺ tutuyor, saat 20:30'da gelecek.",
+     "Sipariş üç yüz elli Türk lirası tutuyor, saat yirmi otuz'da gelecek."),
+    ('et', 'Tellimus maksab 19,99 € ja jõuab kell 12:15.',
+     'Tellimus maksab üheksateist eurot üheksakümmend üheksa ja jõuab kell kaksteist viisteist.'),
+    ('hi', 'आपका ऑर्डर ₹1,250 का है और 22/11/2026 को 6:30 बजे आएगा।',
+     'आपका ऑर्डर एक हज़ार दो सौ पचास भारतीय रुपए का है और बाईस नवंबर दो हज़ार छब्बीस को छह बजकर तीस मिनट आएगा।'),
+    ('ko', '주문 금액은 ₩25,000이고 11월 22일 18:30에 도착합니다.',
+     '주문 금액은 이만 오천 대한민국 원이고 십일월 이십이일 열여덟시 삼십분에 도착합니다.'),
+    ('ja', 'ご注文は3,500円で、22日の18:30に届きます。',
+     'ご注文は三千五百円で、二十二日の十八時三十分に届きます。'),
+    ('sw', 'Agizo lako ni KSh 1,500 na litafika tarehe 22/11/2026 saa 10:30.',
+     'Agizo lako ni shilingi elfu moja, mia tano na litafika tarehe ishirini na mbili Novemba elfu mbili, ishirini na sita saa nne na nusu.'),
+    ('ha', 'Odar ku ta ₦2,500 za ta iso ranar 22/11/2026 da 14:00.',
+     'Odar ku ta Naira dubu biyu da ɗari biyar za ta iso ranar ashirin da biyu ga Nuwamba dubu biyu da ashirin da shida da ƙarfe goma sha huɗu.'),
+    ('yo', 'Ọjà rẹ jẹ́ ₦3,000, yóò dé ní 22/11 ní 10:00.',
+     'Ọjà rẹ jẹ́ náírà ẹgbẹ̀rún mẹ́ta, yóò dé ní ogún ó lé èjì Oṣù Bélú ní aago ẹ̀wá.'),
+    ('zu', 'I-oda yakho ingu-R150 futhi izofika ngo-16:45.',
+     'I-oda yakho ingu-amarandi ikhulu na amashumi amahlanu futhi izofika ngo ishumi nesithupha nemizuzu engu amashumi amane nanhlanu.'),
+    ('xh', 'I-odolo yakho yi-R250, iya kufika nge-11:30.',
+     'I-odolo yakho yi-iirandi amakhulu amabini na amashumi amahlanu, iya kufika ngentsimbi ishumi nanye nemizuzu amashumi amathathu.'),
+    ('am', 'ትዕዛዝዎ 250 ብር ነው፤ በ22/11/2026 በ10:30 ይደርሳል።',
+     'ትዕዛዝዎ ሁለት መቶ ሃምሳ ብር ነው፤ በኖቬምበር ሃያ ሁለት ሁለት ሺህ ሃያ ስድስት በአራት ሰዓት ከሰላሳ ደቂቃ ይደርሳል።'),
+    ('lg', 'Oda yo ya USh 50,000 era ejja kutuuka ku 22/11 ku ssaawa 10:00.',
+     'Oda yo ya silingi enkumi ataano era ejja kutuuka ku abiri na bbiri Novemba ku ssaawa nnya.'),
+    ('rw', 'Ibyo watumije ni RWF 5,000 bizagera 22/11/2026 saa 15:00.',
+     'Ibyo watumije ni amafaranga ibihumbi bitanu bizagera makumyabiri na kabiri Ugushyingo ibihumbi bibiri na makumyabiri na gatandatu saa icyenda.'),
+    ('ig', "Ihe ị zụrụ bụ ₦4,500, ọ ga-abịa na 22/11 n'elekere 9:00.",
+     "Ihe ị zụrụ bụ naịra puku anọ na narị ise, ọ ga-abịa na iri abụọ na abụọ Novemba n'elekere itoolu."),
+    ('sn', 'Odha yako ndeye $20, ichasvika 22/11 na 12:30.',
+     'Odha yako ndeye madhora makumi maviri, ichasvika makumi maviri nepiri Mbudzi na nguva gumi nepiri nemaminitsi makumi matatu.')
+]
+
+
+def test_every_profile_language_has_a_normaliser_and_number_rules():
+    assert set(ALL) <= set(LANGS), sorted(set(ALL) - set(LANGS))
+    for lang in ALL:
+        assert rbnf.has(lang, "numbering"), lang
+        assert number_words(21, lang) and not any(c.isdigit() for c in number_words(1999, lang)), lang
+
+
+def test_rbnf_matches_icu():
+    bad = []
+    for line in GOLDEN.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        lang, rs, n, want = line.split("\t")
+        got = rbnf.spell_with(int(n), lang, rs)
+        if got != want:
+            bad.append((lang, rs, n, want, got))
+    assert not bad, bad[:10]
+
+
+@pytest.mark.parametrize("lang", ALL)
+def test_mixed_sentence_leaves_no_digit_or_symbol_and_keeps_every_word(lang):
+    out = normalize(MIXED, lang)
+    assert not RAW.search(out), (lang, RAW.findall(out), out)
+    for w in KEPT:
+        assert w in out, (lang, w, out)
+
+
+@pytest.mark.parametrize("lang,src,want", NATURAL)
+def test_natural_sentences(lang, src, want):
+    assert normalize(src, lang) == want
+
+
+@pytest.mark.parametrize("lang", ALL)
+def test_large_numbers_and_decimals(lang):
+    for n in (0, 7, 21, 99, 100, 101, 1000, 2026, 10000, 123456, 1000000, 1000526122):
+        w = number_words(n, lang)
+        assert w and not re.search(r"\d", w), (lang, n, w)
+    out = normalize("1.000.526.122,52", lang) if lang not in ("en", "hi", "ja", "ko", "sw", "am", "ha", "ig", "yo",
+                                                               "zu", "xh", "sn", "lg") else \
+        normalize("1,000,526,122.52", lang)
+    assert not re.search(r"\d", out) and (len(out.split()) >= 4 or lang == "ja"), (lang, out)
+
+
+def test_number_words_spot_checks():
+    assert number_words(1000526122, "it") == "un miliardo cinquecentoventiseimilacentoventidue"
+    assert number_words(21, "de") == "einundzwanzig" and number_words(1999, "de") == "eintausendneunhundertneunundneunzig"
+    assert number_words(5000, "pl") == "pięć tysięcy" and number_words(2000, "ru") == "две тысячи"
+    assert number_words(1526122, "hi") == "पन्द्रह लाख छब्बीस हज़ार एक सौ बाईस"
+    assert number_words(21, "sw") == "ishirini na moja" and number_words(20, "am") == "ሃያ"
+    assert number_words(1200, "cs") == "tisíc dvě stě"
+    assert number_words(-42, "de") == "minus zweiundvierzig"
+
+
+@pytest.mark.parametrize("lang", ALL)
+def test_chunker_segments_are_speech_without_digits(lang):
+    c = Chunker(lang, max_chars=60)
+    segs = c.feed(MIXED + ". " + MIXED + ".") + c.flush()
+    assert len(segs) >= 2
+    for raw, spoken in segs:
+        assert not RAW.search(spoken), (lang, raw, spoken)
+
+
+def test_chunker_never_cuts_inside_a_number_or_after_an_abbreviation():
+    c = Chunker("it", max_chars=30)
+    segs = [r for r, _ in c.feed("Il totale è 1499,90 euro per 10 000 pezzi, consegna gratuita entro domani sera") +
+            c.flush()]
+    assert not any(r.endswith(("1499,", "10")) for r in segs), segs
+    assert any("1499,90 euro" in r for r in segs) and any("10 000 pezzi" in r for r in segs), segs
+    c = Chunker("de")
+    segs = [r for r, _ in c.feed("Wir sehen uns am 22. November, z.B. mit Dr. Meier. Gut! ") + c.flush()]
+    assert segs == ["Wir sehen uns am 22. November, z.B. mit Dr. Meier.", "Gut!"], segs
+
+
+@pytest.mark.parametrize("lang,text,n", [("ja", "今日は晴れです。明日は雨でしょう。ありがとう", 3),
+                                         ("am", "ሰላም ነው። እንዴት ነህ? ደህና ነኝ።", 3), ("hi", "नमस्ते। आप कैसे हैं?", 2),
+                                         ("ko", "안녕하세요. 주문하시겠어요?", 2)])
+def test_chunker_sentence_marks_of_every_script(lang, text, n):
+    c = Chunker(lang)
+    assert len(c.feed(text) + c.flush()) == n
+
+
+def test_chunker_cuts_text_without_spaces():
+    c = Chunker("ja", max_chars=50)
+    segs = c.feed("あ" * 170) + c.flush()
+    assert len(segs) == 4 and all(len(r) <= 50 for r, _ in segs)
+
+
+@pytest.mark.parametrize("lang,value,want", [
+    ("it", "uno zero uno due uno", "10121"), ("en", "X Y Z one two three", "XYZ123"), ("fr", "sept cinq zéro un un", "75011"),
+    ("de", "eins null eins zwei eins", "10121"), ("es", "uno cero uno dos uno", "10121"),
+    ("pt", "um zero um dois um", "10121"), ("nl", "een nul een twee een", "10121"),
+    ("pl", "jeden zero jeden dwa jeden", "10121"), ("ru", "один ноль один два один", "10121"),
+    ("tr", "bir sıfır bir iki bir", "10121"), ("cs", "jedna nula jedna dva jedna", "10121"),
+    ("sw", "moja sifuri moja mbili moja", "10121"), ("ha", "ɗaya sifili ɗaya biyu ɗaya", "10121"),
+    ("yo", "ọ̀kan òdo ọ̀kan èjì ọ̀kan", "10121"), ("zu", "kunye iqanda kunye kubili kunye", "10121"),
+    ("rw", "rimwe zeru rimwe kabiri rimwe", "10121"), ("am", "አንድ ዜሮ አንድ ሁለት አንድ", "10121"),
+])
+def test_spoken_codes_in_tool_arguments(lang, value, want):
+    assert normalize_args({"postcode": value}, lang) == {"postcode": want}
+
+
+@pytest.mark.parametrize("lang,value,want", [
+    ("en", "four", "4"), ("en", "twenty three", "23"), ("it", "ventitré", "23"), ("de", "dreiundzwanzig", "23"),
+    ("es", "veintitrés", "23"), ("fr", "vingt-trois", "23"), ("ru", "двадцать три", "23"), ("pl", "dwadzieścia trzy", "23"),
+    ("sw", "ishirini na tatu", "23"), ("ha", "ashirin da uku", "23"), ("zu", "amashumi amabili nantathu", "23"),
+    ("rw", "makumyabiri na gatatu", "23"), ("am", "ሃያ ሶስት", "23"), ("hi", "तेईस", "23"), ("ko", "이십삼", "23"),
+])
+def test_spoken_quantities_in_tool_arguments(lang, value, want):
+    assert normalize_args({"people": value}, lang) == {"people": want}
+    assert spoken_number(value, lang) == int(want)
+
+
+def test_words_that_are_not_numbers_stay():
+    assert normalize_args({"note": "ein Tisch für zwei"}, "de") == {"note": "ein Tisch für zwei"}
+    assert normalize_args({"note": "un tavolo per due"}, "it") == {"note": "un tavolo per due"}
+    assert normalize_args({"people": "a few"}, "en") == {"people": "a few"}
+
+
+def test_phoneme_frontend_reads_normalised_text_without_dropping_words():
+    from hybrid.tts.phonemes.frontend import LexiconG2P, words_of
+    spoken = normalize("Il totale è 1.526.122 punti, il 22/11 alle 20:30.", "it")
+    words = words_of(spoken)
+    table = {w.lower(): "x" + w.lower() for w in words if w.lower() not in ("cinquecentoventiseimilacentoventidue",)}
+    table.update({"cinquecento": "a", "ventisei": "b", "mila": "c", "cento": "d", "ventidue": "e"})
+    g = LexiconG2P(table)
+    ipa = g.phonemize(words)
+    assert all(ipa) and g.oov == 0, list(zip(words, ipa))   # the compound number word read from its parts
+
+
+def test_phoneme_manifest_language_check_is_fatal():
+    from hybrid.tts.phonemes.server import check_manifest
+    check_manifest(["it", "de"], ["it", "de", "fr"])
+    check_manifest(["it"], None)
+    with pytest.raises(ValueError, match="xh"):
+        check_manifest(["sw", "xh"], ["sw", "zu"])

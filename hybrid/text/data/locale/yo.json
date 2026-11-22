@@ -1,0 +1,176 @@
+{
+ "lang": "yo",
+ "months": [
+  "Oṣù Ṣẹ́rẹ́",
+  "Oṣù Èrèlè",
+  "Oṣù Ẹrẹ̀nà",
+  "Oṣù Ìgbé",
+  "Oṣù Ẹ̀bibi",
+  "Oṣù Òkúdu",
+  "Oṣù Agẹmọ",
+  "Oṣù Ògún",
+  "Oṣù Owewe",
+  "Oṣù Ọ̀wàrà",
+  "Oṣù Bélú",
+  "Oṣù Ọ̀pẹ̀"
+ ],
+ "months_abbr": [
+  "Oṣù Ṣẹ́rẹ́",
+  "Oṣù Èrèlè",
+  "Oṣù Ẹrẹ̀nà",
+  "Oṣù Ìgbé",
+  "Oṣù Ẹ̀bibi",
+  "Oṣù Òkúdu",
+  "Oṣù Agẹmọ",
+  "Oṣù Ògún",
+  "Oṣù Owewe",
+  "Oṣù Ọ̀wàrà",
+  "Oṣù Bélú",
+  "Oṣù Ọ̀pẹ̀"
+ ],
+ "days": [
+  "Ọjọ́ Ajé",
+  "Ọjọ́ Ìsẹ́gun",
+  "Ọjọ́rú",
+  "Ọjọ́bọ",
+  "Ọjọ́ Ẹtì",
+  "Ọjọ́ Àbámẹ́ta",
+  "Ọjọ́ Àìkú"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "owó Yúrò",
+   "count": {
+    "other": "Awon owó Yúrò"
+   }
+  },
+  "USD": {
+   "name": "Dọ́là",
+   "count": {
+    "other": "Dọ́là"
+   }
+  },
+  "GBP": {
+   "name": "Pọ́n-ùn ti Orilẹ̀-èdè Gẹ̀ẹ́sì",
+   "count": {
+    "other": "Pọ́n-ùn ti Orilẹ̀-èdè Gẹ̀ẹ́sì"
+   }
+  },
+  "CHF": {
+   "name": "Faransí Síwíìsì",
+   "count": {
+    "other": "Faransi Siwisi"
+   }
+  },
+  "JPY": {
+   "name": "Yeni ti Orílẹ́ède Japani",
+   "count": {
+    "other": "Yeni ti Orílẹ́ède Japani"
+   }
+  },
+  "KRW": {
+   "name": "Wọ́ọ̀nù Gúúsù Kòríà",
+   "count": {
+    "other": "Wọ́ọ̀nù Gúúsù Kòríà"
+   }
+  },
+  "INR": {
+   "name": "Rupi ti Orílẹ́ède Indina",
+   "count": {
+    "other": "Rupi ti Orílẹ́ède Indina"
+   }
+  },
+  "RUB": {
+   "name": "Owó ruble ti ilẹ̀ Rọ́ṣíà",
+   "count": {
+    "other": "Owó ruble ti ilẹ̀ Rọ́ṣíà"
+   }
+  },
+  "PLN": {
+   "name": "Sílọ̀tì Pọ́líṣì",
+   "count": {
+    "other": "àwọn sílọ̀tì Pọ́líṣì"
+   }
+  },
+  "CZK": {
+   "name": "Koruna Ṣẹ́ẹ̀kì",
+   "count": {
+    "other": "àwọn koruna Ṣẹ́ẹ̀kì"
+   }
+  },
+  "TRY": {
+   "name": "Lírà Tọ́kì",
+   "count": {
+    "other": "Lírà Tọ́kì"
+   }
+  },
+  "KES": {
+   "name": "Ṣiili Kenya",
+   "count": {
+    "other": "àwọ́n ṣiili Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Sile Tansania",
+   "count": {
+    "other": "àwọn ṣile Tansania"
+   }
+  },
+  "UGX": {
+   "name": "Ṣile Uganda",
+   "count": {
+    "other": "àwọn ṣile Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Faransi Ruwanda",
+   "count": {
+    "other": "àwọn faransi Ruwanda"
+   }
+  },
+  "NGN": {
+   "name": "Náírà Nàìjíríà",
+   "count": {
+    "other": "Náírà Nàìjíríà"
+   }
+  },
+  "ZAR": {
+   "name": "Rándì Gúúsù Afíríkà",
+   "count": {
+    "other": "rándì Gúúsù Afíríkà"
+   }
+  },
+  "ETB": {
+   "name": "Báà Etópíà",
+   "count": {
+    "other": "àwọn báà Etópíà"
+   }
+  },
+  "GHS": {
+   "name": "sídì Gana",
+   "count": {
+    "other": "àwọn sídì Gana"
+   }
+  },
+  "XOF": {
+   "name": "Faransì ìwọ̀-oorùn Afíríkà",
+   "count": {
+    "other": "àwọn faransì ìwọ̀-oorùn Afíríkà"
+   }
+  }
+ },
+ "units": {
+  "GB": {
+   "other": "{0} àwọn gígábáìtì"
+  },
+  "MB": {
+   "other": "{0} àwọn mégábáìtì"
+  }
+ }
+}

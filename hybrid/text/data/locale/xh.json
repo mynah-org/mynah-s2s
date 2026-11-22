@@ -1,0 +1,189 @@
+{
+ "lang": "xh",
+ "months": [
+  "Janyuwari",
+  "Februwari",
+  "Matshi",
+  "Epreli",
+  "Meyi",
+  "Juni",
+  "Julayi",
+  "Agasti",
+  "Septemba",
+  "Okthobha",
+  "Novemba",
+  "Disemba"
+ ],
+ "months_abbr": [
+  "Jan",
+  "Feb",
+  "Mat",
+  "Epr",
+  "Mey",
+  "Jun",
+  "Jul",
+  "Aga",
+  "Sept",
+  "Okt",
+  "Nov",
+  "Dis"
+ ],
+ "days": [
+  "Mvulo",
+  "Lwesibini",
+  "Lwesithathu",
+  "Lwesine",
+  "Lwesihlanu",
+  "Mgqibelo",
+  "Cawe"
+ ],
+ "symbols": {
+  "group": " ",
+  "decimal": ".",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "I-Euro",
+   "count": {
+    "one": "i-euro",
+    "other": "ii-euro"
+   }
+  },
+  "USD": {
+   "name": "US Dollar",
+   "count": {
+    "one": "US dollar",
+    "other": "US dollars"
+   }
+  },
+  "GBP": {
+   "name": "IPonti yaseBritane",
+   "count": {
+    "one": "Iponti yaseBritane",
+    "other": "Iiponti zaseBritane"
+   }
+  },
+  "CHF": {
+   "name": "IFranc yaseSwirtzeland",
+   "count": {
+    "one": "Ifranc yaseSwitzerland",
+    "other": "Iifranc zaseSwitzerland"
+   }
+  },
+  "JPY": {
+   "name": "I-Yen yaseJapan",
+   "count": {
+    "one": "I-Yen yaseJapan",
+    "other": "I-yen yaseJapan"
+   }
+  },
+  "KRW": {
+   "name": "I-Won yaseSouth Korea",
+   "count": {
+    "one": "I-won yaseSouth Korea",
+    "other": "I-won yaseSouth Korean"
+   }
+  },
+  "INR": {
+   "name": "I-Rupee yase-Indiya",
+   "count": {
+    "one": "I-rupee yase-Indiya",
+    "other": "Ii-rupee zase-Indiya"
+   }
+  },
+  "RUB": {
+   "name": "I-Ruble yaseRashiya",
+   "count": {
+    "one": "I-ruble yaseRashiya",
+    "other": "Ii-ruble zaseRashiya"
+   }
+  },
+  "PLN": {
+   "name": "Polish Zloty",
+   "count": {
+    "one": "I-zloty yasePoland",
+    "other": "Ii-zloty zasePoland"
+   }
+  },
+  "CZK": {
+   "name": "I-Koruna yaseCzech",
+   "count": {
+    "one": "I-koruna yaseCzech",
+    "other": "Ii-koruna zaseCzech"
+   }
+  },
+  "TRY": {
+   "name": "I-Lira yaseTurkey",
+   "count": {
+    "one": "I-lira yaseTurkey",
+    "other": "I-Lira yaseTurkey"
+   }
+  },
+  "KES": {
+   "name": "I-Shilling yaseKenya",
+   "count": {
+    "one": "I-shilling yaseKenya",
+    "other": "Iis-shilling zaseKenya"
+   }
+  },
+  "TZS": {
+   "name": "I-Shilling yaseTanzania",
+   "count": {
+    "one": "I-shilling yaseTanzania",
+    "other": "Ii-shilling zaseTanzania"
+   }
+  },
+  "UGX": {
+   "name": "I-Shilling yase-Uganda",
+   "count": {
+    "one": "I-shilling yase-Uganda",
+    "other": "Ii-shilling zase-Uganda"
+   }
+  },
+  "RWF": {
+   "name": "I-Franc yaseRwanda",
+   "count": {
+    "one": "I-franc yaseRwanda",
+    "other": "Ii-franc zaseRwanda"
+   }
+  },
+  "NGN": {
+   "name": "INaira yaseNigeria",
+   "count": {
+    "one": "Inaira yaseNigeria",
+    "other": "Iinaira zaseNigeria"
+   }
+  },
+  "ZAR": {
+   "name": "IRandi yaseMzantsi Afrika",
+   "count": {
+    "one": "IRandi yaseMzantsi Afrika",
+    "other": "Irandi yaseMzantsi Afrika"
+   }
+  },
+  "ETB": {
+   "name": "I-Birr yase-Ethopia",
+   "count": {
+    "one": "I-birr yase-Ethopia",
+    "other": "Ii-birr zase-Ethopia"
+   }
+  },
+  "GHS": {
+   "name": "ICedi yaseGhana",
+   "count": {
+    "one": "Icedi yaseGhana",
+    "other": "Iicedi zaseGhana"
+   }
+  },
+  "XOF": {
+   "name": "ICFA Franc yaseWest Africa",
+   "count": {
+    "one": "ICFA franc yaseWest Africa",
+    "other": "IiCFA franc zaseWest Africa"
+   }
+  }
+ },
+ "units": {}
+}

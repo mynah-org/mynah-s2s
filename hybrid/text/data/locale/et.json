@@ -1,0 +1,250 @@
+{
+ "lang": "et",
+ "months": [
+  "jaanuar",
+  "veebruar",
+  "märts",
+  "aprill",
+  "mai",
+  "juuni",
+  "juuli",
+  "august",
+  "september",
+  "oktoober",
+  "november",
+  "detsember"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "esmaspäev",
+  "teisipäev",
+  "kolmapäev",
+  "neljapäev",
+  "reede",
+  "laupäev",
+  "pühapäev"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "−",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "other": "eurot"
+   }
+  },
+  "USD": {
+   "name": "USA dollar",
+   "count": {
+    "one": "USA dollar",
+    "other": "USA dollarit"
+   }
+  },
+  "GBP": {
+   "name": "Suurbritannia naelsterling",
+   "count": {
+    "one": "Suurbritannia naelsterling",
+    "other": "Suurbritannia naelsterlingit"
+   }
+  },
+  "CHF": {
+   "name": "Šveitsi frank",
+   "count": {
+    "one": "Šveitsi frank",
+    "other": "Šveitsi franki"
+   }
+  },
+  "JPY": {
+   "name": "Jaapani jeen",
+   "count": {
+    "one": "Jaapani jeen",
+    "other": "Jaapani jeeni"
+   }
+  },
+  "KRW": {
+   "name": "Lõuna-Korea vonn",
+   "count": {
+    "one": "Lõuna-Korea vonn",
+    "other": "Lõuna-Korea vonni"
+   }
+  },
+  "INR": {
+   "name": "India ruupia",
+   "count": {
+    "one": "India ruupia",
+    "other": "India ruupiat"
+   }
+  },
+  "RUB": {
+   "name": "Venemaa rubla",
+   "count": {
+    "one": "Venemaa rubla",
+    "other": "Venemaa rubla"
+   }
+  },
+  "PLN": {
+   "name": "Poola zlott",
+   "count": {
+    "one": "Poola zlott",
+    "other": "Poola zlotti"
+   }
+  },
+  "CZK": {
+   "name": "Tšehhi kroon",
+   "count": {
+    "one": "Tšehhi kroon",
+    "other": "Tšehhi krooni"
+   }
+  },
+  "TRY": {
+   "name": "Türgi liir",
+   "count": {
+    "one": "Türgi liir",
+    "other": "Türgi liiri"
+   }
+  },
+  "KES": {
+   "name": "Keenia šilling",
+   "count": {
+    "one": "Keenia šilling",
+    "other": "Keenia šillingit"
+   }
+  },
+  "TZS": {
+   "name": "Tansaania šilling",
+   "count": {
+    "one": "Tansaania šilling",
+    "other": "Tansaania šillingit"
+   }
+  },
+  "UGX": {
+   "name": "Uganda šilling",
+   "count": {
+    "one": "Uganda šilling",
+    "other": "Uganda šillingit"
+   }
+  },
+  "RWF": {
+   "name": "Rwanda frank",
+   "count": {
+    "one": "Rwanda frank",
+    "other": "Rwanda franki"
+   }
+  },
+  "NGN": {
+   "name": "Nigeeria naira",
+   "count": {
+    "one": "Nigeeria naira",
+    "other": "Nigeeria nairat"
+   }
+  },
+  "ZAR": {
+   "name": "Lõuna-Aafrika rand",
+   "count": {
+    "one": "Lõuna-Aafrika rand",
+    "other": "Lõuna-Aafrika randi"
+   }
+  },
+  "ETB": {
+   "name": "Etioopia birr",
+   "count": {
+    "one": "Etioopia birr",
+    "other": "Etioopia birri"
+   }
+  },
+  "GHS": {
+   "name": "Ghana sedi",
+   "count": {
+    "one": "Ghana sedi",
+    "other": "Ghana sedit"
+   }
+  },
+  "XOF": {
+   "name": "Lääne-Aafrika CFA frank",
+   "count": {
+    "one": "Lääne-Aafrika CFA frank",
+    "other": "Lääne-Aafrika CFA franki"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilomeeter",
+   "other": "{0} kilomeetrit"
+  },
+  "m": {
+   "one": "{0} meeter",
+   "other": "{0} meetrit"
+  },
+  "cm": {
+   "one": "{0} sentimeeter",
+   "other": "{0} sentimeetrit"
+  },
+  "mm": {
+   "one": "{0} millimeeter",
+   "other": "{0} millimeetrit"
+  },
+  "kg": {
+   "one": "{0} kilogramm",
+   "other": "{0} kilogrammi"
+  },
+  "g": {
+   "one": "{0} gramm",
+   "other": "{0} grammi"
+  },
+  "l": {
+   "one": "{0} liiter",
+   "other": "{0} liitrit"
+  },
+  "ml": {
+   "one": "{0} milliliiter",
+   "other": "{0} milliliitrit"
+  },
+  "°C": {
+   "one": "{0} Celsiuse kraad",
+   "other": "{0} Celsiuse kraadi"
+  },
+  "%": {
+   "one": "{0} protsent",
+   "other": "{0} protsenti"
+  },
+  "h": {
+   "one": "{0} tund",
+   "other": "{0} tundi"
+  },
+  "min": {
+   "one": "{0} minut",
+   "other": "{0} minutit"
+  },
+  "km/h": {
+   "one": "{0} kilomeeter tunnis",
+   "other": "{0} kilomeetrit tunnis"
+  },
+  "GB": {
+   "one": "{0} gigabait",
+   "other": "{0} gigabaiti"
+  },
+  "MB": {
+   "one": "{0} megabait",
+   "other": "{0} megabaiti"
+  }
+ }
+}

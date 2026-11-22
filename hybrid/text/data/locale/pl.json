@@ -1,0 +1,320 @@
+{
+ "lang": "pl",
+ "months": [
+  "stycznia",
+  "lutego",
+  "marca",
+  "kwietnia",
+  "maja",
+  "czerwca",
+  "lipca",
+  "sierpnia",
+  "września",
+  "października",
+  "listopada",
+  "grudnia"
+ ],
+ "months_abbr": [
+  "sty",
+  "lut",
+  "mar",
+  "kwi",
+  "maj",
+  "cze",
+  "lip",
+  "sie",
+  "wrz",
+  "paź",
+  "lis",
+  "gru"
+ ],
+ "days": [
+  "poniedziałek",
+  "wtorek",
+  "środa",
+  "czwartek",
+  "piątek",
+  "sobota",
+  "niedziela"
+ ],
+ "symbols": {
+  "decimal": ",",
+  "group": " ",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "euro",
+   "count": {
+    "one": "euro",
+    "few": "euro",
+    "many": "euro",
+    "other": "euro"
+   }
+  },
+  "USD": {
+   "name": "dolar amerykański",
+   "count": {
+    "one": "dolar amerykański",
+    "few": "dolary amerykańskie",
+    "many": "dolarów amerykańskich",
+    "other": "dolara amerykańskiego"
+   }
+  },
+  "GBP": {
+   "name": "funt szterling",
+   "count": {
+    "one": "funt szterling",
+    "few": "funty szterlingi",
+    "many": "funtów szterlingów",
+    "other": "funta szterlinga"
+   }
+  },
+  "CHF": {
+   "name": "frank szwajcarski",
+   "count": {
+    "one": "frank szwajcarski",
+    "few": "franki szwajcarskie",
+    "many": "franków szwajcarskich",
+    "other": "franka szwajcarskiego"
+   }
+  },
+  "JPY": {
+   "name": "jen japoński",
+   "count": {
+    "one": "jen japoński",
+    "few": "jeny japońskie",
+    "many": "jenów japońskich",
+    "other": "jena japońskiego"
+   }
+  },
+  "KRW": {
+   "name": "won południowokoreański",
+   "count": {
+    "one": "won południowokoreański",
+    "few": "wony południowokoreańskie",
+    "many": "wonów południowokoreańskich",
+    "other": "wona południowokoreańskiego"
+   }
+  },
+  "INR": {
+   "name": "rupia indyjska",
+   "count": {
+    "one": "rupia indyjska",
+    "few": "rupie indyjskie",
+    "many": "rupii indyjskich",
+    "other": "rupii indyjskiej"
+   }
+  },
+  "RUB": {
+   "name": "rubel rosyjski",
+   "count": {
+    "one": "rubel rosyjski",
+    "few": "ruble rosyjskie",
+    "many": "rubli rosyjskich",
+    "other": "rubla rosyjskiego"
+   }
+  },
+  "PLN": {
+   "name": "złoty polski",
+   "count": {
+    "one": "złoty polski",
+    "few": "złote polskie",
+    "many": "złotych polskich",
+    "other": "złotego polskiego"
+   }
+  },
+  "CZK": {
+   "name": "korona czeska",
+   "count": {
+    "one": "korona czeska",
+    "few": "korony czeskie",
+    "many": "koron czeskich",
+    "other": "korony czeskiej"
+   }
+  },
+  "TRY": {
+   "name": "lira turecka",
+   "count": {
+    "one": "lira turecka",
+    "few": "liry tureckie",
+    "many": "lir tureckich",
+    "other": "liry tureckiej"
+   }
+  },
+  "KES": {
+   "name": "szyling kenijski",
+   "count": {
+    "one": "szyling kenijski",
+    "few": "szylingi kenijskie",
+    "many": "szylingów kenijskich",
+    "other": "szylinga kenijskiego"
+   }
+  },
+  "TZS": {
+   "name": "szyling tanzański",
+   "count": {
+    "one": "szyling tanzański",
+    "few": "szylingi tanzańskie",
+    "many": "szylingów tanzańskich",
+    "other": "szylinga tanzańskiego"
+   }
+  },
+  "UGX": {
+   "name": "szyling ugandyjski",
+   "count": {
+    "one": "szyling ugandyjski",
+    "few": "szylingi ugandyjskie",
+    "many": "szylingów ugandyjskich",
+    "other": "szylinga ugandyjskiego"
+   }
+  },
+  "RWF": {
+   "name": "frank ruandyjski",
+   "count": {
+    "one": "frank ruandyjski",
+    "few": "franki ruandyjskie",
+    "many": "franków ruandyjskich",
+    "other": "franka ruandyjskiego"
+   }
+  },
+  "NGN": {
+   "name": "naira nigeryjska",
+   "count": {
+    "one": "naira nigeryjska",
+    "few": "nairy nigeryjskie",
+    "many": "nair nigeryjskich",
+    "other": "nairy nigeryjskiej"
+   }
+  },
+  "ZAR": {
+   "name": "rand południowoafrykański",
+   "count": {
+    "one": "rand południowoafrykański",
+    "few": "randy południowoafrykańskie",
+    "many": "randów południowoafrykańskich",
+    "other": "randa południowoafrykańskiego"
+   }
+  },
+  "ETB": {
+   "name": "birr etiopski",
+   "count": {
+    "one": "birr etiopski",
+    "few": "birry etiopskie",
+    "many": "birrów etiopskich",
+    "other": "birra etiopskiego"
+   }
+  },
+  "GHS": {
+   "name": "cedi ghańskie",
+   "count": {
+    "one": "cedi ghańskie",
+    "few": "cedi ghańskie",
+    "many": "cedi ghańskich",
+    "other": "cedi ghańskiego"
+   }
+  },
+  "XOF": {
+   "name": "frank CFA",
+   "count": {
+    "one": "frank CFA",
+    "few": "franki CFA",
+    "many": "franków CFA",
+    "other": "franka CFA"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "{0} kilometr",
+   "few": "{0} kilometry",
+   "many": "{0} kilometrów",
+   "other": "{0} kilometra"
+  },
+  "m": {
+   "one": "{0} metr",
+   "few": "{0} metry",
+   "many": "{0} metrów",
+   "other": "{0} metra"
+  },
+  "cm": {
+   "one": "{0} centymetr",
+   "few": "{0} centymetry",
+   "many": "{0} centymetrów",
+   "other": "{0} centymetra"
+  },
+  "mm": {
+   "one": "{0} milimetr",
+   "few": "{0} milimetry",
+   "many": "{0} milimetrów",
+   "other": "{0} milimetra"
+  },
+  "kg": {
+   "one": "{0} kilogram",
+   "few": "{0} kilogramy",
+   "many": "{0} kilogramów",
+   "other": "{0} kilograma"
+  },
+  "g": {
+   "one": "{0} gram",
+   "few": "{0} gramy",
+   "many": "{0} gramów",
+   "other": "{0} grama"
+  },
+  "l": {
+   "one": "{0} litr",
+   "few": "{0} litry",
+   "many": "{0} litrów",
+   "other": "{0} litra"
+  },
+  "ml": {
+   "one": "{0} mililitr",
+   "few": "{0} mililitry",
+   "many": "{0} mililitrów",
+   "other": "{0} mililitra"
+  },
+  "°C": {
+   "one": "{0} stopień Celsjusza",
+   "few": "{0} stopnie Celsjusza",
+   "many": "{0} stopni Celsjusza",
+   "other": "{0} stopnia Celsjusza"
+  },
+  "%": {
+   "one": "{0} procent",
+   "few": "{0} procent",
+   "many": "{0} procent",
+   "other": "{0} procent"
+  },
+  "h": {
+   "one": "{0} godzina",
+   "few": "{0} godziny",
+   "many": "{0} godzin",
+   "other": "{0} godziny"
+  },
+  "min": {
+   "one": "{0} minuta",
+   "few": "{0} minuty",
+   "many": "{0} minut",
+   "other": "{0} minuty"
+  },
+  "km/h": {
+   "one": "{0} kilometr na godzinę",
+   "few": "{0} kilometry na godzinę",
+   "many": "{0} kilometrów na godzinę",
+   "other": "{0} kilometra na godzinę"
+  },
+  "GB": {
+   "one": "{0} gigabajt",
+   "few": "{0} gigabajty",
+   "many": "{0} gigabajtów",
+   "other": "{0} gigabajta"
+  },
+  "MB": {
+   "one": "{0} megabajt",
+   "few": "{0} megabajty",
+   "many": "{0} megabajtów",
+   "other": "{0} megabajta"
+  }
+ }
+}

@@ -129,9 +129,13 @@ class InProcPhonemeTalker:  # pragma: no cover - torch / weights (the pure parts
                     self.stats["oov"] = self.stats.get("oov", 0) + k
                     print(f"PHONEME_OOV {lang} {' '.join(be.oov_words[-k:])}", file=sys.stderr, flush=True)
                 self.stats["words"] = self.stats.get("words", 0) + len((text or "").split())
-                if not ipas:                                 # punctuation / symbols only: nothing to say
+                if not ipas:
+                    from hybrid.tts.phonemes.frontend import words_of
+                    if words_of(text):                       # words, none readable: an error, never a silent "done"
+                        self.stats["unreadable"] = self.stats.get("unreadable", 0) + 1
+                        raise ValueError(f"no word of the text could be phonemized ({lang}): {text[:120]!r}")
                     self.box.put(ss, {"ev": "done", "ss": ss, "sid": m["sid"], "cancelled": False, "audio_s": 0.0,
-                                      "first_audio_ms": None})
+                                      "first_audio_ms": None})  # punctuation / symbols only: nothing to say
                     return
                 if len(ipas) > 1:
                     self.stats["chunked"] = self.stats.get("chunked", 0) + 1

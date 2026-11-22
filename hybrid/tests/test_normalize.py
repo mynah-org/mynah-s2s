@@ -14,10 +14,10 @@ CASES = [
     ("en", "It costs €49.90.", "It costs forty-nine euros and ninety cents."),
     ("en", "It costs $1.", "It costs one dollar."),
     # integers / decimals with the locale's separators
-    ("it", "Ho 21 anni e 3,5 kg.", "Ho ventuno anni e tre virgola cinque kg."),
+    ("it", "Ho 21 anni e 3,5 kg.", "Ho ventuno anni e tre virgola cinque chilogrammi."),
     ("it", "1.234 pezzi", "milleduecentotrentaquattro pezzi"),
     ("fr", "71, 80, 91 et 200 000", "soixante et onze, quatre-vingts, quatre-vingt-onze et deux cent mille"),
-    ("en", "1,234 units and 3.5 kg", "one thousand two hundred thirty-four units and three point five kg"),
+    ("en", "1,234 units and 3.5 kg", "one thousand two hundred thirty-four units and three point five kilograms"),
     # times
     ("it", "alle 13:05", "alle tredici e cinque"),
     ("it", "alle 9:00", "alle nove"),
@@ -51,7 +51,7 @@ CASES = [
     ("en", "call 555-123-4567", "call five five five, one two three, four five six seven"),
     # foreign separators: a group that is not 3 digits is a decimal; a first number > 12 is a day
     ("en", "It costs 49,90 euros.", "It costs forty-nine euros and ninety cents."),
-    ("it", "Pesa 3.5 kg.", "Pesa tre virgola cinque kg."),
+    ("it", "Pesa 3.5 kg.", "Pesa tre virgola cinque chilogrammi."),
     ("en", "arrives on 14/11", "arrives on November fourteenth"),
     # ISO dates from tool results (v2 run: read as digit groups before)
     ("en", "arrives on 2026-11-14.", "arrives on November fourteenth, twenty twenty-six."),

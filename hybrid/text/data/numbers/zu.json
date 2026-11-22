@@ -1,0 +1,222 @@
+{
+"source": "ours",
+"verified": false,
+"lang": "zu",
+"note": "Hand-written by the engine's authors in CLDR RBNF syntax (CLDR has no spellout rules for this language). NOT verified by a native speaker yet.",
+"rulesets": {
+"spellout-numbering": [
+[
+"0",
+"iqanda"
+],
+[
+"1",
+"kunye"
+],
+[
+"2",
+"kubili"
+],
+[
+"3",
+"kuthathu"
+],
+[
+"4",
+"kune"
+],
+[
+"5",
+"kuhlanu"
+],
+[
+"6",
+"isithupha"
+],
+[
+"7",
+"isikhombisa"
+],
+[
+"8",
+"isishiyagalombili"
+],
+[
+"9",
+"isishiyagalolunye"
+],
+[
+"10",
+"ishumi"
+],
+[
+"11",
+"ishumi →%%na→"
+],
+[
+"20",
+"amashumi ←%%ama←[ →%%na→]"
+],
+[
+"100",
+"ikhulu[ →%%na→]"
+],
+[
+"200",
+"amakhulu ←%%ama←[ →%%na→]"
+],
+[
+"1000",
+"inkulungwane[ →%%na→]"
+],
+[
+"2000",
+"izinkulungwane ←%%ezi←[ →%%na→]"
+],
+[
+"1000000",
+"isigidi[ →%%na→]"
+],
+[
+"2000000",
+"izigidi ←%%ezi←[ →%%na→]"
+],
+[
+"1000000000",
+"ibhiliyoni ←←[ →%%na→]"
+]
+],
+"%ama": [
+[
+"0",
+"=%spellout-numbering="
+],
+[
+"2",
+"amabili"
+],
+[
+"3",
+"amathathu"
+],
+[
+"4",
+"amane"
+],
+[
+"5",
+"amahlanu"
+],
+[
+"6",
+"ayisithupha"
+],
+[
+"7",
+"ayisikhombisa"
+],
+[
+"8",
+"ayisishiyagalombili"
+],
+[
+"9",
+"ayisishiyagalolunye"
+],
+[
+"10",
+"=%spellout-numbering="
+]
+],
+"%ezi": [
+[
+"0",
+"=%spellout-numbering="
+],
+[
+"2",
+"ezimbili"
+],
+[
+"3",
+"ezintathu"
+],
+[
+"4",
+"ezine"
+],
+[
+"5",
+"ezinhlanu"
+],
+[
+"6",
+"eziyisithupha"
+],
+[
+"7",
+"eziyisikhombisa"
+],
+[
+"8",
+"eziyisishiyagalombili"
+],
+[
+"9",
+"eziyisishiyagalolunye"
+],
+[
+"10",
+"=%spellout-numbering="
+]
+],
+"%na": [
+[
+"0",
+""
+],
+[
+"1",
+"nanye"
+],
+[
+"2",
+"nambili"
+],
+[
+"3",
+"nantathu"
+],
+[
+"4",
+"nane"
+],
+[
+"5",
+"nanhlanu"
+],
+[
+"6",
+"nesithupha"
+],
+[
+"7",
+"nesikhombisa"
+],
+[
+"8",
+"nesishiyagalombili"
+],
+[
+"9",
+"nesishiyagalolunye"
+],
+[
+"10",
+"na =%spellout-numbering="
+]
+]
+},
+"plurals": {},
+"ordinals": {}
+}

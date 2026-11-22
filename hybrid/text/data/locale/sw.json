@@ -1,0 +1,214 @@
+{
+ "lang": "sw",
+ "months": [
+  "Januari",
+  "Februari",
+  "Machi",
+  "Aprili",
+  "Mei",
+  "Juni",
+  "Julai",
+  "Agosti",
+  "Septemba",
+  "Oktoba",
+  "Novemba",
+  "Desemba"
+ ],
+ "months_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "days": [
+  "Jumatatu",
+  "Jumanne",
+  "Jumatano",
+  "Alhamisi",
+  "Ijumaa",
+  "Jumamosi",
+  "Jumapili"
+ ],
+ "symbols": {
+  "decimal": ".",
+  "group": ",",
+  "minusSign": "-",
+  "percentSign": "%"
+ },
+ "currencies": {
+  "EUR": {
+   "name": "Yuro",
+   "count": {
+    "one": "Yuro",
+    "other": "yuro"
+   }
+  },
+  "USD": {
+   "name": "Dola ya Marekani",
+   "count": {
+    "one": "dola ya Marekani",
+    "other": "dola za Marekani"
+   }
+  },
+  "GBP": {
+   "name": "Pauni ya Uingereza",
+   "count": {
+    "one": "pauni ya Uingereza",
+    "other": "pauni za Uingereza"
+   }
+  },
+  "CHF": {
+   "name": "Faranga ya Uswisi",
+   "count": {
+    "one": "faranga ya Uswisi",
+    "other": "faranga za Uswisi"
+   }
+  },
+  "JPY": {
+   "name": "Yen ya Japani",
+   "count": {
+    "one": "yen ya Japani",
+    "other": "yen za Japani"
+   }
+  },
+  "KRW": {
+   "name": "Won ya Korea Kusini",
+   "count": {
+    "one": "won ya Korea Kusini",
+    "other": "won za Korea Kusini"
+   }
+  },
+  "INR": {
+   "name": "Rupia ya India",
+   "count": {
+    "one": "rupia ya India",
+    "other": "rupia za India"
+   }
+  },
+  "RUB": {
+   "name": "Ruble ya Urusi",
+   "count": {
+    "one": "ruble ya Urusi",
+    "other": "ruble za Urusi"
+   }
+  },
+  "PLN": {
+   "name": "Zloty ya Poland",
+   "count": {
+    "one": "zloty ya Poland",
+    "other": "zloty za Poland"
+   }
+  },
+  "CZK": {
+   "name": "Koruna ya Jamhuri ya Czech",
+   "count": {
+    "one": "koruna ya Jamhuri ya Czech",
+    "other": "koruna za Jamhuri ya Czech"
+   }
+  },
+  "TRY": {
+   "name": "Lira ya Uturuki",
+   "count": {
+    "one": "lira ya Uturuki",
+    "other": "lira za Uturuki"
+   }
+  },
+  "KES": {
+   "name": "Shilingi ya Kenya",
+   "count": {
+    "one": "shilingi ya Kenya",
+    "other": "shilingi za Kenya"
+   }
+  },
+  "TZS": {
+   "name": "Shilingi ya Tanzania",
+   "count": {
+    "one": "shilingi ya Tanzania",
+    "other": "shilingi za Tanzania"
+   }
+  },
+  "UGX": {
+   "name": "Shilingi ya Uganda",
+   "count": {
+    "one": "shilingi ya Uganda",
+    "other": "shilingi za Uganda"
+   }
+  },
+  "RWF": {
+   "name": "Faranga ya Rwanda",
+   "count": {
+    "one": "faranga ya Rwanda",
+    "other": "faranga za Rwanda"
+   }
+  },
+  "NGN": {
+   "name": "Naira ya Nigeria",
+   "count": {
+    "one": "naira ya Nigeria",
+    "other": "naira za Nigeria"
+   }
+  },
+  "ZAR": {
+   "name": "Randi ya Afrika Kusini",
+   "count": {
+    "one": "randi ya Afrika Kusini",
+    "other": "randi za Afrika Kusini"
+   }
+  },
+  "ETB": {
+   "name": "Birr ya Uhabeshi",
+   "count": {
+    "one": "birr ya Uhabeshi",
+    "other": "birr za Uhabeshi"
+   }
+  },
+  "GHS": {
+   "name": "Cedi ya Ghana",
+   "count": {
+    "one": "cedi ya Ghana",
+    "other": "cedi za Ghana"
+   }
+  },
+  "XOF": {
+   "name": "Faranga ya Afrika Magharibi CFA",
+   "count": {
+    "one": "faranga ya Afrika Magharibi CFA",
+    "other": "faranga za Afrika Magharibi CFA"
+   }
+  }
+ },
+ "units": {
+  "km": {
+   "one": "kilomita {0}",
+   "other": "kilomita {0}"
+  },
+  "kg": {
+   "one": "kilogramu {0}",
+   "other": "kilogramu {0}"
+  },
+  "°C": {
+   "one": "nyuzi {0}",
+   "other": "nyuzi {0}"
+  },
+  "km/h": {
+   "one": "kilomita {0} kwa saa",
+   "other": "kilomita {0} kwa saa"
+  },
+  "GB": {
+   "one": "gigabaiti {0}",
+   "other": "gigabaiti {0}"
+  },
+  "MB": {
+   "one": "megabaiti {0}",
+   "other": "megabaiti {0}"
+  }
+ }
+}

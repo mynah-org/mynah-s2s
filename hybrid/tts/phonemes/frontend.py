@@ -171,6 +171,8 @@ class LexiconG2P:
             parts = [self.lookup(x) for x in re.split(r"[.,;:!?/-]+", w) if x]
             if parts and all(parts):
                 p = "".join(parts)
+        if p is None and len(w) >= 6 and w.isalpha():     # a compound the table lacks: its table words
+            p = self.compound(w)
         if p is None and w.isalnum() and w.upper() == w and any(c.isalpha() for c in w) and len(w) <= 12:
             import re                                      # a code / acronym (MH, MH2002): letters spelled, numbers read
             parts = [t.get(x) if x.isdigit() else "".join(t.get(c) or "" for c in x)
@@ -178,6 +180,26 @@ class LexiconG2P:
             if parts and all(parts):
                 p = "".join(parts)
         return p
+
+    def compound(self, w: str, min_part: int = 2):
+        """A word the table lacks read as the fewest table words it is made of ("cinquecentoventiseimila",
+        "Donaudampfschiff", number words of the normaliser), each at least ``min_part`` letters; None when the word
+        cannot be covered."""
+        t, low = self.t, w.lower()
+        n = len(low)
+        best = [None] * (n + 1)                            # best[i]: fewest parts covering low[:i]
+        best[0] = []
+        for i in range(n):
+            if best[i] is None:
+                continue
+            for j in range(n, i + min_part - 1, -1):
+                piece = low[i:j]
+                ipa = t.get(piece)
+                if ipa is None and i == 0:
+                    ipa = t.get(w[:j]) or t.get(piece.capitalize())
+                if ipa is not None and (best[j] is None or len(best[i]) + 1 < len(best[j])):
+                    best[j] = best[i] + [ipa]
+        return "".join(best[n]) if best[n] and len(best[n]) > 1 else None
 
     def phonemize(self, words: list) -> list:
         out, miss = [], []

@@ -1,0 +1,92 @@
+{
+"source": "ours",
+"verified": false,
+"lang": "ig",
+"note": "Hand-written by the engine's authors in CLDR RBNF syntax (CLDR has no spellout rules for this language). NOT verified by a native speaker yet.",
+"rulesets": {
+"spellout-numbering": [
+[
+"0",
+"efu"
+],
+[
+"1",
+"otu"
+],
+[
+"2",
+"abụọ"
+],
+[
+"3",
+"atọ"
+],
+[
+"4",
+"anọ"
+],
+[
+"5",
+"ise"
+],
+[
+"6",
+"isii"
+],
+[
+"7",
+"asaa"
+],
+[
+"8",
+"asatọ"
+],
+[
+"9",
+"itoolu"
+],
+[
+"10",
+"iri"
+],
+[
+"11",
+"iri na →→"
+],
+[
+"20",
+"iri ←←[ na →→]"
+],
+[
+"100",
+"narị[ na →→]"
+],
+[
+"200",
+"narị ←←[ na →→]"
+],
+[
+"1000",
+"puku[ na →→]"
+],
+[
+"2000",
+"puku ←←[ na →→]"
+],
+[
+"1000000",
+"nde[ na →→]"
+],
+[
+"2000000",
+"nde ←←[ na →→]"
+],
+[
+"1000000000",
+"ijeri ←←[ na →→]"
+]
+]
+},
+"plurals": {},
+"ordinals": {}
+}
