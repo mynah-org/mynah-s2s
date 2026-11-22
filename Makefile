@@ -200,7 +200,7 @@ ifeq ($(ENGINE),frankenstein)
 WEBUI_SERVE_CMD = cd $(FRANK_DIR) && PYTHONPATH=$(FRANK_DIR)/v2/src $(WEBUI_PYTHON) frankenstein/server/serve.py --port $(FRANK_PORT) $(FRANK_SERVE_ARGS)
 WEBUI_V2_WS = ws://127.0.0.1:$(FRANK_PORT)/v1/session
 else ifneq ($(filter hybrid frankenstein2,$(ENGINE)),)
-WEBUI_SERVE_CMD = cd $(FRANK_DIR) && PYTHONPATH=$(FRANK_DIR)/v2/src$${PYTHONPATH:+:$$PYTHONPATH} $(WEBUI_PYTHON) hybrid/server/serve.py --port $(HYBRID_PORT) --trace-dir $(FRANK_DIR)/.f2-traces $(HYBRID_SERVE_ARGS)
+WEBUI_SERVE_CMD = cd $(FRANK_DIR) && PYTHONPATH=$(FRANK_DIR)/v2/src$${PYTHONPATH:+:$$PYTHONPATH} $(WEBUI_PYTHON) hybrid/server/serve.py --port $(HYBRID_PORT) --trace-dir "$(HYBRID_TRACE_DIR)" $(HYBRID_SERVE_ARGS)
 WEBUI_V2_WS = ws://127.0.0.1:$(HYBRID_PORT)/v1/session
 else
 WEBUI_SERVE_CMD = ARGS="$(V2_SERVE_ARGS)" $(M) serve
