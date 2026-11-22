@@ -505,7 +505,7 @@ def start_qwen(a, log_dir: Path):  # pragma: no cover - process
     generate stand-in (llm/qwen_server.py); both speak the same JSON lines."""
     if a.runtime == "single":
         return _single(a, log_dir)["llm"]
-    from hybrid.runtime import repeat_guard_on
+    from hybrid.llm.qwen_own.repeat import repeat_guard_on
     from hybrid.tts.procs import PocketProc               # generic JSON-lines process, replies routed by "ss"
     if a.qwen_src:
         argv = [a.qwen_python, "-m", "hybrid.llm.qwen_own.server", "--model", a.qwen_model, "--mode",

@@ -388,10 +388,9 @@ class InProcTalker:
 
 
 def repeat_guard_on(a) -> bool:
-    """--repeat-guard on|off|auto (auto, the default: on for every profile; it holds back only a sentence that starts
-    like the answer's first one, a few tokens)."""
-    v = str(getattr(a, "repeat_guard", "auto") or "auto")
-    return v != "off"
+    """--repeat-guard (hybrid/llm/qwen_own/repeat.py); imported here lazily: that package loads torch."""
+    from .llm.qwen_own.repeat import repeat_guard_on as on
+    return on(a)
 
 
 class InProcLLM:
@@ -588,14 +587,8 @@ class InProcLLM:
 
     def fail_all(self, err: str) -> int:
         """A decode step raised: every request being decoded ends now (its session gets "end", never a hang)."""
-        n = 0
-        for key, a in list(self.active.items()):
-            self._log_end(a, "error")
-            self.box.put(key[0], {"ev": "end", "ss": key[0], "rid": key[1], "n": a.get("n", 0),
-                                  "first_ms": a.get("first_ms"), "error": str(err)[:300]})
-            del self.active[key]
-            n += 1
-        return n
+        from .llm.qwen_own.repeat import end_all
+        return end_all(self.active, self.box.put, self._log_end, err)
 
     def _log_end(self, a, kind):
         """Per-request timeline (submitted -> prefill start -> first token -> end), for the scheduler summary."""
