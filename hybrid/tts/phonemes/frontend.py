@@ -235,14 +235,54 @@ class SpellFallback:
         return [p or "".join(self.letters.get(c.upper()) or "" for c in w if c.isalpha()) for w, p in zip(words, out)]
 
 
+class ChainFallback:
+    """The words a table lacks, through backends in order: a word the first cannot read goes to the next."""
+
+    def __init__(self, backends: list):
+        self.backends = [b for b in backends if b is not None]
+
+    def phonemize(self, words: list) -> list:
+        out = [""] * len(words)
+        todo = list(range(len(words)))
+        for be in self.backends:
+            if not todo:
+                break
+            got = be.phonemize([words[i] for i in todo])
+            left = []
+            for i, p in zip(todo, got):
+                if p:
+                    out[i] = p
+                else:
+                    left.append(i)
+            todo = left
+        return out
+
+
+def rules_path(root, lang: str):
+    """The learned letter-to-sound rules of a language next to its table: <model>/rules/<lang>.json (or in the
+    lexicon folder itself); None when there are none."""
+    for d in (Path(root).parent / "rules", Path(root)):
+        p = d / f"{lang}.json"
+        if p.is_file():
+            return p
+    return None
+
+
 def lexicon_factory(root, fallback=None):
     """A backend factory over ``root/<lang>.tsv`` (the model folder's lexicon/); ``fallback``: a backend name used for
-    the words a table lacks (e.g. "rules" for the African languages), "spell" (SpellFallback), or None."""
+    the words a table lacks (e.g. "rules" for the African languages), "spell", or None. "spell": the language's own
+    learned rules (``rules/<lang>.json``, hybrid/tts/phonemes/context_g2p.py) first, then the English table for a
+    word they cannot read (another script, a name), then the word's letters (SpellFallback)."""
     def make(lang, keep_stress=False):
         table = read_lexicon(Path(root) / f"{lang}.tsv")
         if fallback == "spell":
             en = Path(root) / "en.tsv"
-            fb = SpellFallback(table, read_lexicon(en) if en.exists() and lang != "en" else None)
+            rp = rules_path(root, lang)
+            own = None
+            if rp is not None:
+                from hybrid.tts.phonemes.context_g2p import ContextG2P
+                own = ContextG2P.load(rp, keep_stress=True)
+            fb = ChainFallback([own, SpellFallback(table, read_lexicon(en) if en.exists() and lang != "en" else None)])
         else:
             fb = BACKENDS[fallback](lang, keep_stress) if fallback else None
         return LexiconG2P(table, keep_stress, fb)
