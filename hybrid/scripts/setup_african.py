@@ -79,12 +79,37 @@ ENGINE_PHONEME_NODEPS = ["pocket-tts>=4.0.1,<5"]
 ENGINE_AFRICA_NODEPS = ["africa-tts==0.5.2", "africa-g2p==0.3.5"]   # AfricaTTS's model + G2P in the engine's process
 
 
+# never reinstalled from a talker package's dependencies: the engine's own CUDA build stays
+KEEP = {"torch", "torchaudio", "torchvision", "triton"}
+
+
+def other_deps(requires) -> list:
+    """A package's requirement strings (importlib.metadata.requires) without the ones the engine owns (torch...) and
+    without extras-only or platform-excluded entries (pure)."""
+    import re
+    out = []
+    for r in requires or []:
+        if "extra ==" in r:
+            continue
+        name = re.split(r"[\s<>=!~;\[(]", r.strip(), maxsplit=1)[0].lower().replace("_", "-")
+        if name and name not in KEEP:
+            out.append(r.split(";")[0].strip())
+    return out
+
+
 def engine_phoneme_pip(base_python: str, africa: bool = False) -> None:  # pragma: no cover - installs packages
     """pocket-tts (and with ``africa`` AfricaTTS's package and G2P) into the engine's environment for the
-    in-process talkers, without their dependencies (they would replace the engine's torch)."""
+    in-process talkers: the packages without their dependencies (they would replace the engine's torch), then every
+    dependency they declare except torch and its kin, read from their own metadata."""
     nodeps = ENGINE_PHONEME_NODEPS + (ENGINE_AFRICA_NODEPS if africa else [])
     subprocess.run([base_python, "-m", "pip", "install", "-q", "--no-deps", *nodeps], check=True)
-    subprocess.run([base_python, "-m", "pip", "install", "-q", *ENGINE_PHONEME_PIP], check=True)
+    names = [x.split("=")[0].split(">")[0].split("<")[0] for x in nodeps]
+    deps = subprocess.run([base_python, "-c", "import json,sys,importlib.metadata as m; print(json.dumps("
+                           "[r for n in sys.argv[1:] for r in (m.requires(n) or [])]))", *names],
+                          check=True, capture_output=True, text=True).stdout
+    import json
+    subprocess.run([base_python, "-m", "pip", "install", "-q", *ENGINE_PHONEME_PIP, *other_deps(json.loads(deps))],
+                   check=True)
     subprocess.run([base_python, "-c", "import pocket_tts, torch, yaml, soundfile" + (", africa_tts, africa_g2p" if africa else "")],
                    check=True)
 

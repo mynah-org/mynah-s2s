@@ -131,3 +131,10 @@ def test_a_server_without_its_setup_says_what_to_run(tmp_path):
     (tmp_path / "nemotron").mkdir()
     (tmp_path / "nemotron" / "config.json").write_text("{}")
     check_setup(NS(ears_bundle=str(tmp_path)))
+
+
+def test_talker_dependencies_never_touch_the_engines_torch():
+    from hybrid.scripts.setup_african import other_deps
+    req = ["torch>=2.5", "pydantic>=2", "fastapi>=0.100", "requests>=2.20.0", "Torchaudio", "triton; sys_platform == 'linux'",
+           "pytest; extra == 'dev'", "numpy (>=1.26)"]
+    assert other_deps(req) == ["pydantic>=2", "fastapi>=0.100", "requests>=2.20.0", "numpy (>=1.26)"]
