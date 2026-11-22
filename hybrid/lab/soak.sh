@@ -44,13 +44,13 @@ for cfg in $CONFIGS; do
 done
 "$PY" - "$OUT" <<'PY'
 import glob, json, sys
-print("\nconfig        case    answered  first audio p50/p95/max   asr p50/p95  llm p50/p95  tts p50/p95  gpu MiB  rss MiB  loads evict qwait")
+print("\nconfig        case    answered  first audio p50/p95/max   asr p50/p95  llm p50/p95  tts p50/p95  underr cancel  gpu MiB  rss MiB  loads evict qwait")
 for f in sorted(glob.glob(sys.argv[1] + "/soak_*.json")):
     d = json.load(open(f))
     for r in d["cases"]:
         g = lambda k: f"{r.get(k + '_p50_ms')!s}/{r.get(k + '_p95_ms')!s}"
         print(f"{d['tag']:<13} {r['c']:>2}x{r['k']:<3} r{r['round']}  {r['answered']:>2}/{r['of']:<3}  "
-              f"{r['p50_ms']!s:>5}/{r['p95_ms']!s:>5}/{r['max_ms']!s:>6}   {g('asr'):>11}  {g('llm'):>11}  {g('tts'):>11}  "
+              f"{r['p50_ms']!s:>5}/{r['p95_ms']!s:>5}/{r['max_ms']!s:>6}   {g('asr'):>11}  {g('llm'):>11}  {g('tts'):>11}  {r.get('underruns_per_session')!s:>6} {r.get('cancels')!s:>6}  "
               f"{r['gpu_mib']!s:>7}  {r['rss_mib']!s:>7}  {r['loads']!s:>5} {r['evictions']!s:>5} {r['queue_wait_ms_max']!s}")
 PY
 echo "SOAK_DONE $OUT"

@@ -78,6 +78,25 @@ def breakdown(events) -> list:
     return out
 
 
+def stream_gaps(rows) -> dict:
+    """How smoothly the replies streamed (pure): rows = [(session, ev)] -> per session on average the output-buffer
+    underruns (the talker slower than real time: choppy audio) and the cancelled replies (a caller talking over one,
+    which a choppy reply invites)."""
+    sess = {sid for sid, _ in rows}
+    n = max(1, len(sess))
+    return {"underruns_per_session": round(sum(1 for _, ev in rows if ev == "audio.underrun") / n, 1),
+            "cancels": sum(1 for _, ev in rows if ev == "tts.cancel"), "sessions": len(sess)}
+
+
+def gap_events(db: str, t0: float, t1: float) -> list:
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        return con.execute("SELECT session_id, ev FROM events WHERE wall BETWEEN ? AND ? AND ev IN "
+                           "('engine.session','audio.underrun','tts.cancel')", (t0, t1)).fetchall()
+    except sqlite3.Error:
+        return []
+
+
 def turn_events(db: str, t0: float, t1: float) -> list:
     try:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -148,18 +167,20 @@ def main() -> None:  # pragma: no cover - needs a running server
             lat = first_audio_ms(a.trace_db, t0 - 1, t1 + 1)
             parts = breakdown(turn_events(a.trace_db, t0 - 1, t1 + 1))
             split = {k: (pct([p[k] for p in parts], .5), pct([p[k] for p in parts], .95)) for k in ("asr", "llm", "tts")}
+            gaps = stream_gaps(gap_events(a.trace_db, t0 - 1, t1 + 1))
             h = health(a.url)
             tk = h.get("talker") or {}
             row = {"c": c, "k": k, "round": r, "answered": ok, "of": c, "wall_s": round(t1 - t0, 1), "turns": len(lat),
                    "p50_ms": pct(lat, .5), "p95_ms": pct(lat, .95), "max_ms": pct(lat, 1.0),
                    **{f"{k}_p50_ms": v[0] for k, v in split.items()}, **{f"{k}_p95_ms": v[1] for k, v in split.items()},
+                   "underruns_per_session": gaps["underruns_per_session"], "cancels": gaps["cancels"],
                    "gpu_mib": gpu_used_mib(), "rss_mib": rss_mib(a.pid) if a.pid else None,
                    "health": h.get("status"), "loads": tk.get("loads"), "evictions": tk.get("evictions"),
                    "queue_wait_ms_max": tk.get("queue_wait_ms_max"), "resident": tk.get("resident")}
             res["cases"].append(row)
             print("SOAK", a.tag, f"C={c} K={k} r={r}", f"answered {ok}/{c}", f"first_audio p50 {row['p50_ms']} "
                   f"p95 {row['p95_ms']} max {row['max_ms']} ms ({len(lat)} turns)",
-                  "split p50/p95 ms: " + " ".join(f"{k} {v[0]}/{v[1]}" for k, v in split.items()), f"gpu {row['gpu_mib']} MiB",
+                  "split p50/p95 ms: " + " ".join(f"{k} {v[0]}/{v[1]}" for k, v in split.items()), f"underruns/session {gaps['underruns_per_session']} cancels {gaps['cancels']}", f"gpu {row['gpu_mib']} MiB",
                   f"rss {row['rss_mib']} MiB", f"health {row['health']}", f"loads {row['loads']}",
                   f"evictions {row['evictions']}", f"queue_wait_max {row['queue_wait_ms_max']}", flush=True)
             Path(a.out).write_text(json.dumps(res, indent=1))

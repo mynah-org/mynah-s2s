@@ -97,3 +97,12 @@ def test_soak_breaks_a_turn_into_asr_llm_tts():
     assert len(b) == 2                                   # one row per turn (the second first_audio is not a turn)
     assert b[0] == {"asr": 300.0, "llm": 290.0, "tts": 150.0, "total": 800.0}
     assert b[1]["llm"] == 100.0 and b[1]["total"] == 400.0
+
+
+def test_soak_counts_stream_gaps_per_session():
+    """A session without any underrun still counts (its engine.session event), so the mean is per session."""
+    from hybrid.lab.soak import stream_gaps
+    rows = [("a", "engine.session"), ("a", "audio.underrun"), ("a", "audio.underrun"), ("a", "audio.underrun"),
+            ("b", "engine.session"), ("b", "tts.cancel")]
+    assert stream_gaps(rows) == {"underruns_per_session": 1.5, "cancels": 1, "sessions": 2}
+    assert stream_gaps([]) == {"underruns_per_session": 0.0, "cancels": 0, "sessions": 0}
