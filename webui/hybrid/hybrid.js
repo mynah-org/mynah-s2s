@@ -4,7 +4,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const S = {
-  cfg: null, ws: null, mode: null, inCtx: null, outCtx: null, mic: null, nextPlay: 0, sources: [],
+  cfg: null, ws: null, mode: null, inCtx: null, outCtx: null, mic: null, nextPlay: 0, loudUntil: 0, sources: [],
   t0: 0, timer: null, turns: 0, tools: 0, tTurn: null, firstMs: [], agentLoud: 0, agentEver: false,
   pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null, closing: false,
 };
@@ -209,14 +209,19 @@ function startMic() {
     S.mic.max = Math.max(S.mic.max || 0, pk);
     // speakers: the microphone hears the agent and the engine would take it for a barge-in; while the agent is
     // audible (and 600 ms after), send silence instead (no spoken interruptions then; headphones keep them)
-    const agentAudible = S.outCtx && (S.nextPlay > S.outCtx.currentTime || performance.now() - S.agentLoud < 600);
-    sendPcm($("speakers").checked && agentAudible ? new Float32Array(x.length) : x);
+    const audible = S.outCtx && agentAudible(S.loudUntil, S.outCtx.currentTime, S.agentLoud, performance.now());
+    sendPcm($("speakers").checked && audible ? new Float32Array(x.length) : x);
   };
   src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
   S.mic.proc = proc; S.mic.src = src;
   const track = S.mic.stream.getAudioTracks()[0];
   act("", "Microphone", `${track ? track.label || "default input" : "?"} · ${ctx.sampleRate} Hz`);
   setOrb("listening", "Listening", "Speak naturally; interrupt the agent whenever you like. Tap to end.");
+}
+// the agent is audible while a LOUD buffer is still queued or played < 600 ms ago. Not "anything queued": the engine
+// streams silence between replies too, so the queue never empties and the microphone stayed muted for good.
+function agentAudible(loudUntil, ctxNow, lastLoudMs, nowMs) {
+  return (loudUntil || 0) > ctxNow || nowMs - (lastLoudMs || 0) < 600;
 }
 function meter(v) { const el = $("micLevel"); if (el) el.style.transform = `scaleX(${Math.min(1, v * 4).toFixed(3)})`; }
 
@@ -242,7 +247,7 @@ function teardown(label) {
   if (S.pump) { clearInterval(S.pump); S.pump = null; }
   clearInterval(S.timer); S.timer = null;
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
-  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0;
+  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
 }
@@ -315,14 +320,16 @@ function onAudio(buf) {
   } else if ($("orb").dataset.s === "speaking" && performance.now() - S.agentLoud > 700) {
     setOrb("listening", S.mode === "demo" ? "Demo dialogue" : "Listening", S.mode === "demo" ? "" : "Your turn.");
   }
-  play(b);
+  const end = play(b);
+  if (peak > 300) S.loudUntil = end;
 }
 function play(b) {
   const ctx = S.outCtx, src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
   S.nextPlay = Math.max(S.nextPlay, ctx.currentTime + 0.05); src.start(S.nextPlay); S.nextPlay += b.duration;
   S.sources.push(src); src.onended = () => { S.sources = S.sources.filter((x) => x !== src); };
+  return S.nextPlay;
 }
-function flushAudio() { S.sources.forEach((s) => { try { s.stop(); } catch (_) {} }); S.sources = []; if (S.outCtx) S.nextPlay = S.outCtx.currentTime; }
+function flushAudio() { S.sources.forEach((s) => { try { s.stop(); } catch (_) {} }); S.sources = []; if (S.outCtx) S.nextPlay = S.loudUntil = S.outCtx.currentTime; }
 
 // ------------------------------------------------------------------ demo dialogue
 // The caller's lines (per language) are spoken by the engine with another voice (demo.say -> demo.audio). The page

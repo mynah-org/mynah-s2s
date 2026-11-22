@@ -8,6 +8,8 @@ import time
 import urllib.request
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "webui"))
 sys.path.insert(0, str(ROOT))
@@ -89,3 +91,26 @@ def test_routes_v2_page_traces_api_and_lab_page(tmp_path):
         assert cfg["traces"] is True and cfg["engine"] == "hybrid"
     finally:
         httpd.shutdown()
+
+
+def test_microphone_is_not_muted_by_queued_silence():
+    """speakers mode sends silence instead of the microphone while the agent is audible. The engine streams silence
+    between replies too; gating on "anything queued" kept the microphone muted for the whole session (the engine
+    never heard the caller). Only a loud buffer still playing, or one < 600 ms ago, mutes it."""
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
+    fn = re.search(r"function agentAudible\(.*?\n}\n", js, re.S).group(0)
+    assert "agentAudible(S.loudUntil, S.outCtx.currentTime" in js and "if (peak > 300) S.loudUntil = end;" in js
+    cases = [((0, 10.0, 0, 50_000), False),           # only silence queued, nothing loud ever: the microphone is live
+             ((12.0, 10.0, 49_000, 50_000), True),    # a reply still playing
+             ((9.0, 10.0, 49_700, 50_000), True),     # its tail, < 600 ms ago
+             ((9.0, 10.0, 49_000, 50_000), False)]    # reply over
+    src = fn + "".join(f"console.log(agentAudible({','.join(map(str, a))}));" for a, _ in cases)
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
+    assert out == [str(want).lower() for _, want in cases]
