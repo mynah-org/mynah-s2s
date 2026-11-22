@@ -44,6 +44,16 @@ def norm_name(s: str) -> str:
     return " ".join(re.sub(r"[^a-z ]", " ", s.replace("-", " ")).split())
 
 
+def keyword_match(keyword: str, query: str) -> bool:
+    """A catalog keyword in a normalised query, its plural too ("divani" / "armadi" for "divano" / "armadio"): a
+    one-word keyword of 5+ letters matches a query word that differs only in its last letter (one letter more or less)."""
+    k = keyword.replace("-", " ")
+    if k in query:
+        return True
+    return " " not in k and len(k) >= 5 and any(w[:len(k) - 1] == k[:-1] and len(w) - len(k) in (-1, 0, 1)
+                                                 for w in query.split())
+
+
 def name_match(a: str, b: str) -> bool:
     a, b = norm_name(a), norm_name(b)
     full = difflib.SequenceMatcher(None, a, b).ratio()
@@ -137,7 +147,7 @@ class TenantBackend:
         if (d := self._over_budget("search_catalog", args)):
             return d
         q = norm_name(args.get("query", ""))
-        hits = [p for p in self.fx["catalog"] if any(k.replace("-", " ") in q for k in p["keywords"])]
+        hits = [p for p in self.fx["catalog"] if any(keyword_match(k, q) for k in p["keywords"])]
         if not hits:
             self._log("search_catalog", args, "no_results", violation="uninformative_query" if len(q.split()) < 2 and
                       q in ("product", "products", "item", "") else None)
