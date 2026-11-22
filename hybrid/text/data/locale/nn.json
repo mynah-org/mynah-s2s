@@ -37,6 +37,15 @@
   "",
   ""
  ],
+ "days_abbr": [
+  "må.",
+  "ty.",
+  "on.",
+  "to.",
+  "fr.",
+  "la.",
+  "sø."
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

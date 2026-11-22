@@ -37,6 +37,15 @@
   "Ọjọ́ Àbámẹ́ta",
   "Ọjọ́ Àìkú"
  ],
+ "days_abbr": [
+  "Ajé",
+  "Ìsẹ́gun",
+  "Ọjọ́rú",
+  "Ọjọ́bọ",
+  "Ẹtì",
+  "Àbámẹ́ta",
+  "Àìkú"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

@@ -40,6 +40,9 @@ def add_args(ap) -> None:
     ap.add_argument("--profile", default=env("HYBRID_PROFILE", ""), choices=["", "hybrid-multi", "hybrid-african"],
                     help="the profile's defaults (hybrid/profiles.py): hybrid-african = --talker africa --llm-preset "
                          "afrique --runtime procs; explicit flags win")
+    ap.add_argument("--respell", default=env("HYBRID_RESPELL", ""),
+                    help="pronunciation overrides, a TSV of lang <TAB> written <TAB> spoken ('*' = every language): "
+                         "brand and product names said the tenant's way, before the number normaliser")
     ap.add_argument("--repeat-guard", default=env("HYBRID_REPEAT_GUARD", "auto"), choices=["auto", "on", "off"],
                     help="cut an answer that repeats its first sentence (auto = on for every profile)")
     ap.add_argument("--llm-preset", dest="llm_choice", default=env("HYBRID_LLM", "qwen4b"),
@@ -726,7 +729,7 @@ def voices(a) -> dict:
     return vs
 
 
-def text_coverage(langs) -> dict:
+def text_coverage(langs, respell: str = "") -> dict:
     """The text side of every served language, checked at start: the number normaliser (numbers, dates, times,
     prices, units, codes), its number rules (CLDR or ours, verified or not) and the spoken-number tables of tool
     arguments, built now. A served language the normaliser lacks is named (its replies keep their digits)."""
@@ -734,8 +737,10 @@ def text_coverage(langs) -> dict:
     from hybrid.text import rbnf
     from hybrid.text import spoken_numbers as SN
     from hybrid.text.locales import SPEC
-    from hybrid.text.normalize import LANGS, resolve
+    from hybrid.text import lexis
+    from hybrid.text.normalize import LANGS, load_respell, resolve
     langs = list(langs or [])
+    words = load_respell(respell) if respell else {}
     SN.warm([resolve(c)[0] for c in langs if resolve(c)])
     missing = [c for c in langs if not resolve(c)]
     borrowed = {c: resolve(c)[0] for c in langs if resolve(c) and resolve(c)[1] == "borrowed"}
@@ -748,4 +753,6 @@ def text_coverage(langs) -> dict:
         print(f"TEXT: numbers said in another language (no number rules of their own): {borrowed}", file=sys.stderr,
               flush=True)
     return {"normaliser": [c for c in langs if c in LANGS], "borrowed": borrowed, "missing": missing,
-            "unverified_patterns": unverified}
+            "unverified_patterns": unverified,
+            "unverified_words": sorted(c for c in langs if c in lexis.VERIFIED_NOT),
+            "respell": {k: len(v) for k, v in words.items()}}

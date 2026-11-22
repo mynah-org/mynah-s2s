@@ -37,6 +37,15 @@
   "Saptu",
   "Minggu"
  ],
+ "days_abbr": [
+  "Sen",
+  "Sal",
+  "Reb",
+  "Kem",
+  "Jum",
+  "Sap",
+  "Mng"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

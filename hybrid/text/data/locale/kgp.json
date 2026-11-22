@@ -37,6 +37,15 @@
   "savnu",
   "numĩggu"
  ],
+ "days_abbr": [
+  "pir.",
+  "rég.",
+  "tẽg.",
+  "vẽn.",
+  "pén.",
+  "sav.",
+  "num."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} mẽgabyte",
    "other": "{0} mẽgabyte ag"
+  },
+  "m²": {
+   "one": "{0} mẽturo pénogno",
+   "other": "{0} mẽturo pénogno ag"
+  },
+  "cm²": {
+   "one": "{0} sẽntimẽturo pénogno",
+   "other": "{0} sẽntimẽturo pénogno ag"
+  },
+  "km²": {
+   "one": "{0} kiromẽturo pénogno",
+   "other": "{0} kiromẽturo pénogno"
+  },
+  "m³": {
+   "one": "{0} mẽturo kumiko",
+   "other": "{0} mẽturo kumiko ag"
   }
  }
 }

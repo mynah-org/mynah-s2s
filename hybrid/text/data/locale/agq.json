@@ -37,6 +37,15 @@
   "tsuʔndzɨkɔʔɔ",
   "tsuʔntsɨ"
  ],
+ "days_abbr": [
+  "kpa",
+  "ghɔ",
+  "tɔm",
+  "ume",
+  "ghɨ",
+  "dzk",
+  "nts"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

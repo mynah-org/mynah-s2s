@@ -37,6 +37,15 @@
   "sàbbatu",
   "dumìnica"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mer",
+  "jov",
+  "ven",
+  "sab",
+  "dum"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

@@ -37,6 +37,15 @@
   "Sabado",
   "Linggo"
  ],
+ "days_abbr": [
+  "Lun",
+  "Mar",
+  "Miy",
+  "Huw",
+  "Biy",
+  "Sab",
+  "Lin"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} na megabyte"
+  },
+  "m²": {
+   "one": "{0} metro kwadrado",
+   "other": "{0} na metro kwadrado"
+  },
+  "cm²": {
+   "one": "{0} sentimetro kwadrado",
+   "other": "{0} na sentimetro kwadrado"
+  },
+  "km²": {
+   "one": "{0} kilometro kwadrado",
+   "other": "{0} na kilometro kwadrado"
+  },
+  "m³": {
+   "one": "{0} kubiko metro",
+   "other": "{0} na metro kubiko"
   }
  }
 }

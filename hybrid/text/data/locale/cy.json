@@ -37,6 +37,15 @@
   "Dydd Sadwrn",
   "Dydd Sul"
  ],
+ "days_abbr": [
+  "Llun",
+  "Maw",
+  "Mer",
+  "Iau",
+  "Gwen",
+  "Sad",
+  "Sul"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -334,6 +343,21 @@
   "MB": {
    "one": "{0} megabeit",
    "other": "{0} megabeit"
+  },
+  "m²": {
+   "one": "{0} metr sgwâr",
+   "other": "{0} metr sgwâr"
+  },
+  "cm²": {
+   "one": "{0} centimetr sgwâr",
+   "other": "{0} centimetr sgwâr"
+  },
+  "km²": {
+   "other": "{0} cilometr sgwâr"
+  },
+  "m³": {
+   "one": "{0} metr ciwbig",
+   "other": "{0} metr ciwbig"
   }
  }
 }

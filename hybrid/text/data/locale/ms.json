@@ -37,6 +37,15 @@
   "Sabtu",
   "Ahad"
  ],
+ "days_abbr": [
+  "Isn",
+  "Sel",
+  "Rab",
+  "Kha",
+  "Jum",
+  "Sab",
+  "Ahd"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -211,6 +220,18 @@
   },
   "MB": {
    "other": "{0} megabait"
+  },
+  "m²": {
+   "other": "{0} meter persegi"
+  },
+  "cm²": {
+   "other": "{0} sentimeter persegi"
+  },
+  "km²": {
+   "other": "{0} kilometer persegi"
+  },
+  "m³": {
+   "other": "{0} meter padu"
   }
  }
 }

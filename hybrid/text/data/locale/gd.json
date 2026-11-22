@@ -37,6 +37,15 @@
   "DiSathairne",
   "DiDòmhnaich"
  ],
+ "days_abbr": [
+  "DiL",
+  "DiM",
+  "DiC",
+  "Dia",
+  "Dih",
+  "DiS",
+  "DiD"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -316,6 +325,30 @@
    "two": "{0} mheaga-baidht",
    "few": "{0} meaga-baidhtean",
    "other": "{0} meaga-baidht"
+  },
+  "m²": {
+   "one": "{0} mheatair ceàrnagach",
+   "two": "{0} mheatair ceàrnagach",
+   "few": "{0} meatairean ceàrnagach",
+   "other": "{0} meatair ceàrnagach"
+  },
+  "cm²": {
+   "one": "{0} cheudameatair ceàrnagach",
+   "two": "{0} cheudameatair ceàrnagach",
+   "few": "{0} ceudameatairean ceàrnagach",
+   "other": "{0} ceudameatair ceàrnagach"
+  },
+  "km²": {
+   "one": "{0} chilemeatair ceàrnagach",
+   "two": "{0} chilemeatair ceàrnagach",
+   "few": "{0} cilemeatairean ceàrnagach",
+   "other": "{0} cilemeatair ceàrnagach"
+  },
+  "m³": {
+   "one": "{0} mheatair ciùbach",
+   "two": "{0} mheatair ciùbach",
+   "few": "{0} meatairean ciùbach",
+   "other": "{0} meatair ciùbach"
   }
  }
 }

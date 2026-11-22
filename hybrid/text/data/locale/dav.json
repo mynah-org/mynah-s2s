@@ -37,6 +37,15 @@
   "Kifula nguwo",
   "Ituku ja jumwa"
  ],
+ "days_abbr": [
+  "Jim",
+  "Kaw",
+  "Kad",
+  "Kan",
+  "Kas",
+  "Ngu",
+  "Jum"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

@@ -37,6 +37,15 @@
   "sestdiena",
   "svētdiena"
  ],
+ "days_abbr": [
+  "pirmd.",
+  "otrd.",
+  "trešd.",
+  "ceturtd.",
+  "piektd.",
+  "sestd.",
+  "svētd."
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -281,6 +290,26 @@
    "zero": "{0} megabaitu",
    "one": "{0} megabaits",
    "other": "{0} megabaits"
+  },
+  "m²": {
+   "zero": "{0} kvadrātmetru",
+   "one": "{0} kvadrātmetrs",
+   "other": "{0} kvadrātmetri"
+  },
+  "cm²": {
+   "zero": "{0} kvadrātcentimetru",
+   "one": "{0} kvadrātcentimetrs",
+   "other": "{0} kvadrātcentimetri"
+  },
+  "km²": {
+   "zero": "{0} kvadrātkilometru",
+   "one": "{0} kvadrātkilometrs",
+   "other": "{0} kvadrātkilometri"
+  },
+  "m³": {
+   "zero": "{0} kubikmetru",
+   "one": "{0} kubikmetrs",
+   "other": "{0} kubikmetri"
   }
  }
 }

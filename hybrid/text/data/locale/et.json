@@ -37,6 +37,15 @@
   "laupäev",
   "pühapäev"
  ],
+ "days_abbr": [
+  "E",
+  "T",
+  "K",
+  "N",
+  "R",
+  "L",
+  "P"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabait",
    "other": "{0} megabaiti"
+  },
+  "m²": {
+   "one": "{0} ruutmeeter",
+   "other": "{0} ruutmeetrit"
+  },
+  "cm²": {
+   "one": "{0} ruutsentimeeter",
+   "other": "{0} ruutsentimeetrit"
+  },
+  "km²": {
+   "one": "{0} ruutkilomeeter",
+   "other": "{0} ruutkilomeetrit"
+  },
+  "m³": {
+   "one": "{0} kuupmeeter",
+   "other": "{0} kuupmeetrit"
   }
  }
 }

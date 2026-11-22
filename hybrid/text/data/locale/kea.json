@@ -37,6 +37,15 @@
   "sábadu",
   "dumingu"
  ],
+ "days_abbr": [
+  "sig",
+  "ter",
+  "kua",
+  "kin",
+  "ses",
+  "sab",
+  "dum"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -202,6 +211,18 @@
   },
   "MB": {
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "other": "{0} metru kuadradu"
+  },
+  "cm²": {
+   "other": "{0} sentímetru kuadradu"
+  },
+  "km²": {
+   "other": "{0} kilómetru kuadradu"
+  },
+  "m³": {
+   "other": "{0} metru kúbiku"
   }
  }
 }

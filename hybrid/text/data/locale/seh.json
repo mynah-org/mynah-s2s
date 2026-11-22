@@ -37,6 +37,15 @@
   "Sabudu",
   "Dimingu"
  ],
+ "days_abbr": [
+  "Pos",
+  "Pir",
+  "Tat",
+  "Nai",
+  "Sha",
+  "Sab",
+  "Dim"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

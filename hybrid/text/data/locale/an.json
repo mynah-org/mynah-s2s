@@ -37,6 +37,15 @@
   "sabado",
   "dominche"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mie",
+  "chu",
+  "vie",
+  "sab",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

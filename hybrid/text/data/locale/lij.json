@@ -37,6 +37,15 @@
   "sabbo",
   "domenega"
  ],
+ "days_abbr": [
+  "lun.",
+  "mät.",
+  "mäc.",
+  "zeu.",
+  "ven.",
+  "sab.",
+  "dom."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "one": "{0} metro quaddro",
+   "other": "{0} metri quaddri"
+  },
+  "cm²": {
+   "one": "{0} çentimetro quaddro",
+   "other": "{0} çentimetri quaddri"
+  },
+  "km²": {
+   "one": "{0} chillòmetro quaddro",
+   "other": "{0} chillòmetri quaddri"
+  },
+  "m³": {
+   "one": "{0} metro cubbo",
+   "other": "{0} metri cubbi"
   }
  }
 }

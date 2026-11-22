@@ -37,6 +37,15 @@
   "dissabte",
   "diumenge"
  ],
+ "days_abbr": [
+  "dl.",
+  "dt.",
+  "dc.",
+  "dj.",
+  "dv.",
+  "ds.",
+  "dg."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabytes"
+  },
+  "m²": {
+   "one": "{0} metre quadrat",
+   "other": "{0} metres quadrats"
+  },
+  "cm²": {
+   "one": "{0} centímetre quadrat",
+   "other": "{0} centímetres quadrats"
+  },
+  "km²": {
+   "one": "{0} quilòmetre quadrat",
+   "other": "{0} quilòmetres quadrats"
+  },
+  "m³": {
+   "one": "{0} metre cúbic",
+   "other": "{0} metres cúbics"
   }
  }
 }

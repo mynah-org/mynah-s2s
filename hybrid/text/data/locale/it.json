@@ -37,6 +37,15 @@
   "sabato",
   "domenica"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mer",
+  "gio",
+  "ven",
+  "sab",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "one": "{0} metro quadrato",
+   "other": "{0} metri quadrati"
+  },
+  "cm²": {
+   "one": "{0} centimetro quadrato",
+   "other": "{0} centimetri quadrati"
+  },
+  "km²": {
+   "one": "{0} chilometro quadrato",
+   "other": "{0} chilometri quadrati"
+  },
+  "m³": {
+   "one": "{0} metro cubo",
+   "other": "{0} metri cubi"
   }
  }
 }

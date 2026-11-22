@@ -43,9 +43,9 @@ CASES = [
     ("fr", "2,5 %", "deux virgule cinq pour cent"),
     ("en", "15% off", "fifteen percent off"),
     # codes, postcodes, phones
-    ("it", "ordine XYZ123", "ordine X Y Z uno due tre"),
-    ("en", "order A1B2", "order A one B two"),
-    ("it", "CAP 10121", "CAP uno zero uno due uno"),
+    ("it", "ordine XYZ123", "ordine ics ipsilon zeta uno due tre"),
+    ("en", "order A1B2", "order ay one bee two"),
+    ("it", "CAP 10121", "cap uno zero uno due uno"),
     ("fr", "code 75011", "code sept cinq zéro un un"),
     ("it", "tel +39 333 123 4567", "tel più tre nove, tre tre tre, uno due tre, quattro cinque sei sette"),
     ("en", "call 555-123-4567", "call five five five, one two three, four five six seven"),

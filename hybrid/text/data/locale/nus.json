@@ -37,6 +37,15 @@
   "Bäkɛl lätni",
   "Cäŋ kuɔth"
  ],
+ "days_abbr": [
+  "Jiec",
+  "Rɛw",
+  "Diɔ̱k",
+  "Ŋuaan",
+  "Dhieec",
+  "Bäkɛl",
+  "Cäŋ"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

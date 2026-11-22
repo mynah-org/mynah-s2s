@@ -37,6 +37,15 @@
   "Asabotsy",
   "Alahady"
  ],
+ "days_abbr": [
+  "Alats",
+  "Tal",
+  "Alar",
+  "Alak",
+  "Zom",
+  "Asab",
+  "Alah"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

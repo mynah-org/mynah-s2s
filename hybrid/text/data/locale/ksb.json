@@ -37,6 +37,15 @@
   "Jumaamosi",
   "Jumaapii"
  ],
+ "days_abbr": [
+  "Jtt",
+  "Jmn",
+  "Jtn",
+  "Alh",
+  "Iju",
+  "Jmo",
+  "Jpi"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

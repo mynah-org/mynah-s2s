@@ -37,6 +37,15 @@
   "Lwamukaaga",
   "Sabbiiti"
  ],
+ "days_abbr": [
+  "Bal",
+  "Lw2",
+  "Lw3",
+  "Lw4",
+  "Lw5",
+  "Lw6",
+  "Sab"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

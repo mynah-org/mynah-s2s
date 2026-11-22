@@ -37,6 +37,15 @@
   "Wa thanthatũ",
   "Wa kyumwa"
  ],
+ "days_abbr": [
+  "Wkw",
+  "Wkl",
+  "Wtũ",
+  "Wkn",
+  "Wtn",
+  "Wth",
+  "Wky"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

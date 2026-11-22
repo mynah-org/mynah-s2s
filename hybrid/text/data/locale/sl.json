@@ -37,6 +37,15 @@
   "sobota",
   "nedelja"
  ],
+ "days_abbr": [
+  "pon.",
+  "tor.",
+  "sre.",
+  "čet.",
+  "pet.",
+  "sob.",
+  "ned."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -316,6 +325,30 @@
    "two": "{0} megabajta",
    "few": "{0} megabajti",
    "other": "{0} megabajtov"
+  },
+  "m²": {
+   "one": "{0} kvadratni meter",
+   "two": "{0} kvadratna metra",
+   "few": "{0} kvadratni metri",
+   "other": "{0} kvadratnih metrov"
+  },
+  "cm²": {
+   "one": "{0} kvadratni centimeter",
+   "two": "{0} kvadratna centimetra",
+   "few": "{0} kvadratni centimetri",
+   "other": "{0} kvadratnih centimetrov"
+  },
+  "km²": {
+   "one": "{0} kvadratni kilometer",
+   "two": "{0} kvadratna kilometra",
+   "few": "{0} kvadratni kilometri",
+   "other": "{0} kvadratnih kilometrov"
+  },
+  "m³": {
+   "one": "{0} kubični meter",
+   "two": "{0} kubična metra",
+   "few": "{0} kubični metri",
+   "other": "{0} kubičnih metrov"
   }
  }
 }

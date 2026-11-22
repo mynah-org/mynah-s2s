@@ -37,6 +37,15 @@
   "Sabti",
   "Axad"
  ],
+ "days_abbr": [
+  "Isn",
+  "Tldo",
+  "Arbc",
+  "Khms",
+  "Jmc",
+  "Sbti",
+  "Axd"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -245,6 +254,22 @@
   "MB": {
    "one": "{0} megabeyt",
    "other": "{0} megabeyt"
+  },
+  "m²": {
+   "one": "{0} mitir jibaaran",
+   "other": "{0} mitir jibaaran"
+  },
+  "cm²": {
+   "one": "{0} sentimitir jibaaran",
+   "other": "{0} sentimitir jibaaran"
+  },
+  "km²": {
+   "one": "{0} kiilomitir jibaaran",
+   "other": "{0} kiilomitir jibaaran"
+  },
+  "m³": {
+   "one": "{0} mitir saddex jibaaran",
+   "other": "{0} mitir saddex jibaaran"
   }
  }
 }

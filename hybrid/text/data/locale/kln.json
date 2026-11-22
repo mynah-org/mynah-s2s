@@ -37,6 +37,15 @@
   "Kolo",
   "Kotisap"
  ],
+ "days_abbr": [
+  "Kot",
+  "Koo",
+  "Kos",
+  "Koa",
+  "Kom",
+  "Kol",
+  "Kts"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

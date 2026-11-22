@@ -37,6 +37,15 @@
   "UMgqibelo",
   "ISonto"
  ],
+ "days_abbr": [
+  "Mso",
+  "Bil",
+  "Tha",
+  "Sin",
+  "Hla",
+  "Mgq",
+  "Son"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

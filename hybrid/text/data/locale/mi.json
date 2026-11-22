@@ -37,6 +37,15 @@
   "Rāhoroi",
   "Rātapu"
  ],
+ "days_abbr": [
+  "Man",
+  "Tūr",
+  "Wen",
+  "Tāi",
+  "Par",
+  "Rāh",
+  "Rāt"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -186,6 +195,18 @@
   },
   "min": {
    "other": "{0} meneti"
+  },
+  "m²": {
+   "other": "{0} mita pūrua"
+  },
+  "cm²": {
+   "other": "{0} mitarau pūrua"
+  },
+  "km²": {
+   "other": "{0} ki te manomita pūrua"
+  },
+  "m³": {
+   "other": "{0} mita pūtoru"
   }
  }
 }

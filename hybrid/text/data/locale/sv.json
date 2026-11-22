@@ -37,6 +37,15 @@
   "lördag",
   "söndag"
  ],
+ "days_abbr": [
+  "mån",
+  "tis",
+  "ons",
+  "tors",
+  "fre",
+  "lör",
+  "sön"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "one": "{0} kvadratmeter",
+   "other": "{0} kvadratmeter"
+  },
+  "cm²": {
+   "one": "{0} kvadratcentimeter",
+   "other": "{0} kvadratcentimeter"
+  },
+  "km²": {
+   "one": "{0} kvadratkilometer",
+   "other": "{0} kvadratkilometer"
+  },
+  "m³": {
+   "one": "{0} kubikmeter",
+   "other": "{0} kubikmeter"
   }
  }
 }

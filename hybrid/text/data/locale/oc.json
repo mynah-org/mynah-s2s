@@ -37,6 +37,15 @@
   "dissabte",
   "dimenge"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -208,6 +217,18 @@
   },
   "MB": {
    "other": "{0} megaoctets"
+  },
+  "m²": {
+   "other": "{0} mètres cairats"
+  },
+  "cm²": {
+   "other": "{0} centimètres cairats"
+  },
+  "km²": {
+   "other": "{0} quilomètres cairats"
+  },
+  "m³": {
+   "other": "{0} mètres cubics"
   }
  }
 }

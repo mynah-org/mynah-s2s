@@ -37,6 +37,15 @@
   "lauantaina",
   "sunnuntai"
  ],
+ "days_abbr": [
+  "ma",
+  "ti",
+  "ke",
+  "to",
+  "pe",
+  "la",
+  "su"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megatavu",
    "other": "{0} megatavua"
+  },
+  "m²": {
+   "one": "{0} neliömetri",
+   "other": "{0} neliömetriä"
+  },
+  "cm²": {
+   "one": "{0} neliösenttimetri",
+   "other": "{0} neliösenttimetriä"
+  },
+  "km²": {
+   "one": "{0} neliökilometri",
+   "other": "{0} neliökilometriä"
+  },
+  "m³": {
+   "one": "{0} kuutiometri",
+   "other": "{0} kuutiometriä"
   }
  }
 }

@@ -37,6 +37,15 @@
   "Jumamosi",
   "Jumapili"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -210,6 +219,21 @@
   "MB": {
    "one": "megabaiti {0}",
    "other": "megabaiti {0}"
+  },
+  "m²": {
+   "one": "mita {0} ya mraba",
+   "other": "mita {0} za mraba"
+  },
+  "cm²": {
+   "one": "sentimita {0} ya mraba",
+   "other": "sentimita {0} za mraba"
+  },
+  "km²": {
+   "one": "kilomita {0} ya mraba",
+   "other": "kilomita {0} za mraba"
+  },
+  "m³": {
+   "one": "mita {0} ya ujazo"
   }
  }
 }

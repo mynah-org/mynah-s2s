@@ -37,6 +37,15 @@
   "ssebt",
   "lḥed"
  ],
+ "days_abbr": [
+  "let",
+  "ttl",
+  "lar",
+  "lex",
+  "jje",
+  "sse",
+  "lḥe"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

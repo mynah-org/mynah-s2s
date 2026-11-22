@@ -31,7 +31,7 @@ RAW = re.compile(r"[0-9€$£%°₦@&+#]|KSh|\bR\d|🙂")
 # natural sentences, spoken form checked by reading (CLDR words; the African patterns are ours, unverified)
 NATURAL = [
     ('de', 'Ihre Bestellung AB-1234 kostet 49,90 € und kommt am 22. November um 14:30 Uhr, bei -3 °C.',
-     'Ihre Bestellung A B eins zwei drei vier kostet neunundvierzig Euro neunzig und kommt am zweiundzwanzigste November um vierzehn Uhr dreißig, bei minus drei Grad Celsius.'),
+     'Ihre Bestellung a be eins zwei drei vier kostet neunundvierzig Euro neunzig und kommt am zweiundzwanzigste November um vierzehn Uhr dreißig, bei minus drei Grad Celsius.'),
     ('es', 'Su pedido de 3 pizzas cuesta 12,50 € y llega el 22/11/2026 a las 21:15.',
      'Su pedido de tres pizzas cuesta doce euros cincuenta y llega el veintidós de noviembre de dos mil veintiséis a las veintiuna y quince.'),
     ('pt', 'O pedido custa 1.250,00 € e chega às 9.30, com 15% de desconto.',
@@ -270,3 +270,80 @@ def test_any_language_code_is_spoken_own_or_borrowed():
     out = normalize("Le 22/11/2026 à 10:30, 1 500 F CFA.", "wo")
     assert not RAW.search(out) and "vingt-deux novembre" in out, out
     assert json.dumps(t["borrow"]["wo"]) and normalize_args({"people": "deux"}, "wo") == {"people": "2"}
+
+
+# --- what a weak TTS needs beyond numbers: dimensions, ranges, fractions, Roman numerals, acronyms, abbreviations,
+# clean-up, a tenant's pronunciations ---------------------------------------------------------------------------
+STORE = ("Il divano 200x90 cm costa 10-12 €, aperti lun-ven 9:00-17:00, ecc. Ordine n. 5, 1/2 kg, 2 1/2 l, "
+         "Carlo III nel XX secolo, USA e PIN, tel. 555-1234, 60 × 40 × 30 cm, 3-5 giorni!!! (offerta)")
+STORE_RAW = re.compile(r"[0-9€$%#°×/]|!!|\(")
+
+
+@pytest.mark.parametrize("lang", ALL)
+def test_store_sentence_leaves_no_digit_or_symbol(lang):
+    out = normalize(STORE, lang)
+    assert not STORE_RAW.search(out), (lang, STORE_RAW.findall(out), out)
+
+
+@pytest.mark.parametrize("lang", ALL)
+def test_every_served_language_has_its_helper_words(lang):
+    from hybrid.text import lexis
+    assert lang in lexis.LETTERS and len(lexis.LETTERS[lang]) == 26, lang
+    assert lang in lexis.RANGE and lang in lexis.BY and lang in lexis.NUMBER, lang
+
+
+@pytest.mark.parametrize("lang,src,want", [
+    ("it", "200x90 cm", "duecento per novanta centimetri"),
+    ("en", "60 × 40 × 30 cm", "sixty by forty by thirty centimeters"),
+    ("de", "200x90 cm", "zweihundert mal neunzig Zentimeter"),
+    ("it", "10-12 €", "da dieci a dodici euro"),
+    ("it", "aperti 9:00-17:00", "aperti dalle nove alle diciassette"),
+    ("it", "lun-ven", "da lunedì a venerdì"),
+    ("en", "Mon-Fri", "Monday to Friday"),
+    ("de", "10-12 €", "zehn bis zwölf Euro"),
+    ("en", "call 555-1234", "call five five five, one two three four"),
+    ("it", "1/2 kg", "un mezzo chilogrammo"),
+    ("en", "2 1/2 cups", "two and a half cups"),
+    ("it", "il 1/2", "il primo febbraio"),                  # a date when no unit follows
+    ("fr", "¾ de litre", "trois quarts de litre"),
+    ("it", "Carlo III", "Carlo terzo"),
+    ("en", "Charles III", "Charles the third"),
+    ("fr", "Louis XIV au XXe siècle", "Louis quatorze au vingtième siècle"),
+    ("it", "nel XX secolo", "nel ventesimo secolo"),
+    ("ru", "Пётр I", "Пётр первый"),
+    ("en", "Then I went", "Then I went"),                  # the pronoun, not a numeral
+    ("en", "USA", "you ess ay"),
+    ("en", "NATO", "nato"),
+    ("it", "IVA e PIN", "iva e pin"),
+    ("it", "codice SKU", "codice esse kappa u"),
+    ("de", "z.B. Nr. 5, usw. Danke.", "zum Beispiel Nummer fünf, und so weiter. Danke."),
+    ("it", "Il Sig. Rossi, ecc. Grazie.", "Il signor Rossi, eccetera. Grazie."),
+    ("it", "Ordine n. 5", "Ordine numero cinque"),
+    ("en", "order #12", "order number twelve"),
+    ("it", "Bene!!! Davvero?!", "Bene! Davvero?"),
+    ("it", "“Ciao” disse", '"Ciao" disse'),
+    ("it", "Mynah (il negozio) apre", "Mynah, il negozio, apre"),
+    ("it", "Сiao", "Ciao"),                                 # a Cyrillic С in a Latin word
+    ("it", "ATTENZIONE OFFERTA LIMITATA oggi", "attenzione offerta limitata oggi"),
+])
+def test_helper_rewrites(lang, src, want):
+    assert normalize(src, lang) == want
+
+
+def test_respell_comes_first_and_loads_from_a_table(tmp_path):
+    from hybrid.text.normalize import load_respell, set_respell
+    try:
+        f = tmp_path / "respell.tsv"
+        f.write_text("# lang\twritten\tspoken\n*\tMynah\tMaina\nit\tKALLAX\tkallaks\n", encoding="utf-8")
+        assert load_respell(f) == {"*": {"Mynah": "Maina"}, "it": {"KALLAX": "kallaks"}}
+        assert normalize("Benvenuti da Mynah, il KALLAX 2x4", "it") == "Benvenuti da Maina, il kallaks due per quattro"
+        assert normalize("Welcome to Mynah", "en") == "Welcome to Maina"
+        assert normalize("KALLAX", "en") == "kallax"           # the Italian override is not the English one
+    finally:
+        set_respell({})
+
+
+def test_codes_use_the_language_letter_names():
+    assert normalize("AB-1234", "it") == "a bi uno due tre quattro"
+    assert normalize("AB-1234", "sw") == "ei bi moja mbili tatu nne"
+    assert normalize("AB-1234", "ru") == "а бэ один два три четыре"

@@ -37,6 +37,15 @@
   "Jumamosi",
   "Kiumia"
  ],
+ "days_abbr": [
+  "MRA",
+  "WAI",
+  "WET",
+  "WEN",
+  "WTN",
+  "JUM",
+  "KIU"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

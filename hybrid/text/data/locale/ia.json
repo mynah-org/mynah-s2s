@@ -37,6 +37,15 @@
   "sabbato",
   "dominica"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mer",
+  "jov",
+  "ven",
+  "sab",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabytes"
+  },
+  "m²": {
+   "one": "{0} metro quadrate",
+   "other": "{0} metros quadrate"
+  },
+  "cm²": {
+   "one": "{0} centimetro quadrate",
+   "other": "{0} centimetros quadrate"
+  },
+  "km²": {
+   "one": "{0} kilometro quadrate",
+   "other": "{0} kilometros quadrate"
+  },
+  "m³": {
+   "one": "{0} metro cubic",
+   "other": "{0} metros cubic"
   }
  }
 }

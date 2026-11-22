@@ -37,6 +37,15 @@
   "Samsdaach",
   "Sunndaach"
  ],
+ "days_abbr": [
+  "Mo.",
+  "Di.",
+  "Me.",
+  "Du.",
+  "Fr.",
+  "Sa.",
+  "Su."
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -186,6 +195,16 @@
    "zero": "{0} Kilometer pro Schtunde",
    "one": "{0} Kilometer pro Schtunde",
    "other": "{0} Kilometer pro Schtunde"
+  },
+  "m²": {
+   "zero": "{0} Quadratmeter",
+   "one": "{0} Quadratmeter",
+   "other": "{0} Quadratmeter"
+  },
+  "km²": {
+   "zero": "{0} Quadratkilometer",
+   "one": "{0} Quadratkilometer",
+   "other": "{0} Quadratkilometer"
   }
  }
 }

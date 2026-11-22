@@ -37,6 +37,15 @@
   "Mokibelo",
   "Lamorena"
  ],
+ "days_abbr": [
+  "Mos",
+  "Bed",
+  "Rar",
+  "Ne",
+  "Hla",
+  "Mok",
+  "Lam"
+ ],
  "symbols": {
   "group": " ",
   "decimal": ".",

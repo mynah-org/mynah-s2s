@@ -37,6 +37,15 @@
   "samdi",
   "dimans"
  ],
+ "days_abbr": [
+  "lin",
+  "mar",
+  "mer",
+  "ze",
+  "van",
+  "sam",
+  "dim"
+ ],
  "symbols": {
   "group": " ",
   "decimal": ".",

@@ -37,6 +37,15 @@
   "Kuwa gatandatu",
   "Ku cyumweru"
  ],
+ "days_abbr": [
+  "mbe.",
+  "kab.",
+  "gtu.",
+  "kan.",
+  "gnu.",
+  "gnd.",
+  "cyu."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

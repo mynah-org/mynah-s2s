@@ -37,6 +37,15 @@
   "Samschtig",
   "Sunntig"
  ],
+ "days_abbr": [
+  "Mä.",
+  "Zi.",
+  "Mi.",
+  "Du.",
+  "Fr.",
+  "Sa.",
+  "Su."
+ ],
  "symbols": {
   "group": "’",
   "minusSign": "−",
@@ -230,6 +239,14 @@
   "km/h": {
    "one": "{0} Kilometer pro Stund",
    "other": "{0} Kilometer pro Stund"
+  },
+  "m²": {
+   "one": "{0} Quadratmeter",
+   "other": "{0} Quadratmeter"
+  },
+  "km²": {
+   "one": "{0} Quadratkilometer",
+   "other": "{0} Quadratkilometer"
   }
  }
 }

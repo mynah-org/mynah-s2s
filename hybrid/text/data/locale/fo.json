@@ -37,6 +37,15 @@
   "leygardagur",
   "sunnudagur"
  ],
+ "days_abbr": [
+  "mán.",
+  "týs.",
+  "mik.",
+  "hós.",
+  "frí.",
+  "ley.",
+  "sun."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabýt",
    "other": "{0} megabýt"
+  },
+  "m²": {
+   "one": "{0} fermetur",
+   "other": "{0} fermetrar"
+  },
+  "cm²": {
+   "one": "{0} fersentimetur",
+   "other": "{0} fersentimetrar"
+  },
+  "km²": {
+   "one": "{0} ferkilometur",
+   "other": "{0} ferkilometrar"
+  },
+  "m³": {
+   "one": "{0} kubikkmetur",
+   "other": "{0} kubikkmetrar"
   }
  }
 }

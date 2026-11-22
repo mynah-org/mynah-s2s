@@ -37,6 +37,15 @@
   "Mgqibelo",
   "Cawe"
  ],
+ "days_abbr": [
+  "Mvu",
+  "Lwesb",
+  "Tha",
+  "Sin",
+  "Hla",
+  "Mgq",
+  "Caw"
+ ],
  "symbols": {
   "group": " ",
   "decimal": ".",

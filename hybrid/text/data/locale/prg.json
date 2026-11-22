@@ -37,6 +37,15 @@
   "sabattika",
   "nadīli"
  ],
+ "days_abbr": [
+  "pan",
+  "wis",
+  "pus",
+  "ket",
+  "pēn",
+  "sab",
+  "nad"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

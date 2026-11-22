@@ -37,6 +37,15 @@
   "séselé",
   "sɔ́ndiɛ"
  ],
+ "days_abbr": [
+  "md",
+  "mw",
+  "et",
+  "kl",
+  "fl",
+  "ss",
+  "sd"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

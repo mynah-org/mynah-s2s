@@ -37,6 +37,15 @@
   "asiibi",
   "alahaɖɩ"
  ],
+ "days_abbr": [
+  "aɖɩt",
+  "atal",
+  "alar",
+  "alam",
+  "arɩs",
+  "asib",
+  "alah"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -261,6 +270,26 @@
    "zero": "baa kiloomɛta gakɔŋkɔŋɔ̀ nɩ {0}",
    "one": "kiloomɛta gakɔŋkɔŋɔ̀ nɩ {0}",
    "other": "ɩkiloomɛta gakɔŋkɔŋɔ̀ nɩ {0}"
+  },
+  "m²": {
+   "zero": "baa mɛta bʊyɛ bʊyɛ {0}",
+   "one": "mɛta bʊyɛ bʊyɛ {0}",
+   "other": "ɩmɛta bʊyɛ bʊyɛ {0}"
+  },
+  "cm²": {
+   "zero": "baa sɛntimɛta bʊyɛ bʊyɛ {0}",
+   "one": "sɛntimɛta bʊyɛ bʊyɛ {0}",
+   "other": "ɩsɛntimɛta bʊyɛ bʊyɛ {0}"
+  },
+  "km²": {
+   "zero": "baa kiloomɛta bʊyɛ bʊyɛ {0}",
+   "one": "kiloomɛta bʊyɛ bʊyɛ {0}",
+   "other": "ɩkiloomɛta bʊyɛ bʊyɛ {0}"
+  },
+  "m³": {
+   "zero": "baa mɛta bʊyɛ bʊriu {0}",
+   "one": "mɛta bʊyɛ bʊriu {0}",
+   "other": "ɩmɛta bʊyɛ bʊriu {0}"
   }
  }
 }

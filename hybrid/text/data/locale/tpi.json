@@ -37,6 +37,15 @@
   "Sarere",
   "Sande"
  ],
+ "days_abbr": [
+  "Man",
+  "Tun",
+  "Tri",
+  "Fon",
+  "Fra",
+  "Sar",
+  "San"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

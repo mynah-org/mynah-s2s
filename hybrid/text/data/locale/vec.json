@@ -37,6 +37,15 @@
   "sabo",
   "doménega"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mer",
+  "zob",
+  "vèn",
+  "sab",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -230,6 +239,22 @@
   "km/h": {
    "one": "{0} kilòmetro par ora",
    "other": "{0} kilòmetri par ora"
+  },
+  "m²": {
+   "one": "{0} metro cuadrà",
+   "other": "{0} metri cuadrài"
+  },
+  "cm²": {
+   "one": "{0} sentìmetro cuadrà",
+   "other": "{0} sentìmetri cuadrài"
+  },
+  "km²": {
+   "one": "{0} kilòmetro cuadrà",
+   "other": "{0} kilòmetri cuadrài"
+  },
+  "m³": {
+   "one": "{0} metro cubo",
+   "other": "{0} metri cubi"
   }
  }
 }

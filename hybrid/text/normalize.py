@@ -32,6 +32,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from . import rbnf
+from . import lexis
 from .locales import CURRENCY_CODES, CURRENCY_SIGNS, SPEC, spec
 
 __all__ = ["normalize", "number_words", "ordinal_words", "split_safe", "LANGS", "languages"]
@@ -549,7 +550,8 @@ def _words(lang: str) -> dict:
 _TIME_WORDS = {"it": "alle ore dalle le entro", "fr": "à vers dès", "en": "at by from"}
 _ORD_DOT = ("de", "cs", "pl", "et", "tr", "sk", "sl", "hr", "da", "no", "fi", "hu")
 _UNIT_ALIAS = {"км": "km", "кг": "kg", "м": "m", "г": "g", "л": "l", "мин": "min", "ч": "h", "см": "cm", "мм": "mm",
-               "км/ч": "km/h", "°С": "°C", "° C": "°C"}
+               "км/ч": "km/h", "°С": "°C", "° C": "°C", "mq": "m²", "m2": "m²", "m3": "m³", "cm2": "cm²",
+               "м²": "m²", "м³": "m³"}
 
 
 def _pattern_words(lang: str) -> list:
@@ -578,11 +580,118 @@ def _dedupe(t: str, lang: str) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 # the rewrite passes
 _NUM = r"\d{1,3}(?:[.,'   ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?"
-_UNITS = ["km/h", "km", "kg", "mm", "cm", "ml", "°C", "GB", "MB", "min", "m", "g", "l", "h"]
+_UNITS = ["km/h", "km²", "m²", "cm²", "m³", "km", "kg", "mm", "cm", "ml", "°C", "GB", "MB", "min", "m", "g", "l", "h"]
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️‍]+")
 _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 _URL = re.compile(r"\b(?:https?://)?(?:www\.)?[a-zA-Z][\w-]*(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|io|ai|eu|it|fr|de|es"
                   r"|pt|nl|ch|uk|us|ke|ng|za|tz|ug|rw|et|gh|co|info|app|shop)\b(?:/[\w\-./?=&%]*)?")
+
+
+_RESPELL: dict = {}                                   # lang (or "*") -> {written: spoken}
+
+
+def set_respell(table: dict) -> None:
+    """Pronunciation overrides, applied before every other pass: {lang or "*": {written: spoken}} (brand and product
+    names, a tenant's own words). ``load_respell`` reads them from a TSV (lang <TAB> written <TAB> spoken)."""
+    _RESPELL.clear()
+    for lang, words in (table or {}).items():
+        _RESPELL[lang] = dict(words)
+
+
+def load_respell(path) -> dict:
+    table: dict = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        lang, written, spoken = (line.split("\t") + ["", ""])[:3]
+        if written and spoken:
+            table.setdefault(lang.strip() or "*", {})[written.strip()] = spoken.strip()
+    set_respell(table)
+    return table
+
+
+def _respell(t: str, lang: str) -> str:
+    words = {**_RESPELL.get("*", {}), **_RESPELL.get(lang, {})}
+    for wr in sorted(words, key=len, reverse=True):
+        flags = re.I if wr == wr.lower() else 0
+        t = re.sub(rf"(?<!\w){re.escape(wr)}(?!\w)", lambda m, sp=words[wr]: sp, t, flags=flags)
+    return t
+
+
+_LOOK_CYR = str.maketrans("АВЕКМНОРСТХаеорсху", "ABEKMHOPCTXaeopcxy")
+_LOOK_LAT = {v: k for k, v in zip("АВЕКМНОРСТХаеорсху", "ABEKMHOPCTXaeopcxy")}
+
+
+def _script_fix(word: str) -> str:
+    """A word mixing Latin and Cyrillic lookalike letters ("Сiao", "Moсква") is written in the script most of its
+    letters use."""
+    lat = sum(1 for c in word if "a" <= c.lower() <= "z")
+    cyr = sum(1 for c in word if "\u0400" <= c <= "\u04ff")
+    if not lat or not cyr:
+        return word
+    if lat >= cyr:
+        return word.translate(_LOOK_CYR)
+    return "".join(_LOOK_LAT.get(c, c) for c in word)
+
+
+def clean(t: str) -> str:
+    """Text a TTS stumbles on, made plain: Unicode composed, invisible characters removed, typographic quotes,
+    repeated marks ("!!!", "?!", "....."), dashes and parentheses as pauses, mixed-script lookalikes, and shouted
+    text (three or more words in capitals) in lower case (pure)."""
+    t = unicodedata.normalize("NFC", t)
+    t = re.sub("[\u200b\u200c\u200d\u2060\ufeff\u00ad]", "", t)
+    t = t.translate(str.maketrans({"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201c": '"', "\u201d": '"',
+                                   "\u201e": '"', "\u00ab": '"', "\u00bb": '"', "\u2032": "'", "\u00a0": " "}))
+    t = re.sub(r"([!?])[!?]+", r"\1", t)
+    t = re.sub(r"\.{4,}", "…", t)
+    t = re.sub(r"\s+[—–]\s+", ", ", t)
+    t = re.sub(r"\s*\(([^()]{1,120})\)", r", \1,", t)
+    t = re.sub(r",\s*([,.!?;:])", r"\1", t)
+    t = re.sub(r"([.!?…])\s*,\s*", r"\1 ", t)
+    t = re.sub(r"[^\W\d_]+", lambda m: _script_fix(m.group(0)), t)
+
+    def shout(m):
+        return m.group(0).lower()
+    t = re.sub(r"\b(?:[A-ZÀ-ÖØ-Þ]{2,}[\s,]+){2,}[A-ZÀ-ÖØ-Þ]{2,}\b", shout, t)
+    return t
+
+
+_ROMAN = r"(?=[MDCLXVI])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})"
+
+
+def roman(s: str):
+    """A Roman numeral -> int, None if it is not one (pure)."""
+    if not s or not re.fullmatch(_ROMAN, s):
+        return None
+    v = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+    n = 0
+    for a, b in zip(s, s[1:] + " "):
+        n += -v[a] if b != " " and v[a] < v[b] else v[a]
+    return n
+
+
+def _regnal(n: int, lang: str) -> str:
+    """'Carlo III' -> 'Carlo terzo', 'Charles III' -> 'Charles the third', 'Louis XIV' -> 'Louis quatorze'."""
+    if lang == "fr":
+        return "premier" if n == 1 else number_words(n, lang)
+    if lang == "es" and n > 10:
+        return number_words(n, lang)
+    o = ordinal_words(n, lang)
+    if lang == "en":
+        return "the " + o
+    if lang == "de":
+        return "der " + o[:1].upper() + o[1:]
+    if lang == "nl":
+        return "de " + o
+    return o
+
+
+def _letters(s: str, lang: str) -> str:
+    names = lexis.letters(lang)
+    return " ".join(names.get(c.upper(), c) for c in s if c.isalpha())
+
+
+_KEEP_CAPS = set(CURRENCY_CODES) | {"GB", "MB", "KB", "TB", "OK"}
 
 
 def _sub(pattern, fn, text, flags=0):
@@ -598,7 +707,7 @@ def _code(s: str, lang: str) -> str:
         if ch.isdigit():
             out.append(number_words(int(ch), lang))
         elif ch.isalpha():
-            out.append(ch.upper())
+            out.append(lexis.letters(lang).get(ch.upper(), ch.upper()))
     return " ".join(out)
 
 
@@ -618,6 +727,16 @@ def normalize(text: str, lang: str) -> str:
     lang = r[0]
     t = _EMOJI.sub(" ", text)
     w = _words(lang)
+    t = _respell(t, lang)                              # a tenant's own words first: nothing else may touch them
+    t = clean(t)
+    for ab, said in sorted(lexis.ABBR.get(lang, {}).items(), key=lambda x: -len(x[0])):
+        end = "." if ab.endswith(".") and said in lexis.SENTENCE_END else ""   # "ecc." ends a sentence, "Sig." does not
+        t = re.sub(rf"(?<!\w){re.escape(ab)}(?=(\s+[A-ZÀ-Ý]|\s*$))", said + end, t)
+        t = re.sub(rf"(?<!\w){re.escape(ab)}(?!\w)", said, t)
+    num_word = lexis.NUMBER.get(lang, "number")
+    t = _sub(r"(?:(?<![A-Za-z0-9_])[nN][°º.]|(?<![A-Za-z0-9_])No\.|(?<![\w&])#|№)\s?(?=\d)", lambda m: num_word + " ", t)
+    for uf, f in lexis.UNICODE_FRACTIONS.items():           # "1½" -> "1 1/2"
+        t = re.sub(rf"(\d){uf}", rf"\1 {f}", t).replace(uf, f)
 
     # e-mail and web addresses: before any number pass can see their digits or dots
     t = _EMAIL.sub(lambda m: _say_address(m.group(0), lang), t)
@@ -626,6 +745,23 @@ def normalize(text: str, lang: str) -> str:
     # ISO dates (2026-11-14): LLMs copy them from tool results; read as a date, not as phone-number groups
     t = _sub(r"(?<![A-Za-z0-9_])(\d{4})-(\d{1,2})-(\d{1,2})\b",
              lambda m: _date(int(m.group(3)), int(m.group(2)), int(m.group(1)), lang), t)
+
+    # fractions: "2 1/2", "1/2 kg", "3/4 di" (a date otherwise)
+    fr = lexis.FRACTIONS.get(lang, {})
+    if fr:
+        and_ = w.get("and_", "and")
+
+        def frac(m):
+            whole, f = m.group(1), m.group(2)
+            if f not in fr:
+                return None
+            said = fr[f]
+            if lang == "en" and whole:
+                said = said.replace("one half", "a half").replace("one quarter", "a quarter")
+            return (number_words(int(whole), lang) + f" {and_} " if whole else "") + said
+        unit_after = r"(?=\s*(?:[a-zA-Zµ°]{1,3}\b|di\b|of\b|de\b|du\b|von\b|del\b|da\b))"
+        t = _sub(rf"(?<![A-Za-z0-9_/.,])(?:(\d+)\s+)(\d/\d)(?![\d/])", frac, t)
+        t = _sub(rf"(?<![A-Za-z0-9_/.,])()(\d/\d)(?![\d/]){unit_after}", frac, t)
 
     # numeric dates: 14/11, 14/11/2026, 14-11-2026, 14.11.2026 (day first; month first in en when it can be)
     def nd(m):
@@ -658,6 +794,36 @@ def normalize(text: str, lang: str) -> str:
     # codes with a dash: AB-1234, MH-1234-X (letters spaced, digits one by one)
     t = _sub(r"\b[A-Z]{1,4}(?:-[A-Z0-9]{1,6})+\b|\b\d{1,6}-[A-Z]{1,4}\b",
              lambda m: _code(m.group(0), lang) if any(c.isdigit() for c in m.group(0)) else None, t)
+
+    # ranges: "10-12 €", "9:00-17:00", "3-5 giorni", "lun-ven" (the numbers / times / days are read by later passes)
+    rng = lexis.RANGE.get(lang, "{a} - {b}")
+    trng = lexis.TIME_RANGE.get(lang, rng)
+    tok = r"\d{1,2}:\d{2}|\d+(?:[.,]\d+)?"
+    _RANGE_UNIT = "|".join(re.escape(u) for u in sorted(list(_UNITS) + list(_UNIT_ALIAS) + CURRENCY_CODES + ["Uhr", "h"],
+                                                         key=len, reverse=True))
+
+    def rg(m):
+        a, b = m.group(1), m.group(2)
+        if a.isdigit() and b.isdigit() and len(a) >= 3 and len(b) >= 4 and not m.group(3):
+            return f"{_digits(a, lang)}, {_digits(b, lang)}"   # 555-1234: a phone or a code, digit by digit
+        pat = trng if ":" in a or ":" in b else rng
+        return pat.format(a=a, b=b + (m.group(3) or ""))   # the unit stays with the second number
+    t = _sub(rf"(?<![A-Za-z0-9_.,:/\-])({tok})\s?[-–—]\s?({tok})(?![\w:/\-]|[.,]\d)(\s?(?:[€$£%°₦]|{_RANGE_UNIT})(?![\w]))?",
+             rg, t)
+    days = [d for d in (locale(lang).get("days") or []) if d]
+    abbr = [d.rstrip(".") for d in (locale(lang).get("days_abbr") or [])]
+    if len(days) == 7:
+        full = {x.lower(): days[i] for i, x in enumerate(days)}
+        full.update({x.lower(): days[i] for i, x in enumerate(abbr[:7]) if x and len(x) >= 2})
+        alt = "|".join(re.escape(x) for x in sorted(full, key=len, reverse=True))
+        t = _sub(rf"(?<!\w)({alt})\.?\s?[-–]\s?({alt})\.?(?!\w)",
+                 lambda m: rng.format(a=full[m.group(1).lower()], b=full[m.group(2).lower()]), t, re.I)
+
+    # dimensions: "200x90 cm", "60 × 40 × 30 cm" (the unit is read by the units pass)
+    by = lexis.BY.get(lang, "x")
+    num = r"\d+(?:[.,]\d+)?"
+    t = _sub(rf"(?<![A-Za-z0-9_.,])({num})\s?[x×X]\s?({num})(?:\s?[x×X]\s?({num}))?(?![\w.,]|[.,]\d)",
+             lambda m: f"{m.group(1)} {by} {m.group(2)}" + (f" {by} {m.group(3)}" if m.group(3) else ""), t)
 
     # times: 10:30, 9:05 pm, 10pm; 9.30 after a time word ("alle 9.30", "um 9.30") or before am/pm; fr 10h30
     def tm(m):
@@ -741,6 +907,17 @@ def normalize(text: str, lang: str) -> str:
              lambda m: ((w["minus"] + " ") if m.group(1) else "") + r
              if (r := _unit(m.group(2), _UNIT_ALIAS.get(m.group(3), m.group(3)), lang)) else None, t)
 
+    def bare_unit(m):
+        u = _UNIT_ALIAS.get(m.group(1), m.group(1))
+        sp_ = spec(lang)
+        pats = locale(lang).get("units", {}).get(u) or ({"other": sp_["units"][u]} if u in sp_.get("units", {}) else
+                                                        locale("en").get("units", {}).get(u))
+        if not pats:
+            return None
+        pat = pats.get("one") or pats.get("other") or next(iter(pats.values()))
+        return re.sub(r"\s*\{0\}\s*", " ", pat).strip().replace("\u00a0", " ")
+    t = _sub(r"(?<=[^\W\d_] )(kg|km|cm|mm|ml|m²|m³|cm²|km²|km/h|°C|mq)(?![\w/])", bare_unit, t)
+
     # ordinals
     if lang == "it":
         t = _sub(r"(?<![A-Za-z0-9_])(\d{1,4})\s?([°º])(?!C)", lambda m: ordinal_words(int(m.group(1)), lang), t)
@@ -759,6 +936,35 @@ def normalize(text: str, lang: str) -> str:
         p = _parse_number(m.group(0), lang)
         return None if p is None else _decimal_words(*p, lang)
     t = _sub(r"(?<![A-Za-z0-9_.,])\d{1,3}(?:[.,   ']\d{3})+(?:[.,]\d+)?(?![\w]|[.,]\d)", thou, t)
+
+    # Roman numerals: a ruler ("Carlo III", "Louis XIV") or a century ("XX secolo", "XXe siècle")
+    cw = lexis.CENTURY.get(lang)
+    if cw:
+        t = _sub(rf"(?<![\w])([MDCLXVI]+)(?:e|ème)?\s+({re.escape(cw)})\b",
+                 lambda m: ordinal_words(roman(m.group(1)), lang) + " " + m.group(2) if roman(m.group(1)) else None, t)
+    def ruler(m):
+        name, r = m.group(1), m.group(2)
+        n = roman(r)
+        if not n or n > 40 or not (name[0].isupper() and name[1:].islower()) or (r == "I" and lang == "en"):
+            return None
+        return f"{name} {_regnal(n, lang)}"
+    t = _sub(r"(?<!\w)([^\W\d_]{3,}) ([MDCLXVI]{1,6})(?![\w])", ruler, t)
+
+    # words in capitals (no digit): up to three letters, or up to five without a vowel, are spelled with the
+    # language's letter names (USA, SKU, PDF); longer ones are read as a word (NATO, IKEA, KALLAX), and a list of
+    # short ones too (IVA, PIN: lexis.AS_WORD)
+    as_word = lexis.AS_WORD.get("*", set()) | lexis.AS_WORD.get(lang, set())
+
+    def acro(m):
+        a = m.group(0)
+        if a in _KEEP_CAPS:
+            return None if a != "OK" else "ok"
+        if a in as_word:
+            return a.lower()
+        if len(a) <= 3 or (len(a) <= 5 and not re.search(r"[AEIOUY]", a)):
+            return _letters(a, lang)
+        return a.lower()                                   # NATO, IKEA, a product name in capitals (KALLAX)
+    t = _sub(r"(?<![\w-])[A-Z]{2,14}(?![\w-])", acro, t)
 
     # codes: letters and digits mixed (XYZ123, A1B2, 2B), or digit strings that are not quantities (leading zero,
     # 5+ digits without separators): letters spaced, digits one by one

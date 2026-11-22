@@ -37,6 +37,15 @@
   "pa shahulembela",
   "pa mulungu"
  ],
+ "days_abbr": [
+  "Vil",
+  "Hiv",
+  "Hid",
+  "Hit",
+  "Hih",
+  "Lem",
+  "Mul"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

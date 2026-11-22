@@ -37,6 +37,15 @@
   "Asabar",
   "Lahadi"
  ],
+ "days_abbr": [
+  "Lit",
+  "Tal",
+  "Lar",
+  "Alh",
+  "Jum",
+  "Asa",
+  "Lah"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "megabyte {0}",
    "other": "megabytes {0}"
+  },
+  "m²": {
+   "one": "sikwaya mita {0}",
+   "other": "sikwaya mitoci {0}"
+  },
+  "cm²": {
+   "one": "sikwaya sentimita {0}",
+   "other": "sikwaya sentimitoci {0}"
+  },
+  "km²": {
+   "one": "sikwaya kilomita {0}",
+   "other": "sikwaya kilomitoci {0}"
+  },
+  "m³": {
+   "one": "kubic mita {0}",
+   "other": "kubic mitoci {0}"
   }
  }
 }

@@ -37,6 +37,15 @@
   "Sabtu",
   "Ahad"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -208,6 +217,18 @@
   },
   "MB": {
    "other": "{0} megabite"
+  },
+  "m²": {
+   "other": "{0} meter pesagi"
+  },
+  "cm²": {
+   "other": "{0} sentimeter pesagi"
+  },
+  "km²": {
+   "other": "{0} kilometer pesagi"
+  },
+  "m³": {
+   "other": "{0} meter kubik"
   }
  }
 }

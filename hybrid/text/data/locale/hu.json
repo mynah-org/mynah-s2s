@@ -37,6 +37,15 @@
   "szombat",
   "vasárnap"
  ],
+ "days_abbr": [
+  "H",
+  "K",
+  "Sze",
+  "Cs",
+  "P",
+  "Szo",
+  "V"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabájt",
    "other": "{0} megabájt"
+  },
+  "m²": {
+   "one": "{0} négyzetméter",
+   "other": "{0} négyzetméter"
+  },
+  "cm²": {
+   "one": "{0} négyzetcentiméter",
+   "other": "{0} négyzetcentiméter"
+  },
+  "km²": {
+   "one": "{0} négyzetkilométer",
+   "other": "{0} négyzetkilométer"
+  },
+  "m³": {
+   "one": "{0} köbméter",
+   "other": "{0} köbméter"
   }
  }
 }

@@ -37,6 +37,15 @@
   "saturdí",
   "soledí"
  ],
+ "days_abbr": [
+  "lun.",
+  "mar.",
+  "mer.",
+  "jov.",
+  "ven.",
+  "sat.",
+  "sol."
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -205,6 +214,18 @@
   },
   "km/h": {
    "other": "{0} kilometres per hor"
+  },
+  "m²": {
+   "other": "{0} metres quadrat"
+  },
+  "cm²": {
+   "other": "{0} centimetres quadrat"
+  },
+  "km²": {
+   "other": "{0} kilometres quadrat"
+  },
+  "m³": {
+   "other": "{0} metres cubic"
   }
  }
 }

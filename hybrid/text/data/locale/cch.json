@@ -37,6 +37,15 @@
   "Wai Na Chirim",
   "Wai Yoka Bawai"
  ],
+ "days_abbr": [
+  "Tung",
+  "Gitung",
+  "Tsan",
+  "Nas",
+  "Nat",
+  "Chir",
+  "Yok"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

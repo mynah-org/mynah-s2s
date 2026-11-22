@@ -37,6 +37,15 @@
   "sibiri",
   "kari"
  ],
+ "days_abbr": [
+  "ntɛ",
+  "tar",
+  "ara",
+  "ala",
+  "jum",
+  "sib",
+  "kar"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

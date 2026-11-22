@@ -37,6 +37,15 @@
   "laugardagur",
   "sunnudagur"
  ],
+ "days_abbr": [
+  "mán.",
+  "þri.",
+  "mið.",
+  "fim.",
+  "fös.",
+  "lau.",
+  "sun."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabæti",
    "other": "{0} megabæti"
+  },
+  "m²": {
+   "one": "{0} fermetri",
+   "other": "{0} fermetrar"
+  },
+  "cm²": {
+   "one": "{0} fersentimetri",
+   "other": "{0} fersentimetrar"
+  },
+  "km²": {
+   "one": "{0} ferkílómetri",
+   "other": "{0} ferkílómetrar"
+  },
+  "m³": {
+   "one": "{0} rúmmetri",
+   "other": "{0} rúmmetrar"
   }
  }
 }

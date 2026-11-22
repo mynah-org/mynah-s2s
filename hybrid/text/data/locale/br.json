@@ -37,6 +37,15 @@
   "Sadorn",
   "Sul"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -351,6 +360,34 @@
    "few": "{0} megaokted",
    "many": "{0} a vegaoktedoù",
    "other": "{0} megaokted"
+  },
+  "m²": {
+   "one": "{0} metr karrez",
+   "two": "{0} vetr karrez",
+   "few": "{0} metr karrez",
+   "many": "{0} a vetroù garrez",
+   "other": "{0} metr karrez"
+  },
+  "cm²": {
+   "one": "{0} santimetr karrez",
+   "two": "{0} santimetr karrez",
+   "few": "{0} santimetr karrez",
+   "many": "{0} a santimetroù karrez",
+   "other": "{0} santimetr karrez"
+  },
+  "km²": {
+   "one": "{0} c'hilometr karrez",
+   "two": "{0} gilometr karrez",
+   "few": "{0} c'hilometr karrez",
+   "many": "{0} a gilometroù karrez",
+   "other": "{0} kilometr karrez"
+  },
+  "m³": {
+   "one": "{0} metr diñs",
+   "two": "{0} vetr diñs",
+   "few": "{0} metr diñs",
+   "many": "{0} a vetroù diñs",
+   "other": "{0} metr diñs"
   }
  }
 }

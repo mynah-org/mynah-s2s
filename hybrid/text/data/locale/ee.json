@@ -37,6 +37,15 @@
   "memleɖa",
   "kɔsiɖa"
  ],
+ "days_abbr": [
+  "dzo",
+  "bla",
+  "kuɖ",
+  "yaw",
+  "fiɖ",
+  "mem",
+  "kɔs"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

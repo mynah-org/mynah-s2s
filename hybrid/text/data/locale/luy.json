@@ -37,6 +37,15 @@
   "Jumamosi",
   "Jumapiri"
  ],
+ "days_abbr": [
+  "J3",
+  "J4",
+  "J5",
+  "Al",
+  "Ij",
+  "J1",
+  "J2"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

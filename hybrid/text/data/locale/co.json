@@ -37,6 +37,15 @@
   "sabbatu",
   "dumenica"
  ],
+ "days_abbr": [
+  "lun.",
+  "mar.",
+  "mer.",
+  "ghj.",
+  "ven.",
+  "sab.",
+  "dum."
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

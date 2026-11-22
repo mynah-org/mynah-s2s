@@ -37,6 +37,15 @@
   "sàbadu",
   "domìniga"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mèr",
+  "giò",
+  "che",
+  "sàb",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabytes"
+  },
+  "m²": {
+   "one": "{0} metru cuadradu",
+   "other": "{0} metros cuadrados"
+  },
+  "cm²": {
+   "one": "{0} tzentìmetru cuadradu",
+   "other": "{0} tzentìmetros cuadrados"
+  },
+  "km²": {
+   "one": "{0} chilòmetru cuadradu",
+   "other": "{0} chilòmetros cuadrados"
+  },
+  "m³": {
+   "one": "{0} metru cùbicu",
+   "other": "{0} metros cùbicos"
   }
  }
 }

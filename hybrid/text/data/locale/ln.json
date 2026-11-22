@@ -37,6 +37,15 @@
   "mpɔ́sɔ",
   "eyenga"
  ],
+ "days_abbr": [
+  "ybo",
+  "mbl",
+  "mst",
+  "min",
+  "mtn",
+  "mps",
+  "eye"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

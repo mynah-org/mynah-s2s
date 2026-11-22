@@ -37,6 +37,15 @@
   "Nakasabiti",
   "Nakaejuma"
  ],
+ "days_abbr": [
+  "Bar",
+  "Aar",
+  "Uni",
+  "Ung",
+  "Kan",
+  "Sab",
+  "Jum"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

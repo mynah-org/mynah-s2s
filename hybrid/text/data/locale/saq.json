@@ -37,6 +37,15 @@
   "Mderot ee kwe",
   "Mderot ee are"
  ],
+ "days_abbr": [
+  "Kun",
+  "Ong",
+  "Ine",
+  "Ile",
+  "Sap",
+  "Kwe",
+  "Are"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

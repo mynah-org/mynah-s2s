@@ -37,6 +37,15 @@
   "sabide",
   "domenie"
  ],
+ "days_abbr": [
+  "lun",
+  "mar",
+  "mie",
+  "joi",
+  "vin",
+  "sab",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

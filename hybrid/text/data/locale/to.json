@@ -37,6 +37,15 @@
   "Tokonaki",
   "Sāpate"
  ],
+ "days_abbr": [
+  "Mōn",
+  "Tūs",
+  "Pul",
+  "Tuʻa",
+  "Fal",
+  "Tok",
+  "Sāp"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -97,6 +106,18 @@
   },
   "MB": {
    "other": "mekapaiti ʻe {0}"
+  },
+  "m²": {
+   "other": "mita sikuea ʻe {0}"
+  },
+  "cm²": {
+   "other": "senitimita sikuea ʻe {0}"
+  },
+  "km²": {
+   "other": "kilomita sikuea ʻe {0}"
+  },
+  "m³": {
+   "other": "mita kiupiki ʻe {0}"
   }
  }
 }

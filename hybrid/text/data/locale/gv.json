@@ -37,6 +37,15 @@
   "Jesarn",
   "Jedoonee"
  ],
+ "days_abbr": [
+  "Jel",
+  "Jem",
+  "Jerc",
+  "Jerd",
+  "Jeh",
+  "Jes",
+  "Jed"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

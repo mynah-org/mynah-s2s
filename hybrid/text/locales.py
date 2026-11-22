@@ -59,7 +59,7 @@ EU = {
 }
 
 AFRICA = {
-    "sw": dict(currency={'KES': 'shilingi', 'TZS': 'shilingi', 'UGX': 'shilingi', 'USD': 'dola', 'EUR': 'yuro'}, units={'l': 'lita {0}', 'm': 'mita {0}', 'g': 'gramu {0}'}, percent="asilimia {0}", point="nukta", minus="hasi", plus="plus", at="at", dot="nukta", and_="na", cur_first=True,
+    "sw": dict(currency={'KES': 'shilingi', 'TZS': 'shilingi', 'UGX': 'shilingi', 'USD': 'dola', 'EUR': 'yuro'}, units={'l': 'lita {0}', 'm': 'mita {0}', 'g': 'gramu {0}', 'cm': 'sentimita {0}', 'mm': 'milimita {0}', 'm²': 'mita za mraba {0}'}, percent="asilimia {0}", point="nukta", minus="hasi", plus="plus", at="at", dot="nukta", and_="na", cur_first=True,
                time=dict(hm="saa {h} na dakika {m}", h0="saa {h}", half="saa {h} na nusu",
                          quarter="saa {h} na robo", offset=6),
                date="tarehe {d} {month} {y}", day="numbering", verified="cldr"),

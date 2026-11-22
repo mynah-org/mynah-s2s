@@ -37,6 +37,15 @@
   "Asabar",
   "Ladi"
  ],
+ "days_abbr": [
+  "Lin",
+  "Tal",
+  "Lar",
+  "Lam",
+  "Jum",
+  "Asa",
+  "Lad"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

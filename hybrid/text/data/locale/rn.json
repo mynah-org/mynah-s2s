@@ -37,6 +37,15 @@
   "Ku wa gatandatu",
   "Ku w’indwi"
  ],
+ "days_abbr": [
+  "mbe.",
+  "kab.",
+  "gtu.",
+  "kan.",
+  "gnu.",
+  "gnd.",
+  "cu."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

@@ -37,6 +37,15 @@
   "Mgqibelo",
   "Sonto"
  ],
+ "days_abbr": [
+  "Mvu",
+  "Sib",
+  "Sit",
+  "Sin",
+  "Sih",
+  "Mgq",
+  "Son"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

@@ -37,6 +37,15 @@
   "Liduva litandi",
   "Liduva lyapili"
  ],
+ "days_abbr": [
+  "Ll3",
+  "Ll4",
+  "Ll5",
+  "Ll6",
+  "Ll7",
+  "Ll1",
+  "Ll2"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

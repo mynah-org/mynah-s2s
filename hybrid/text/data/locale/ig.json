@@ -37,6 +37,15 @@
   "Satọdee",
   "Sọndee"
  ],
+ "days_abbr": [
+  "Mọn",
+  "Tiu",
+  "Wen",
+  "Tọọ",
+  "Fraị",
+  "Sat",
+  "Sọn"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

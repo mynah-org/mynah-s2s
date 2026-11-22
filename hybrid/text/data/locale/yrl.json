@@ -37,6 +37,15 @@
   "saurú",
   "mituú"
  ],
+ "days_abbr": [
+  "mur",
+  "mmk",
+  "mms",
+  "sup",
+  "yuk",
+  "sau",
+  "mit"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabyte-ita"
+  },
+  "m²": {
+   "one": "{0} meturu kuadaradu",
+   "other": "{0} meturu kuadaradu-ita"
+  },
+  "cm²": {
+   "one": "{0} sẽtimeturu kuadaradu",
+   "other": "{0} sẽtimeturu kuadaradu-ita"
+  },
+  "km²": {
+   "one": "{0} apekatusawa kuadaradu",
+   "other": "{0} apekatusawa kuadaradu-ita"
+  },
+  "m³": {
+   "one": "{0} meturu kúbiku",
+   "other": "{0} meturu kúbiku-ita"
   }
  }
 }

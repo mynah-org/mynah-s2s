@@ -37,6 +37,15 @@
   "şemî",
   "yekşem"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -214,6 +223,18 @@
   "km/h": {
    "one": "{0} km/st",
    "other": "{0} km/st"
+  },
+  "m²": {
+   "one": "{0} metre kare",
+   "other": "{0} metre kare"
+  },
+  "cm²": {
+   "one": "{0} santîmetre kare",
+   "other": "{0} santîmetre kare"
+  },
+  "km²": {
+   "one": "{0} kîlometre kare",
+   "other": "{0} kîlometre kare"
   }
  }
 }

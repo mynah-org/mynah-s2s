@@ -37,6 +37,15 @@
   "Mugivhela",
   "Swondaha"
  ],
+ "days_abbr": [
+  "Mus",
+  "Vhi",
+  "Rar",
+  "Ṋa",
+  "Ṱan",
+  "Mug",
+  "Swo"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

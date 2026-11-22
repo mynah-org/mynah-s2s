@@ -37,6 +37,15 @@
   "Cumartesi",
   "Pazar"
  ],
+ "days_abbr": [
+  "Pzt",
+  "Sal",
+  "Çar",
+  "Per",
+  "Cum",
+  "Cmt",
+  "Paz"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabayt",
    "other": "{0} megabayt"
+  },
+  "m²": {
+   "one": "{0} metrekare",
+   "other": "{0} metrekare"
+  },
+  "cm²": {
+   "one": "{0} santimetrekare",
+   "other": "{0} santimetrekare"
+  },
+  "km²": {
+   "one": "{0} kilometrekare",
+   "other": "{0} kilometrekare"
+  },
+  "m³": {
+   "one": "{0} metreküp",
+   "other": "{0} metreküp"
   }
  }
 }

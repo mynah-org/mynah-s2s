@@ -37,6 +37,15 @@
   "arfininngorneq",
   "sapaat"
  ],
+ "days_abbr": [
+  "ata",
+  "mar",
+  "pin",
+  "sis",
+  "tal",
+  "arf",
+  "sap"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -101,6 +110,18 @@
   "km/h": {
    "one": "{0} kilometeri per nalunaaquttap-akunnera",
    "other": "{0} kilometeri per nalunaaquttap-akunnera"
+  },
+  "m²": {
+   "one": "{0} kvadratmeteri",
+   "other": "{0} kvadratmeteri"
+  },
+  "cm²": {
+   "one": "{0} kvadratsentimeteri",
+   "other": "{0} kvadratsentimeteri"
+  },
+  "km²": {
+   "one": "{0} kvadratkilometeri",
+   "other": "{0} kvadratkilometeri"
   }
  }
 }

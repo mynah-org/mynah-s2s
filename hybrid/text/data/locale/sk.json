@@ -37,6 +37,15 @@
   "sobota",
   "nedeľa"
  ],
+ "days_abbr": [
+  "po",
+  "ut",
+  "st",
+  "št",
+  "pi",
+  "so",
+  "ne"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -316,6 +325,30 @@
    "few": "{0} megabajty",
    "many": "{0} megabajtu",
    "other": "{0} megabajtov"
+  },
+  "m²": {
+   "one": "{0} meter štvorcový",
+   "few": "{0} metre štvorcové",
+   "many": "{0} metra štvorcového",
+   "other": "{0} metrov štvorcových"
+  },
+  "cm²": {
+   "one": "{0} centimeter štvorcový",
+   "few": "{0} centimetre štvorcové",
+   "many": "{0} centimetra štvorcového",
+   "other": "{0} centimetrov štvorcových"
+  },
+  "km²": {
+   "one": "{0} kilometer štvorcový",
+   "few": "{0} kilometre štvorcové",
+   "many": "{0} kilometra štvorcového",
+   "other": "{0} kilometrov štvorcových"
+  },
+  "m³": {
+   "one": "{0} kubický meter",
+   "few": "{0} kubické metre",
+   "many": "{0} kubického metra",
+   "other": "{0} kubických metrov"
   }
  }
 }

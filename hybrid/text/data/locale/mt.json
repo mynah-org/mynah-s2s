@@ -37,6 +37,15 @@
   "Is-Sibt",
   "Il-Ħadd"
  ],
+ "days_abbr": [
+  "Tne",
+  "Tli",
+  "Erb",
+  "Ħam",
+  "Ġim",
+  "Sib",
+  "Ħad"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

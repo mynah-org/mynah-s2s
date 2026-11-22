@@ -37,6 +37,15 @@
   "Olomukaaga",
   "Sabiiti"
  ],
+ "days_abbr": [
+  "Bala",
+  "Kubi",
+  "Kusa",
+  "Kuna",
+  "Kuta",
+  "Muka",
+  "Sabi"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

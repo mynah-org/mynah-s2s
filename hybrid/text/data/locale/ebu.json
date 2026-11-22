@@ -37,6 +37,15 @@
   "NJumamothii",
   "Kiumia"
  ],
+ "days_abbr": [
+  "Tat",
+  "Ine",
+  "Tan",
+  "Arm",
+  "Maa",
+  "NMM",
+  "Kma"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

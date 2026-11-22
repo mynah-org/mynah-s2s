@@ -37,6 +37,15 @@
   "sobota",
   "njedźela"
  ],
+ "days_abbr": [
+  "pón",
+  "wut",
+  "srj",
+  "štw",
+  "pja",
+  "sob",
+  "nje"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -316,6 +325,30 @@
    "two": "{0} megabyteaj",
    "few": "{0} megabytey",
    "other": "{0} megabyteow"
+  },
+  "m²": {
+   "one": "{0} kwadratny meter",
+   "two": "{0} kwadratnej metraj",
+   "few": "{0} kwadratne metry",
+   "other": "{0} kwadratnych metrow"
+  },
+  "cm²": {
+   "one": "{0} kwadratny centimeter",
+   "two": "{0} kwadratnej centimetraj",
+   "few": "{0} kwadratne centimetry",
+   "other": "{0} kwadratnych centimetrow"
+  },
+  "km²": {
+   "one": "{0} kwadratny kilometer",
+   "two": "{0} kwadratnej kilometraj",
+   "few": "{0} kwadratne kilometry",
+   "other": "{0} kwadratnych kilometrow"
+  },
+  "m³": {
+   "one": "{0} kubikny meter",
+   "two": "{0} kubiknej metraj",
+   "few": "{0} kubikne metry",
+   "other": "{0} kubiknych metrow"
   }
  }
 }

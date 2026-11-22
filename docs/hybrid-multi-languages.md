@@ -181,5 +181,10 @@ it, without a restart:
    rules (86 languages, `hybrid/text/data`). A new served language must also get its spoken patterns (how it says
    a time, a date, a price) in `hybrid/text/locales.py` `SPEC`: `hybrid/tests/test_text_all_langs.py` fails until
    it does, and the server's start line (`"text"`) names the languages whose patterns are not verified.
+   The same normaliser reads dimensions ("200x90 cm"), ranges ("10-12 €", "9:00-17:00", "lun-ven"), fractions,
+   Roman numerals of rulers and centuries, words in capitals (spelled with the language's letter names, or read as
+   a word: `hybrid/text/lexis.py`) and the language's common abbreviations. Brand and product names a tenant wants
+   said its own way go in a TSV given with `--respell FILE` (`lang <TAB> written <TAB> spoken`, `*` for every
+   language), applied before anything else.
 5. **Before calling it supported**, run a gate in that language: the model's text, an ASR of the spoken audio and
    the tool ground truth.

@@ -37,6 +37,15 @@
   "Lâyenga",
   "Bikua-ôko"
  ],
+ "days_abbr": [
+  "Bk2",
+  "Bk3",
+  "Bk4",
+  "Bk5",
+  "Lâp",
+  "Lây",
+  "Bk1"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

@@ -37,6 +37,15 @@
   "Asibti",
   "Alhadi"
  ],
+ "days_abbr": [
+  "Ati",
+  "Ata",
+  "Ala",
+  "Alm",
+  "Alz",
+  "Asi",
+  "Alh"
+ ],
  "symbols": {
   "group": " ",
   "decimal": ".",

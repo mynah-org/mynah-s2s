@@ -37,6 +37,15 @@
   "zädel",
   "sudel"
  ],
+ "days_abbr": [
+  "mu.",
+  "tu.",
+  "ve.",
+  "dö.",
+  "fr.",
+  "zä.",
+  "su."
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

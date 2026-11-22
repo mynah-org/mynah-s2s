@@ -37,6 +37,15 @@
   "Loweruka",
   "Lamulungu"
  ],
+ "days_abbr": [
+  "Lem",
+  "Wir",
+  "Tat",
+  "Nai",
+  "San",
+  "Wer",
+  "Mul"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

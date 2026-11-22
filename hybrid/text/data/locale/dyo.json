@@ -37,6 +37,15 @@
   "Sibiti",
   "Dimas"
  ],
+ "days_abbr": [
+  "Ten",
+  "Tal",
+  "Ala",
+  "Ara",
+  "Arj",
+  "Sib",
+  "Dim"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

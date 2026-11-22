@@ -37,6 +37,15 @@
   "Esabato",
   "Chumapiri"
  ],
+ "days_abbr": [
+  "Ctt",
+  "Cmn",
+  "Cmt",
+  "Ars",
+  "Icm",
+  "Est",
+  "Cpr"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

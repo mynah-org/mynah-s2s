@@ -37,6 +37,15 @@
   "Aseer",
   "Dibéer"
  ],
+ "days_abbr": [
+  "Alt",
+  "Tal",
+  "Àla",
+  "Alx",
+  "Àjj",
+  "Ase",
+  "Dib"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

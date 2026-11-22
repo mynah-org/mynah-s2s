@@ -24,6 +24,7 @@
   "sabet",
   "domenega"
  ],
+ "days_abbr": [],
  "symbols": {
   "decimal": ",",
   "group": "’",

@@ -37,6 +37,15 @@
   "Saterdag",
   "Sondag"
  ],
+ "days_abbr": [
+  "Ma.",
+  "Di.",
+  "Wo.",
+  "Do.",
+  "Vr.",
+  "Sa.",
+  "So."
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megagreep",
    "other": "{0} megagreep"
+  },
+  "m²": {
+   "one": "{0} vierkante meter",
+   "other": "{0} vierkante meter"
+  },
+  "cm²": {
+   "one": "{0} vierkante sentimeter",
+   "other": "{0} vierkante sentimeter"
+  },
+  "km²": {
+   "one": "{0} vierkante kilometer",
+   "other": "{0} vierkante kilometer"
+  },
+  "m³": {
+   "one": "{0} kubieke meter",
+   "other": "{0} kubieke meters"
   }
  }
 }

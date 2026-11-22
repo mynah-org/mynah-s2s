@@ -37,6 +37,15 @@
   "Memeneda",
   "Kwasiada"
  ],
+ "days_abbr": [
+  "Dwo",
+  "Ben",
+  "Wuk",
+  "Yaw",
+  "Fia",
+  "Mem",
+  "Kwe"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

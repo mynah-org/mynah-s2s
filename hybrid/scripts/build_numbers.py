@@ -66,7 +66,9 @@ CURRENCIES = "EUR USD GBP CHF JPY KRW INR RUB PLN CZK TRY KES TZS UGX RWF NGN ZA
 UNITS = {"km": "length-kilometer", "m": "length-meter", "cm": "length-centimeter", "mm": "length-millimeter",
          "kg": "mass-kilogram", "g": "mass-gram", "l": "volume-liter", "ml": "volume-milliliter",
          "°C": "temperature-celsius", "%": "concentr-percent", "h": "duration-hour", "min": "duration-minute",
-         "km/h": "speed-kilometer-per-hour", "GB": "digital-gigabyte", "MB": "digital-megabyte"}
+         "km/h": "speed-kilometer-per-hour", "GB": "digital-gigabyte", "MB": "digital-megabyte",
+         "m²": "area-square-meter", "cm²": "area-square-centimeter", "km²": "area-square-kilometer",
+         "m³": "volume-cubic-meter"}
 UP = "↑↑↑"
 PARENT = {"nb": "no", "nn": "no"}                         # a CLDR spellout file without rules inherits these                                                 # CLDR: inherit from the parent locale
 
@@ -102,6 +104,7 @@ def locale_data(main: Path, lang: str) -> dict:
     out["months"] = names("month", "month", "wide", [str(i) for i in range(1, 13)])
     out["months_abbr"] = names("month", "month", "abbreviated", [str(i) for i in range(1, 13)])
     out["days"] = names("day", "day", "wide", ["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
+    out["days_abbr"] = names("day", "day", "abbreviated", ["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
     sym = {}
     for tree in (root, base):
         s = tree.find(".//numbers/symbols[@numberSystem='latn']")

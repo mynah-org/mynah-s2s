@@ -37,6 +37,15 @@
   "zaterdag",
   "zondag"
  ],
+ "days_abbr": [
+  "ma",
+  "di",
+  "wo",
+  "do",
+  "vr",
+  "za",
+  "zo"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "one": "{0} vierkante meter",
+   "other": "{0} vierkante meter"
+  },
+  "cm²": {
+   "one": "{0} vierkante centimeter",
+   "other": "{0} vierkante centimeter"
+  },
+  "km²": {
+   "one": "{0} vierkante kilometer",
+   "other": "{0} vierkante kilometer"
+  },
+  "m³": {
+   "one": "{0} kubieke meter",
+   "other": "{0} kubieke meter"
   }
  }
 }

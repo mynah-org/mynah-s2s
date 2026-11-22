@@ -37,6 +37,15 @@
   "Sayass",
   "Yanass"
  ],
+ "days_abbr": [
+  "San",
+  "Kraḍ",
+  "Kuẓ",
+  "Sam",
+  "Sḍis",
+  "Say",
+  "Yan"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -238,6 +247,22 @@
   "MB": {
    "one": "{0} amigaṭamdan",
    "other": "{0} imigaṭamḍanen"
+  },
+  "m²": {
+   "one": "{0} n mitra uzmir-sin",
+   "other": "{0} n mitrat uzmir-sin"
+  },
+  "cm²": {
+   "one": "{0} n usantimiter uzmir-sin",
+   "other": "{0} n yisantimitren uzmir-sin"
+  },
+  "km²": {
+   "one": "{0} n ukilumiter uzmir-sin",
+   "other": "{0} n yikilumitren uzmir-sin"
+  },
+  "m³": {
+   "one": "{0} umitr uzmir-kraḍ",
+   "other": "{0} yimitren uzmir-kraḍ"
   }
  }
 }

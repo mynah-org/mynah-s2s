@@ -37,6 +37,15 @@
   "Ngeso",
   "Jumapil"
  ],
+ "days_abbr": [
+  "WUT",
+  "TAR",
+  "TAD",
+  "TAN",
+  "TAB",
+  "NGS",
+  "JMP"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

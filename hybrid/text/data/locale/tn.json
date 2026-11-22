@@ -37,6 +37,15 @@
   "Matlhatso",
   "Tshipi"
  ],
+ "days_abbr": [
+  "Mos",
+  "Labb",
+  "Labr",
+  "Labn",
+  "Labt",
+  "Mat",
+  "Tsh"
+ ],
  "symbols": {
   "group": "’",
   "decimal": ".",

@@ -37,6 +37,15 @@
   "Sabtu",
   "Minggu"
  ],
+ "days_abbr": [
+  "Sen",
+  "Sel",
+  "Rab",
+  "Kam",
+  "Jum",
+  "Sab",
+  "Min"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -211,6 +220,18 @@
   },
   "MB": {
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "other": "{0} meter persegi"
+  },
+  "cm²": {
+   "other": "{0} sentimeter persegi"
+  },
+  "km²": {
+   "other": "{0} kilometer persegi"
+  },
+  "m³": {
+   "other": "{0} meter kubik"
   }
  }
 }

@@ -37,6 +37,15 @@
   "larunbata",
   "igandea"
  ],
+ "days_abbr": [
+  "al.",
+  "ar.",
+  "az.",
+  "og.",
+  "or.",
+  "lr.",
+  "ig."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "one": "{0} metro karratu",
+   "other": "{0} metro karratu"
+  },
+  "cm²": {
+   "one": "{0} zentimetro karratu",
+   "other": "{0} zentimetro karratu"
+  },
+  "km²": {
+   "one": "{0} kilometro karratu",
+   "other": "{0} kilometro karratu"
+  },
+  "m³": {
+   "one": "{0} metro kubiko",
+   "other": "{0} metro kubiko"
   }
  }
 }

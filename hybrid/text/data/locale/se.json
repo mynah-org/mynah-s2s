@@ -37,6 +37,15 @@
   "lávvardat",
   "sotnabeaivi"
  ],
+ "days_abbr": [
+  "vuos",
+  "maŋ",
+  "gask",
+  "duor",
+  "bear",
+  "láv",
+  "sotn"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -118,6 +127,16 @@
    "one": "{0} kilomehter kohti diibmu",
    "two": "{0} kilomehtera kohti diibmu",
    "other": "{0} kilomehtera kohti diibmu"
+  },
+  "m²": {
+   "one": "{0} neliömehter",
+   "two": "{0} neliömehtera",
+   "other": "{0} neliömehtera"
+  },
+  "km²": {
+   "one": "{0} neliökilomehter",
+   "two": "{0} neliökilomehtera",
+   "other": "{0} neliökilomehtera"
   }
  }
 }

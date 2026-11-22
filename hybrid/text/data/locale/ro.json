@@ -37,6 +37,15 @@
   "sâmbătă",
   "duminică"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -279,6 +288,26 @@
    "one": "{0} megabyte",
    "few": "{0} megabyți",
    "other": "{0} de megabyți"
+  },
+  "m²": {
+   "one": "{0} metru pătrat",
+   "few": "{0} metri pătrați",
+   "other": "{0} de metri pătrați"
+  },
+  "cm²": {
+   "one": "{0} centimetru pătrat",
+   "few": "{0} centimetri pătrați",
+   "other": "{0} de centimetri pătrați"
+  },
+  "km²": {
+   "one": "{0} kilometru pătrat",
+   "few": "{0} kilometri pătrați",
+   "other": "{0} de kilometri pătrați"
+  },
+  "m³": {
+   "one": "{0} metru cub",
+   "few": "{0} metri cubi",
+   "other": "{0} de metri cubi"
   }
  }
 }

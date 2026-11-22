@@ -37,6 +37,15 @@
   "uMgcibelo",
   "Lisontfo"
  ],
+ "days_abbr": [
+  "Mso",
+  "Bil",
+  "Tsa",
+  "Ne",
+  "Hla",
+  "Mgc",
+  "Son"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

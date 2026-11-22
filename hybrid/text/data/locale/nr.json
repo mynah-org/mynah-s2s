@@ -37,6 +37,15 @@
   "umGqibelo",
   "uSonto"
  ],
+ "days_abbr": [
+  "Mvu",
+  "Bil",
+  "Tha",
+  "Ne",
+  "Hla",
+  "Gqi",
+  "Son"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

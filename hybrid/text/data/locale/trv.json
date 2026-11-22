@@ -37,6 +37,15 @@
   "tgMataru jiyax iyax sngayan",
   "Jiyax sngayan"
  ],
+ "days_abbr": [
+  "Kin",
+  "Dha",
+  "Tru",
+  "Spa",
+  "Rim",
+  "Mat",
+  "Emp"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

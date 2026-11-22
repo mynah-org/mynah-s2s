@@ -37,6 +37,15 @@
   "sabeda",
   "domënia"
  ],
+ "days_abbr": [
+  "lön",
+  "mert",
+  "merc",
+  "jöb",
+  "vën",
+  "sab",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

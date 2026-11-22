@@ -37,6 +37,15 @@
   "Qunxa Sambat",
   "Naba Sambat"
  ],
+ "days_abbr": [
+  "San",
+  "Sal",
+  "Rab",
+  "Cam",
+  "Jum",
+  "Qun",
+  "Nab"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

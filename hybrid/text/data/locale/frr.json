@@ -37,6 +37,15 @@
   "Saninj",
   "Söndai"
  ],
+ "days_abbr": [
+  "Mun",
+  "Tei",
+  "Wed",
+  "Tür",
+  "Fre",
+  "San",
+  "Sön"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -211,6 +220,15 @@
   },
   "MB": {
    "other": "{0} megabyte"
+  },
+  "cm²": {
+   "other": "{0} kwadrootsentimeetern"
+  },
+  "km²": {
+   "other": "{0} kwadrootkilomeetern"
+  },
+  "m³": {
+   "other": "{0} kubiik meetern"
   }
  }
 }

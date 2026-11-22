@@ -37,6 +37,15 @@
   "Sábado",
   "Domingo"
  ],
+ "days_abbr": [
+  "Lun",
+  "Mar",
+  "Mié",
+  "Jue",
+  "Vie",
+  "Sab",
+  "Dom"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -189,6 +198,18 @@
   },
   "min": {
    "other": "{0} minuto"
+  },
+  "m²": {
+   "other": "{0} metro cuadrado"
+  },
+  "cm²": {
+   "other": "{0} centímetro cuadrado"
+  },
+  "km²": {
+   "other": "{0} kilómetro cuadrado"
+  },
+  "m³": {
+   "other": "{0} metro cúbico"
   }
  }
 }

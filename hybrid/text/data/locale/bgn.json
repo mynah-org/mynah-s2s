@@ -3,6 +3,7 @@
  "months": [],
  "months_abbr": [],
  "days": [],
+ "days_abbr": [],
  "symbols": {
   "decimal": "٫",
   "group": "،",

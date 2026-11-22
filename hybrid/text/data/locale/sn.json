@@ -37,6 +37,15 @@
   "Mugovera",
   "Svondo"
  ],
+ "days_abbr": [
+  "Muv",
+  "Chp",
+  "Cht",
+  "Chn",
+  "Chs",
+  "Mug",
+  "Svo"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

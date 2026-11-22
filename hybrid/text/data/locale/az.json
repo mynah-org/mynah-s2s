@@ -37,6 +37,15 @@
   "şənbə",
   "bazar"
  ],
+ "days_abbr": [
+  "B.e.",
+  "Ç.a.",
+  "Ç.",
+  "C.a.",
+  "C.",
+  "Ş.",
+  "B."
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} meqabayt",
    "other": "{0} meqabayt"
+  },
+  "m²": {
+   "one": "{0} kvadrat metr",
+   "other": "{0} kvadrat metr"
+  },
+  "cm²": {
+   "one": "{0} kvadrat santimetr",
+   "other": "{0} kvadrat santimetr"
+  },
+  "km²": {
+   "one": "{0} kvadrat kilometr",
+   "other": "{0} kvadrat kilometr"
+  },
+  "m³": {
+   "one": "{0} kub metr",
+   "other": "{0} kub metr"
   }
  }
 }

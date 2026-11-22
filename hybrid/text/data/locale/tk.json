@@ -37,6 +37,15 @@
   "şenbe",
   "ýekşenbe"
  ],
+ "days_abbr": [
+  "duş",
+  "siş",
+  "çar",
+  "pen",
+  "ann",
+  "şen",
+  "ýek"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -246,6 +255,22 @@
   "MB": {
    "one": "{0} megabaýt",
    "other": "{0} megabaýt"
+  },
+  "m²": {
+   "one": "{0} inedördül metr",
+   "other": "{0} inedördül metr"
+  },
+  "cm²": {
+   "one": "{0} inedördül santimetr",
+   "other": "{0} inedördül santimetr"
+  },
+  "km²": {
+   "one": "{0} inedördül kilometr",
+   "other": "{0} inedördül kilometr"
+  },
+  "m³": {
+   "one": "{0} kub metr",
+   "other": "{0} kub metr"
   }
  }
 }

@@ -37,6 +37,15 @@
   "Jumamosi",
   "Mulungu"
  ],
+ "days_abbr": [
+  "Jtt",
+  "Jnn",
+  "Jtn",
+  "Alh",
+  "Iju",
+  "Jmo",
+  "Mul"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

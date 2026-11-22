@@ -37,6 +37,15 @@
   "sábado",
   "domingo"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabytes"
+  },
+  "m²": {
+   "one": "{0} metro cadrado",
+   "other": "{0} metros cadrados"
+  },
+  "cm²": {
+   "one": "{0} centímetro cadrado",
+   "other": "{0} centímetros cadrados"
+  },
+  "km²": {
+   "one": "{0} quilómetro cadrado",
+   "other": "{0} quilómetros cadrados"
+  },
+  "m³": {
+   "one": "{0} metro cúbico",
+   "other": "{0} metros cúbicos"
   }
  }
 }

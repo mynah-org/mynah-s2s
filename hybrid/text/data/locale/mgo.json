@@ -37,6 +37,15 @@
   "Aneg 7",
   "Aneg 1"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

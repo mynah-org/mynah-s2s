@@ -37,6 +37,15 @@
   "sani vara",
   "aadi vara"
  ],
+ "days_abbr": [
+  "smba",
+  "manga",
+  "puda",
+  "laki",
+  "sukru",
+  "sani",
+  "aadi"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

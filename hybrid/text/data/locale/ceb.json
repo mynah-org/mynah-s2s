@@ -37,6 +37,15 @@
   "Sabado",
   "Domingo"
  ],
+ "days_abbr": [
+  "Lun",
+  "Mar",
+  "Miy",
+  "Huw",
+  "Biy",
+  "Sab",
+  "Dom"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -244,6 +253,22 @@
   "MB": {
    "one": "{0} ka megabyte",
    "other": "{0} ka mga megabyte"
+  },
+  "m²": {
+   "one": "{0} ka metro kwadrado",
+   "other": "{0} ka mga metro kwadrado"
+  },
+  "cm²": {
+   "one": "{0} ka sentimetro kwadrado",
+   "other": "{0} ka mga sentimetro kwadrado"
+  },
+  "km²": {
+   "one": "{0} ka kilometro kwadrado",
+   "other": "{0} ka mga kilometro kwadrado"
+  },
+  "m³": {
+   "one": "{0} ka cubic meter",
+   "other": "{0} ka mga cubic meter"
   }
  }
 }

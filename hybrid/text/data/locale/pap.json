@@ -37,6 +37,15 @@
   "djasabra",
   "djadumingu"
  ],
+ "days_abbr": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

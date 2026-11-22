@@ -37,6 +37,15 @@
   "sonda",
   "dumengia"
  ],
+ "days_abbr": [
+  "gli",
+  "ma",
+  "me",
+  "gie",
+  "ve",
+  "so",
+  "du"
+ ],
  "symbols": {
   "group": "’",
   "minusSign": "−",

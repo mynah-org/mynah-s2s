@@ -37,6 +37,15 @@
   "lávurduv",
   "pasepeeivi"
  ],
+ "days_abbr": [
+  "vuo",
+  "maj",
+  "kos",
+  "tuo",
+  "vás",
+  "láv",
+  "pas"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

@@ -37,6 +37,15 @@
   "dies Saturni",
   "dies Solis"
  ],
+ "days_abbr": [
+  "Lun",
+  "Mar",
+  "Mer",
+  "Iov",
+  "Ven",
+  "Sat",
+  "Sol"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

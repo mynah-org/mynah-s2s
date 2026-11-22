@@ -37,6 +37,15 @@
   "Asiḍyas",
   "Asamas"
  ],
+ "days_abbr": [
+  "Ayn",
+  "Asn",
+  "Akr",
+  "Akw",
+  "Asm",
+  "Asḍ",
+  "Asa"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

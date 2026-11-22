@@ -37,6 +37,15 @@
   "sobota",
   "niydziela"
  ],
+ "days_abbr": [
+  "pyń",
+  "wto",
+  "str",
+  "szt",
+  "piō",
+  "sob",
+  "niy"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -94,6 +103,18 @@
   },
   "MB": {
    "other": "{0} megabajta"
+  },
+  "m²": {
+   "other": "{0} metra kwadratowego"
+  },
+  "cm²": {
+   "other": "{0} cyntymetra kwadratowego"
+  },
+  "km²": {
+   "other": "{0} kilōmetra kwadratowego"
+  },
+  "m³": {
+   "other": "{0} metra sześciynnego"
   }
  }
 }

@@ -37,6 +37,15 @@
   "Ijumamosi",
   "Ijumapili"
  ],
+ "days_abbr": [
+  "Ijt",
+  "Ijn",
+  "Ijtn",
+  "Alh",
+  "Iju",
+  "Ijm",
+  "Ijp"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

@@ -37,6 +37,15 @@
   "Samštag",
   "Sunntag"
  ],
+ "days_abbr": [
+  "Män",
+  "Ziš",
+  "Mit",
+  "Fró",
+  "Fri",
+  "Sam",
+  "Sun"
+ ],
  "symbols": {
   "decimal": ",",
   "group": "’",

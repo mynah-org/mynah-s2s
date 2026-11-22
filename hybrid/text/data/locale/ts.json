@@ -37,6 +37,15 @@
   "Mugqivela",
   "Sonta"
  ],
+ "days_abbr": [
+  "Mus",
+  "Bir",
+  "Har",
+  "Ne",
+  "Tlh",
+  "Mug",
+  "Son"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",

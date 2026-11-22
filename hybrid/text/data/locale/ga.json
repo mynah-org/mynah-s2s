@@ -37,6 +37,15 @@
   "Dé Sathairn",
   "Dé Domhnaigh"
  ],
+ "days_abbr": [
+  "Luan",
+  "Máirt",
+  "Céad",
+  "Déar",
+  "Aoine",
+  "Sath",
+  "Domh"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -327,6 +336,34 @@
    "few": "{0} mheigibheart",
    "many": "{0} meigibheart",
    "other": "{0} meigibheart"
+  },
+  "m²": {
+   "one": "{0} mhéadar cearnach",
+   "two": "{0} mhéadar chearnacha",
+   "few": "{0} mhéadar chearnacha",
+   "many": "{0} méadar chearnacha",
+   "other": "{0} méadar cearnach"
+  },
+  "cm²": {
+   "one": "{0} cheintiméadar cearnach",
+   "two": "{0} cheintiméadar chearnacha",
+   "few": "{0} cheintiméadar chearnacha",
+   "many": "{0} gceintiméadar chearnacha",
+   "other": "{0} ceintiméadar cearnach"
+  },
+  "km²": {
+   "one": "{0} chiliméadar cearnach",
+   "two": "{0} chiliméadar chearnacha",
+   "few": "{0} chiliméadar chearnacha",
+   "many": "{0} gciliméadar chearnacha",
+   "other": "{0} ciliméadar cearnach"
+  },
+  "m³": {
+   "one": "{0} mhéadar ciúbach",
+   "two": "{0} mhéadar chiúbacha",
+   "few": "{0} mhéadar chiúbacha",
+   "many": "{0} méadar chiúbacha",
+   "other": "{0} méadar ciúbach"
   }
  }
 }

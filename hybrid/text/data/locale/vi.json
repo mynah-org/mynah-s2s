@@ -37,6 +37,15 @@
   "Thứ Bảy",
   "Chủ Nhật"
  ],
+ "days_abbr": [
+  "Th 2",
+  "Th 3",
+  "Th 4",
+  "Th 5",
+  "Th 6",
+  "Th 7",
+  "CN"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -202,6 +211,18 @@
   },
   "MB": {
    "other": "{0} megabyte"
+  },
+  "m²": {
+   "other": "{0} mét vuông"
+  },
+  "cm²": {
+   "other": "{0} xentimét vuông"
+  },
+  "km²": {
+   "other": "{0} kilômét vuông"
+  },
+  "m³": {
+   "other": "{0} mét khối"
   }
  }
 }

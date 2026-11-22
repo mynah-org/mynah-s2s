@@ -37,6 +37,15 @@
   "šeštadienis",
   "sekmadienis"
  ],
+ "days_abbr": [
+  "pr",
+  "an",
+  "tr",
+  "kt",
+  "pn",
+  "št",
+  "sk"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -316,6 +325,30 @@
    "few": "{0} megabaitai",
    "many": "{0} megabaito",
    "other": "{0} megabaitų"
+  },
+  "m²": {
+   "one": "{0} kvadratinis metras",
+   "few": "{0} kvadratiniai metrai",
+   "many": "{0} kvadratinio metro",
+   "other": "{0} kvadratinių metrų"
+  },
+  "cm²": {
+   "one": "{0} kvadratinis centimetras",
+   "few": "{0} kvadratiniai centimetrai",
+   "many": "{0} kvadratinio centimetro",
+   "other": "{0} kvadratinių centimetrų"
+  },
+  "km²": {
+   "one": "{0} kvadratinis kilometras",
+   "few": "{0} kvadratiniai kilometrai",
+   "many": "{0} kvadratinio kilometro",
+   "other": "{0} kvadratinių kilometrų"
+  },
+  "m³": {
+   "one": "{0} kubinis metras",
+   "few": "{0} kubiniai metrai",
+   "many": "{0} kubinio metro",
+   "other": "{0} kubinių metrų"
   }
  }
 }

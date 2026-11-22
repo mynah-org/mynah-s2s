@@ -37,6 +37,15 @@
   "sábadu",
   "domingu"
  ],
+ "days_abbr": [
+  "llu",
+  "mar",
+  "mié",
+  "xue",
+  "vie",
+  "sáb",
+  "dom"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabyte",
    "other": "{0} megabytes"
+  },
+  "m²": {
+   "one": "{0} metru cuadráu",
+   "other": "{0} metros cuadraos"
+  },
+  "cm²": {
+   "one": "{0} centímetru cuadráu",
+   "other": "{0} centímetros cuadraos"
+  },
+  "km²": {
+   "one": "{0} kilómetru cuadráu",
+   "other": "{0} kilómetros cuadraos"
+  },
+  "m³": {
+   "one": "{0} metru cúbicu",
+   "other": "{0} metros cúbicos"
   }
  }
 }

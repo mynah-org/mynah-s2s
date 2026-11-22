@@ -37,6 +37,15 @@
   "Satertaxtsees",
   "Sontaxtsees"
  ],
+ "days_abbr": [
+  "Ma",
+  "De",
+  "Wu",
+  "Do",
+  "Fr",
+  "Sat",
+  "Son"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

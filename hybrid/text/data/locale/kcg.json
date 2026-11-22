@@ -37,6 +37,15 @@
   "Asabat",
   "Ladi"
  ],
+ "days_abbr": [
+  "Tan",
+  "Tal",
+  "Lar",
+  "Lam",
+  "Jum",
+  "Asa",
+  "Lad"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

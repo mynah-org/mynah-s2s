@@ -37,6 +37,15 @@
   "sneon",
   "snein"
  ],
+ "days_abbr": [
+  "mo",
+  "ti",
+  "wo",
+  "to",
+  "fr",
+  "so",
+  "si"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",
@@ -226,6 +235,14 @@
   "km/h": {
    "one": "{0} kilometer de oere",
    "other": "{0} kilometer de oere"
+  },
+  "m²": {
+   "one": "{0} fjouwerkante meter",
+   "other": "{0} fjouwerkante meter"
+  },
+  "km²": {
+   "one": "{0} fjouwerkante kilometer",
+   "other": "{0} fjouwerkante kilometer"
   }
  }
 }

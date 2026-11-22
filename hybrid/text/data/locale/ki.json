@@ -37,6 +37,15 @@
   "Njumamothi",
   "Kiumia"
  ],
+ "days_abbr": [
+  "NTT",
+  "NMN",
+  "NMT",
+  "ART",
+  "NMA",
+  "NMM",
+  "KMA"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

@@ -37,6 +37,15 @@
   "Jumamóosi",
   "Jumapíiri"
  ],
+ "days_abbr": [
+  "Táatu",
+  "Íne",
+  "Táano",
+  "Alh",
+  "Ijm",
+  "Móosi",
+  "Píili"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

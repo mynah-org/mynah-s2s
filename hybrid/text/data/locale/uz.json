@@ -37,6 +37,15 @@
   "shanba",
   "yakshanba"
  ],
+ "days_abbr": [
+  "Dush",
+  "Sesh",
+  "Chor",
+  "Pay",
+  "Jum",
+  "Shan",
+  "Yak"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -238,6 +247,22 @@
   "MB": {
    "one": "{0} megabayt",
    "other": "{0} megabayt"
+  },
+  "m²": {
+   "one": "{0} kvadrat metr",
+   "other": "{0} kvadrat metr"
+  },
+  "cm²": {
+   "one": "{0} kvadrat santimetr",
+   "other": "{0} kvadrat santimetr"
+  },
+  "km²": {
+   "one": "{0} kvadrat kilometr",
+   "other": "{0} kvadrat kilometr"
+  },
+  "m³": {
+   "one": "{0} kub metr",
+   "other": "{0} kub metr"
   }
  }
 }

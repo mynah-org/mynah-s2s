@@ -37,6 +37,15 @@
   "Sátọdè",
   "Sọ́ndè"
  ],
+ "days_abbr": [
+  "Mọ́n",
+  "Tiú",
+  "Wẹ́n",
+  "Tọ́z",
+  "Fraí",
+  "Sát",
+  "Sọ́n"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
@@ -238,6 +247,22 @@
   "MB": {
    "one": "{0} Mẹ́gábait",
    "other": "{0} Mẹ́gábait"
+  },
+  "m²": {
+   "one": "{0} Skwiá Míta",
+   "other": "{0} Skwiá Míta"
+  },
+  "cm²": {
+   "one": "{0} Skwiá Sẹntímíta",
+   "other": "{0} Skwiá Sẹntímíta"
+  },
+  "km²": {
+   "one": "{0} Skwiá Kilómíta",
+   "other": "{0} Skwiá Kilómíta"
+  },
+  "m³": {
+   "one": "{0} Kúbík Míta",
+   "other": "{0} Kúbík Míta"
   }
  }
 }

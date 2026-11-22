@@ -37,6 +37,15 @@
   "Moqebelo",
   "Sontaha"
  ],
+ "days_abbr": [
+  "Mma",
+  "Bed",
+  "Rar",
+  "Ne",
+  "Hla",
+  "Moq",
+  "Son"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

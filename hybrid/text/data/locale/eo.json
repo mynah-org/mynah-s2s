@@ -37,6 +37,15 @@
   "sabato",
   "dimanĉo"
  ],
+ "days_abbr": [
+  "lu",
+  "ma",
+  "me",
+  "ĵa",
+  "ve",
+  "sa",
+  "di"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -238,6 +247,18 @@
   "MB": {
    "one": "{0} megabajto",
    "other": "{0} megabajtoj"
+  },
+  "m²": {
+   "one": "{0} kvadrata metro",
+   "other": "{0} kvadrataj metroj"
+  },
+  "cm²": {
+   "one": "{0} kvadrata centimetro",
+   "other": "{0} kvadrataj centimetroj"
+  },
+  "km²": {
+   "one": "{0} kvadrata kilometro",
+   "other": "{0} kvadrataj kilometroj"
   }
  }
 }

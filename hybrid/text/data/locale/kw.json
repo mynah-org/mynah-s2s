@@ -37,6 +37,15 @@
   "dy Sadorn",
   "dy Sul"
  ],
+ "days_abbr": [
+  "Lun",
+  "Mth",
+  "Mhr",
+  "Yow",
+  "Gwe",
+  "Sad",
+  "Sul"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",

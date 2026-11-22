@@ -37,6 +37,15 @@
   "e shtunë",
   "e diel"
  ],
+ "days_abbr": [
+  "hën",
+  "mar",
+  "mër",
+  "enj",
+  "pre",
+  "sht",
+  "die"
+ ],
  "symbols": {
   "decimal": ",",
   "group": " ",
@@ -242,6 +251,22 @@
   "MB": {
    "one": "{0} megabajt",
    "other": "{0} megabajt"
+  },
+  "m²": {
+   "one": "{0} metër katror",
+   "other": "{0} metra katrore"
+  },
+  "cm²": {
+   "one": "{0} centimetër katror",
+   "other": "{0} centimetra katrore"
+  },
+  "km²": {
+   "one": "{0} kilometër katror",
+   "other": "{0} kilometra katrore"
+  },
+  "m³": {
+   "one": "{0} metër kub",
+   "other": "{0} metra kub"
   }
  }
 }

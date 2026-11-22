@@ -37,6 +37,15 @@
   "Jumamosi",
   "Sabato"
  ],
+ "days_abbr": [
+  "Jtt",
+  "Jnn",
+  "Jtn",
+  "Ara",
+  "Iju",
+  "Jmo",
+  "Sab"
+ ],
  "symbols": {
   "decimal": ",",
   "group": ".",

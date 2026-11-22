@@ -37,6 +37,15 @@
   "Orwamukaaga",
   "Sande"
  ],
+ "days_abbr": [
+  "ORK",
+  "OKB",
+  "OKS",
+  "OKN",
+  "OKT",
+  "OMK",
+  "SAN"
+ ],
  "symbols": {
   "decimal": ".",
   "group": ",",
