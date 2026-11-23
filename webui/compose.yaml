@@ -1,0 +1,17 @@
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      WEBUI_HOST: ${WEBUI_HOST:?set WEBUI_HOST in webui/.env}
+      WEBUI_USER: ${WEBUI_USER:?set WEBUI_USER in webui/.env}
+      WEBUI_PASSWORD_HASH: ${WEBUI_PASSWORD_HASH:?set WEBUI_PASSWORD_HASH in webui/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

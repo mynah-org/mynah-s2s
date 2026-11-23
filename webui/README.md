@@ -183,3 +183,29 @@ https://<public-ip>:<port> {
 
 Anyone who reaches the port can use the GPU behind it: keep the password and
 stop the proxy when done.
+
+### LAN access with Docker Compose
+
+For a Linux GPU host such as DGX2, `compose.yaml` runs only Caddy. The engine
+and bridge stay on the host, so the container does not need CUDA, model mounts,
+or the Python environment. Caddy exposes one HTTPS origin and proxies the page
+and its WebSocket while keeping ports `8787` and `8788` on localhost.
+
+From `webui/` on the host:
+
+```bash
+cp .env.example .env
+# Set WEBUI_HOST to the host's LAN IP or a DNS name visible to the client.
+# Replace WEBUI_PASSWORD_HASH with:
+docker run --rm caddy:2.10-alpine caddy hash-password --plaintext 'choose-a-password'
+docker compose up -d
+```
+
+Open `https://<WEBUI_HOST>` from a LAN client and sign in with `WEBUI_USER`.
+The first certificate is issued by Caddy's local CA. Install Caddy's root CA
+on the client for a warning-free browser session; otherwise accept the browser
+warning once. Microphone capture requires HTTPS, and the browser must be able
+to resolve `WEBUI_HOST` to the host's LAN address.
+
+The Caddy data volume preserves the local CA across restarts. Stop it with
+`docker compose down`; this does not stop the GPU engine or the bridge.
