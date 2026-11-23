@@ -14,7 +14,7 @@ It is a full-duplex voice agent assembled from separate open models, with no tra
 |---|---|---|
 | **ears**: streaming transcript + turn-taking (end of turn, barge-in, backchannel) | [NVIDIA Nemotron 3.5 ASR Streaming 0.6B](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) with the [Tyger](https://huggingface.co/nineninesix/tyger) turn-taking GRU (one bundle) | OpenMDW-1.1 |
 | **brain**: the reply and the tool calls | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B), int8 weights on our own inference engine | Apache-2.0 |
-| **talker**: the voice | [Kyutai Pocket TTS](https://huggingface.co/kyutai/pocket-tts), voice cloning from one reference clip; each language a 4-bit delta on a shared English base. Opt-in: one phoneme-input Pocket model for 14 languages ([modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) | CC-BY-4.0 (community languages: their own open licence) |
+| **talker**: the voice | one phoneme-input Pocket model for 14 languages by default ([modes.md](modes.md#talker-modes-phoneme-input-pocket-tts)); `TALKER=delta` selects the legacy Kyutai English-base + per-language 4-bit deltas | CC-BY-4.0 (community languages: their own open licence) |
 
 The voicechat engine (`v2/`, one 11B duplex model, English only) and the earlier Frankenstein v1 design
 (`frankenstein/`) stay in the repository unchanged. The hybrid engine (both profiles) lives in `hybrid/`. Its design notes are in
@@ -66,8 +66,8 @@ The brain and the talker are plugins behind small interfaces: `llm/base.py` (sub
 protocol (say / cancel / poll audio). Other models can replace them without touching the duplex control.
 
 - **Brain:** the presets above.
-- **Talker: Kyutai Pocket TTS is the default, and the one we recommend.** It is small and cheap per session. It
-  clones a voice from one clip and runs many languages as small deltas on one shared base (see the language page).
+- **Talker: phoneme-input Pocket TTS is the default.** One model serves 14 languages in one batch without swapping
+  delta packages. `TALKER=delta` keeps the legacy English-base + per-language delta loader for comparison.
   Other talkers we used in this project:
   - **Sophon Flash** (Qwen3-TTS, 12 Hz codec): the talker of Frankenstein v1, good zero-shot clones in IT / FR /
     EN. It has a process adapter here (`--runtime procs --talker flash`), but it is not wired into the
@@ -87,11 +87,12 @@ protocol (say / cancel / poll audio). Other models can replace them without touc
 pip install -r hybrid/requirements.txt
 # 2. the weights: Italian, English, French (the Pocket TTS repository is gated: accept its terms on the model page)
 export HF_TOKEN=...            # a Hugging Face read token
-make hybrid-multi-setup                  # = python hybrid/scripts/setup_multi.py --langs it,en,fr
+make hybrid-multi-setup                  # default: also fetch the EU phoneme model and its voices
 #    other languages: make hybrid-multi-setup HYBRID_LANGS=it,en,fr,de   (dry run: add --dry-run to the script)
 # 3. run
 make hybrid-multi                        # server + web UI on http://127.0.0.1:8787: pick a language, tap to talk (= make hybrid-multi)
 make hybrid-multi-serve                  # or only the WebSocket server on :8772
+#    legacy comparison: add TALKER=delta to setup and run targets
 ```
 
 `hybrid-multi-setup` writes the model paths to `~/mynah-s2s/hf/hybrid-multi.env`. The other `f2-*` targets read that file

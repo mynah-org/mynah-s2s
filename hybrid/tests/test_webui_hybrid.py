@@ -192,7 +192,7 @@ def test_microphone_goes_out_at_16_khz_without_dropping_samples():
     src = "const IN_RATE = 16000;\n"
     src += re.search(r"function micRate\(.*?\n", js).group(0)
     src += re.search(r"function decimate\(.*?\n}\n", js, re.S).group(0)
-    assert "input_rate: mode === \"demo\" ? IN_RATE : micRate(S.inCtx.sampleRate)" in js
+    assert "input_rate: mode === \"demo\" ? IN_RATE : (S.mic.worklet ? IN_RATE : micRate(S.inCtx.sampleRate))" in js
     src += """
     let carry = null, total = 0, ok = true;
     for (let b = 0; b < 30; b++) {
@@ -204,3 +204,15 @@ def test_microphone_goes_out_at_16_khz_without_dropping_samples():
     """
     out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.split()
     assert out == ["16000", "44100", "16000", str(30 * 2048 // 3), str(30 * 2048 % 3), "true"]
+
+
+def test_microphone_capture_uses_an_audio_worklet_and_refreshes_live_assets():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    js = (root / "webui/hybrid/hybrid.js").read_text()
+    worklet = (root / "webui/hybrid/mic-worklet.js").read_text()
+    server = (root / "webui/server.py").read_text()
+    assert 'audioWorklet.addModule("/hybrid/mic-worklet.js?v=1")' in js
+    assert 'new AudioWorkletNode(ctx, "mynah-mic"' in js
+    assert 'registerProcessor("mynah-mic", MynahMicProcessor)' in worklet
+    assert 'self.send_header("Cache-Control", "no-store")' in server

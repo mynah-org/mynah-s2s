@@ -186,6 +186,13 @@ class StaticHandler(SimpleHTTPRequestHandler):
 
     server_version = "MynahWebUI/0.1"
 
+    def end_headers(self):
+        # The hybrid page and its AudioWorklet are a live lab client. A stale JS bundle can silently keep an old
+        # microphone pacing algorithm after a deploy, so browsers must revalidate these assets on every load.
+        if urlparse(self.path).path.startswith("/hybrid/"):
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def __init__(self, *args, directory: str, **kwargs):
         super().__init__(*args, directory=directory, **kwargs)
 

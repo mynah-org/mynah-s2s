@@ -11,7 +11,7 @@ of open models (ears, LLM with tools, talker), with a model mix for 15 languages
 
 | | languages | set up (once) | run | GPU memory (peak, all processes, 8 sessions) |
 |---|---|---|---|---|
-| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 17.7 GiB (delta, 3 languages in VRAM; 18.8 with all 15); 21.6 GiB with `TALKER=phonemes` |
+| **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 21.6 GiB (phoneme model); legacy delta: 17.7 GiB with 3 languages in VRAM, 18.8 with all 15 |
 | **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 18.9 GiB idle, 23.4 GiB with 8 sessions (AfricaTTS, Omni 1B int4); 23.5 GiB with `TALKER=phonemes` |
 | **voicechat** (NVIDIA 11B) | English | `make setup-all` | `make voicechat` | 46 GB or more |
 
@@ -44,7 +44,8 @@ simulated caller talks to the agent) and read the traces.
 **One option changes the talker** (details [below](#talker-two-ways-to-speak-many-languages)):
 
 ```bash
-make hybrid-multi-setup TALKER=phonemes   && make hybrid-multi TALKER=phonemes     # one model, 14 languages
+make hybrid-multi-setup                    && make hybrid-multi                    # default: one model, 14 languages
+make hybrid-multi-setup TALKER=delta       && make hybrid-multi TALKER=delta       # optional legacy delta loader
 make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes   # one model, 7 African languages
 ```
 
@@ -75,8 +76,8 @@ sentence. Many sessions share the models and are batched together, each session 
 | turn-taking | Tyger GRU on the Nemotron encoder | the same, plus an energy / hangover guard |
 | user text | the ears' streaming transcript (an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn: the ears' ASR has no prompt for most African languages |
 | LLM | Qwen3.5 4B, int8, on our own batched engine with CUDA graphs | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA, same engine |
-| talker (default) | Pocket TTS: an English base + a 4-bit delta per language | AfricaTTS: one 110M model, phonemes per language (non-commercial weights) |
-| talker (opt-in) | one phoneme-input Pocket model, 14 languages | one phoneme-input Pocket model, 7 languages |
+| talker (default) | one phoneme-input Pocket model, 14 languages | AfricaTTS: one 110M model, phonemes per language (non-commercial weights) |
+| talker (optional) | Pocket TTS: an English base + a 4-bit delta per language | one phoneme-input Pocket model, 7 languages |
 | processes | one (`--runtime single`), also with the phoneme talker | one (`--runtime single`): AfricaTTS and the phoneme model on the engine's continuous sampler |
 | tests | 15 languages end to end from recorded callers; tool suites and multi-session gates in it, en, fr | store dialogue 37 of 40 runs over the ten languages (Omni 3B); tools never seen in training work in all ten |
 
@@ -91,11 +92,11 @@ only).
 
 ```mermaid
 flowchart LR
-    subgraph delta["delta packages (default in hybrid-multi)"]
+    subgraph delta["delta packages (optional in hybrid-multi)"]
         t1[text] --> n1[normaliser] --> p1["Pocket TTS<br/>English base + the language's<br/>4-bit delta"] --> a1([audio])
         lru[("deltas in VRAM<br/>LRU, swapped while<br/>sessions talk")] -.-> p1
     end
-    subgraph phon["phoneme model (opt-in)"]
+    subgraph phon["phoneme model (default in hybrid-multi)"]
         t2[text] --> n2[normaliser] --> g2p["word tables<br/>(the training G2P's output,<br/>our rule tables for the rest)"] --> ipa[IPA] --> p2["one phoneme-input<br/>Pocket TTS model<br/>for every language"] --> a2([audio])
     end
 ```
@@ -107,10 +108,10 @@ flowchart LR
 | a new language | a language's Pocket model, turned into a delta | a G2P (espeak-ng or a rule table), a short training stage, its word table |
 | extra dependencies | none | pocket-tts (MIT) in the engine's environment; no G2P program at serving time (the model repos ship word tables; espeak-ng only to build new ones) |
 | voices | the agent's reference voice | a native voice per language (Kyutai's CC0 voice donations): the model takes the voice's accent |
-| switch | default (`TALKER` empty) | `TALKER=phonemes`, on the setup and on the run |
+| switch | `TALKER=delta`, on the setup and on the run | default; use no `TALKER` value |
 
-Both stay: the deltas are the official Pocket models' quality, the phoneme model is one load for every language.
-How each works, flags and measurements: [`docs/modes.md`](docs/modes.md#talker-modes-opt-in-phoneme-input-pocket-tts).
+Both stay: the deltas remain the legacy comparison path, while the phoneme model is one load for every language.
+How each works, flags and measurements: [`docs/modes.md`](docs/modes.md#talker-modes-phoneme-input-pocket-tts).
 
 ## The voicechat profile
 

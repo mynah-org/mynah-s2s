@@ -12,7 +12,7 @@ model mixes; the third is a single duplex model.
 | turn-taking | Tyger GRU | Tyger GRU + energy / hangover guard | the model itself |
 | user text | Nemotron 3.5 ASR Streaming (+ an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn | the model itself |
 | LLM (tools) | Qwen3.5 4B, int8, native tool calls | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA | the model itself |
-| talker | Pocket TTS, a 4-bit delta per language on one English base; opt-in: one phoneme-input Pocket model (14 languages) | AfricaTTS: one 110M model, per-language phonemes; opt-in: one phoneme-input Pocket model (7 languages) | the model itself (EarTTS) |
+| talker | one phoneme-input Pocket model (14 languages); optional legacy mode: a 4-bit delta per language on one English base | AfricaTTS: one 110M model, per-language phonemes; opt-in: one phoneme-input Pocket model (7 languages) | the model itself (EarTTS) |
 | processes | one (`--runtime single`; `procs` with the phoneme talker) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
 | GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB (delta), 19.7 (phonemes) | 19.1 GiB (AfricaTTS), 20.5 (phonemes), 24.4 with Omni 3B bf16 | 46 GB or more |
 | licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
@@ -63,7 +63,7 @@ every dialogue was answered unless noted:
 
 | profile, talker | setup | idle | 1 session | 4 sessions | 8 sessions |
 |---|---|---|---|---|---|
-| hybrid-multi, delta (default) | it, en, fr in VRAM, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
+| hybrid-multi, delta (legacy) | it, en, fr in VRAM, 8 LLM slots | 15.7 | 16.7 | 17.2 | **17.7** |
 | hybrid-multi, delta | it, en, fr, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
 | hybrid-multi, delta | all 15 languages in VRAM, 8 LLM slots | 16.3 | 17.2 | 18.0 | **18.8** |
 | hybrid-multi, phonemes | 14 languages (one model, int4, 16 slots), 8 LLM slots, one process | **19.8** | 20.2 | 20.8 | **21.6** |
@@ -119,22 +119,23 @@ tenants use resident (`--pocket-preload it,en,fr --talker-vram-langs 3`), fewer 
 VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / int8 packs lower it
 ([q8-quantization.md](q8-quantization.md)).
 
-## Talker modes (opt-in): phoneme-input Pocket TTS
+## Talker modes: phoneme-input Pocket TTS
 
-Next to today's talkers (the delta packages over Kyutai's Pocket models for the hybrid-multi profile, AfricaTTS for
-the African one, both unchanged and still the defaults) the server can run one **phoneme-input Pocket TTS** for a whole
-profile: a Pocket model fine-tuned from the English 24-layer base on IPA (`labs/phoneme_tts`), one model for all its
-languages.
+The hybrid-multi profile runs one **phoneme-input Pocket TTS** by default: a Pocket model fine-tuned from the English
+24-layer base on IPA (`labs/phoneme_tts`), one model for all its languages. The legacy delta packages remain available
+with `TALKER=delta`; AfricaTTS remains the African profile's default.
 
 | `--talker-mode` | profile | model (Hugging Face) | G2P per language |
 |---|---|---|---|
-| `auto` (default) | any | today's talker: `delta` for the hybrid-multi profile, `africatts` with `--profile hybrid-african` | - |
+| `auto` (default) | any | `phonemes-eu` for hybrid-multi, `africatts` with `--profile hybrid-african` | - |
 | `phonemes-eu` | multilingual | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (`eu14-s9-15000`): it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko; reads word stress | espeak-ng, stress marks kept |
 | `phonemes-africa` | hybrid-african (`--profile hybrid-african`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
 
 ```bash
-make hybrid-multi-setup TALKER=phonemes         # + the model, its word tables, a native voice per language
-make hybrid-multi TALKER=phonemes               # one process: ears, LLM and the phoneme model on the GPU
+make hybrid-multi-setup                        # + the default EU phoneme model, word tables and voices
+make hybrid-multi                              # one process: ears, LLM and the phoneme model on the GPU
+make hybrid-multi-setup TALKER=delta            # optional legacy delta setup
+make hybrid-multi TALKER=delta                  # optional legacy delta server
 make hybrid-african-setup TALKER=phonemes     # + the model; the agent's voices come from AfricaTTS's voice folder
 make hybrid-african TALKER=phonemes
 # or directly: serve.py ... --talker-mode phonemes-eu --phoneme-model DIR [--phoneme-lexicon DIR] \
@@ -210,9 +211,9 @@ How it works (`hybrid/tts/phonemes/frontend.py`, `batch.py`, `inproc.py`):
 (make hybrid-multi-serve, the demo caller's voice) and transcribed by Omni CTC v2 3B; the gap is the WER of the
 synthetic speech minus the WER of the real recordings: mean over 14 languages **delta .037**, **phonemes .096** (the
 phoneme model is better in tr, pl, es, its CER often lower; the deltas are better in the other eleven). So the deltas
-stay the hybrid-multi default; the phoneme model is one load for 14 languages, opt-in (`TALKER=phonemes`). This A/B
-used one English reference voice for the phoneme model in every language; with the native voices above its gap is
-lower and the comparison is to be measured again.
+remain available with `TALKER=delta`; the phoneme model is one load for 14 languages and is the hybrid-multi default.
+This A/B used one English reference voice for the phoneme model in every language; with the native voices above its gap
+is lower and the comparison is to be measured again.
 
 The GPU check `scripts/test_phoneme_batch.py` verifies the IPA against the training conversion, that a batch gives the
 same latents as each row alone (at temperature 0), optionally the same as the trainer's sampler, writes WAVs (batch,

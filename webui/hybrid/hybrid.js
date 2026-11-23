@@ -165,7 +165,13 @@ async function start(mode, lines) {
     if (!window.isSecureContext) { fail("The microphone needs localhost or HTTPS (see webui/README.md)."); return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-      S.mic = { stream };
+      S.mic = { stream, worklet: false };
+      try {
+        await S.inCtx.audioWorklet.addModule("/hybrid/mic-worklet.js?v=1");
+        S.mic.worklet = true;
+      } catch (_) {
+        act("warn", "AudioWorklet unavailable", "using the compatibility microphone path; Chrome or HTTPS is recommended");
+      }
     } catch (e) { fail(`Microphone unavailable: ${e.name || e}`); return; }
   }
   const ws = new WebSocket(wsUrl(location, S.cfg.ws_port));
@@ -178,7 +184,7 @@ async function start(mode, lines) {
   ws.onopen = () => ws.send(JSON.stringify({
     type: "session.start", transport: "gpu", language: lang, voice: $("voice").value || undefined,
     system_prompt: S.storeDemo ? undefined : ($("prompt").value.trim() || undefined),
-    input_rate: mode === "demo" ? IN_RATE : micRate(S.inCtx.sampleRate),
+    input_rate: mode === "demo" ? IN_RATE : (S.mic.worklet ? IN_RATE : micRate(S.inCtx.sampleRate)),
     scenario: S.storeDemo ? "store" : ($("scenario").value || undefined),
   }));
   ws.onmessage = (e) => (typeof e.data === "string" ? onJson(JSON.parse(e.data)) : onAudio(e.data));
@@ -203,10 +209,10 @@ function wsUrl(loc, wsPort) {
 function startMic() {
   const ctx = S.inCtx, src = ctx.createMediaStreamSource(S.mic.stream);
   if (ctx.state !== "running") ctx.resume();
-  const proc = ctx.createScriptProcessor(2048, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
+  const mute = ctx.createGain(); mute.gain.value = 0;
   S.mic.peak = 0; S.mic.t0 = performance.now(); S.mic.warned = false;
-  proc.onaudioprocess = (e) => {
-    const x = e.inputBuffer.getChannelData(0); let pk = 0;
+  const capture = (x, rate) => {
+    let pk = 0;
     for (let i = 0; i < x.length; i += 8) pk = Math.max(pk, Math.abs(x[i]));
     S.mic.peak = Math.max(pk, S.mic.peak * 0.9); meter(S.mic.peak);
     if (!S.mic.warned && performance.now() - S.mic.t0 > 4000 && S.mic.max < 0.003) {
@@ -219,14 +225,23 @@ function startMic() {
     const audible = S.outCtx && agentAudible(S.loudUntil, S.outCtx.currentTime, S.agentLoud, performance.now());
     let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
     const db = 10 * Math.log10(sum / x.length + 1e-12);
-    S.gate = echoGate(S.gate, db, $("speakers").checked && audible, x.length / ctx.sampleRate * 1000);
-    const k = ctx.sampleRate / micRate(ctx.sampleRate);
+    S.gate = echoGate(S.gate, db, $("speakers").checked && audible, x.length / rate * 1000);
+    const k = rate / micRate(rate);
     const [y, rest] = decimate(S.gate.pass ? x : new Float32Array(x.length), k, S.carry);
     S.carry = rest; sendPcm(y);
     upstreamCheck();
   };
-  src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
-  S.mic.proc = proc; S.mic.src = src;
+  if (S.mic.worklet) {
+    const node = new AudioWorkletNode(ctx, "mynah-mic", { numberOfInputs: 1, numberOfOutputs: 1,
+      channelCount: 1, channelCountMode: "explicit", outputChannelCount: [1] });
+    node.port.onmessage = (e) => capture(new Float32Array(e.data), IN_RATE);
+    src.connect(node); node.connect(mute); S.mic.node = node;
+  } else {
+    const proc = ctx.createScriptProcessor(2048, 1, 1);
+    proc.onaudioprocess = (e) => capture(e.inputBuffer.getChannelData(0), ctx.sampleRate);
+    src.connect(proc); proc.connect(mute); S.mic.proc = proc;
+  }
+  mute.connect(ctx.destination); S.mic.src = src;
   const track = S.mic.stream.getAudioTracks()[0];
   act("", "Microphone", `${track ? track.label || "default input" : "?"} · ${ctx.sampleRate} Hz`);
   setOrb("listening", "Listening", "Speak naturally; interrupt the agent whenever you like. Tap to end.");
@@ -297,7 +312,10 @@ function stop(reason) {
 
 function teardown(label) {
   if (S.demo) S.demo.cancelled = true;
-  if (S.mic) { S.mic.stream.getTracks().forEach((t) => t.stop()); S.mic = null; }
+  if (S.mic) {
+    [S.mic.node, S.mic.proc, S.mic.src].forEach((n) => n && n.disconnect && n.disconnect());
+    S.mic.stream.getTracks().forEach((t) => t.stop()); S.mic = null;
+  }
   if (S.pump) { clearInterval(S.pump); S.pump = null; }
   clearInterval(S.timer); S.timer = null;
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
