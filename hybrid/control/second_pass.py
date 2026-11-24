@@ -106,6 +106,20 @@ def _norm(s: str) -> str:
 MAX_ONSET_WORDS = 4                          # words a dropped onset adds, at least ("Perfekt, vielen Dank" + ...)
 
 
+def _words(s: str) -> list[str]:
+    return re.findall(r"\w+", (s or "").lower())
+
+
+def word_agreement(streaming: str, offline: str) -> int:
+    """Number of streaming words found in order in the offline transcript."""
+    short, long = _words(streaming), _words(offline)
+    i = 0
+    for word in long:
+        if i < len(short) and word == short[i]:
+            i += 1
+    return i
+
+
 def choose(streaming: str, offline) -> tuple:
     """-> (text, which): the offline transcript when it heard clearly more than the stream (at least 3 more
     letters or digits), else the streaming text. A missing or empty offline transcript keeps the stream.
@@ -117,10 +131,11 @@ def choose(streaming: str, offline) -> tuple:
         return streaming, "streaming"
     if len(_norm(offline)) < len(_norm(streaming)) + 3:
         return streaming, "streaming"
-    said, heard = len(re.findall(r"\w+", streaming or "")), len(re.findall(r"\w+", offline))
+    said, heard = len(_words(streaming)), len(_words(offline))
     if said and heard - said > max(MAX_ONSET_WORDS, said):
         return streaming, "streaming"
+    # A long transcript is not evidence of a dropped onset when it does not contain the caller's words in order.
+    # This is the common TV/background failure mode; prefer the conservative streaming transcript.
+    if said and word_agreement(streaming, offline) < max(1, said - 1):
+        return streaming, "streaming"
     return offline.strip(), "offline"
-    if len(_norm(offline)) >= len(_norm(streaming)) + 3:
-        return offline.strip(), "offline"
-    return streaming, "streaming"

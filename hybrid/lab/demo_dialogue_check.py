@@ -81,7 +81,7 @@ def ratio(a: str, b: str) -> float:
     return round(difflib.SequenceMatcher(None, a, b).ratio(), 3)
 
 
-async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
+async def run_lang(url, lang, lines, out, scenario=None, recorded=None, transport=None, ssl_context=None):
     """``recorded``: {line text: 24 kHz float32 audio} to stream instead of asking the engine to speak the line."""  # pragma: no cover - needs a running engine
     import numpy as np
     import soundfile as sf
@@ -91,9 +91,15 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
     agent = []
     caller_wav = []
     sent: list = []                     # the session's input as streamed (silence + caller lines), 16 kHz
-    async with websockets.connect(url, max_size=2 ** 24) as ws:
-        await ws.send(json.dumps({"type": "session.start", "language": lang, "input_rate": 16000,
-                                  **({"scenario": scenario} if scenario else {})}))
+    connect = {"max_size": 2 ** 24}
+    if ssl_context is not None:
+        connect["ssl"] = ssl_context
+    async with websockets.connect(url, **connect) as ws:
+        start = {"type": "session.start", "language": lang, "input_rate": 16000,
+                 **({"scenario": scenario} if scenario else {})}
+        if transport:
+            start["transport"] = transport
+        await ws.send(json.dumps(start))
         state = {"asr": [], "done": 0, "loud": 0.0, "lines": {}, "pending_tools": 0, "t_tool_done": 0.0}
         queue: list = []
 
@@ -143,7 +149,7 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                     elif ev == "tts.segment" and not d.get("holding"):
                         r.setdefault("said", []).append(d.get("text"))
                         if d.get("lane", "agent") == "agent":
-                            state["t_seg"] = time.monotonic()      # a reply segment (not a backchannel "mm-hmm")
+                            state.setdefault("t_seg", time.monotonic())  # first reply segment, not a holding phrase
 
         async def pump():
             t0 = time.monotonic()
@@ -186,8 +192,10 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                 continue
             x16 = resample_poly(pcm24, 2, 3).astype(np.float32)
             queue.append(x16)
-            t_send = time.monotonic()
+            state.pop("t_seg", None)
             await asyncio.sleep(len(x16) / 16000 + 0.3)
+            t_input_end = time.monotonic()
+            t_start = t_input_end - len(x16) / 16000
             t_end = time.monotonic() + 30
             answered = False
             while time.monotonic() < t_end:
@@ -195,9 +203,9 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                 heard = len(state["asr"]) > before
                 # the reply's own audio: a backchannel said while the LLM thinks is loud too, and 4 s of quiet
                 # after it would let the caller start in the middle of the late reply (a barge-in)
-                spoke = state["loud"] > max(t_send, state["t_tool_done"]) and state.get("t_seg", 0.0) > t_send
+                spoke = state["loud"] > max(t_start, state["t_tool_done"]) and state.get("t_seg", 0.0) > t_start
                 quiet = time.monotonic() - state["loud"]
-                closed = state.get("t_close", 0.0) > max(t_send, state["t_tool_done"])
+                closed = state.get("t_close", 0.0) > max(t_start, state["t_tool_done"])
                 # the reply is over when the engine closed the turn (played out); a talker that pauses between
                 # sentences (AfricaTTS under load) would otherwise let the caller start in the middle of the reply
                 if heard and state["done"] >= len(state["asr"]) and state["pending_tools"] == 0 and spoke \
@@ -206,7 +214,8 @@ async def run_lang(url, lang, lines, out, scenario=None, recorded=None):
                     break
             got = " ".join(t for _, t in state["asr"][before:])
             r["lines"].append({"text": text, "heard": got, "ratio": ratio(got, text), "answered": answered,
-                               "answer_s": round(state["loud"] - t_send, 1) if answered else None})
+                "answer_s": round(max(0.0, state["t_seg"] - t_input_end), 1)
+                if answered and state.get("t_seg") else None})
         await ws.send(json.dumps({"type": "session.end"}))
         try:
             await asyncio.wait_for(rd, 30)
@@ -258,7 +267,7 @@ def job_keys(jobs) -> list:
     return keys
 
 
-async def run_many(url, jobs, out, parallel=1, recorded=None, on_result=None):
+async def run_many(url, jobs, out, parallel=1, recorded=None, on_result=None, transport=None, ssl_context=None):
     """jobs: [(lang, lines, scenario)] -> {"<scenario|store>:<lang>": result}. Up to ``parallel`` sessions at once
     (the engine batches them: cross-language talker steps, one LLM batch); a session starts as soon as a slot frees.
     recorded: {lang: {line text: 24 kHz audio}} to stream instead of asking the engine to speak."""  # pragma: no cover
@@ -269,7 +278,7 @@ async def run_many(url, jobs, out, parallel=1, recorded=None, on_result=None):
         async with sem:
             t0 = time.monotonic()
             try:
-                r = await run_lang(url, lang, lines, out, sc, (recorded or {}).get(lang))
+                r = await run_lang(url, lang, lines, out, sc, (recorded or {}).get(lang), transport, ssl_context)
             except Exception as e:  # noqa: BLE001 - one language's failure must not stop the others
                 r = {"lang": lang, "lines": [], "tools": [], "errors": [f"{type(e).__name__}: {e}"[:300]],
                      "pass": False}
@@ -291,6 +300,9 @@ def main():  # pragma: no cover - needs a running engine
     ap.add_argument("--out", required=True)
     ap.add_argument("--scenarios", default="", help="scenario ids (hybrid/scenarios.py); none = the store")
     ap.add_argument("--parallel", type=int, default=1, help="sessions at once (<= the server's --max-sessions)")
+    ap.add_argument("--transport", choices=["direct", "gpu"], default="direct",
+                    help="direct engine protocol, or gpu through the WebUI bridge")
+    ap.add_argument("--insecure-tls", action="store_true", help="allow the Caddy local CA for a wss WebUI URL")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=False)
@@ -303,7 +315,13 @@ def main():  # pragma: no cover - needs a running engine
             if lines:
                 jobs.append((lang, lines, sc))
     t0 = time.monotonic()
+    ssl_context = None
+    if a.insecure_tls:
+        import ssl
+        ssl_context = ssl._create_unverified_context()
     res = asyncio.run(run_many(a.url, jobs, out, a.parallel,
+                               transport=None if a.transport == "direct" else a.transport,
+                               ssl_context=ssl_context,
                                on_result=lambda r: print("DEMO", json.dumps(r, ensure_ascii=False), flush=True)))
     (out / "demo_dialogue.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     print("DEMO_SUITE", " ".join(f"{k}={'PASS' if v['pass'] else 'FAIL'}" for k, v in res.items()),

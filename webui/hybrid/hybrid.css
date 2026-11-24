@@ -149,7 +149,7 @@ textarea { width: 100%; resize: vertical; color: var(--muted); }
 .filters { margin: 0 14px 6px; color: var(--subtle); font-size: 11px; display: flex; gap: 10px; }
 
 @media (max-width: 900px) {
-  .stage { grid-template-columns: 1fr; } .metrics { justify-self: stretch; grid-template-columns: repeat(4, 1fr); }
+  .stage { grid-template-columns: 1fr; } .metrics { justify-self: stretch; grid-template-columns: repeat(5, 1fr); }
   .panes, .traces { grid-template-columns: 1fr; } .top { flex-wrap: wrap; } .tabs { margin-left: 0; }
 }
 @media (max-width: 520px) { .metrics { grid-template-columns: 1fr 1fr; } main { padding: 14px 16px 30px; } }

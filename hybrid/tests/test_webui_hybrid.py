@@ -162,7 +162,8 @@ def test_echo_gate_lets_a_caller_talk_over_the_agent_but_not_its_echo():
         pytest.skip("node not installed")
     js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
     src = re.search(r"const GATE = .*?\nfunction echoGate\(.*?\n}\n", js, re.S).group(0)
-    assert "S.gate = echoGate(S.gate, db, $(\"speakers\").checked && audible" in js
+    assert "const fallbackEchoGate = $(\"speakers\").checked && audible" in js
+    assert "S.gate = echoGate(S.gate, db, fallbackEchoGate" in js
     src += """
     let g = null; const out = [];
     const run = (db, audible, n) => { for (let i = 0; i < n; i++) { g = echoGate(g, db, audible, 40); } out.push(g.pass); };
@@ -210,9 +211,27 @@ def test_microphone_capture_uses_an_audio_worklet_and_refreshes_live_assets():
     from pathlib import Path
     root = Path(__file__).resolve().parents[2]
     js = (root / "webui/hybrid/hybrid.js").read_text()
+    static_js = (root / "webui/static/app.js").read_text()
+    constraints = (root / "webui/hybrid/mic-constraints.js").read_text()
     worklet = (root / "webui/hybrid/mic-worklet.js").read_text()
     server = (root / "webui/server.py").read_text()
-    assert 'audioWorklet.addModule("/hybrid/mic-worklet.js?v=1")' in js
+    assert 'audioWorklet.addModule("/hybrid/mic-worklet.js?v=2")' in js
     assert 'new AudioWorkletNode(ctx, "mynah-mic"' in js
+    assert 'audioWorklet.addModule("/hybrid/mic-worklet.js?v=2")' in static_js
+    assert 'new AudioWorkletNode(ctx, "mynah-mic"' in static_js
+    assert 'createScriptProcessor' in static_js  # explicit compatibility fallback only
+    assert 'autoGainControl' in constraints and 'mynahMicSettings' in constraints
+    assert 'mynahMicConstraints()' in js and 'mynahMicConstraints()' in static_js
+    assert 'id="micDevice"' in (root / "webui/hybrid/index.html").read_text()
+    assert "reportOutputStats" in js and "playbackStats" in js and "outputLatency" in js
     assert 'registerProcessor("mynah-mic", MynahMicProcessor)' in worklet
     assert 'self.send_header("Cache-Control", "no-store")' in server
+
+
+def test_optional_browser_harness_is_checked_in():
+    from pathlib import Path
+    harness = Path(__file__).resolve().parents[2] / "webui/hybrid/browser_e2e.py"
+    text = harness.read_text()
+    assert "use-file-for-fake-audio-capture" in text
+    assert "grant_permissions" in text and "Microphone" in text
+    assert "expect_dialogue" in text and "mFirst" in text

@@ -207,6 +207,10 @@ def add_args(ap) -> None:
     ap.add_argument("--tool-first-wait-s", type=float, default=1.5,
                     help="from this many seconds into a tool call the engine checks every second whether the agent "
                          "is silent and says an on-hold reminder (0 = never)")
+    ap.add_argument("--tool-max-calls", type=int, default=8,
+                    help="maximum tool executions allowed in one caller turn")
+    ap.add_argument("--preemptive-llm", action="store_true",
+                    help="start chat-only LLM speculation from a stable transcript; tools and TTS still wait for endpoint")
     ap.add_argument("--tool-delay-s", type=float, default=0.0, help="lab: every tool backend sleeps N seconds first")
     ap.add_argument("--no-tool-rule", dest="tool_rule", action="store_false",
                     help="v2b: without the tool rule in the system prompt and the localized decision question")
@@ -622,7 +626,13 @@ def qwen_factory(a, proc, spec):  # pragma: no cover - process
         reg = ToolRegistry()
         if sc.tools:                     # a demo scenario: its own tools (scenarios.py), its own persona
             for t in sc.tools:
-                reg.register(t.name, slowed({t.name: SC.timed(t.handler)}, getattr(a, "tool_delay_s", 0.0))[t.name],
+                def handler(args, _handler=t.handler, _lang=lang):
+                    payload = dict(args or {})
+                    payload["_language"] = _lang
+                    if said:
+                        payload["_user_text"] = said[-1]
+                    return _handler(payload)
+                reg.register(t.name, slowed({t.name: SC.timed(handler)}, getattr(a, "tool_delay_s", 0.0))[t.name],
                              t.description, t.parameters)
             base_prompt, rules = sc.system_prompt, SC.TOOL_RULE
         else:                            # the store: the tenant's tools and prompt
@@ -646,6 +656,7 @@ def qwen_factory(a, proc, spec):  # pragma: no cover - process
         llm = QwenLLM(proc, sid, system, [] if (no_tools or router) else tool_schemas(reg), bound, lang,
                       tool_timeout_s=tmo + 0.5, first_wait_s=getattr(a, "tool_first_wait_s", 1.5),
                       timeout_reply=getattr(a, "tool_timeout_reply", "canned"),
+                      max_tool_calls=getattr(a, "tool_max_calls", 8),
                       max_rounds=1 if (no_tools or router) else 3)
         if no_tools or router:
             llm.force_calls = False

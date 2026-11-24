@@ -45,6 +45,7 @@
           <p class="blurb" id="blurb"></p>
           <label>Language <select id="lang"></select></label>
           <label>Voice <select id="voice"></select></label>
+          <label>Microphone <select id="micDevice"><option value="">Default microphone</option></select></label>
           <label class="check"><input type="checkbox" id="speakers" checked> speakers, no headphones
             <small>while the agent talks only a voice clearly louder than its echo gets through, so it does not
               interrupt itself; talk up to interrupt it. With headphones, untick it</small></label>
@@ -71,7 +72,8 @@
         </div>
 
         <div class="metrics">
-          <div><small>first audio</small><b id="mFirst">—</b></div>
+          <div><small>engine first audio</small><b id="mFirst">—</b></div>
+          <div><small>heard after buffer</small><b id="mHeard">—</b></div>
           <div><small>turns</small><b id="mTurns">0</b></div>
           <div><small>tool calls</small><b id="mTools">0</b></div>
           <div><small>session</small><b id="mTime">—</b></div>
@@ -109,6 +111,7 @@
     </section>
   </main>
 
+  <script src="/hybrid/mic-constraints.js?v=1"></script>
   <script src="/hybrid/hybrid.js"></script>
 </body>
 </html>

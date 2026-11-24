@@ -15,6 +15,7 @@ import ast
 import json
 import operator
 import random
+import re
 import threading
 import time
 import urllib.parse
@@ -72,9 +73,18 @@ WMO = {0: "clear sky", 1: "mainly clear", 2: "partly cloudy", 3: "overcast", 45:
 
 
 def geocode(place: str, lang: str = "en") -> dict | None:
-    d = _get("https://geocoding-api.open-meteo.com/v1/search", {"name": place, "count": 1, "language": lang,
+    d = _get("https://geocoding-api.open-meteo.com/v1/search", {"name": place, "count": 10, "language": lang,
                                                                  "format": "json"})
-    r = (d.get("results") or [None])[0]
+    results = d.get("results") or []
+    if not results:
+        return None
+    needle = " ".join(str(place).casefold().split())
+    rank = {"PPLC": 0, "PPLA": 1, "PPLA2": 2, "PPLX": 3, "PPL": 4, "PCLI": 5}
+    r = min(results, key=lambda x: (
+        rank.get(x.get("feature_code"), 6),
+        0 if " ".join(str(x.get("name") or "").casefold().split()) == needle else 1,
+        -(x.get("population") or 0),
+    ))
     if not r:
         return None
     return {"name": r.get("name"), "country": r.get("country"), "lat": r["latitude"], "lon": r["longitude"],
@@ -85,7 +95,7 @@ def get_weather(args: dict) -> str:
     place = str(args.get("city") or args.get("place") or "").strip()
     if not place:
         return _out({"error": "which city?"})
-    g = geocode(place)
+    g = geocode(place, str(args.get("_language") or "en")[:2])
     if g is None:
         return _out({"error": f"no place called {place!r}"})
     d = _get("https://api.open-meteo.com/v1/forecast", {
@@ -110,7 +120,7 @@ def get_weather(args: dict) -> str:
 def get_local_time(args: dict) -> str:
     from zoneinfo import ZoneInfo
     place = str(args.get("city") or args.get("place") or "").strip()
-    g = geocode(place) if place else None
+    g = geocode(place, str(args.get("_language") or "en")[:2]) if place else None
     if g is None:
         return _out({"error": f"no place called {place!r}"})
     now = datetime.now(ZoneInfo(g["timezone"]))
@@ -150,14 +160,19 @@ def wikipedia_summary(args: dict) -> str:
     lang = str(args.get("language", "en"))[:2] or "en"
     if not topic:
         return _out({"error": "which topic?"})
+    source_lang = lang
     s = _get(f"https://{lang}.wikipedia.org/w/api.php", {"action": "opensearch", "search": topic, "limit": 1,
+                                                         "namespace": 0, "format": "json"})
+    if (not s or len(s) < 2 or not s[1]) and lang != "en":
+        source_lang = "en"
+        s = _get("https://en.wikipedia.org/w/api.php", {"action": "opensearch", "search": topic, "limit": 1,
                                                          "namespace": 0, "format": "json"})
     if not s or len(s) < 2 or not s[1]:
         return _out({"error": f"nothing on {lang}.wikipedia for {topic!r}"})
     title = s[1][0]
-    d = _get(f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(title.replace(" ", "_")))
+    d = _get(f"https://{source_lang}.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(title.replace(" ", "_")))
     text = (d.get("extract") or "")[:700]
-    return _out({"title": d.get("title", title), "summary": text, "source": f"{lang}.wikipedia.org"})
+    return _out({"title": d.get("title", title), "summary": text, "source": f"{source_lang}.wikipedia.org"})
 
 
 _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
@@ -181,6 +196,10 @@ def _eval(node):
 
 def calculate(args: dict) -> str:
     expr = str(args.get("expression", "")).replace("×", "*").replace("÷", "/").replace(",", ".")
+    caller = str(args.get("_user_text") or "").casefold()
+    if (str(args.get("_language") or "")[:2] == "it" and "/" in expr
+            and re.search(r"\bper\b", caller) and not re.search(r"\bper cento\b|\bdivis", caller)):
+        expr = expr.replace("/", "*")
     expr = expr.replace("%", "/100")              # "18%*2450" as said; the modulo operator is not offered
     try:
         v = _eval(ast.parse(expr, mode="eval"))

@@ -26,6 +26,10 @@ def test_calculator_is_safe_and_exact():
     assert json.loads(SC.calculate({"expression": "340 × 12"}))["result"] == 4080
     for bad in ("__import__('os').system('true')", "2**10000", "1/0", "open('x')"):
         assert "error" in json.loads(SC.calculate({"expression": bad}))
+    assert json.loads(SC.calculate({"expression": "340 / 12", "_language": "it",
+                                    "_user_text": "Quanto fa trecentoquaranta per dodici?"}))['result'] == 4080
+    assert json.loads(SC.calculate({"expression": "340 / 12", "_language": "it",
+                                    "_user_text": "Quanto fa trecentoquaranta diviso dodici?"}))['result'] == 28.333333
 
 
 def test_restaurant_books_and_cancels():
@@ -59,6 +63,53 @@ def test_weather_and_time_on_canned_api_answers(monkeypatch):
     assert w["place"] == "Milano, Italia" and w["now"]["conditions"] == "light rain" and w["tomorrow"]["max_c"] == 13
     t = json.loads(SC.get_local_time({"city": "Milano"}))
     assert t["timezone"] == "Europe/Rome" and len(t["time"]) == 5
+
+
+def test_geocode_prefers_exact_city_over_country_name(monkeypatch):
+    monkeypatch.setattr(SC, "_get", lambda url, params=None: {"results": [
+        {"name": "Romania", "feature_code": "PCLI", "population": 19020271,
+         "latitude": 46.0, "longitude": 25.0, "timezone": "Europe/Bucharest", "country": "Romania"},
+        {"name": "Roma", "feature_code": "PPLC", "population": 2318895,
+         "latitude": 41.89, "longitude": 12.51, "timezone": "Europe/Rome", "country": "Italia"},
+    ]})
+    assert SC.geocode("Roma")["name"] == "Roma"
+
+
+def test_geocode_prefers_major_city_when_english_localisation_hides_its_name(monkeypatch):
+    monkeypatch.setattr(SC, "_get", lambda url, params=None: {"results": [
+        {"name": "Milano", "feature_code": "PPL", "population": 5000,
+         "latitude": 40.0, "longitude": -90.0, "timezone": "America/Chicago", "country": "United States"},
+        {"name": "Milan", "feature_code": "PPLA", "population": 1351562,
+         "latitude": 45.46, "longitude": 9.19, "timezone": "Europe/Rome", "country": "Italy"},
+    ]})
+    assert SC.geocode("Milano")["country"] == "Italy"
+
+
+def test_weather_uses_session_language_for_geocoding(monkeypatch):
+    seen = {}
+    def fake(url, params=None):
+        if "geocoding" in url:
+            seen.update(params or {})
+            return {"results": [{"name": "Milano", "country": "Italia", "latitude": 45.46,
+                                  "longitude": 9.19, "timezone": "Europe/Rome", "feature_code": "PPLA"}]}
+        return {"current": {}, "daily": {"time": ["2026-11-23"] * 3, "weather_code": [0] * 3,
+                                            "temperature_2m_max": [1] * 3, "temperature_2m_min": [0] * 3,
+                                            "precipitation_probability_max": [0] * 3}}
+    monkeypatch.setattr(SC, "_get", fake)
+    SC.get_weather({"city": "Milano", "_language": "it"})
+    assert seen["language"] == "it"
+
+
+def test_wikipedia_falls_back_to_english_topic(monkeypatch):
+    def fake(url, params=None):
+        if "it.wikipedia.org/w/api.php" in url:
+            return ["capital of Australia", [], [], []]
+        if "en.wikipedia.org/w/api.php" in url:
+            return ["capital of Australia", ["Capital of Australia"], [], []]
+        return {"title": "Capital of Australia", "extract": "Canberra is the capital of Australia."}
+    monkeypatch.setattr(SC, "_get", fake)
+    out = json.loads(SC.wikipedia_summary({"topic": "capital of Australia", "language": "it"}))
+    assert out["source"] == "en.wikipedia.org" and "Canberra" in out["summary"]
 
 
 def test_network_errors_become_tool_errors(monkeypatch):

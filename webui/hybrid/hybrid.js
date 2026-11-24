@@ -5,7 +5,8 @@
 const $ = (id) => document.getElementById(id);
 const S = {
   cfg: null, ws: null, mode: null, inCtx: null, outCtx: null, mic: null, nextPlay: 0, loudUntil: 0, sources: [],
-  t0: 0, timer: null, turns: 0, tools: 0, tTurn: null, firstMs: [], agentLoud: 0, agentEver: false,
+  t0: 0, timer: null, turns: 0, tools: 0, tTurn: null, firstMs: [], heardMs: [], agentLoud: 0, agentEver: false,
+  jitterMargin: 0.12, jitterArrival: 0, jitterGaps: [], lastPlayStart: 0, lastOutputStats: 0, lastUnderruns: 0,
   pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null, closing: false,
 };
 const IN_RATE = 16000, OUT_RATE = 22050, STEP = 1280;     // the engine's input chunk: 80 ms at 16 kHz
@@ -24,11 +25,28 @@ async function boot() {
   $("lang").addEventListener("change", () => { remember("f2.lang", $("lang").value); fillScenarios(); showScenario(true); });
   $("scenario").addEventListener("change", () => { remember("f2.scenario.v2", $("scenario").value); showScenario(true); });
   $("voice").addEventListener("change", () => remember("f2.voice", $("voice").value));
+  $("micDevice").addEventListener("change", () => remember("f2.micDevice", $("micDevice").value));
+  navigator.mediaDevices?.addEventListener?.("devicechange", refreshMicDevices);
+  await refreshMicDevices();
   if (location.hash === "#traces") showTab("traces");
   await refreshConfig();
 }
 function remember(k, v) { try { localStorage.setItem(k, String(v)); } catch (_) { /* storage unavailable */ } }
 function recall(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+
+async function refreshMicDevices() {
+  const sel = $("micDevice"); if (!sel || !navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+    const keep = recall("f2.micDevice") || sel.value;
+    fill(sel, [["", "Default microphone"], ...devs.map((d, i) => [d.deviceId, d.label || `Microphone ${i + 1}`])], keep);
+  } catch (_) { /* permission/device enumeration is optional */ }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  [S.inCtx, S.outCtx].forEach((ctx) => { if (ctx?.state === "suspended") ctx.resume().catch(() => {}); });
+});
 
 function showTab(name) {
   document.querySelectorAll(".tab").forEach((b) => { const on = b.dataset.tab === name; b.classList.toggle("active", on); b.setAttribute("aria-selected", on); });
@@ -41,6 +59,7 @@ async function refreshConfig() {
   try {
     const c = await fetch("/api/config").then((r) => r.json());
     S.cfg = c;
+    if (c.trace?.dropped) act("bad", "Trace queue overrun", `${c.trace.dropped} diagnostic events were dropped`);
     const ok = c.gpu_configured && c.v2_reachable;
     $("engine").className = "engine " + (ok ? "ok" : "bad");
     const st = c.stack || {};
@@ -164,10 +183,12 @@ async function start(mode, lines) {
   if (mode === "mic") {
     if (!window.isSecureContext) { fail("The microphone needs localhost or HTTPS (see webui/README.md)."); return; }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+      // mynahMicConstraints() remains the default-device policy; pass the selected device when one is chosen.
+      const stream = await navigator.mediaDevices.getUserMedia(mynahMicConstraints($("micDevice")?.value));
       S.mic = { stream, worklet: false };
+      await refreshMicDevices();
       try {
-        await S.inCtx.audioWorklet.addModule("/hybrid/mic-worklet.js?v=1");
+        await S.inCtx.audioWorklet.addModule("/hybrid/mic-worklet.js?v=2");
         S.mic.worklet = true;
       } catch (_) {
         act("warn", "AudioWorklet unavailable", "using the compatibility microphone path; Chrome or HTTPS is recommended");
@@ -196,6 +217,7 @@ function onSessionCreated(m) {
   S.t0 = performance.now();
   S.timer = setInterval(() => { $("mTime").textContent = fmtS((performance.now() - S.t0) / 1000); }, 500);
   act("ok", "Session open", `${m.language}${m.voice ? " · voice " + m.voice : ""}`);
+  reportOutputStats(true);
   $("demoBtn").textContent = "■ End"; $("demoBtn").disabled = false;
   if (S.mode === "mic") startMic(); else startDemo();
 }
@@ -225,7 +247,11 @@ function startMic() {
     const audible = S.outCtx && agentAudible(S.loudUntil, S.outCtx.currentTime, S.agentLoud, performance.now());
     let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
     const db = 10 * Math.log10(sum / x.length + 1e-12);
-    S.gate = echoGate(S.gate, db, $("speakers").checked && audible, x.length / rate * 1000);
+    // Let the browser's WebRTC AEC do the normal work. The amplitude gate is
+    // only a fallback for devices that report AEC unavailable; otherwise it
+    // can clip the first syllables of a genuine barge-in.
+    const fallbackEchoGate = $("speakers").checked && audible && S.mic.settings?.echoCancellation !== true;
+    S.gate = echoGate(S.gate, db, fallbackEchoGate, x.length / rate * 1000);
     const k = rate / micRate(rate);
     const [y, rest] = decimate(S.gate.pass ? x : new Float32Array(x.length), k, S.carry);
     S.carry = rest; sendPcm(y);
@@ -243,7 +269,9 @@ function startMic() {
   }
   mute.connect(ctx.destination); S.mic.src = src;
   const track = S.mic.stream.getAudioTracks()[0];
-  act("", "Microphone", `${track ? track.label || "default input" : "?"} · ${ctx.sampleRate} Hz`);
+  const details = mynahMicSummary(track, ctx.sampleRate);
+  S.mic.settings = mynahMicSettings(track);
+  act("", "Microphone", `${track ? track.label || "default input" : "?"} · ${details}`);
   setOrb("listening", "Listening", "Speak naturally; interrupt the agent whenever you like. Tap to end.");
 }
 // the agent is audible while a LOUD buffer is still queued or played < 600 ms ago. Not "anything queued": the engine
@@ -320,6 +348,7 @@ function teardown(label) {
   clearInterval(S.timer); S.timer = null;
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
   S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null; S.slowWarned = false; S.carry = null;
+  S.jitterMargin = 0.12; S.jitterArrival = 0; S.jitterGaps = []; S.lastPlayStart = 0; S.lastOutputStats = 0; S.lastUnderruns = 0;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
 }
@@ -382,26 +411,63 @@ function onJson(m) {
 // ------------------------------------------------------------------ agent audio
 function onAudio(buf) {
   const ctx = S.outCtx; if (!ctx) return;
+  reportOutputStats();
   const pcm = new Int16Array(buf); let peak = 0;
   const b = ctx.createBuffer(1, pcm.length, OUT_RATE), ch = b.getChannelData(0);
   for (let i = 0; i < pcm.length; i++) { ch[i] = pcm[i] / 32768; peak = Math.max(peak, Math.abs(pcm[i])); }
+  let engineMs = null;
   if (peak > 300) {                                    // the engine sends silence between replies too
     S.agentLoud = performance.now(); S.agentEver = true;
-    if (S.tTurn !== null) { const ms = Math.round(performance.now() - S.tTurn); S.firstMs.push(ms); $("mFirst").textContent = `${ms} ms`; act("ok", "Agent speaking", `first audio ${ms} ms after your turn`); S.tTurn = null; }
+    if (S.tTurn !== null) { engineMs = Math.round(performance.now() - S.tTurn); S.firstMs.push(engineMs); $("mFirst").textContent = `${engineMs} ms`; act("ok", "Agent speaking", `first audio ${engineMs} ms after your turn`); S.tTurn = null; }
     if ($("orb").dataset.s !== "speaking") setOrb("speaking", "Speaking", S.mode === "mic" ? "Talk over it to interrupt." : "");
   } else if ($("orb").dataset.s === "speaking" && performance.now() - S.agentLoud > 700) {
     setOrb("listening", S.mode === "demo" ? "Demo dialogue" : "Listening", S.mode === "demo" ? "" : "Your turn.");
   }
+  updateJitter(performance.now() / 1000, b.duration);
   const end = play(b);
+  if (engineMs !== null) {
+    const heard = Math.round(engineMs + Math.max(0, (S.lastPlayStart - ctx.currentTime) * 1000));
+    S.heardMs.push(heard); $("mHeard").textContent = `${heard} ms`;
+  }
   if (peak > 300) S.loudUntil = end;
 }
 // when the queue has run dry, start the next chunk JITTER_S late: the audio arrives in bursts over a remote link
 // (an SSH tunnel to a GPU box), and 50 ms of margin turned every late packet into an audible gap in the reply
 const JITTER_S = 0.25;
-function startAt(nextPlay, now) { return nextPlay >= now + 0.02 ? nextPlay : now + JITTER_S; }
+function startAt(nextPlay, now) { const margin = typeof S !== "undefined" && S.jitterMargin ? S.jitterMargin : JITTER_S; return nextPlay >= now + 0.02 ? nextPlay : now + margin; }
+function updateJitter(now, duration) {
+  if (S.jitterArrival) {
+    const interArrival = now - S.jitterArrival;
+    if (interArrival < 0.5) {               // do not mistake a quiet reply gap for network jitter
+      const gap = Math.max(0, interArrival - duration);
+      S.jitterGaps = (S.jitterGaps || []).concat(gap).slice(-40);
+      const sorted = S.jitterGaps.slice().sort((a, b) => a - b);
+      const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+      S.jitterMargin = Math.min(0.35, Math.max(0.08, p95 + 0.04));
+    } else {
+      S.jitterGaps = []; S.jitterMargin = 0.12;
+    }
+  }
+  S.jitterArrival = now;
+}
+function reportOutputStats(force = false) {
+  const ctx = S.outCtx; if (!ctx) return;
+  const now = performance.now(); if (!force && now - S.lastOutputStats < 1000) return;
+  S.lastOutputStats = now;
+  const base = Number.isFinite(ctx.baseLatency) ? Math.round(ctx.baseLatency * 1000) : null;
+  const out = Number.isFinite(ctx.outputLatency) ? Math.round(ctx.outputLatency * 1000) : null;
+  const stats = ctx.playbackStats;
+  const underruns = Number.isFinite(stats?.underrunEvents) ? stats.underrunEvents : null;
+  if (underruns !== null && underruns > S.lastUnderruns) {
+    act("warn", "Audio output underrun", `${underruns} device underrun${underruns === 1 ? "" : "s"}`);
+    S.lastUnderruns = underruns;
+  }
+  if (force) act("", "Audio output", `base ${base ?? "?"} ms · device ${out ?? "?"} ms` +
+    (underruns === null ? "" : ` · underruns ${underruns}`));
+}
 function play(b) {
   const ctx = S.outCtx, src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
-  S.nextPlay = startAt(S.nextPlay, ctx.currentTime); src.start(S.nextPlay); S.nextPlay += b.duration;
+  S.nextPlay = startAt(S.nextPlay, ctx.currentTime); S.lastPlayStart = S.nextPlay; src.start(S.nextPlay); S.nextPlay += b.duration;
   S.sources.push(src); src.onended = () => { S.sources = S.sources.filter((x) => x !== src); };
   return S.nextPlay;
 }
@@ -505,8 +571,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ------------------------------------------------------------------ conversation + activity views
 function resetView() {
   $("chat").innerHTML = ""; $("act").innerHTML = ""; $("log").textContent = "";
-  Object.assign(S, { turns: 0, tools: 0, tTurn: null, tAsr: 0, tToolDone: 0, firstMs: [], agentLoud: 0, agentEver: false, pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null });
-  ["mTurns", "mTools"].forEach((k) => ($(k).textContent = "0")); $("mFirst").textContent = "—"; $("mTime").textContent = "0 s";
+  Object.assign(S, { turns: 0, tools: 0, tTurn: null, tAsr: 0, tToolDone: 0, firstMs: [], heardMs: [], agentLoud: 0, agentEver: false, pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null });
+  ["mTurns", "mTools"].forEach((k) => ($(k).textContent = "0")); $("mFirst").textContent = "—"; $("mHeard").textContent = "—"; $("mTime").textContent = "0 s";
 }
 function say(role, text, who) {
   const el = document.createElement("div"); el.className = `msg ${role}`;

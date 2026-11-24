@@ -9,8 +9,8 @@ Families:
              asr.second_pass (an uncertain turn transcribed again offline: reason, both texts, which one was used),
              asr.hold / asr.hold_done (an endpoint on a text that wants a continuation waits for more words)
   ctl.*      every controller intent and action (with epoch, turn_id, request_id)
-  llm.*      llm.request, llm.text, llm.decided, llm.tool, llm.done, llm.stale
-  tool.*     tool.started (name, raw args, call_id), tool.waiting (s, names, silent_steps),
+  llm.*      llm.request, llm.preemptive, llm.text, llm.decided, llm.tool, llm.done, llm.stale, llm.retry, llm.reground
+  tool.*     tool.started (name, raw args, call_id), tool.waiting (s, names, silent_steps), tool.validation_error,
              tool.completed (name, normalised args, raw args, result, call_id, status, ms)
   tts.*      tts.segment (text, speech text, lane, sid), tts.first_audio, tts.done, tts.cancel, tts.error
   audio.*    audio.release (per step with audio: samples, lane), audio.flush, audio.underrun, audio.stale
@@ -28,12 +28,12 @@ from pathlib import Path
 
 EVENTS = frozenset({
     "ears.hop", "ears.frame", "ears.event", "ears.reset", "ears.error",
-    "asr.piece", "asr.turn", "asr.drop", "asr.second_pass.request", "asr.second_pass", "asr.hold", "asr.hold_done",
+    "asr.piece", "asr.turn", "asr.drop", "asr.second_pass.request", "asr.second_pass", "asr.hold", "asr.hold_done", "asr.empty_recovery",
     "ctl.intent", "ctl.action",
-    "llm.request", "llm.text", "llm.decided", "llm.tool", "llm.done", "llm.stale",
-    "tool.started", "tool.completed", "tool.waiting",
+    "llm.request", "llm.preemptive", "llm.text", "llm.decided", "llm.tool", "llm.done", "llm.stale", "llm.retry", "llm.reground",
+    "tool.started", "tool.completed", "tool.waiting", "tool.validation_error",
     "tts.segment", "tts.first_audio", "tts.done", "tts.cancel", "tts.error",
-    "audio.release", "audio.flush", "audio.underrun", "audio.stale", "audio.input",
+    "audio.release", "audio.flush", "audio.underrun", "audio.stale", "audio.input", "audio.input_overrun", "audio.output_overrun", "audio.resume",
     "history.agent", "history.drop_user",
     "engine.session", "engine.mem", "engine.teardown",
 })

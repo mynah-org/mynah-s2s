@@ -67,6 +67,9 @@ class PipelineConfig:
                                            # this many steps for more words (0 = off)
     omni: object | None = None             # optional OmniBridge: the turn's text comes from the Omni CTC (African
                                            # profile); it replaces the second pass
+    preemptive_llm: bool = False            # optional speculative LLM only; TTS/tools wait for confirmed endpoint
+    preemptive_min_words: int = 3
+    preemptive_ttl_steps: int = 38           # do not keep a stale speculative job beyond ~3 seconds
 
 
 @dataclass
@@ -108,6 +111,8 @@ class Pipeline:
         self.sp_wait = None                    # an endpoint held for its second ASR pass
         self.ep_hold = None                    # an endpoint held because the text wants a continuation
         self.sp_n = 0
+        self.recovery = None                   # text that can be replayed after a false barge-in
+        self.preemptive = None                 # speculative chat-only request, promoted only on exact transcript match
 
     # ------------------------------------------------------------------ lifecycle
     def open(self) -> None:
@@ -120,6 +125,9 @@ class Pipeline:
             return
         self.closed = True
         try:
+            if self.preemptive is not None:
+                self.llm.cancel(self.preemptive["rid"])
+                self.preemptive = None
             self.llm.cancel(self.ctl.request_id)
             self.talker.cancel(self.ctl.epoch + 1)
         finally:
@@ -164,6 +172,7 @@ class Pipeline:
                                               self.ctl.state is St.SPEAKING and self.playout.audible())
         for r in self.ears.poll():
             self._on_hop(r, k, asr_delta)
+        self._maybe_preemptive(k)
         if self.ep_hold is not None:
             self._hold_check(k)
         if self.sp_wait is not None:
@@ -185,7 +194,16 @@ class Pipeline:
                 self.ctl.post(Intent("BARGE", "ears", k, payload={"onset_s": round((k - on + 1) * 0.08, 2),
                                                                   "frame": on, "by": why}))
         for e in self.llm.poll():
-            self._on_llm(e, k)
+            if self.preemptive is not None and e.get("rid") == self.preemptive["rid"]:
+                if self.preemptive.get("active"):
+                    mapped = dict(e, rid=self.preemptive["promoted_rid"])
+                    self._on_llm(mapped, k)
+                    if e.get("ev") == "done":
+                        self.preemptive = None
+                else:
+                    self._on_preemptive(e, k)
+            else:
+                self._on_llm(e, k)
         for e in self.talker.poll():
             self._on_tts(e, k)
         for a in self.ctl.tick(k):
@@ -206,6 +224,62 @@ class Pipeline:
         return {"audio": mix, "agent": agent, "asr_delta": "".join(asr_delta), "state": self.ctl.state.value}
 
     # ------------------------------------------------------------------ inputs
+    @staticmethod
+    def _pre_text(text: str) -> str:
+        return " ".join((text or "").casefold().split())
+
+    def _maybe_preemptive(self, k: int) -> None:
+        if not self.cfg.preemptive_llm or self.ctl.state is not St.LISTENING:
+            return
+        text = self.user.pending().strip()
+        if self.preemptive is not None:
+            if k - self.preemptive["started_k"] > self.cfg.preemptive_ttl_steps or \
+                    self._pre_text(text) != self.preemptive["text"]:
+                self.llm.cancel(self.preemptive["rid"])
+                self.preemptive = None
+            return
+        if len(text.split()) < self.cfg.preemptive_min_words:
+            return
+        # Never speculate a tool call: side effects and tool latency must begin only after the endpoint is confirmed.
+        if getattr(self.llm, "schemas", None):
+            return
+        rid = -(k + 1)
+        self.preemptive = {"rid": rid, "text": self._pre_text(text), "started_k": k,
+                           "events": [], "unsafe": False, "active": False, "done": False}
+        self.llm.submit(rid, self.conv.for_llm() + [{"role": "user", "content": text}])
+        self.tr.emit("llm.preemptive", k, request_id=rid, words=len(text.split()))
+
+    def _on_preemptive(self, e: dict, k: int) -> None:
+        p = self.preemptive
+        if p is None:
+            return
+        if e.get("ev") in ("decided", "tool_start", "tool", "waiting"):
+            p["unsafe"] = True
+            self.llm.cancel(p["rid"])
+            self.preemptive = None
+            return
+        p["events"].append(e)
+        if e.get("ev") == "done":
+            p["done"] = True
+
+    def _promote_preemptive(self, rid: int, user_text: str, k: int) -> bool:
+        p = self.preemptive
+        if p is None or p.get("unsafe") or self._pre_text(user_text) != p["text"]:
+            if p is not None:
+                self.llm.cancel(p["rid"])
+                self.preemptive = None
+            return False
+        source = p["rid"]
+        p["active"] = True
+        p["promoted_rid"] = rid
+        buffered, p["events"] = p["events"], []
+        for e in buffered:
+            mapped = dict(e, rid=rid)
+            self._on_llm(mapped, k)
+            if mapped.get("ev") == "done":
+                self.preemptive = None
+        return True
+
     def _on_hop(self, r: dict, k: int, asr_delta: list) -> None:
         self.stats["hops"] += 1
         self.stats["ears_ms"].append(r.get("ms"))
@@ -316,8 +390,9 @@ class Pipeline:
             return
         self.sp_wait = None
         text, which = choose(w["text"], got)
+        from hybrid.control.second_pass import word_agreement
         self.tr.emit("asr.second_pass", k, reason=w["why"], streaming=w["text"], offline=got, used=which,
-                     wait_ms=round((k - w["k"]) * 80), timed_out=got is None)
+                     agreement=word_agreement(w["text"], got or ""), wait_ms=round((k - w["k"]) * 80), timed_out=got is None)
         self.ctl.post(Intent("ENDPOINT", "ears", k, payload={"text": text, "frame": w["frame"],
                                                              "second_pass": which}))
 
@@ -333,9 +408,16 @@ class Pipeline:
         elif kind == "decided":
             self.tr.emit("llm.decided", k, request_id=rid)
             self.ctl.post(Intent("LLM_DECIDED", "llm", k, request_id=rid))
+        elif kind == "retry":
+            self.tr.emit("llm.retry", k, request_id=rid, attempt=e.get("attempt"), reason=e.get("reason"))
+        elif kind == "reground":
+            self.tr.emit("llm.reground", k, request_id=rid, reason=e.get("reason"))
         elif kind == "tool_start":
             self.tr.emit("tool.started", k, request_id=rid, name=e["name"], args=e.get("args"),
                          call_id=e.get("call_id"), turn_id=self.ctl.turn)
+        elif kind == "validation_error":
+            self.tr.emit("tool.validation_error", k, request_id=rid, name=e.get("name"), args=e.get("args"),
+                         errors=e.get("errors"), turn_id=self.ctl.turn)
         elif kind == "waiting":
             po = self.playout
             silent = 0 if po.audible() else po.step - (po.last_agent_step() + po.client_delay_steps)
@@ -383,11 +465,13 @@ class Pipeline:
             # a turn took the text, or an endpoint found none: the next turn's voice and pieces start here
             self.sp.reset(self.last_ep_frame + 1 if self.last_ep_frame is not None else k)
         if a.kind == "OPEN_TURN":
+            self.recovery = None
             self.user.take()
             self.conv.open_turn(a.turn, d["user_text"])
             self.tr.emit("asr.turn", k, turn_id=a.turn, text=d["user_text"], reason=a.reason)
         elif a.kind == "REQUEST_REPLY":
-            self.llm.submit(d["request_id"], self.conv.for_llm())
+            if not self._promote_preemptive(d["request_id"], d.get("user_text", ""), k):
+                self.llm.submit(d["request_id"], self.conv.for_llm())
             self.tr.emit("llm.request", k, request_id=d["request_id"], turn_id=a.turn,
                          n_messages=len(self.conv.messages))
         elif a.kind == "HOLDING_PHRASE":
@@ -407,6 +491,26 @@ class Pipeline:
         elif a.kind == "BACKCHANNEL":
             txt = _langs.phrase(self.lang, "backchannel")
             self._say(self._turn_out(turn=self.ctl.turn), txt, txt, lane="bc")
+        elif a.kind == "EMPTY_RECOVERY":
+            txt = _langs.phrase(self.lang, "repeat")
+            to = self._turn_out()
+            to.text = txt
+            self._say(to, txt, speech_text(txt, self.lang))
+            self.tr.emit("asr.empty_recovery", k, turn_id=a.turn, recovery=d.get("recovery"))
+            self.ctl.state = St.SPEAKING
+            self.ctl.text_done = True
+            self.ctl.done_k = k
+        elif a.kind == "RESUME_REPLY":
+            text = (self.recovery or {}).get("text", "")
+            self.recovery = None
+            if text:
+                to = self._turn_out()
+                to.text = text
+                for raw, sp in to.chunker.feed(text):
+                    self._say(to, raw, sp)
+                for raw, sp in to.chunker.flush():
+                    self._say(to, raw, sp)
+                self.tr.emit("audio.resume", k, turn_id=a.turn, text=text)
         elif a.kind == "CANCEL":
             old_epoch, turn = a.epoch, a.turn
             self.llm.cancel(d.get("cancelled_request"))
@@ -416,6 +520,11 @@ class Pipeline:
                 self.omni.reset(int(d.get("barge_k", k)) - int(round(float(d.get("onset_s") or 0.0) / 0.08)) - 2
                                 if barge else None)
             heard, complete = self.playout.heard_text(old_epoch, turn)
+            if d.get("recover"):
+                old = self.turns.get((old_epoch, turn))
+                full = old.text if old is not None else ""
+                remaining = full[len(heard):].lstrip() if heard and full.startswith(heard) else full
+                self.recovery = {"text": remaining, "turn": turn} if remaining else None
             dropped = self.playout.flush(d["new_epoch"])
             self.stats["cancels"].append({"step": k, "reason": a.reason, "dropped": dropped, "heard": heard})
             self.tr.emit("audio.flush", k, epoch=old_epoch, new_epoch=d["new_epoch"], dropped_samples=dropped,

@@ -165,9 +165,44 @@ async function toggleMic() {
   if (!state.ws || state.ws.readyState !== 1) { setMicNote("Connect to the V2 bridge first."); return; }
   if (!window.isSecureContext && !["localhost", "127.0.0.1", "::1"].includes(location.hostname)) { setMicNote("Microphone needs a secure context. Use the SSH localhost tunnel described in README."); setSession("Secure context required"); return; }
   if (!navigator.mediaDevices?.getUserMedia) { setMicNote("This browser does not expose microphone capture on this page."); return; }
-  try { const stream = await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:true, noiseSuppression:true}}); const ctx = state.audioIn || new AudioContext({sampleRate:16000}); await ctx.resume(); const src = ctx.createMediaStreamSource(stream); const processor = ctx.createScriptProcessor(2048,1,1); const mute = ctx.createGain(); mute.gain.value = 0; processor.onaudioprocess = (e) => { if (!state.ws || state.ws.readyState !== 1) return; const input = e.inputBuffer.getChannelData(0); const pcm = new Int16Array(input.length); for (let i=0;i<input.length;i++) pcm[i] = Math.max(-1, Math.min(1, input[i])) * 32767; state.ws.send(pcm.buffer); }; src.connect(processor); processor.connect(mute); mute.connect(ctx.destination); state.audioIn = ctx; state.mic = {stream,ctx,processor}; $("micButton").innerHTML = '<span class="mic-icon">●</span> Stop microphone'; $("waveform").classList.add("active"); setMicNote("Microphone active — speak naturally."); setSession("Listening", true); } catch (e) { setMicNote(`Microphone unavailable: ${e.name || "permission denied"}. Check browser permissions and use localhost/HTTPS.`); setSession("Microphone unavailable"); }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(mynahMicConstraints());
+    const ctx = state.audioIn || new AudioContext({sampleRate:16000});
+    await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    const send = (input) => {
+      if (!state.ws || state.ws.readyState !== 1) return;
+      const pcm = new Int16Array(input.length);
+      for (let i = 0; i < input.length; i++) pcm[i] = Math.max(-1, Math.min(1, input[i])) * 32767;
+      state.ws.send(pcm.buffer);
+    };
+    let node = null, processor = null;
+    try {
+      await ctx.audioWorklet.addModule("/hybrid/mic-worklet.js?v=2");
+      node = new AudioWorkletNode(ctx, "mynah-mic", {numberOfInputs:1, numberOfOutputs:1,
+        channelCount:1, channelCountMode:"explicit", outputChannelCount:[1]});
+      node.port.onmessage = (e) => send(new Float32Array(e.data));
+      src.connect(node); node.connect(mute);
+    } catch (_) {
+      // Compatibility path for browsers without AudioWorklet. It remains
+      // deliberately isolated and is visible in the UI instead of silently
+      // changing pacing for the main hybrid client.
+      processor = ctx.createScriptProcessor(2048, 1, 1);
+      processor.onaudioprocess = (e) => send(e.inputBuffer.getChannelData(0));
+      src.connect(processor); processor.connect(mute);
+      setMicNote("Microphone active · compatibility capture (AudioWorklet unavailable)");
+    }
+    mute.connect(ctx.destination);
+    state.audioIn = ctx; state.mic = {stream,ctx,src,node,processor};
+    const track = stream.getAudioTracks()[0];
+    const details = mynahMicSummary(track, ctx.sampleRate);
+    $("micButton").innerHTML = '<span class="mic-icon">●</span> Stop microphone';
+    $("waveform").classList.add("active");
+    setMicNote(`Microphone active · ${details}`); setSession("Listening", true);
+  } catch (e) { setMicNote(`Microphone unavailable: ${e.name || "permission denied"}. Check browser permissions and use localhost/HTTPS.`); setSession("Microphone unavailable"); }
 }
-function stopMic() { if (!state.mic) return; state.mic.stream.getTracks().forEach((t) => t.stop()); state.mic.ctx.close(); state.mic = null; state.audioIn = null; updateMicButton(); $("waveform").classList.remove("active"); }
+function stopMic() { if (!state.mic) return; state.mic.node?.disconnect(); state.mic.processor?.disconnect(); state.mic.src?.disconnect(); state.mic.stream.getTracks().forEach((t) => t.stop()); state.mic.ctx.close(); state.mic = null; state.audioIn = null; updateMicButton(); $("waveform").classList.remove("active"); }
 async function playSample() {
   const sample = selectedSample();
   if (!sample || !sample.available || !state.ws || state.ws.readyState !== 1) { setMicNote("Connect to the GPU server and choose an available guided sample first."); return; }

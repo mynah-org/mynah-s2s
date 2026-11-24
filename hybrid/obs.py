@@ -64,11 +64,15 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
                f"{d.get('barges', 0)} barge-ins"
     if ev == "asr.turn":
         return f"asr: \"{t()}\" ({d.get('reason', '')})"
+    if ev == "asr.empty_recovery":
+        return f"asr: asking caller to repeat (recovery {d.get('recovery', '?')})"
     if ev == "ears.event":
         kind = d.get("kind")
         return None if kind == "BACKCHANNEL" else f"ears: {kind}" + (f" (by {d['by']})" if d.get("by") else "")
     if ev == "llm.request":
         return f"llm: request r{d.get('request_id')} ({d.get('n_messages', '?')} messages)"
+    if ev == "llm.preemptive":
+        return f"llm: speculative request ({d.get('words', '?')} words)"
     if ev == "llm.decided":
         return f"llm: r{d.get('request_id')} decided to call a tool"
     if ev == "llm.done":
@@ -77,10 +81,16 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"llm: r{d.get('request_id')} done \"{t()}\"{extra}"
     if ev == "llm.stale":
         return f"llm: r{d.get('request_id')} stale"
+    if ev == "llm.retry":
+        return f"llm: retry {d.get('attempt', '?')} ({d.get('reason', '')})"
+    if ev == "llm.reground":
+        return f"llm: result grounding retry ({d.get('reason', '')})"
     if ev == "tool.started":
         return f"tool: calling {d.get('name')}({_args(d.get('args'), max_chars)})"
     if ev == "tool.waiting":
         return f"tool: still running after {d.get('s')} s: {', '.join(d.get('names') or [])}"
+    if ev == "tool.validation_error":
+        return f"tool: invalid arguments for {d.get('name')} ({_cut(d.get('errors'), max_chars)})"
     if ev == "tool.completed":
         return f"tool: {d.get('name')} -> {d.get('status', 'completed')} in {d.get('ms', '?')} ms " \
                f"{_cut(d.get('result', ''), max(20, max_chars // 2))}"
@@ -94,6 +104,12 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"{ev.split('.')[0]}: ERROR {_cut(d.get('error', ''), max_chars)}"
     if ev == "audio.flush":
         return f"audio: flushed ({d.get('reason', '')})"
+    if ev == "audio.input_overrun":
+        return f"audio: input overrun, dropped {d.get('dropped_s', '?')} s"
+    if ev == "audio.output_overrun":
+        return f"audio: output queue overrun, dropped {d.get('dropped', '?')} messages"
+    if ev == "audio.resume":
+        return f"audio: resumed after false barge"
     if ev == "ctl.action" and d.get("kind") in CTL_SHOWN:
         return f"ctl: {d.get('kind')} ({d.get('reason', '')})"
     if ev == "history.agent" and d.get("cut"):
@@ -167,6 +183,10 @@ class TraceStore:
             self.q.put_nowait((ev, dict(d), time.time()))
         except queue.Full:
             self.dropped += 1
+
+    def stats(self) -> dict:
+        """Non-blocking diagnostics for a health/UI endpoint."""
+        return {"queued": self.q.qsize(), "dropped": self.dropped, "level": self.level}
 
     def _run(self):
         while not self._stop.is_set() or not self.q.empty():

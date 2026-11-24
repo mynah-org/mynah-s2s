@@ -7,8 +7,8 @@ from types import SimpleNamespace as NS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required,  # noqa: E402
-                             result_numbers, tool_retry_for)
+from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required, result_numbers,
+                             tool_retry_for, validate_tool_args)  # noqa: E402
 from hybrid.tests.test_llm_plugins import FakeQwenProc, drain  # noqa: E402
 
 SEARCH = ("<tool_call>\n<function=search_catalog>\n<parameter=query>\nsofa\n</parameter>\n</function>\n"
@@ -39,12 +39,22 @@ def test_pure_helpers():
     assert grounded("4,55 euro", {"4.55"}) and grounded("499 euro", {"499.0"}) and grounded("anything", set())
 
 
+def test_tool_schema_validation_is_tolerant_of_spoken_numeric_strings():
+    schemas = [{"type": "function", "function": {"name": "book", "parameters": {
+        "type": "object", "required": ["seats"],
+        "properties": {"seats": {"type": "integer"}, "kind": {"type": "string", "enum": ["sofa", "chair"]}},
+    }}}]
+    assert validate_tool_args(schemas, "book", {"seats": "3", "kind": "sofa"}) == []
+    assert "seats must be integer" in validate_tool_args(schemas, "book", {"seats": "many"})[0]
+    assert validate_tool_args(schemas, "book", {}) == ["missing required parameter: seats"]
+
+
 def test_auto_settings_follow_the_profile():
     assert tool_retry_for(NS(talker="africa", tool_retry="auto")) == 2
-    assert tool_retry_for(NS(talker="swap", tool_retry="auto")) == 0
+    assert tool_retry_for(NS(talker="swap", tool_retry="auto")) == 1
     assert tool_retry_for(NS(talker="swap", tool_retry="1")) == 1
     assert grounding_for(NS(talker="africa", tool_grounding="auto"))
-    assert not grounding_for(NS(talker="swap", tool_grounding="auto"))
+    assert grounding_for(NS(talker="swap", tool_grounding="auto"))
     assert grounding_for(NS(talker="swap", tool_grounding="on"))
     assert not grounding_for(NS(talker="africa", tool_grounding="off"))
 
@@ -54,6 +64,7 @@ def test_a_malformed_call_is_answered_and_retried():
     q.submit(1, [{"role": "user", "content": "Ṣé ẹ ní àga?"}])
     evs = drain(q)
     assert q.retries == 1 and [e["name"] for e in evs if e["ev"] == "tool"] == ["search_catalog"]
+    assert any(e["ev"] == "retry" for e in evs)
     assert proc.sent[1]["messages"][-1] == {"role": "tool", "content": MALFORMED}
     assert said(evs) == "Fjordby jẹ́ euro 499." and "<" not in said(evs)
 
@@ -83,6 +94,45 @@ def test_a_missing_required_parameter_is_reported_without_calling_the_backend():
     first = [e for e in evs if e["ev"] == "tool"][0]
     assert json.loads(first["result"]) == {"error": "missing required parameter", "missing": ["query"]}
     assert calls == [{"query": "sofa"}]
+
+
+def test_invalid_typed_parameter_is_reported_without_calling_the_backend():
+    schemas = [{"type": "function", "function": {"name": "book", "parameters": {
+        "type": "object", "properties": {"seats": {"type": "integer"}}, "required": ["seats"]}}}]
+    calls = []
+    proc = FakeQwenProc(["<tool_call>\n<function=book>\n<parameter=seats>many</parameter>\n</function>\n</tool_call>",
+                         "I need the number of seats."])
+    q = QwenLLM(proc, "s", "sys", schemas, {"book": lambda a: (calls.append(a), RESULT)[1]}, "en")
+    q.submit(1, [{"role": "user", "content": "book it"}])
+    evs = drain(q)
+    first = [e for e in evs if e["ev"] == "tool"][0]
+    assert json.loads(first["result"])["error"] == "invalid tool arguments"
+    assert calls == []
+
+
+def test_duplicate_tool_call_is_not_executed_twice():
+    calls = []
+    proc = FakeQwenProc([SEARCH, SEARCH, "Fjordby jẹ́ euro 499."])
+    q = QwenLLM(proc, "s", "sys", SCHEMAS, {"search_catalog": lambda a: (calls.append(a), RESULT)[1]}, "yo")
+    q.submit(1, [{"role": "user", "content": "x"}])
+    evs = drain(q)
+    assert calls == [{"query": "sofa"}]
+    assert json.loads([e for e in evs if e["ev"] == "tool"][1]["result"])["error"] == "duplicate tool call"
+
+
+def test_tool_circuit_breaker_limits_calls_and_extra_schema_parameters():
+    calls = []
+    schemas = [{"type": "function", "function": {"name": "search_catalog", "parameters": {
+        "type": "object", "required": ["query"], "additionalProperties": False,
+        "properties": {"query": {"type": "string"}}}}}]
+    proc = FakeQwenProc([SEARCH, SEARCH, "Ho trovato un risultato."])
+    q = QwenLLM(proc, "s", "sys", schemas, {"search_catalog": lambda a: (calls.append(a), RESULT)[1]}, "it",
+                max_tool_calls=1)
+    q.submit(1, [{"role": "user", "content": "x"}])
+    evs = drain(q)
+    assert len(calls) == 1
+    assert json.loads([e for e in evs if e["ev"] == "tool"][1]["result"])["error"] == "tool call limit"
+    assert "unexpected parameter" in validate_tool_args(schemas, "search_catalog", {"query": "x", "extra": 1})[0]
 
 
 def test_a_reply_that_ignores_the_result_is_regenerated_and_never_spoken():
@@ -118,7 +168,7 @@ def test_grounding_off_speaks_as_it_streams():
 def test_the_stack_reports_what_is_active():
     from hybrid.server.build import tools_label
     assert tools_label(NS(talker="africa", tool_retry="auto", tool_grounding="auto")) == "retry 2, grounding on"
-    assert tools_label(NS(talker="swap", tool_retry="auto", tool_grounding="auto")) == "retry 0, grounding off"
+    assert tools_label(NS(talker="swap", tool_retry="auto", tool_grounding="auto")) == "retry 1, grounding on"
 
 
 def test_a_server_without_its_setup_says_what_to_run(tmp_path):
@@ -149,7 +199,7 @@ def test_the_start_up_config_says_what_runs():
     c = config_summary(a)
     assert c["profile"] == "hybrid-multi" and c["precision"]["llm"] == "qwen4b int8"
     assert c["precision"]["talker"] == "delta packages int4, base bf16" and c["talker_cache"]["cap"] == "hard"
-    assert c["tools"] == {"retry": 0, "grounding": False} and "asr" not in c["precision"]
+    assert c["tools"] == {"retry": 1, "grounding": True} and "asr" not in c["precision"]
     a.talker, a.talker_mode, a.phoneme_precision, a.omni_size, a.omni_precision = "africa", "phonemes-africa", "w4", "1b", "int4"
     c = config_summary(a)
     assert c["profile"] == "hybrid-african" and c["precision"]["talker"] == "phoneme model w4"

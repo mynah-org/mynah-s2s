@@ -207,7 +207,7 @@ A plain `pytest hybrid/tests` runs the first tier on any machine. The GPU and to
   (CLDR number words; spoken patterns written by us and unit-tested, not reviewed by native speakers), and their
   fixed phrases were not reviewed by native speakers either.
 - The turn-taking GRU was trained on English. Italian and French work in our tests with per-language end-of-turn
-  thresholds (`--ep-thr it=0.85`).
+  thresholds (`--ep-thr it=0.95`); the higher Italian threshold avoids cutting multi-turn questions at short pauses.
 - Concurrency: several sessions share one GPU. How many stay in real time depends on the GPU. We have not published
   measured capacity for this engine yet.
 - The tool back end in the repository is an example tenant over a local table, not a production integration.

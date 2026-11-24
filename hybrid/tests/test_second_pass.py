@@ -8,7 +8,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.control.second_pass import SecondPassConfig, Suspicion, TurnAudio, choose  # noqa: E402
+from hybrid.control.second_pass import SecondPassConfig, Suspicion, TurnAudio, choose, word_agreement  # noqa: E402
 from hybrid.core import Pipeline, PipelineConfig  # noqa: E402
 from hybrid.ears.client import EarsLink  # noqa: E402
 from hybrid.llm.base import ScriptedLLM  # noqa: E402
@@ -60,6 +60,7 @@ def test_turn_audio_cut_and_choose():
         ("Perfekt, vielen Dank und auf Wiedersehen", "offline")
     assert choose("perfekt vielen dank", "Perfekt, vielen Dank.") == ("perfekt vielen dank", "streaming")
     assert choose("ok", None) == ("ok", "streaming") and choose("ok", "") == ("ok", "streaming")
+    assert word_agreement("divano a tre posti", "Avete un divano a tre posti") == 4
 
 
 def make(script, transcribe, cfg=None):
@@ -135,6 +136,12 @@ def test_choose_keeps_the_stream_when_the_offline_pass_heard_somebody_else():
     words of the film in front, and replaced a right transcript with a wrong one."""
     stream = ". Te l'ho detto mi serve un divano"
     offline = "Il curios io sempre pensato di con l'età, è portato per troppo te l'ho detto, mi serve un divano."
+    assert choose(stream, offline) == (stream, "streaming")
+
+
+def test_choose_keeps_the_stream_when_background_text_has_no_agreement():
+    stream = "cerca il mio ordine"
+    offline = "il telegiornale parla di elezioni e del traffico cittadino"
     assert choose(stream, offline) == (stream, "streaming")
     # a dropped onset of a short turn (up to 4 words) and of a long one (up to its own length) still wins
     assert choose("divano a tre posti", "Avete un divano a tre posti")[1] == "offline"

@@ -136,6 +136,7 @@ def main():  # pragma: no cover - GPU
                     voices=B.voices(a), voice_map=B.voice_map(a),
                     second_pass=getattr(a, "asr_second_pass", "on") == "on", ears_thr=B.thresholds(a),
                     trace_dir=str(td), sinks=sinks, store_text=not a.trace_no_text, omni_factory=B.omni_factory(a),
+                    preemptive_llm=bool(getattr(a, "preemptive_llm", False)),
                     africa_guard=bool(getattr(a, "africa_guard", False) and a.talker == "africa"
                                       and (a.omni_size or (a.omni_safetensors and a.omni_tokens))))
     cat = getattr(getattr(pocket, "catalog", None), "languages", None)
@@ -166,7 +167,8 @@ def main():  # pragma: no cover - GPU
                           make_caller=lambda sid, lang, voice: res.make_talker(sid, lang, voice_for(res, voice, lang)),
                           scenarios=SC.public, stack=B.stack(a, getattr(pocket, "ready", None)),
                           resources=free_memory, min_vram_gb=a.min_free_vram_gb, min_ram_gb=a.min_free_ram_gb,
-                          talker_stats=getattr(getattr(pocket, "langs", None), "stats", None))
+                          talker_stats=getattr(getattr(pocket, "langs", None), "stats", None),
+                          trace_stats=getattr(store, "stats", None))
         try:
             asyncio.run(srv.serve(a.host, a.port, ready=lambda: print(
                 f"READY port={a.port} " + json.dumps(loads, default=str), flush=True)))

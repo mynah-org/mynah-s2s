@@ -61,6 +61,26 @@ def test_simple_turn_is_spoken_and_closed():
     assert any(h["reset"] for h in be.hops[4:])                 # the turn end reset the ears
 
 
+def test_opt_in_preemptive_chat_promotes_exact_transcript_without_resubmitting():
+    ears = {"s": {2: {"pieces": pieces(4, "raccontami una storia"),
+                       "events": [ev("ENDPOINT", 11)]}}}
+    be = FakeEarsBackend(lambda s, n, mode, reset, u, a: ears.get("s", {}).get(n))
+    llm = ScriptedLLM(lambda m: [("text", "Certo, ecco una storia." )], lang="it")
+    talker = FakeTalker(lang="it")
+    tr = Tracer(session_id="preemptive")
+    cfg = PipelineConfig(lang="it", preemptive_llm=True, preemptive_min_words=3)
+    p = Pipeline("preemptive", EarsLink(be, "preemptive", "it"), llm, talker, cfg, tr)
+    p.open()
+    run(p, 60)
+
+    assert len(llm.submitted) == 1
+    assert llm.submitted[0][0] < 0
+    assert llm.submitted[0][1][-1] == {"role": "user", "content": "raccontami una storia"}
+    assert [s["text"] for s in talker.said] == ["Certo, ecco una storia."]
+    assert tr.of("llm.preemptive")
+    assert not tr.of("llm.stale")
+
+
 def test_tool_turn_holding_phrase_digits_and_history():
     db = {"XYZ123": {"status": "shipped"}}
     ears = {"s": {2: {"pieces": pieces(4, "dov'è il mio ordine X Y Z uno due tre"), "events": [ev("ENDPOINT", 11)]}}}

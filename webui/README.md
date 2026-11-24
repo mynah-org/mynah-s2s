@@ -157,10 +157,11 @@ The bridge listens on two small localhost ports: HTTP `8787`, WebSocket `8788`.
 It deliberately has no persistence or auth and is intended as a local lab
 prototype, not an internet-facing deployment.
 
-Without a tunnel, put a TLS proxy with a password in front of both ports, on
-one origin: over HTTPS the hybrid page opens its WebSocket at `/ws` of its own
-host and port. A Caddy example (self-signed certificate: the browser warns once;
-with a real domain drop `tls internal` and Caddy gets a certificate itself):
+Without a tunnel, put a TLS proxy in front of both ports, on one origin: over
+HTTPS the hybrid page opens its WebSocket at `/ws` of its own host and port. If
+the host is reachable by untrusted users, add authentication to the proxy. A
+Caddy example (self-signed certificate: the browser warns once; with a real
+domain drop `tls internal` and Caddy gets a certificate itself):
 
 ```
 {
@@ -169,9 +170,6 @@ with a real domain drop `tls internal` and Caddy gets a certificate itself):
 }
 https://<public-ip>:<port> {
 	tls internal
-	basic_auth {
-		<user> <hash from: caddy hash-password>
-	}
 	handle /ws* {
 		reverse_proxy 127.0.0.1:8788
 	}
@@ -181,27 +179,26 @@ https://<public-ip>:<port> {
 }
 ```
 
-Anyone who reaches the port can use the GPU behind it: keep the password and
-stop the proxy when done.
+Anyone who reaches the port can use the GPU behind it, so restrict the port or
+add `basic_auth` when this is not a trusted LAN.
 
 ### LAN access with Docker Compose
 
 For a Linux GPU host such as DGX2, `compose.yaml` runs only Caddy. The engine
 and bridge stay on the host, so the container does not need CUDA, model mounts,
 or the Python environment. Caddy exposes one HTTPS origin and proxies the page
-and its WebSocket while keeping ports `8787` and `8788` on localhost.
+and its WebSocket while keeping ports `8787` and `8788` on localhost. This LAN
+mode has no login prompt; anyone who can reach the LAN address can use the GPU.
 
 From `webui/` on the host:
 
 ```bash
 cp .env.example .env
 # Set WEBUI_HOST to the host's LAN IP or a DNS name visible to the client.
-# Replace WEBUI_PASSWORD_HASH with:
-docker run --rm caddy:2.10-alpine caddy hash-password --plaintext 'choose-a-password'
 docker compose up -d
 ```
 
-Open `https://<WEBUI_HOST>` from a LAN client and sign in with `WEBUI_USER`.
+Open `https://<WEBUI_HOST>` from a LAN client.
 The first certificate is issued by Caddy's local CA. Install Caddy's root CA
 on the client for a warning-free browser session; otherwise accept the browser
 warning once. Microphone capture requires HTTPS, and the browser must be able
@@ -209,3 +206,19 @@ to resolve `WEBUI_HOST` to the host's LAN address.
 
 The Caddy data volume preserves the local CA across restarts. Stop it with
 `docker compose down`; this does not stop the GPU engine or the bridge.
+
+For a deterministic browser microphone smoke test, install the optional
+Playwright Chromium runner and feed it a WAV file:
+
+```bash
+pip install playwright
+playwright install chromium
+python webui/hybrid/browser_e2e.py --url https://127.0.0.1/ --audio /tmp/caller.wav \
+  --language it --expect-dialogue --insecure
+```
+
+The harness uses Chromium's fake capture device, checks the permission path,
+visible mic diagnostics and page errors, and with `--expect-dialogue` waits for
+one ASR turn plus first agent audio and prints the WebUI latency/tool metrics.
+It never opens a real microphone. Run it only against an idle test server; it
+does not start DGX2.

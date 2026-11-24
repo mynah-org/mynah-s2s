@@ -217,6 +217,7 @@ class StaticHandler(SimpleHTTPRequestHandler):
                 "voices": ready.get("voices") or [],
                 "scenarios": ready.get("scenarios") or [],
                 "stack": ready.get("stack") or {},
+                "trace": ready.get("trace") or {},
                 "demo_dialogue": bool(ready.get("demo_dialogue")),
                 "traces": bool(getattr(self.server, "trace_db", None)),
                 "profile": self.server.profile,

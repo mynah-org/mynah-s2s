@@ -93,12 +93,26 @@ def narrates_lookup(text: str, lang: str) -> bool:
     return bool(NARRATES.get(lang, NARRATES["en"]).search(text or ""))
 
 
-# ---- tool-call retries and result grounding (language-agnostic; on by default for the African profile) ----
+# ---- tool-call retries and result grounding (language-agnostic) ----
 MALFORMED = json.dumps({"error": "malformed tool call", "message": (
     "Call a function exactly as: <tool_call>\n<function=NAME>\n<parameter=ARG>\nVALUE\n</parameter>\n</function>\n"
     "</tool_call>, with NAME one of the listed functions, or answer the caller without a call.")})
 GROUND_REMINDER = "(Tell the caller the values of the tool result above, numbers in digits.)"
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
+ERROR_RESULT_REMINDER = "(The tool result is authoritative: if it says error or not found, tell the caller that; do not claim success.)"
+
+
+def result_has_error(result: str) -> bool:
+    """Whether a JSON tool result explicitly says that the lookup failed or found nothing."""
+    try:
+        value = json.loads(result)
+    except (TypeError, ValueError):
+        return False
+    if not isinstance(value, dict):
+        return False
+    if value.get("error") or value.get("found") is False:
+        return True
+    return str(value.get("status", "")).lower() in {"error", "failed", "not_found", "missing"}
 
 
 def missing_required(schemas: list, name: str, args: dict) -> list:
@@ -109,6 +123,64 @@ def missing_required(schemas: list, name: str, args: dict) -> list:
             req = (f.get("parameters") or {}).get("required") or []
             return [k for k in req if k not in (args or {}) or args[k] in ("", None)]
     return []
+
+
+def validate_tool_args(schemas: list, name: str, args: dict, lang: str | None = None) -> list:
+    """Return cheap JSON-schema violations without calling a tool backend.
+
+    This deliberately covers the common object/property subset. Numeric
+    strings remain valid because spoken-number normalisation happens in
+    ``wrap_tools`` immediately before execution.
+    """
+    # Some lightweight callers bind tools directly and intentionally omit
+    # schemas; preserve that legacy path and let the handler decide.
+    if not schemas:
+        return []
+    fn = next((s.get("function", s) for s in schemas or []
+               if s.get("function", s).get("name") == name), None)
+    if fn is None:
+        return [f"unknown tool: {name}"]
+    if not isinstance(args, dict):
+        return ["arguments must be an object"]
+    params = fn.get("parameters") or {}
+    errors = [f"missing required parameter: {k}" for k in (params.get("required") or [])
+              if k not in args or args[k] in ("", None)]
+    props = params.get("properties") or {}
+    if params.get("additionalProperties") is False:
+        errors.extend(f"unexpected parameter: {k}" for k in args if k not in props)
+
+    def number_like(value):
+        if isinstance(value, bool):
+            return False
+        if isinstance(value, (int, float)):
+            return True
+        return isinstance(value, str) and bool(re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", value.strip()))
+
+    for key, value in args.items():
+        spec = props.get(key)
+        if not spec or value in (None, ""):
+            continue
+        expected = spec.get("type")
+        valid = True
+        if expected == "string":
+            valid = isinstance(value, str)
+        elif expected == "number":
+            valid = number_like(value)
+        elif expected == "integer":
+            valid = number_like(value) and (isinstance(value, int) or
+                                            (isinstance(value, str) and bool(re.fullmatch(r"[-+]?\d+", value.strip()))))
+        elif expected == "boolean":
+            valid = isinstance(value, bool) or (isinstance(value, str) and value.lower() in ("true", "false"))
+        elif expected == "array":
+            valid = isinstance(value, list)
+        elif expected == "object":
+            valid = isinstance(value, dict)
+        if not valid:
+            errors.append(f"{key} must be {expected}, got {type(value).__name__}")
+        enum = spec.get("enum")
+        if valid and enum and value not in enum and str(value) not in {str(x) for x in enum}:
+            errors.append(f"{key} must be one of {enum}")
+    return errors
 
 
 def result_numbers(results: list) -> set:
@@ -145,16 +217,15 @@ def note_caller_turn(backend, messages) -> None:
 
 
 def tool_retry_for(a) -> int:
-    """--tool-retry auto|N -> N: 2 for the African profile (a 4B fine-tuned for many languages fumbles a call more
-    often than the standard model), 0 elsewhere (pure)."""
+    """--tool-retry auto|N -> one repair round for Qwen, two for the African profile."""
     v = str(getattr(a, "tool_retry", "auto"))
-    return (2 if getattr(a, "talker", "") == "africa" else 0) if v == "auto" else max(0, int(v))
+    return (2 if getattr(a, "talker", "") == "africa" else 1) if v == "auto" else max(0, int(v))
 
 
 def grounding_for(a) -> bool:
-    """--tool-grounding auto|on|off -> on for the African profile (pure)."""
+    """--tool-grounding auto|on|off -> on by default for every Qwen profile."""
     v = getattr(a, "tool_grounding", "auto")
-    return getattr(a, "talker", "") == "africa" if v == "auto" else v == "on"
+    return True if v == "auto" else v == "on"
 
 
 class SpeechSplitter:
@@ -242,7 +313,8 @@ class QwenLLM:
 
     def __init__(self, proc, ss: str, system: str, tool_schemas: list, bound: dict, lang: str, max_rounds: int = 3,
                  user_texts=None, tool_timeout_s: float = 10.0, first_wait_s: float = 1.5, wait_tick_s: float = 1.0,
-                 timeout_reply: str = "canned", pool=None, clock=time.monotonic):
+                 timeout_reply: str = "canned", pool=None, clock=time.monotonic, max_tool_calls: int = 8,
+                 max_tool_arg_chars: int = 4000):
         self.p, self.ss, self.system, self.schemas, self.lang = proc, ss, system, tool_schemas, lang
         self.record: list = []
         self.last_msgs: list = []
@@ -258,6 +330,8 @@ class QwenLLM:
         if timeout_reply not in ("canned", "model"):
             raise ValueError(f"timeout_reply must be canned | model, not {timeout_reply!r}")
         self.timeout_reply = timeout_reply
+        self.max_tool_calls = max(1, int(max_tool_calls))
+        self.max_tool_arg_chars = max(256, int(max_tool_arg_chars))
         self.n_started = 0
         self.timeouts = 0                      # requests closed with the canned "could not retrieve" reply
         self.pool, self.clock = pool, clock
@@ -296,7 +370,8 @@ class QwenLLM:
     def submit(self, rid, messages):
         note_caller_turn(getattr(self, "backend", None), messages)
         self.last_msgs = list(messages)
-        self.jobs[rid] = {"msgs": list(messages), "round": 0, "split": SpeechSplitter(), "text": "", "decided": False}
+        self.jobs[rid] = {"msgs": list(messages), "round": 0, "split": SpeechSplitter(), "text": "", "decided": False,
+                          "call_keys": set(), "tool_calls": 0}
         self._gen(rid, self.jobs[rid]["msgs"])
 
     def cancel(self, rid):
@@ -322,12 +397,36 @@ class QwenLLM:
             box: list = []
             x = {"c": c, "rec": box, "call_id": f"call{self.n_started + 1}", "t_done": None}
             self.n_started += 1
+            key = json.dumps([c["name"], c.get("arguments") or {}], sort_keys=True, ensure_ascii=False)
+            duplicate = key in j["call_keys"]
+            j["call_keys"].add(key)
+            j["tool_calls"] += 1
+            arg_size = len(json.dumps(c.get("arguments") or {}, ensure_ascii=False, default=str))
             miss = missing_required(self.schemas, c["name"], c["arguments"]) if c["name"] in self.tools else []
-            if miss:                            # the backend is not called: the model is told what is missing
+            if j["tool_calls"] > self.max_tool_calls:
+                fut = pool.submit(lambda: json.dumps({"error": "tool call limit", "message": "too many tool calls in one turn"}))
+                out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
+                            "args": c["arguments"], "errors": ["tool call limit exceeded"]})
+            elif arg_size > self.max_tool_arg_chars:
+                fut = pool.submit(lambda: json.dumps({"error": "tool arguments too large",
+                                                       "message": f"maximum is {self.max_tool_arg_chars} characters"}))
+                out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
+                            "args": c["arguments"], "errors": ["tool arguments too large"]})
+            elif duplicate:
+                fut = pool.submit(lambda: json.dumps({"error": "duplicate tool call",
+                                                       "message": "this exact call was already executed in this turn"}))
+            elif miss:                            # the backend is not called: the model is told what is missing
                 fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
                                                              "missing": m}))
             elif c["name"] in self.tools:
-                fut = pool.submit(self.tools[c["name"]], c["arguments"], box)
+                invalid = validate_tool_args(self.schemas, c["name"], c["arguments"], self.lang)
+                if invalid:
+                    out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
+                                "args": c["arguments"], "errors": invalid})
+                    fut = pool.submit(lambda e=invalid: json.dumps({"error": "invalid tool arguments",
+                                                                     "message": "; ".join(e)}))
+                else:
+                    fut = pool.submit(self.tools[c["name"]], c["arguments"], box)
             else:
                 fut = pool.submit(lambda n=c["name"]: json.dumps({"error": f"unknown tool {n}"}))
             fut.add_done_callback(lambda f, x=x: x.__setitem__("t_done", self.clock()))
@@ -372,6 +471,8 @@ class QwenLLM:
             # tool results are English JSON: without a reminder the reply after them can drift into English
             # (seen in Russian), which the session's talker cannot speak
             j["msgs"][-1] = dict(j["msgs"][-1], content=f"{j['msgs'][-1]['content']}\n{reply_reminder(self.lang)}")
+        if any(result_has_error(x) for x in results) and j["msgs"] and j["msgs"][-1]["role"] == "tool":
+            j["msgs"][-1] = dict(j["msgs"][-1], content=f"{j['msgs'][-1]['content']}\n{ERROR_RESULT_REMINDER}")
         if self.timeout_reply == "canned" and all(st == "timed_out" for st in statuses):
             # nothing came back in time: say so directly, no extra LLM round (it would only add latency)
             msg = _langs.phrase(self.lang, "apology")
@@ -445,6 +546,7 @@ class QwenLLM:
                     # a call was opened but cannot be read: say so to the model and let it try again
                     j["retries"] = j.get("retries", 0) + 1
                     self.retries += 1
+                    out.append({"ev": "retry", "rid": rid, "attempt": j["retries"], "reason": "malformed_tool_call"})
                     j["msgs"] += [{"role": "assistant", "content": sp.call},
                                   {"role": "tool", "content": MALFORMED}]
                     j["split"] = SpeechSplitter()
@@ -470,6 +572,7 @@ class QwenLLM:
                             # with a reminder; nothing of the first reply was spoken
                             j["regrounded"] = True
                             self.regrounds += 1
+                            out.append({"ev": "reground", "rid": rid, "reason": "tool_values_missing"})
                             j["msgs"][-1] = dict(j["msgs"][-1],
                                                  content=f"{j['msgs'][-1]['content']}\n{GROUND_REMINDER}")
                             j["split"], j["held"] = SpeechSplitter(), ""

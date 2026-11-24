@@ -92,6 +92,8 @@ class ControllerConfig:
     reminder_silence: int = 12         # steps (~1 s) of agent silence before a reminder
     reminder_gap: int = 50             # steps (4 s) between two reminders
     reminder_after_s: float = 2.5      # ... or this long into the tool call (x2 for the second), silent or not
+    false_barge_timeout: int = 25      # steps (~2 s) before resuming a reply interrupted by noise
+    max_empty_recoveries: int = 1      # never loop a repeat prompt on repeated noise
 
 
 class Controller:
@@ -116,6 +118,10 @@ class Controller:
         self.done_k = None
         self.carry = ""                   # user text of a turn cancelled before anything was heard
         self.user_text = ""               # the current turn's user text (as sent to the LLM)
+        self.tool_waiting = False         # a slow tool keeps the ears in listening mode
+        self.false_barge_pending = False
+        self.false_barge_k = None
+        self.empty_recoveries = 0
 
     # ------------------------------------------------------------------ io
     def _emit(self, ev, k, **f):
@@ -124,7 +130,7 @@ class Controller:
 
     @property
     def ears_mode(self) -> str:
-        return "listen" if self.state is St.LISTENING else "speaking"
+        return "listen" if self.state is St.LISTENING or self.tool_waiting else "speaking"
 
     def post(self, it: Intent) -> None:
         self._emit("ctl.intent", it.k, kind=it.kind, source=it.source, epoch=it.epoch, request_id=it.request_id,
@@ -174,6 +180,10 @@ class Controller:
         self.reminders, self.last_reminder_k = 0, None
         self.done_k = None
         self.user_text = user_text
+        self.tool_waiting = False
+        self.false_barge_pending = False
+        self.false_barge_k = None
+        self.empty_recoveries = 0
         self._act("OPEN_TURN", k, reason, user_text=user_text)
         self._act("REQUEST_REPLY", k, reason, request_id=self.request_id, user_text=user_text)
 
@@ -184,16 +194,30 @@ class Controller:
         self.epoch += 1
         self.request_id += 1
         self.state = St.LISTENING
+        self.tool_waiting = False
+        if reason != "barge_in":
+            self.false_barge_pending = False
+            self.false_barge_k = None
         self._act("EARS_RESET", k, reason)
 
     # ------------------------------------------------------------------ intents
     def _on_endpoint(self, it, k):
+        text = (it.payload or {}).get("text", "").strip()
+        if self.tool_waiting and text:
+            self._cancel(k, "user_while_tool", interrupted_turn=self.turn)
+            self._open(k, text, "endpoint_while_tool")
+            return
         if self.state is not St.LISTENING:
             return self._act("HOLD", k, f"endpoint_in_{self.state.value}")
-        text = (it.payload or {}).get("text", "").strip()
         if self.carry:
             text = (self.carry + " " + text).strip()
         if len(text) < self.cfg.min_user_chars:
+            if self.false_barge_pending and self.empty_recoveries < self.cfg.max_empty_recoveries:
+                self.false_barge_pending = False
+                self.false_barge_k = None
+                self.empty_recoveries += 1
+                self._act("EMPTY_RECOVERY", k, "empty_after_barge", recovery=self.empty_recoveries)
+                return
             return self._act("HOLD", k, "empty_transcript")
         merged = bool(self.carry)
         self.carry = ""
@@ -202,11 +226,16 @@ class Controller:
     def _on_barge(self, it, k):
         if self.state is St.LISTENING:
             return self._act("HOLD", k, "barge_while_listening")
+        if self.tool_waiting:
+            return self._act("HOLD", k, "barge_while_tool")
         p = it.payload or {}
-        unheard = self.state is St.THINKING and not self.spoken
+        unheard = self.state is St.THINKING and not self.spoken and not self.tool_waiting
         if unheard and self.cfg.merge_unheard:
             self.carry = self.user_text
-        self._cancel(k, "barge_in", onset_s=p.get("onset_s", 0.0), barge_k=it.k, unheard=unheard,
+        if not unheard:
+            self.false_barge_pending = True
+            self.false_barge_k = k
+        self._cancel(k, "barge_in", recover=not unheard, onset_s=p.get("onset_s", 0.0), barge_k=it.k, unheard=unheard,
                      drop_user_turn=unheard and self.cfg.merge_unheard)
 
     def _on_user_continues(self, it, k):
@@ -240,6 +269,7 @@ class Controller:
         why = self._is_stale(it)
         if why or self.state is St.LISTENING:
             return self._stale(it, k, why or "state_listening")
+        self.tool_waiting = True
         self.last_activity_k = k
         p = it.payload or {}
         silent = p.get("silent_steps", self.cfg.reminder_silence)      # unknown silence: assume silent
@@ -261,6 +291,9 @@ class Controller:
             # the tool DID run (the worker executes it before we see it): its record stays in the history
             self._act("TOOL_RECORD", k, "tool_after_cancel", stale=True, **_tool_fields(it.payload))
             return
+        # Keep listening until the follow-up model text arrives. A user endpoint can
+        # be delivered in the same engine step as the tool result; dropping the
+        # listening sub-state here would lose that endpoint due to intent ordering.
         self.last_activity_k = k
         self._act("TOOL_RECORD", k, "tool_result", stale=False, **_tool_fields(it.payload))
 
@@ -268,6 +301,7 @@ class Controller:
         why = self._is_stale(it)
         if why or self.state is St.LISTENING:
             return self._stale(it, k, why or "state_listening")
+        self.tool_waiting = False
         self.last_activity_k = k
         self.spoken = True
         self._act("SPEAK", k, "reply_text", text=(it.payload or {}).get("text", ""), request_id=it.request_id)
@@ -297,6 +331,15 @@ class Controller:
 
     # ------------------------------------------------------------------ timers
     def _timers(self, k):
+        if self.state is St.LISTENING and self.false_barge_pending and self.false_barge_k is not None and \
+                k - self.false_barge_k >= self.cfg.false_barge_timeout:
+            self.false_barge_pending = False
+            self.false_barge_k = None
+            self.state = St.SPEAKING
+            self.text_done = True
+            self.spoken = True
+            self.done_k = k
+            self._act("RESUME_REPLY", k, "false_barge_timeout", recovery=self.empty_recoveries)
         if self.state is St.THINKING and not self.text_done and self.last_activity_k is not None and \
                 k - self.last_activity_k > self.cfg.reply_timeout:
             self._cancel(k, "reply_timeout")

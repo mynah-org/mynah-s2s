@@ -6,10 +6,6 @@
 	tls internal
 	encode gzip
 
-	basic_auth {
-		{$WEBUI_USER} {$WEBUI_PASSWORD_HASH}
-	}
-
 	@websocket path /ws*
 	handle @websocket {
 		reverse_proxy 127.0.0.1:8788

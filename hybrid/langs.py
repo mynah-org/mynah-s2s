@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 PHRASES = ("holding", "reminder", "apology", "backchannel")
-OPTIONAL_PHRASES = ("out_of_scope",)        # English when a language has none (African profile redirect)
+OPTIONAL_PHRASES = ("out_of_scope", "repeat")        # English fallback for optional recovery phrases
 
 
 @dataclass
@@ -124,6 +124,8 @@ BUILTIN['ig'].phrases["out_of_scope"] = 'Ndo, enwere m ike inye aka naanị na a
 BUILTIN['yo'].phrases["out_of_scope"] = 'Ma binu, mo le ran lọwọ pẹlu aga, awọn aṣẹ ati ipadabọ nikan.'
 BUILTIN['rw'].phrases["out_of_scope"] = "Mbabarira, nshobora kugufasha gusa ku bijyanye n'ibikoresho byo mu nzu, amabwiriza yo gutumiza n'ibisubizwa."
 BUILTIN['am'].phrases["out_of_scope"] = 'ይቅርታ፣ በቤት ዕቃ፣ ትዕዛዞች እና መመለሻዎች ላይ ብቻ ልረዳችሁ እችላለሁ።'
+BUILTIN["en"].phrases["repeat"] = "I didn't catch that. Could you repeat it?"
+BUILTIN["it"].phrases["repeat"] = "Non ho capito bene. Può ripetere, per favore?"
 
 _REG: dict = dict(BUILTIN)
 
@@ -139,10 +141,11 @@ STATUS = {c: "e2e" for c in ("it", "en", "fr", "de", "es", "pt", "nl", "ko", "tr
 # The turn-taking GRU's endpoint threshold per language (ears/rules.py Thresholds.ep_thr, default 0.915), from
 # hybrid/lab/endpoint_bench.py on the recorded caller lines (f2c-070): raising it for these languages cut the
 # turns ended inside a 0.3-0.9 s pause in the middle of a sentence by about 40 %, for 100-320 ms more end-of-turn
-# latency. Italian keeps 0.85 (half the latency; its early endpoints are recovered by the continuation guard), English
+# latency. Italian now uses 0.95: the lower 0.85 setting ended multi-turn Italian questions inside a short pause
+# (for example before "per dodici"); the higher threshold adds about 0.5 s but keeps the utterance intact. English
 # and French keep the default: those three have the tool-call suites and multi-session gates, measured with these
 # values. --ep-thr LANG=x overrides.
-EP_THR = {"it": 0.85, "de": 0.95, "es": 0.95, "nl": 0.95, "ko": 0.95, "pl": 0.95, "ru": 0.95, "tr": 0.95,
+EP_THR = {"it": 0.95, "de": 0.95, "es": 0.95, "nl": 0.95, "ko": 0.95, "pl": 0.95, "ru": 0.95, "tr": 0.95,
           "et": 0.975}
 
 

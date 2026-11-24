@@ -24,6 +24,7 @@ import queue
 import threading
 import time
 import uuid
+from collections import deque
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
@@ -31,9 +32,40 @@ import numpy as np
 QUIET = {"ears.frame", "audio.release", "ctl.intent", "asr.piece", "llm.text"}
 STEP = 1280
 OUT_SR = 22050
+OUT_QUEUE_MAX = 32                 # about 2.5 s at 80 ms chunks; a slow browser cannot accumulate stale audio
 
 
 INPUT_REPORT_S = 5.0
+INPUT_QUEUE_MAX = 128                 # roughly 2.5 s at the WebUI's 20 ms chunks
+
+
+def real_time_ratio(input_s: float, wall_s: float) -> float:
+    """How much microphone time arrived per wall-clock second (1.0 is real time)."""
+    return round(input_s / wall_s, 3) if wall_s > 0 else 0.0
+
+
+def offer_output(q: asyncio.Queue, message) -> tuple[bool, bool]:
+    """Offer one outbound message without blocking the engine thread.
+
+    Audio is disposable when a browser is already behind; JSON diagnostics are retained unless the queue is
+    entirely made of JSON. Returns (enqueued, dropped). The queue's maxsize is the latency bound.
+    """
+    try:
+        q.put_nowait(message)
+        return True, False
+    except asyncio.QueueFull:
+        pass
+    if not isinstance(message, (bytes, bytearray, memoryview)):
+        return False, True
+    try:
+        old = q.get_nowait()
+    except asyncio.QueueEmpty:
+        return False, True
+    if isinstance(old, (bytes, bytearray, memoryview)):
+        q.put_nowait(message)
+        return True, True
+    q.put_nowait(old)
+    return False, True
 
 
 def input_level(x) -> dict:
@@ -46,10 +78,11 @@ def input_level(x) -> dict:
 
 
 class SessionRunner(threading.Thread):
-    def __init__(self, pipeline, send, out_rs, in_rs):
+    def __init__(self, pipeline, send, out_rs, in_rs, input_rate: int = 16000):
         super().__init__(daemon=True, name=f"f2-{pipeline.sid}")
         self.p, self.send, self.out_rs, self.in_rs = pipeline, send, out_rs, in_rs
-        self.q: queue.Queue = queue.Queue()
+        self.input_rate = max(1, input_rate)
+        self.q: queue.Queue = queue.Queue(maxsize=INPUT_QUEUE_MAX)
         self.buf = np.zeros(0, np.float32)
         self.stop_kind = None
         self.steps = 0
@@ -57,13 +90,44 @@ class SessionRunner(threading.Thread):
         self.error = None
         self.inp: list = []                 # the input since the last audio.input report (16 kHz)
         self.in_s = 0.0
+        self.received_s = 0.0
+        self.dropped_s = 0.0
+        self.overruns = 0
+        self.started_wall = time.monotonic()
 
     def push(self, pcm16: bytes) -> None:
-        self.q.put(pcm16)
+        try:
+            self.q.put_nowait(pcm16)
+            return
+        except queue.Full:
+            pass
+        try:
+            old = self.q.get_nowait()
+        except queue.Empty:
+            old = None
+        if old is not None:
+            self.dropped_s += len(old) / 2 / self.input_rate
+        self.overruns += 1
+        try:
+            self.q.put_nowait(pcm16)           # keep the newest audio close to real time
+        except queue.Full:                     # another producer won the race; report it, then continue
+            self.dropped_s += len(pcm16) / 2 / self.input_rate
+        tr = getattr(self.p, "tr", None)
+        if tr is not None and (self.overruns == 1 or self.overruns % 16 == 0):
+            tr.emit("audio.input_overrun", self.steps, dropped_s=round(self.dropped_s, 3),
+                    overruns=self.overruns, queue_chunks=self.q.qsize())
 
     def end(self, kind: str) -> None:
         self.stop_kind = kind
-        self.q.put(None)
+        while True:
+            try:
+                self.q.put_nowait(None)
+                break
+            except queue.Full:
+                try:
+                    self.q.get_nowait()
+                except queue.Empty:
+                    pass
 
     def run(self):
         try:
@@ -73,6 +137,7 @@ class SessionRunner(threading.Thread):
                     break
                 x = np.frombuffer(item, "<i2").astype(np.float32) / 32768.0
                 x16 = self.in_rs(x)
+                self.received_s += len(x16) / 16000
                 self.buf = np.concatenate([self.buf, x16])
                 self._report_input(x16)
                 while len(self.buf) >= STEP:
@@ -104,7 +169,10 @@ class SessionRunner(threading.Thread):
             self.inp, self.in_s = [], self.in_s + len(x) / 16000
             tr = getattr(self.p, "tr", None)
             if tr is not None:
-                tr.emit("audio.input", self.steps, seconds=round(self.in_s, 1), **input_level(x))
+                wall_s = time.monotonic() - self.started_wall
+                tr.emit("audio.input", self.steps, seconds=round(self.in_s, 1), wall_s=round(wall_s, 1),
+                        real_time_ratio=real_time_ratio(self.received_s, wall_s), queue_chunks=self.q.qsize(),
+                        dropped_s=round(self.dropped_s, 3), **input_level(x))
 
 
 class CallerVoice(threading.Thread):
@@ -187,7 +255,8 @@ def host_ram_available_gb():
 class MultiServer:
     def __init__(self, make_pipeline, max_sessions: int = 4, idle_timeout_s: float = 60.0, profile: str = "f2",
                  languages=None, voices=None, make_caller=None, scenarios=None, stack=None,
-                 resources=None, min_vram_gb: float = 0.0, min_ram_gb: float = 0.0, talker_stats=None):
+                 resources=None, min_vram_gb: float = 0.0, min_ram_gb: float = 0.0, talker_stats=None,
+                 trace_stats=None):
         """languages: callable -> [{"code", "name", "tested"}], the languages a session may ask for (sent with the
         health probe's server.ready, so the web UI lists them). voices: callable -> voice names (also in
         server.ready). make_caller(sid, lang, voice) -> a talker client for the demo dialogue's caller (None: no
@@ -201,6 +270,7 @@ class MultiServer:
         self.min_vram_gb, self.min_ram_gb = min_vram_gb, min_ram_gb
         self.refused = 0
         self.talker_stats = talker_stats     # callable -> the talker language cache's stats (GET /health)
+        self.trace_stats = trace_stats       # callable -> dropped/queued trace events (health probe)
         self.active: dict = {}
         self.lock = threading.Lock()
 
@@ -218,6 +288,11 @@ class MultiServer:
             msg["demo_dialogue"] = self.make_caller is not None
             if self.stack:
                 msg["stack"] = dict(self.stack)
+            if self.trace_stats is not None:
+                try:
+                    msg["trace"] = dict(self.trace_stats())
+                except Exception:  # noqa: BLE001 - diagnostics never block health
+                    pass
             await ws.send(json.dumps(msg, ensure_ascii=False))
             await ws.close(code=1000, reason="health probe")
             return
@@ -235,10 +310,71 @@ class MultiServer:
             await ws.close(code=1013, reason=why[:120])
             return
         loop = asyncio.get_running_loop()
-        out_q: asyncio.Queue = asyncio.Queue()
+        out_q: asyncio.Queue = asyncio.Queue(maxsize=OUT_QUEUE_MAX)
+        pending_out = deque()
+        pending_lock = threading.Lock()
+        pending_wakeup = False
+        output_drops = 0
+        last_output_trace = 0
 
         def send_threadsafe(m):
-            loop.call_soon_threadsafe(out_q.put_nowait, m)
+            nonlocal pending_wakeup, output_drops
+            with pending_lock:
+                if m is None:
+                    # The sentinel must always get through during teardown.
+                    if len(pending_out) >= OUT_QUEUE_MAX:
+                        pending_out.popleft()
+                        output_drops += 1
+                    pending_out.append(None)
+                elif len(pending_out) >= OUT_QUEUE_MAX:
+                    # Keep the newest audio, but retain JSON while there is any disposable audio to evict.
+                    if isinstance(m, (bytes, bytearray, memoryview)):
+                        for i, old in enumerate(pending_out):
+                            if isinstance(old, (bytes, bytearray, memoryview)):
+                                del pending_out[i]
+                                pending_out.append(m)
+                                output_drops += 1
+                                break
+                        else:
+                            output_drops += 1
+                    else:
+                        output_drops += 1
+                else:
+                    pending_out.append(m)
+                if not pending_wakeup:
+                    pending_wakeup = True
+                    loop.call_soon_threadsafe(drain_pending)
+
+        def drain_pending():
+            nonlocal pending_wakeup, output_drops, last_output_trace
+            for _ in range(OUT_QUEUE_MAX):
+                with pending_lock:
+                    if not pending_out:
+                        pending_wakeup = False
+                        break
+                    m = pending_out.popleft()
+                if m is None:
+                    try:
+                        out_q.put_nowait(None)
+                    except asyncio.QueueFull:
+                        out_q.get_nowait()
+                        out_q.put_nowait(None)
+                    continue
+                _, dropped = offer_output(out_q, m)
+                if dropped:
+                    output_drops += 1
+            else:
+                with pending_lock:
+                    if pending_out:
+                        loop.call_soon(drain_pending)
+                    else:
+                        pending_wakeup = False
+            if runner is not None and output_drops and (output_drops == 1 or output_drops - last_output_trace >= 16):
+                last_output_trace = output_drops
+                tr = getattr(runner.p, "tr", None)
+                if tr is not None:
+                    tr.emit("audio.output_overrun", runner.steps, dropped=output_drops,
+                            queue_chunks=out_q.qsize())
 
         async def sender():
             while True:
@@ -270,7 +406,7 @@ class MultiServer:
             p = await loop.run_in_executor(None, lambda: self.make_pipeline(
                 sid, lang, voice, start.get("system_prompt"), sink, **({"scenario": sc} if sc else {})))
             from hybrid.audio.playout import Resampler
-            runner = SessionRunner(p, send_threadsafe, Resampler(p.talker.sr, OUT_SR), Resampler(in_rate, 16000))
+            runner = SessionRunner(p, send_threadsafe, Resampler(p.talker.sr, OUT_SR), Resampler(in_rate, 16000), in_rate)
             send_threadsafe(json.dumps({"type": "session.created", "session_id": sid, "language": lang, "voice": voice,
                                         "mode": "hybrid", "input_rate": in_rate, "output_rate": OUT_SR,
                                         "backend_profile": self.profile}))

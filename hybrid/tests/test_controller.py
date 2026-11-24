@@ -63,6 +63,34 @@ def test_barge_cancels_flushes_and_resets_ears():
     assert kinds(c.tick(7)) == ["DROP_STALE", "DROP_STALE"]
 
 
+def test_false_barge_resumes_after_silence_timeout():
+    c = Controller()
+    c.cfg.false_barge_timeout = 3
+    endpoint(c, 1)
+    c.post(Intent("LLM_TEXT", "llm", 2, payload={"text": "La risposta continua."}, request_id=1))
+    c.post(Intent("AUDIO_STARTED", "playout", 2, epoch=0))
+    c.tick(2)
+    c.post(Intent("BARGE", "ears", 4, payload={"onset_s": 0.2}))
+    assert kinds(c.tick(4)) == ["CANCEL", "EARS_RESET"] and c.false_barge_pending
+    acts = c.tick(7)
+    assert kinds(acts) == ["RESUME_REPLY"] and c.state is St.SPEAKING and c.text_done
+
+
+def test_empty_interruption_gets_one_repeat_recovery():
+    c = Controller()
+    c.cfg.max_empty_recoveries = 1
+    endpoint(c, 1)
+    c.post(Intent("LLM_TEXT", "llm", 2, payload={"text": "Risposta."}, request_id=1))
+    c.post(Intent("AUDIO_STARTED", "playout", 2, epoch=0))
+    c.tick(2)
+    c.post(Intent("BARGE", "ears", 4, payload={"onset_s": 0.2}))
+    c.tick(4)
+    assert kinds(endpoint(c, 5, "  ")) == ["EMPTY_RECOVERY"]
+    c.state = St.LISTENING
+    c.false_barge_pending = True
+    assert kinds(endpoint(c, 6, "  ")) == ["HOLD"]
+
+
 def test_barge_before_anything_heard_merges_user_text():
     c = Controller()
     endpoint(c, 1, "Cerco un divano")
@@ -154,6 +182,28 @@ def test_tool_wait_after_a_barge_is_stale():
     c.tick(2)
     c.post(Intent("LLM_WAIT", "llm", 3, payload={"s": 4.0}, request_id=1))
     assert "HOLDING_PHRASE" not in kinds(c.tick(3))
+
+
+def test_slow_tool_keeps_listening_and_opens_a_new_turn():
+    c = Controller()
+    endpoint(c, 1, "cerca il mio ordine")
+    c.post(Intent("LLM_WAIT", "llm", 20, payload={"s": 2.0, "silent_steps": 30}, request_id=1))
+    assert c.tick(20) and c.tool_waiting and c.ears_mode == "listen"
+    acts = endpoint(c, 24, "no, intendevo l'altro")
+    assert kinds(acts) == ["CANCEL", "EARS_RESET", "OPEN_TURN", "REQUEST_REPLY"]
+    assert acts[2].reason == "endpoint_while_tool"
+    assert c.state is St.THINKING and not c.tool_waiting and c.request_id == 3
+
+
+def test_tool_result_after_user_turn_is_stale_but_recorded():
+    c = Controller()
+    endpoint(c, 1, "cerca ordine")
+    c.post(Intent("LLM_WAIT", "llm", 20, payload={"s": 2.0}, request_id=1))
+    c.tick(20)
+    endpoint(c, 24, "lascia stare")
+    c.post(Intent("LLM_TOOL", "llm", 25, payload={"name": "find_order", "call_id": "x"}, request_id=1))
+    acts = c.tick(25)
+    assert kinds(acts) == ["TOOL_RECORD"] and acts[0].data["stale"]
 
 
 def test_tool_wait_reminds_after_a_while_even_if_the_talker_still_trickles():

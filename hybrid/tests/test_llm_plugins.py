@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.llm.qwen import TIMEOUT_PAYLOAD, TOOL_FAILED, QwenLLM, SpeechSplitter, parse_calls  # noqa: E402
+from hybrid.llm.qwen import ERROR_RESULT_REMINDER, TIMEOUT_PAYLOAD, TOOL_FAILED, QwenLLM, SpeechSplitter, parse_calls  # noqa: E402
 from hybrid.text.spoken_numbers import ground_codes  # noqa: E402
 
 CALL = ("<tool_call>\n<function=find_customer>\n<parameter=name>\nMario Rossi\n</parameter>\n"
@@ -173,7 +173,7 @@ def test_qwen_timeout_reply_model_lets_the_llm_answer_from_the_error():
     clock.t = 10.5
     evs = drain(q)
     gate.set()
-    assert proc.sent[1]["messages"][-1]["content"] == TIMEOUT_PAYLOAD + "\n(Answer the caller in Italian.)"
+    assert proc.sent[1]["messages"][-1]["content"] == TIMEOUT_PAYLOAD + "\n(Answer the caller in Italian.)\n" + ERROR_RESULT_REMINDER
     assert "".join(e["text"] for e in evs if e["ev"] == "text") == "Il sistema è lento, riprovi."
 
 

@@ -117,6 +117,23 @@ def test_input_level_reports_what_the_microphone_sends():
     assert input_level(x) == {"peak": 0.1, "rms_dbfs": -20.0}
 
 
+def test_real_time_ratio_and_input_queue_are_bounded():
+    from hybrid.server.multi import INPUT_QUEUE_MAX, real_time_ratio
+    assert real_time_ratio(5.0, 5.0) == 1.0 and real_time_ratio(2.0, 4.0) == 0.5
+    assert INPUT_QUEUE_MAX <= 256
+
+
+def test_output_queue_drops_audio_but_preserves_json_when_full():
+    import asyncio
+    from hybrid.server.multi import OUT_QUEUE_MAX, offer_output
+    q = asyncio.Queue(maxsize=2)
+    q.put_nowait(b"old")
+    q.put_nowait("event")
+    assert offer_output(q, b"new") == (True, True)
+    assert q.get_nowait() == "event" and q.get_nowait() == b"new"
+    assert OUT_QUEUE_MAX < 512
+
+
 def test_session_runner_traces_the_input_level_every_few_seconds():
     import numpy as np
     from hybrid.server import multi

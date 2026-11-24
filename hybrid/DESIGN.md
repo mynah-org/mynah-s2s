@@ -48,9 +48,9 @@ environment. Each session has its own language, encoder caches, GRU state and ru
   - BARGE: `yield ≥ 0.4` for 2 frames, with `onset_s`.
   - BACKCHANNEL: `bc ≥ 0.4` for 2 frames, then a 1.2 s refractory period.
   - 6 warm-up frames after each reset or mode switch.
-  - Thresholds are set per language (`hybrid/langs.py` EP_THR, `--ep-thr LANG=x` on top). On the Italian
-    session, 0.85 roughly halves the endpoint latency; the extra early fires fall in inner pauses and are recovered
-    by the continuation guard and the unheard-barge merge. German, Spanish, Dutch, Korean, Polish, Russian and
+  - Thresholds are set per language (`hybrid/langs.py` EP_THR, `--ep-thr LANG=x` on top). Italian uses 0.95 to
+    keep multi-turn questions intact; the older 0.85 setting roughly halved endpoint latency but cut phrases at
+    inner pauses. German, Spanish, Dutch, Korean, Polish, Russian and
     Turkish use 0.95 and Estonian 0.975: `lab/endpoint_bench.py` (a 0.3-0.9 s pause cut into the middle of each
     recorded caller line) showed about 40 % fewer turns ended inside the pause, for 100-320 ms more latency.
   - Continuation hold (`control/continuation.py`): an endpoint on a text that ends with a comma or with a word that
