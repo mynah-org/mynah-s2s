@@ -8,7 +8,7 @@ from types import SimpleNamespace as NS
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required, normalize_tool_call,
-                             result_numbers, tool_retry_for, validate_tool_args)  # noqa: E402
+                             result_numbers, side_effects_from_schemas, tool_retry_for, validate_tool_args)  # noqa: E402
 from hybrid.tests.test_llm_plugins import FakeQwenProc, drain  # noqa: E402
 
 SEARCH = ("<tool_call>\n<function=search_catalog>\n<parameter=query>\nsofa\n</parameter>\n</function>\n"
@@ -84,6 +84,40 @@ def test_normalized_call_reaches_backend_and_preserves_raw_args():
     done = next(e for e in evs if e["ev"] == "tool")
     assert seen == [{"query": "sofa"}] and start["name"] == done["name"] == "search_catalog"
     assert start["fixes"] and done["args_raw"] == {"query": "sofa"}
+
+
+def test_side_effect_schema_requires_key_and_deduplicates_completed_call():
+    schemas = [{"type": "function", "function": {"name": "commit_return", "x-side-effect": True,
+        "x-idempotency-key": "request_id", "parameters": {"type": "object", "required": ["request_id"],
+        "properties": {"request_id": {"type": "string"}, "reason": {"type": "string"}}}}}]
+    assert side_effects_from_schemas(schemas) == {"commit_return": "request_id"}
+    calls = []
+    call = "<tool_call>\n<function=commit_return>\n<parameter=request_id>R1</parameter>\n</function>\n</tool_call>"
+    proc = FakeQwenProc([call, "Fatto.", call, "Già fatto."])
+    q = QwenLLM(proc, "s", "sys", schemas, {"commit_return": lambda a: (calls.append(a), '{"status":"completed"}')[1]}, "it",
+                max_rounds=1, side_effects={"commit_return": "request_id"})
+    q.submit(1, [{"role": "user", "content": "fai il reso"}])
+    first = drain(q)
+    q.submit(2, [{"role": "user", "content": "ripeti il reso"}])
+    second = drain(q)
+    assert len(calls) == 1
+    assert json.loads(next(e for e in second if e["ev"] == "tool")["result"])["status"] == "already_done"
+
+
+def test_cancelled_side_effect_is_marked_unknown_and_not_retried():
+    import threading
+    gate = threading.Event()
+    call = "<tool_call>\n<function=commit_return>\n<parameter=request_id>R2</parameter>\n</function>\n</tool_call>"
+    schemas = [{"type": "function", "function": {"name": "commit_return", "parameters": {
+        "type": "object", "properties": {"request_id": {"type": "string"}}}}}]
+    proc = FakeQwenProc([call, call, "Non ripeto."])
+    q = QwenLLM(proc, "s", "sys", schemas, {"commit_return": lambda a: (gate.wait(2), '{"status":"completed"}')[1]}, "it",
+                max_rounds=1, side_effects={"commit_return": "request_id"})
+    q.submit(1, [{"role": "user", "content": "fai"}])
+    q.poll(); q.cancel(1); gate.set()
+    q.submit(2, [{"role": "user", "content": "rifai"}])
+    evs = drain(q)
+    assert json.loads(next(e for e in evs if e["ev"] == "tool")["result"])["status"] == "unknown"
 
 
 def test_auto_settings_follow_the_profile():

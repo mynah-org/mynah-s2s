@@ -89,6 +89,7 @@ class ControllerConfig:
     merge_unheard: bool = True         # a barge before anything was heard: the user's text carries into the next turn
     continue_window: int = 25          # steps (2 s) after an open in which new user words mean "not finished"
     edge_cooldown: int = 6             # steps (480 ms) after an endpoint where late ASR may reopen the boundary
+    start_cooldown: int = 6             # steps (480 ms) after first agent audio: classify an early barge explicitly
     max_reminders: int = 2             # on-hold reminders per turn while a tool runs
     reminder_silence: int = 12         # steps (~1 s) of agent silence before a reminder
     reminder_gap: int = 50             # steps (4 s) between two reminders
@@ -122,6 +123,7 @@ class Controller:
         self.tool_waiting = False         # a slow tool keeps the ears in listening mode
         self.false_barge_pending = False
         self.false_barge_k = None
+        self.agent_started_k = None
         self.empty_recoveries = 0
 
     # ------------------------------------------------------------------ io
@@ -184,6 +186,7 @@ class Controller:
         self.tool_waiting = False
         self.false_barge_pending = False
         self.false_barge_k = None
+        self.agent_started_k = None
         self.empty_recoveries = 0
         self._act("OPEN_TURN", k, reason, user_text=user_text)
         self._act("REQUEST_REPLY", k, reason, request_id=self.request_id, user_text=user_text)
@@ -196,6 +199,7 @@ class Controller:
         self.request_id += 1
         self.state = St.LISTENING
         self.tool_waiting = False
+        self.agent_started_k = None
         if reason != "barge_in":
             self.false_barge_pending = False
             self.false_barge_k = None
@@ -236,8 +240,10 @@ class Controller:
         if not unheard:
             self.false_barge_pending = True
             self.false_barge_k = k
+        start_boundary = self.agent_started_k is not None and k - self.agent_started_k <= self.cfg.start_cooldown
         self._cancel(k, "barge_in", recover=not unheard, onset_s=p.get("onset_s", 0.0), barge_k=it.k, unheard=unheard,
-                     drop_user_turn=unheard and self.cfg.merge_unheard)
+                     drop_user_turn=unheard and self.cfg.merge_unheard, start_boundary=start_boundary,
+                     boundary_reason="agent_start" if start_boundary else "normal")
 
     def _on_user_continues(self, it, k):
         p = it.payload or {}
@@ -327,6 +333,7 @@ class Controller:
             return self._stale(it, k, "old_epoch_audio")
         if self.state is St.THINKING:
             self.state = St.SPEAKING
+            self.agent_started_k = k
 
     def _on_played_out(self, it, k):
         if self._is_stale(it):

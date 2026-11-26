@@ -244,6 +244,16 @@ def test_browser_audio_backpressure_is_bounded_and_reported():
     assert json.loads(out) == {"underruns": 2, "underrunMs": 125, "avgLatencyMs": 20, "maxLatencyMs": 40}
 
 
+def test_output_audio_worklet_has_a_bounded_ring_and_flush_path():
+    root = Path(__file__).resolve().parents[2]
+    worklet = (root / "webui/hybrid/output-worklet.js").read_text()
+    js = (root / "webui/hybrid/hybrid.js").read_text()
+    assert "registerProcessor(\"mynah-output\"" in worklet
+    assert "this.capacity" in worklet and "overrunFrames" in worklet and "type === \"flush\"" in worklet
+    assert 'addModule("/hybrid/output-worklet.js?v=1")' in js and 'new AudioWorkletNode(S.outCtx, "mynah-output"' in js
+    assert 'S.output.node.port.postMessage({ type: "flush" })' in js
+
+
 def test_late_asr_boundary_is_traced_and_sent_to_the_server():
     root = Path(__file__).resolve().parents[2]
     core = (root / "hybrid/core.py").read_text()

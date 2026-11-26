@@ -76,6 +76,18 @@ def test_false_barge_resumes_after_silence_timeout():
     assert kinds(acts) == ["RESUME_REPLY"] and c.state is St.SPEAKING and c.text_done
 
 
+def test_barge_at_agent_start_keeps_a_boundary_diagnostic():
+    c = Controller()
+    c.cfg.start_cooldown = 3
+    endpoint(c, 1)
+    c.post(Intent("LLM_TEXT", "llm", 2, payload={"text": "Risposta."}, request_id=1))
+    c.post(Intent("AUDIO_STARTED", "playout", 2, epoch=0))
+    c.tick(2)
+    c.post(Intent("BARGE", "ears", 4, payload={"onset_s": 0.1}))
+    a = c.tick(4)[0]
+    assert a.kind == "CANCEL" and a.data["start_boundary"] and a.data["boundary_reason"] == "agent_start"
+
+
 def test_empty_interruption_gets_one_repeat_recovery():
     c = Controller()
     c.cfg.max_empty_recoveries = 1

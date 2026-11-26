@@ -71,10 +71,14 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
     if ev == "ears.event":
         kind = d.get("kind")
         return None if kind == "BACKCHANNEL" else f"ears: {kind}" + (f" (by {d['by']})" if d.get("by") else "")
+    if ev == "ears.barge_deferred":
+        return f"ears: barge deferred ({d.get('reason', '')})"
     if ev == "llm.request":
         return f"llm: request r{d.get('request_id')} ({d.get('n_messages', '?')} messages)"
     if ev == "llm.preemptive":
         return f"llm: speculative request ({d.get('words', '?')} words)"
+    if ev == "llm.preemptive_skipped":
+        return f"llm: speculation skipped ({d.get('reason', '')})"
     if ev == "llm.decided":
         return f"llm: r{d.get('request_id')} decided to call a tool"
     if ev == "llm.done":

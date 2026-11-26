@@ -137,6 +137,8 @@ def main():  # pragma: no cover - GPU
                     second_pass=getattr(a, "asr_second_pass", "on") == "on", ears_thr=B.thresholds(a),
                     trace_dir=str(td), sinks=sinks, store_text=not a.trace_no_text, omni_factory=B.omni_factory(a),
                     preemptive_llm=bool(getattr(a, "preemptive_llm", False)),
+                    preemptive_max_speech_s=float(getattr(a, "preemptive_max_speech_s", 10.0)),
+                    preemptive_max_retries=int(getattr(a, "preemptive_max_retries", 3)),
                     africa_guard=bool(getattr(a, "africa_guard", False) and a.talker == "africa"
                                       and (a.omni_size or (a.omni_safetensors and a.omni_tokens))))
     cat = getattr(getattr(pocket, "catalog", None), "languages", None)

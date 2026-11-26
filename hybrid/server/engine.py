@@ -49,6 +49,8 @@ class Resources:
     omni_factory: object | None = None                  # optional (sid, lang) -> OmniBridge (African profile)
     africa_guard: bool = False                           # energy/hangover guard for the African profile
     preemptive_llm: bool = False                         # speculative chat-only LLM before endpoint; TTS waits
+    preemptive_max_speech_s: float = 10.0
+    preemptive_max_retries: int = 3
 
 
 def _sp(res):
@@ -100,7 +102,9 @@ def make_pipeline(res: Resources, sid: str, language: str, voice: str = "", syst
     omni = res.omni_factory(sid, language) if res.omni_factory else None
     p = Pipeline(sid, ears, llm, talker, PipelineConfig(lang=language, client_delay_steps=res.client_delay_steps,
                                                         second_pass=_sp(res), omni=omni,
-                                                        preemptive_llm=res.preemptive_llm), tr)
+                                                        preemptive_llm=res.preemptive_llm,
+                                                        preemptive_max_speech_s=res.preemptive_max_speech_s,
+                                                        preemptive_max_retries=res.preemptive_max_retries), tr)
     p.open()
     orig = p.close
 
@@ -212,7 +216,9 @@ class HybridEngine:
         self.p = Pipeline(sid, ears, llm, talker, PipelineConfig(lang=opts.language,
                                                                  client_delay_steps=self.res.client_delay_steps,
                                                                  second_pass=_sp(self.res), omni=omni,
-                                                                 preemptive_llm=self.res.preemptive_llm), tr)
+                                                                 preemptive_llm=self.res.preemptive_llm,
+                                                                 preemptive_max_speech_s=self.res.preemptive_max_speech_s,
+                                                                 preemptive_max_retries=self.res.preemptive_max_retries), tr)
         self.tr, self.turn_open, self.frame = tr, False, 0
         self.p.open()
 

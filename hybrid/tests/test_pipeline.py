@@ -81,6 +81,32 @@ def test_opt_in_preemptive_chat_promotes_exact_transcript_without_resubmitting()
     assert not tr.of("llm.stale")
 
 
+def test_preemptive_generation_is_capped_for_long_utterances():
+    ears = {"s": {2: {"pieces": pieces(4, "raccontami una storia lunga" )},
+                   3: {"pieces": pieces(20, " con molti dettagli ancora" )}}}
+    be = FakeEarsBackend(lambda s, n, mode, reset, u, a: ears.get("s", {}).get(n))
+    llm = ScriptedLLM(lambda m: [("text", "Certo.")], lang="it")
+    tr = Tracer(session_id="preemptive-long")
+    cfg = PipelineConfig(lang="it", preemptive_llm=True, preemptive_min_words=2,
+                         preemptive_max_speech_s=0.8, preemptive_max_retries=3)
+    p = Pipeline("preemptive-long", EarsLink(be, "preemptive-long", "it"), llm, FakeTalker(lang="it"), cfg, tr)
+    p.open(); run(p, 30)
+    assert tr.of("llm.preemptive") and tr.of("llm.preemptive_skipped")
+
+
+def test_preemptive_generation_does_not_restart_forever_on_transcript_mutations():
+    ears = {"s": {2: {"pieces": pieces(4, "raccontami una storia lunga" )},
+                   3: {"pieces": pieces(8, " uno" )}, 4: {"pieces": pieces(12, " due" )},
+                   5: {"pieces": pieces(16, " tre" )}, 6: {"pieces": pieces(20, " quattro" )}}}
+    be = FakeEarsBackend(lambda s, n, mode, reset, u, a: ears.get("s", {}).get(n))
+    llm = ScriptedLLM(lambda m: [("wait", 100)], lang="it")
+    tr = Tracer(session_id="preemptive-cap")
+    cfg = PipelineConfig(lang="it", preemptive_llm=True, preemptive_min_words=2, preemptive_max_retries=2)
+    p = Pipeline("preemptive-cap", EarsLink(be, "preemptive-cap", "it"), llm, FakeTalker(lang="it"), cfg, tr)
+    p.open(); run(p, 50)
+    assert len(tr.of("llm.preemptive")) <= 2
+
+
 def test_tool_turn_holding_phrase_digits_and_history():
     db = {"XYZ123": {"status": "shipped"}}
     ears = {"s": {2: {"pieces": pieces(4, "dov'è il mio ordine X Y Z uno due tre"), "events": [ev("ENDPOINT", 11)]}}}
@@ -203,6 +229,20 @@ def test_barge_assist_stops_audible_audio_on_the_first_user_word():
     assert b and b[0]["by"] == "asr_word" and b[0]["onset_frame"] == 28
     fl = tr.of("audio.flush")
     assert fl and fl[0]["model_step"] <= 36                      # stop <= 0.64 s after the onset
+
+
+def test_long_speech_barge_is_deferred_at_agent_start_boundary():
+    p, _, _, _, tr = make("start-boundary", "it", {}, lambda m: [("wait", 20)])
+    p.cfg.barge_assist = False
+    p.ctl.agent_started_k = 0
+    p.barge_cand = {"onset": 0, "frames": 12, "now": True, "mic_db": -20.0,
+                    "agent_db": -30.0, "coupling_db": -30.0}
+    p.barge.decide = lambda cand, pieces, agent_text="": "long_speech"
+
+    p.step(Z)
+
+    assert tr.of("ears.barge_deferred")
+    assert not [e for e in tr.of("ears.event") if e.get("kind") == "BARGE"]
 
 
 def test_ears_link_open_error_drops_hops_without_stalling():

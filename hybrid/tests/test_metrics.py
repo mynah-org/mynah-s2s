@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.lab.metrics import analyse, cer, check_tools  # noqa: E402
+from hybrid.lab.metrics import analyse, cer, check_tools, quality_score  # noqa: E402
 
 
 def test_analyse_latencies_barge_and_false_barges():
@@ -26,6 +26,13 @@ def test_analyse_latencies_barge_and_false_barges():
     assert u1["first_reply_s"] == round(30 * 0.08, 3)
     assert m["barge_ins"][0]["onset_to_stop_s"] == round(11 * 0.08, 3) and m["false_barges"] == [300]
     assert m["tools_check"]["ok"] == 1
+    assert 0 <= m["quality"]["score"] <= 100 and "latency" in m["quality"]["components"]
+
+
+def test_quality_score_penalises_false_barges_and_missing_replies():
+    q = quality_score({"utterances": [{"early_endpoints": [1], "turn_id": 1, "first_reply_s": None}],
+                       "false_barges": [10], "barge_ins": [10], "underruns": 2, "stale_audio": 1})
+    assert q["score"] < 50 and q["components"]["answered"] == 0.0
 
 
 def test_cer_and_tools():

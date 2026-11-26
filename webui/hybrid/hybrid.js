@@ -8,7 +8,7 @@ const S = {
   t0: 0, timer: null, turns: 0, tools: 0, tTurn: null, firstMs: [], heardMs: [], agentLoud: 0, agentEver: false,
   jitterMargin: 0.12, jitterArrival: 0, jitterGaps: [], lastPlayStart: 0, lastOutputStats: 0, lastUnderruns: 0,
   pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null, closing: false,
-  slowWarned: false, wsDrops: 0, outputStats: null,
+  slowWarned: false, wsDrops: 0, outputStats: null, output: null,
 };
 const IN_RATE = 16000, OUT_RATE = 22050, STEP = 1280;     // the engine's input chunk: 80 ms at 16 kHz
 
@@ -181,6 +181,7 @@ async function start(mode, lines) {
   S.inCtx = mode === "mic" ? new AudioContext() : null;
   S.outCtx = new AudioContext({ sampleRate: OUT_RATE });
   await Promise.all([S.outCtx.resume(), S.inCtx ? S.inCtx.resume() : null]);
+  await prepareOutput();
   if (mode === "mic") {
     if (!window.isSecureContext) { fail("The microphone needs localhost or HTTPS (see webui/README.md)."); return; }
     try {
@@ -221,6 +222,24 @@ function onSessionCreated(m) {
   reportOutputStats(true);
   $("demoBtn").textContent = "■ End"; $("demoBtn").disabled = false;
   if (S.mode === "mic") startMic(); else startDemo();
+}
+
+async function prepareOutput() {
+  S.output = { worklet: false, node: null, end: 0, stats: null };
+  if (!S.outCtx?.audioWorklet || typeof AudioWorkletNode === "undefined") return;
+  try {
+    await S.outCtx.audioWorklet.addModule("/hybrid/output-worklet.js?v=1");
+    const node = new AudioWorkletNode(S.outCtx, "mynah-output", { processorOptions: { capacity: OUT_RATE * 3 } });
+    node.port.onmessage = (e) => {
+      if (e.data?.type !== "stats") return;
+      S.output.stats = e.data;
+      reportOutputStats(true);
+    };
+    node.connect(S.outCtx.destination);
+    S.output = { worklet: true, node, end: S.outCtx.currentTime, stats: null };
+  } catch (_) {
+    act("warn", "AudioWorklet output unavailable", "using the compatible buffered audio path");
+  }
 }
 
 // plain http (local / SSH tunnel): the bridge's own WebSocket port; https: a TLS proxy in front (webui/README.md)
@@ -361,9 +380,10 @@ function teardown(label) {
   }
   if (S.pump) { clearInterval(S.pump); S.pump = null; }
   clearInterval(S.timer); S.timer = null;
+  if (S.output?.node) { try { S.output.node.disconnect(); } catch (_) {} }
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
   S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null;
-  S.slowWarned = false; S.micDropWarned = false; S.wsDrops = 0; S.outputStats = null; S.carry = null;
+  S.slowWarned = false; S.micDropWarned = false; S.wsDrops = 0; S.outputStats = null; S.output = null; S.carry = null;
   S.jitterMargin = 0.12; S.jitterArrival = 0; S.jitterGaps = []; S.lastPlayStart = 0; S.lastOutputStats = 0; S.lastUnderruns = 0;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
@@ -484,7 +504,7 @@ function reportOutputStats(force = false) {
   S.lastOutputStats = now;
   const base = Number.isFinite(ctx.baseLatency) ? Math.round(ctx.baseLatency * 1000) : null;
   const out = Number.isFinite(ctx.outputLatency) ? Math.round(ctx.outputLatency * 1000) : null;
-  const p = playbackStatsSummary(ctx.playbackStats);
+  const p = { ...playbackStatsSummary(ctx.playbackStats), ...(S.output?.stats || {}) };
   const underruns = p.underruns;
   if (underruns !== null && underruns > S.lastUnderruns) {
     act("warn", "Audio output underrun", `${underruns} device underrun${underruns === 1 ? "" : "s"}` +
@@ -499,12 +519,24 @@ function reportOutputStats(force = false) {
     (p.maxLatencyMs === null ? "" : ` · max ${p.maxLatencyMs} ms`));
 }
 function play(b) {
-  const ctx = S.outCtx, src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
+  const ctx = S.outCtx;
+  if (S.output?.worklet) {
+    const samples = b.getChannelData(0).slice();
+    const now = ctx.currentTime, start = Math.max(now, S.output.end || now);
+    S.output.node.port.postMessage({ type: "push", samples: samples.buffer }, [samples.buffer]);
+    S.lastPlayStart = start; S.output.end = start + b.duration;
+    return S.output.end;
+  }
+  const src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);
   S.nextPlay = startAt(S.nextPlay, ctx.currentTime); S.lastPlayStart = S.nextPlay; src.start(S.nextPlay); S.nextPlay += b.duration;
   S.sources.push(src); src.onended = () => { S.sources = S.sources.filter((x) => x !== src); };
   return S.nextPlay;
 }
-function flushAudio() { S.sources.forEach((s) => { try { s.stop(); } catch (_) {} }); S.sources = []; if (S.outCtx) S.nextPlay = S.loudUntil = S.outCtx.currentTime; }
+function flushAudio() {
+  S.sources.forEach((s) => { try { s.stop(); } catch (_) {} }); S.sources = [];
+  if (S.output?.worklet) { S.output.node.port.postMessage({ type: "flush" }); S.output.end = S.outCtx.currentTime; }
+  if (S.outCtx) S.nextPlay = S.loudUntil = S.outCtx.currentTime;
+}
 
 // ------------------------------------------------------------------ demo dialogue
 // The caller's lines (per language) are spoken by the engine with another voice (demo.say -> demo.audio). The page

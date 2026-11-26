@@ -94,9 +94,37 @@ def analyse(timeline, events, segs, wall, t0, client_delay_steps=1, tools_expect
            "ears_lag_steps": stats([e.get("lag_steps") for e in ev("ears.hop")])}
     if tools_expected is not None:
         out["tools_check"] = check_tools(tools, tools_expected)
+    out["quality"] = quality_score(out)
     order = [r["turn_id"] for r in per_utt if r.get("turn_id") is not None]
     out["spoken_order_ok"] = order == sorted(order)
     return out
+
+
+def quality_score(measurement: dict) -> dict:
+    """A transparent 0..100 session score for regression dashboards, not a subjective assistant rating."""
+    utterances = measurement.get("utterances") or []
+    n = max(1, len(utterances))
+    opened = sum(r.get("turn_id") is not None for r in utterances)
+    stable = sum(not r.get("early_endpoints") for r in utterances) / n
+    answered = sum(r.get("first_reply_s") is not None for r in utterances) / n
+    false_barges = len(measurement.get("false_barges") or [])
+    interruption = max(0.0, 1.0 - false_barges / max(1, len(measurement.get("barge_ins") or [])))
+    audio_bad = len(measurement.get("underruns") or []) if isinstance(measurement.get("underruns"), list) else measurement.get("underruns", 0)
+    stale = measurement.get("stale_audio", 0) or 0
+    audio = max(0.0, 1.0 - (audio_bad + stale) / max(1, 2 * n))
+    latency = [r["first_reply_s"] for r in utterances if r.get("first_reply_s") is not None]
+    latency_component = (max(0.0, min(1.0, 1.0 - (sum(latency) / len(latency)) / 3.0)) if latency else 0.0)
+    tools = measurement.get("tools_check")
+    tool_component = (tools["ok"] / tools["n"] if tools and tools.get("n") else 1.0)
+    components = {"turn_opened": round(opened / n, 3), "turn_stable": round(stable, 3),
+                  "answered": round(answered, 3), "interruption": round(interruption, 3),
+                  "audio": round(audio, 3), "latency": round(latency_component, 3),
+                  "tools": round(tool_component, 3)}
+    weights = {"turn_opened": .20, "turn_stable": .15, "answered": .20, "interruption": .10,
+               "audio": .15, "latency": .10, "tools": .10}
+    score = round(100 * sum(components[k] * weights[k] for k in weights), 1)
+    return {"score": score, "components": components, "basis": {"utterances": len(utterances),
+            "false_barges": false_barges, "underruns": audio_bad, "stale_audio": stale}}
 
 
 def check_tools(tools, expected):

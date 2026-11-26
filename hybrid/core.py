@@ -70,6 +70,8 @@ class PipelineConfig:
     preemptive_llm: bool = False            # optional speculative LLM only; TTS/tools wait for confirmed endpoint
     preemptive_min_words: int = 3
     preemptive_ttl_steps: int = 38           # do not keep a stale speculative job beyond ~3 seconds
+    preemptive_max_speech_s: float = 10.0    # long, mutation-prone utterances stay endpoint-confirmed
+    preemptive_max_retries: int = 3          # cap speculative restarts while one utterance is still changing
 
 
 @dataclass
@@ -113,6 +115,7 @@ class Pipeline:
         self.sp_n = 0
         self.recovery = None                   # text that can be replayed after a false barge-in
         self.preemptive = None                 # speculative chat-only request, promoted only on exact transcript match
+        self.preemptive_attempts = 0
 
     # ------------------------------------------------------------------ lifecycle
     def open(self) -> None:
@@ -186,6 +189,12 @@ class Pipeline:
             to = self.turns.get((self.ctl.epoch, self.ctl.turn))
             why = self.barge.decide(self.barge_cand, [{"f": f, "p": p} for f, p in self.user.pieces if f >= on - 1],
                                     agent_text=(to.text if to else "") + " " + self._canned())
+            start_boundary = self.ctl.agent_started_k is not None and \
+                k - self.ctl.agent_started_k <= self.cfg.controller.start_cooldown
+            if why == "long_speech" and start_boundary:
+                self.tr.emit("ears.barge_deferred", k, reason="agent_start_boundary",
+                             cooldown=self.cfg.controller.start_cooldown)
+                why = None
             if why:
                 self.stats["barges"].append({"frame": on, "step": k, "by": why})
                 self.tr.emit("ears.event", k, kind="BARGE", by=why, onset_frame=on,
@@ -232,11 +241,26 @@ class Pipeline:
         if not self.cfg.preemptive_llm or self.ctl.state is not St.LISTENING:
             return
         text = self.user.pending().strip()
+        pending = self.user.pieces[self.user.boundary:]
+        if not text or not pending:
+            self.preemptive_attempts = 0
+            return
+        utterance_s = max(0.0, (k - pending[0][0]) * 0.08)
+        if utterance_s > self.cfg.preemptive_max_speech_s:
+            if self.preemptive is not None:
+                self.llm.cancel(self.preemptive["rid"])
+                self.preemptive = None
+            if self.preemptive_attempts:
+                self.tr.emit("llm.preemptive_skipped", k, reason="speech_too_long", speech_s=round(utterance_s, 2))
+                self.preemptive_attempts = 0
+            return
         if self.preemptive is not None:
             if k - self.preemptive["started_k"] > self.cfg.preemptive_ttl_steps or \
                     self._pre_text(text) != self.preemptive["text"]:
                 self.llm.cancel(self.preemptive["rid"])
                 self.preemptive = None
+            return
+        if self.preemptive_attempts >= max(0, self.cfg.preemptive_max_retries):
             return
         if len(text.split()) < self.cfg.preemptive_min_words:
             return
@@ -244,6 +268,7 @@ class Pipeline:
         if getattr(self.llm, "schemas", None):
             return
         rid = -(k + 1)
+        self.preemptive_attempts += 1
         self.preemptive = {"rid": rid, "text": self._pre_text(text), "started_k": k,
                            "events": [], "unsafe": False, "active": False, "done": False}
         self.llm.submit(rid, self.conv.for_llm() + [{"role": "user", "content": text}])
@@ -475,6 +500,7 @@ class Pipeline:
         if a.kind == "OPEN_TURN":
             self.recovery = None
             self.user.take()
+            self.preemptive_attempts = 0
             self.conv.open_turn(a.turn, d["user_text"])
             self.tr.emit("asr.turn", k, turn_id=a.turn, text=d["user_text"], reason=a.reason)
         elif a.kind == "REQUEST_REPLY":

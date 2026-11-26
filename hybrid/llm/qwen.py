@@ -14,6 +14,7 @@ Tool calls run asynchronously on a thread pool (see ``QwenLLM``).
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -116,6 +117,24 @@ def normalize_tool_call(call: dict, schemas: list) -> tuple[dict, list[str]]:
             fixes.append(f"boolean {canonical!r} parsed")
         out[key if canonical in out else canonical] = value
     return {"name": name, "arguments": out, "arguments_raw": args, "fixes": fixes}, fixes
+
+
+def side_effects_from_schemas(schemas: list) -> dict:
+    """Read the optional public schema extension: ``x-side-effect`` and ``x-idempotency-key``."""
+    out = {}
+    for schema in schemas or []:
+        fn = schema.get("function", schema)
+        if fn.get("x-side-effect") or fn.get("side_effect"):
+            out[fn["name"]] = fn.get("x-idempotency-key", fn.get("idempotency_key"))
+    return out
+
+
+def _result_status(result: str) -> str | None:
+    try:
+        status = json.loads(result).get("status")
+    except (TypeError, ValueError, AttributeError):
+        return None
+    return status if status in {"completed", "already_done", "unknown", "timed_out", "failed"} else None
 
 
 # Tool-call forcing: a turn that ends saying it is searching / checking, without a call, is continued in the same
@@ -360,7 +379,7 @@ class QwenLLM:
     def __init__(self, proc, ss: str, system: str, tool_schemas: list, bound: dict, lang: str, max_rounds: int = 3,
                  user_texts=None, tool_timeout_s: float = 10.0, first_wait_s: float = 1.5, wait_tick_s: float = 1.0,
                  timeout_reply: str = "canned", pool=None, clock=time.monotonic, max_tool_calls: int = 8,
-                 max_tool_arg_chars: int = 4000):
+                 max_tool_arg_chars: int = 4000, side_effects: dict | None = None):
         self.p, self.ss, self.system, self.schemas, self.lang = proc, ss, system, tool_schemas, lang
         self.record: list = []
         self.last_msgs: list = []
@@ -378,6 +397,8 @@ class QwenLLM:
         self.timeout_reply = timeout_reply
         self.max_tool_calls = max(1, int(max_tool_calls))
         self.max_tool_arg_chars = max(256, int(max_tool_arg_chars))
+        self.side_effects = dict(side_effects or side_effects_from_schemas(tool_schemas))
+        self.side_effect_ledger: dict[tuple[str, str], str] = {}
         self.n_started = 0
         self.timeouts = 0                      # requests closed with the canned "could not retrieve" reply
         self.pool, self.clock = pool, clock
@@ -427,14 +448,32 @@ class QwenLLM:
         w = j.get("wait")
         if w is not None:                       # parked on tools: nothing is generating, the results are dropped
             for c in w["calls"]:
+                side_key = c.get("side_key")
                 if not c["fut"].done():
+                    if side_key is not None:
+                        self.side_effect_ledger[(c["c"]["name"], side_key)] = "unknown"
                     self.dropped += 1
                     c["fut"].add_done_callback(lambda f: self._count_late())
+                elif side_key is not None:
+                    status = _result_status(c["fut"].result()) or "completed"
+                    self.side_effect_ledger[(c["c"]["name"], side_key)] = "completed" if status in ("completed", "already_done") else "unknown"
         else:
             self.p.send({"op": "cancel", "ss": self.ss, "rid": rid})
 
     def _count_late(self):
         self.late += 1
+
+    def _side_effect_key(self, name: str, args: dict) -> str | None:
+        if name not in self.side_effects:
+            return None
+        param = self.side_effects[name]
+        if param:
+            value = (args or {}).get(param)
+            if value in (None, ""):
+                return None
+            return str(value)
+        raw = json.dumps(args or {}, sort_keys=True, ensure_ascii=False, default=str).encode()
+        return hashlib.sha256(raw).hexdigest()
 
     def _start_tools(self, rid, j, calls, out):
         pool = self.pool or tool_pool()
@@ -449,6 +488,9 @@ class QwenLLM:
             j["tool_calls"] += 1
             arg_size = len(json.dumps(c.get("arguments") or {}, ensure_ascii=False, default=str))
             miss = missing_required(self.schemas, c["name"], c["arguments"]) if c["name"] in self.tools else []
+            side_key = self._side_effect_key(c["name"], c["arguments"])
+            x["side_key"] = side_key
+            prior = self.side_effect_ledger.get((c["name"], side_key)) if side_key is not None else None
             if j["tool_calls"] > self.max_tool_calls:
                 fut = pool.submit(lambda: json.dumps({"error": "tool call limit", "message": "too many tool calls in one turn"}))
                 out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
@@ -461,6 +503,13 @@ class QwenLLM:
             elif duplicate:
                 fut = pool.submit(lambda: json.dumps({"error": "duplicate tool call",
                                                        "message": "this exact call was already executed in this turn"}))
+            elif c["name"] in self.side_effects and side_key is None:
+                fut = pool.submit(lambda: json.dumps({"status": "unknown", "error": "side effect requires idempotency key",
+                                                       "message": "do not retry this state-changing call automatically"}))
+            elif prior == "completed":
+                fut = pool.submit(lambda: json.dumps({"status": "already_done", "message": "this request was already completed"}))
+            elif prior == "unknown":
+                fut = pool.submit(lambda: json.dumps({"status": "unknown", "message": "the previous request outcome is unknown; do not repeat it"}))
             elif miss:                            # the backend is not called: the model is told what is missing
                 fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
                                                              "missing": m}))
@@ -472,6 +521,8 @@ class QwenLLM:
                     fut = pool.submit(lambda e=invalid: json.dumps({"error": "invalid tool arguments",
                                                                      "message": "; ".join(e)}))
                 else:
+                    if side_key is not None:
+                        self.side_effect_ledger[(c["name"], side_key)] = "in_flight"
                     fut = pool.submit(self.tools[c["name"]], c["arguments"], box)
             else:
                 fut = pool.submit(lambda n=c["name"]: json.dumps({"error": f"unknown tool {n}"}))
@@ -503,7 +554,9 @@ class QwenLLM:
                 res, status = json.dumps({"error": str(fut.exception())}), "failed"
             else:
                 res = fut.result()
-                status = "timed_out" if _is_timeout(res) else "completed"   # the ledger's own deadline
+                status = _result_status(res) or ("timed_out" if _is_timeout(res) else "completed")
+                if x.get("side_key") is not None:
+                    self.side_effect_ledger[(c["name"], x["side_key"])] = "completed" if status in ("completed", "already_done") else "unknown"
             statuses.append(status)
             rec = x["rec"][0] if x["rec"] else {"args": c["arguments"], "fixes": []}
             fixes = list(c.get("fixes") or []) + list(rec.get("fixes") or [])

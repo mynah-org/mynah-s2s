@@ -212,6 +212,10 @@ def add_args(ap) -> None:
                     help="maximum tool executions allowed in one caller turn")
     ap.add_argument("--preemptive-llm", action="store_true",
                     help="start chat-only LLM speculation from a stable transcript; tools and TTS still wait for endpoint")
+    ap.add_argument("--preemptive-max-speech-s", type=float, default=10.0,
+                    help="maximum utterance duration eligible for speculative chat generation")
+    ap.add_argument("--preemptive-max-retries", type=int, default=3,
+                    help="maximum speculative restarts while one utterance is changing")
     ap.add_argument("--tool-delay-s", type=float, default=0.0, help="lab: every tool backend sleeps N seconds first")
     ap.add_argument("--no-tool-rule", dest="tool_rule", action="store_false",
                     help="v2b: without the tool rule in the system prompt and the localized decision question")
@@ -613,7 +617,7 @@ def qwen_factory(a, proc, spec):  # pragma: no cover - process
     from e1.tools_bench import POLICY as P1, tool_schemas
     from frankenstein_s2s.lang import session_language, with_language
     from hybrid.llm.nano import BRIEF, POLICY, TOOL_RULE
-    from hybrid.llm.qwen import QwenLLM
+    from hybrid.llm.qwen import QwenLLM, side_effects_from_schemas
     policy = {**P1, **POLICY}
 
     from hybrid import scenarios as SC
@@ -654,11 +658,13 @@ def qwen_factory(a, proc, spec):  # pragma: no cover - process
         else:
             system = (with_language(system_prompt or base_prompt, L) + "\n" + policy.get(lang, policy["en"])
                       + "\n" + BRIEF.get(lang, BRIEF["en"]) + rule)
-        llm = QwenLLM(proc, sid, system, [] if (no_tools or router) else tool_schemas(reg), bound, lang,
+        schemas = [] if (no_tools or router) else tool_schemas(reg)
+        llm = QwenLLM(proc, sid, system, schemas, bound, lang,
                       tool_timeout_s=tmo + 0.5, first_wait_s=getattr(a, "tool_first_wait_s", 1.5),
                       timeout_reply=getattr(a, "tool_timeout_reply", "canned"),
                       max_tool_calls=getattr(a, "tool_max_calls", 8),
-                      max_rounds=1 if (no_tools or router) else 3)
+                      max_rounds=1 if (no_tools or router) else 3,
+                      side_effects=side_effects_from_schemas(schemas))
         if no_tools or router:
             llm.force_calls = False
             llm.strip_think = True
