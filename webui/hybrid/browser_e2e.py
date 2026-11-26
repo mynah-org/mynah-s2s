@@ -15,8 +15,15 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+def metric_number(text: str) -> float | None:
+    try:
+        return float(str(text).split()[0])
+    except (TypeError, ValueError, IndexError):
+        return None
+
+
 async def run(url: str, audio: Path, timeout_ms: int, insecure: bool, language: str | None,
-              expect_dialogue: bool) -> dict:
+              expect_dialogue: bool, min_input_ratio: float = 0.0, max_first_ms: float | None = None) -> dict:
     try:
         from playwright.async_api import async_playwright
     except ImportError as exc:  # pragma: no cover - operator-only command
@@ -50,6 +57,16 @@ async def run(url: str, audio: Path, timeout_ms: int, insecure: bool, language: 
             result["activity"] = await page.locator("#act").inner_text()
             result["metrics"] = {key: await page.locator(f"#{key}").inner_text()
                                  for key in ("mFirst", "mTurns", "mTools")}
+            result["input_ratio"] = metric_number(await page.locator("#orb").get_attribute("data-input-ratio"))
+            if expect_dialogue:
+                turns = metric_number(result["metrics"]["mTurns"]) or 0
+                first = metric_number(result["metrics"]["mFirst"])
+                if turns < 1 or first is None:
+                    raise AssertionError(f"dialogue metrics incomplete: {result['metrics']}")
+                if min_input_ratio > 0 and (result["input_ratio"] is None or result["input_ratio"] < min_input_ratio):
+                    raise AssertionError(f"input ratio too low: {result['input_ratio']}")
+                if max_first_ms is not None and first > max_first_ms:
+                    raise AssertionError(f"first audio too slow: {first} ms")
         else:
             await page.locator("#connectButton").click(timeout=timeout_ms)
             await page.locator("#micButton:not([disabled])").wait_for(timeout=timeout_ms)
@@ -73,10 +90,13 @@ def main() -> int:
     ap.add_argument("--insecure", action="store_true")
     ap.add_argument("--language", help="hybrid page language, e.g. it")
     ap.add_argument("--expect-dialogue", action="store_true", help="wait for one ASR turn and first agent audio")
+    ap.add_argument("--min-input-ratio", type=float, default=0.0)
+    ap.add_argument("--max-first-ms", type=float, default=None)
     args = ap.parse_args()
     try:
         print(json.dumps(asyncio.run(run(args.url, args.audio, args.timeout, args.insecure, args.language,
-                                      args.expect_dialogue)), ensure_ascii=False, indent=2))
+                                      args.expect_dialogue, args.min_input_ratio, args.max_first_ms)),
+                         ensure_ascii=False, indent=2))
     except Exception as exc:  # noqa: BLE001 - command-line smoke test reports browser failures
         print(f"browser e2e failed: {exc}", file=sys.stderr)
         return 1

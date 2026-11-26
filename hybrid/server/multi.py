@@ -21,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import json
 import queue
+import struct
 import threading
 import time
 import uuid
@@ -37,11 +38,31 @@ OUT_QUEUE_MAX = 32                 # about 2.5 s at 80 ms chunks; a slow browser
 
 INPUT_REPORT_S = 5.0
 INPUT_QUEUE_MAX = 128                 # roughly 2.5 s at the WebUI's 20 ms chunks
+AUDIO_FRAME_HEADER = 8                # uint32 sequence + uint32 PCM sample count
+MAX_INPUT_GAP_FRAMES = 250            # never synthesize more than five seconds for a corrupt/drop burst
 
 
 def real_time_ratio(input_s: float, wall_s: float) -> float:
     """How much microphone time arrived per wall-clock second (1.0 is real time)."""
     return round(input_s / wall_s, 3) if wall_s > 0 else 0.0
+
+
+def pack_input_frame(seq: int, pcm16: bytes) -> bytes:
+    """Frame a PCM16 chunk without changing the legacy raw-PCM wire format."""
+    if len(pcm16) % 2:
+        raise ValueError("PCM16 payload must contain complete samples")
+    return struct.pack("<II", int(seq) & 0xffffffff, len(pcm16) // 2) + pcm16
+
+
+def unpack_input_frame(frame: bytes) -> tuple[int, int, bytes]:
+    """Decode the optional sequence header: ``(sequence, sample_count, PCM16)``."""
+    if len(frame) < AUDIO_FRAME_HEADER:
+        raise ValueError("short framed audio packet")
+    seq, samples = struct.unpack_from("<II", frame)
+    pcm = frame[AUDIO_FRAME_HEADER:]
+    if samples * 2 != len(pcm):
+        raise ValueError("framed audio sample count does not match payload")
+    return seq, samples, pcm
 
 
 def offer_output(q: asyncio.Queue, message) -> tuple[bool, bool]:
@@ -78,10 +99,15 @@ def input_level(x) -> dict:
 
 
 class SessionRunner(threading.Thread):
-    def __init__(self, pipeline, send, out_rs, in_rs, input_rate: int = 16000):
+    def __init__(self, pipeline, send, out_rs, in_rs, input_rate: int = 16000, framed: bool = False):
         super().__init__(daemon=True, name=f"f2-{pipeline.sid}")
         self.p, self.send, self.out_rs, self.in_rs = pipeline, send, out_rs, in_rs
         self.input_rate = max(1, input_rate)
+        self.framed = bool(framed)
+        self.expected_seq = None
+        self.input_gap_frames = 0
+        self.input_gap_s = 0.0
+        self.input_reordered = 0
         self.q: queue.Queue = queue.Queue(maxsize=INPUT_QUEUE_MAX)
         self.buf = np.zeros(0, np.float32)
         self.stop_kind = None
@@ -135,7 +161,30 @@ class SessionRunner(threading.Thread):
                 item = self.q.get()
                 if item is None:
                     break
-                x = np.frombuffer(item, "<i2").astype(np.float32) / 32768.0
+                if self.framed:
+                    try:
+                        seq, samples, payload = unpack_input_frame(item)
+                    except ValueError as e:
+                        self._trace_input_error(str(e))
+                        continue
+                    if self.expected_seq is None:
+                        self.expected_seq = seq
+                    if seq < self.expected_seq:
+                        self.input_reordered += 1
+                        continue
+                    if seq > self.expected_seq:
+                        missing = seq - self.expected_seq
+                        gap_frames = min(missing, MAX_INPUT_GAP_FRAMES)
+                        gap_samples = gap_frames * max(1, samples)
+                        gap = self.in_rs(np.zeros(gap_samples, np.float32))
+                        self.input_gap_frames += gap_frames
+                        self.input_gap_s += gap_samples / self.input_rate
+                        self.buf = np.concatenate([self.buf, gap])
+                        self._report_input(gap)
+                    self.expected_seq = seq + 1
+                else:
+                    payload = item
+                x = np.frombuffer(payload, "<i2").astype(np.float32) / 32768.0
                 x16 = self.in_rs(x)
                 self.received_s += len(x16) / 16000
                 self.buf = np.concatenate([self.buf, x16])
@@ -162,6 +211,11 @@ class SessionRunner(threading.Thread):
             self.p.close()
 
 
+    def _trace_input_error(self, error: str) -> None:
+        tr = getattr(self.p, "tr", None)
+        if tr is not None:
+            tr.emit("audio.input_frame_error", self.steps, error=error[:160])
+
     def _report_input(self, x16) -> None:
         self.inp.append(x16)
         if sum(len(a) for a in self.inp) >= INPUT_REPORT_S * 16000:
@@ -172,7 +226,8 @@ class SessionRunner(threading.Thread):
                 wall_s = time.monotonic() - self.started_wall
                 tr.emit("audio.input", self.steps, seconds=round(self.in_s, 1), wall_s=round(wall_s, 1),
                         real_time_ratio=real_time_ratio(self.received_s, wall_s), queue_chunks=self.q.qsize(),
-                        dropped_s=round(self.dropped_s, 3), **input_level(x))
+                        dropped_s=round(self.dropped_s, 3), gap_s=round(self.input_gap_s, 3),
+                        gap_frames=self.input_gap_frames, reordered=self.input_reordered, **input_level(x))
 
 
 class CallerVoice(threading.Thread):
@@ -406,7 +461,9 @@ class MultiServer:
             p = await loop.run_in_executor(None, lambda: self.make_pipeline(
                 sid, lang, voice, start.get("system_prompt"), sink, **({"scenario": sc} if sc else {})))
             from hybrid.audio.playout import Resampler
-            runner = SessionRunner(p, send_threadsafe, Resampler(p.talker.sr, OUT_SR), Resampler(in_rate, 16000), in_rate)
+            framed = start.get("audio_framing") == "seq-v1"
+            runner = SessionRunner(p, send_threadsafe, Resampler(p.talker.sr, OUT_SR), Resampler(in_rate, 16000),
+                                   in_rate, framed=framed)
             send_threadsafe(json.dumps({"type": "session.created", "session_id": sid, "language": lang, "voice": voice,
                                         "mode": "hybrid", "input_rate": in_rate, "output_rate": OUT_SR,
                                         "backend_profile": self.profile}))
@@ -448,7 +505,11 @@ class MultiServer:
                             tr.emit("audio.client", runner.steps,
                                     output={k: out[k] for k in ("baseLatencyMs", "outputLatencyMs", "underruns",
                                                                 "underrunMs", "avgLatencyMs", "maxLatencyMs") if k in out},
-                                    capture={k: cap[k] for k in ("sentSeconds", "droppedChunks") if k in cap})
+                                    capture={k: cap[k] for k in ("sentSeconds", "droppedChunks", "workletDroppedChunks") if k in cap})
+                    elif t == "tool.confirm" and runner is not None:
+                        ok = runner.p.confirm_tool(str(d.get("confirmation_id", "")))
+                        send_threadsafe(json.dumps({"type": "tool.confirmed", "ok": ok,
+                                                    "confirmation_id": d.get("confirmation_id")}))
         except Exception as e:  # noqa: BLE001
             send_threadsafe(json.dumps({"type": "error", "error": f"{type(e).__name__}: {e}"}))
         finally:

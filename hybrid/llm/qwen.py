@@ -129,12 +129,23 @@ def side_effects_from_schemas(schemas: list) -> dict:
     return out
 
 
+def confirmations_from_schemas(schemas: list) -> set[str]:
+    """Return tool names whose schema opts into an explicit user confirmation."""
+    out = set()
+    for schema in schemas or []:
+        fn = schema.get("function", schema)
+        if fn.get("x-confirmation") or fn.get("confirmation"):
+            out.add(fn["name"])
+    return out
+
+
 def _result_status(result: str) -> str | None:
     try:
         status = json.loads(result).get("status")
     except (TypeError, ValueError, AttributeError):
         return None
-    return status if status in {"completed", "already_done", "unknown", "timed_out", "failed"} else None
+    return status if status in {"completed", "already_done", "unknown", "timed_out", "failed",
+                                "confirmation_required"} else None
 
 
 # Tool-call forcing: a turn that ends saying it is searching / checking, without a call, is continued in the same
@@ -379,7 +390,7 @@ class QwenLLM:
     def __init__(self, proc, ss: str, system: str, tool_schemas: list, bound: dict, lang: str, max_rounds: int = 3,
                  user_texts=None, tool_timeout_s: float = 10.0, first_wait_s: float = 1.5, wait_tick_s: float = 1.0,
                  timeout_reply: str = "canned", pool=None, clock=time.monotonic, max_tool_calls: int = 8,
-                 max_tool_arg_chars: int = 4000, side_effects: dict | None = None):
+                 max_tool_arg_chars: int = 4000, side_effects: dict | None = None, confirmations: set[str] | None = None):
         self.p, self.ss, self.system, self.schemas, self.lang = proc, ss, system, tool_schemas, lang
         self.record: list = []
         self.last_msgs: list = []
@@ -398,6 +409,9 @@ class QwenLLM:
         self.max_tool_calls = max(1, int(max_tool_calls))
         self.max_tool_arg_chars = max(256, int(max_tool_arg_chars))
         self.side_effects = dict(side_effects or side_effects_from_schemas(tool_schemas))
+        self.confirmations = set(confirmations or confirmations_from_schemas(tool_schemas))
+        self.confirmed: set[str] = set()
+        self.pending_confirmations: dict[str, str] = {}
         self.side_effect_ledger: dict[tuple[str, str], str] = {}
         self.n_started = 0
         self.timeouts = 0                      # requests closed with the canned "could not retrieve" reply
@@ -475,6 +489,21 @@ class QwenLLM:
         raw = json.dumps(args or {}, sort_keys=True, ensure_ascii=False, default=str).encode()
         return hashlib.sha256(raw).hexdigest()
 
+    @staticmethod
+    def _confirmation_key(name: str, side_key: str | None, args: dict) -> str:
+        if side_key is not None:
+            return f"{name}:{side_key}"
+        raw = json.dumps([name, args or {}], sort_keys=True, ensure_ascii=False, default=str).encode()
+        return f"{name}:{hashlib.sha256(raw).hexdigest()}"
+
+    def confirm(self, confirmation_id: str) -> bool:
+        """Authorize one previously blocked call; the idempotency ledger still prevents repeats."""
+        key = self.pending_confirmations.pop(str(confirmation_id), None)
+        if key is None:
+            return False
+        self.confirmed.add(key)
+        return True
+
     def _start_tools(self, rid, j, calls, out):
         pool = self.pool or tool_pool()
         w = {"t0": self.clock(), "calls": [], "next_wait": self.first_wait_s}
@@ -491,6 +520,9 @@ class QwenLLM:
             side_key = self._side_effect_key(c["name"], c["arguments"])
             x["side_key"] = side_key
             prior = self.side_effect_ledger.get((c["name"], side_key)) if side_key is not None else None
+            confirmation_key = self._confirmation_key(c["name"], side_key, c["arguments"])
+            confirmation_id = hashlib.sha256(confirmation_key.encode()).hexdigest()[:16]
+            x["confirmation_key"] = confirmation_key
             if j["tool_calls"] > self.max_tool_calls:
                 fut = pool.submit(lambda: json.dumps({"error": "tool call limit", "message": "too many tool calls in one turn"}))
                 out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
@@ -510,6 +542,12 @@ class QwenLLM:
                 fut = pool.submit(lambda: json.dumps({"status": "already_done", "message": "this request was already completed"}))
             elif prior == "unknown":
                 fut = pool.submit(lambda: json.dumps({"status": "unknown", "message": "the previous request outcome is unknown; do not repeat it"}))
+            elif c["name"] in self.confirmations and confirmation_key not in self.confirmed:
+                self.pending_confirmations[confirmation_id] = confirmation_key
+                fut = pool.submit(lambda cid=confirmation_id: json.dumps({"status": "confirmation_required",
+                                                       "confirmation_id": cid, "message": "user confirmation required"}))
+                out.append({"ev": "confirmation_required", "rid": rid, "name": c["name"],
+                            "args": c["arguments"], "confirmation_id": confirmation_id})
             elif miss:                            # the backend is not called: the model is told what is missing
                 fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
                                                              "missing": m}))
@@ -555,8 +593,13 @@ class QwenLLM:
             else:
                 res = fut.result()
                 status = _result_status(res) or ("timed_out" if _is_timeout(res) else "completed")
+                if x.get("confirmation_key") in self.confirmed and status == "completed":
+                    self.confirmed.discard(x["confirmation_key"])
                 if x.get("side_key") is not None:
-                    self.side_effect_ledger[(c["name"], x["side_key"])] = "completed" if status in ("completed", "already_done") else "unknown"
+                    if status in ("completed", "already_done"):
+                        self.side_effect_ledger[(c["name"], x["side_key"])] = "completed"
+                    elif status != "confirmation_required":
+                        self.side_effect_ledger[(c["name"], x["side_key"])] = "unknown"
             statuses.append(status)
             rec = x["rec"][0] if x["rec"] else {"args": c["arguments"], "fixes": []}
             fixes = list(c.get("fixes") or []) + list(rec.get("fixes") or [])

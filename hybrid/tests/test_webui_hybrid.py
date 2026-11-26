@@ -249,9 +249,9 @@ def test_output_audio_worklet_has_a_bounded_ring_and_flush_path():
     worklet = (root / "webui/hybrid/output-worklet.js").read_text()
     js = (root / "webui/hybrid/hybrid.js").read_text()
     assert "registerProcessor(\"mynah-output\"" in worklet
-    assert "this.capacity" in worklet and "overrunFrames" in worklet and "type === \"flush\"" in worklet
+    assert "this.capacity" in worklet and "overrunFrames" in worklet and "prebuffer" in worklet and "type === \"flush\"" in worklet
     assert 'addModule("/hybrid/output-worklet.js?v=1")' in js and 'new AudioWorkletNode(S.outCtx, "mynah-output"' in js
-    assert 'S.output.node.port.postMessage({ type: "flush" })' in js
+    assert 'S.output.node.port.postMessage({ type: "flush" })' in js and "bufferedSamples" in js
 
 
 def test_late_asr_boundary_is_traced_and_sent_to_the_server():
@@ -263,6 +263,22 @@ def test_late_asr_boundary_is_traced_and_sent_to_the_server():
     assert 'self.tr.emit("asr.late"' in core and 'edge_cooldown' in ctl
     assert '"asr.late"' in trace and '"audio.client"' in trace
     assert 't == "client.metrics"' in server
+
+
+def test_browser_audio_protocol_is_framed_and_has_ptt_and_confirmation_ui():
+    root = Path(__file__).resolve().parents[2]
+    js = (root / "webui/hybrid/hybrid.js").read_text()
+    html = (root / "webui/hybrid/index.html").read_text()
+    worklet = (root / "webui/hybrid/mic-worklet.js").read_text()
+    assert 'audio_framing: "seq-v1"' in js and "setUint32(0, seq, true)" in js
+    assert 'id="pushToTalk"' in html and 'id="pttHold"' in html and "pttPressed" in js
+    assert 'type: "ack"' in js and 'type: "chunk"' in worklet and "this.pending" in worklet
+    assert 'tool.confirmation_required' in js and 'type: "tool.confirm"' in js
+
+
+def test_browser_e2e_metric_parser_supports_thresholds():
+    from webui.hybrid.browser_e2e import metric_number
+    assert metric_number("123 ms") == 123 and metric_number("—") is None
 
 
 def test_optional_browser_harness_is_checked_in():

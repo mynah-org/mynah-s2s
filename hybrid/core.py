@@ -138,6 +138,10 @@ class Pipeline:
             if self.omni is not None:
                 self.omni.close()
 
+    def confirm_tool(self, confirmation_id: str) -> bool:
+        confirm = getattr(self.llm, "confirm", None)
+        return bool(confirm and confirm(confirmation_id))
+
     # ------------------------------------------------------------------ helpers
     def _turn_out(self, epoch=None, turn=None) -> TurnOut:
         key = (self.ctl.epoch if epoch is None else epoch, self.ctl.turn if turn is None else turn)
@@ -451,6 +455,9 @@ class Pipeline:
         elif kind == "validation_error":
             self.tr.emit("tool.validation_error", k, request_id=rid, name=e.get("name"), args=e.get("args"),
                          errors=e.get("errors"), turn_id=self.ctl.turn)
+        elif kind == "confirmation_required":
+            self.tr.emit("tool.confirmation_required", k, request_id=rid, name=e.get("name"), args=e.get("args"),
+                         confirmation_id=e.get("confirmation_id"), turn_id=self.ctl.turn)
         elif kind == "waiting":
             po = self.playout
             silent = 0 if po.audible() else po.step - (po.last_agent_step() + po.client_delay_steps)

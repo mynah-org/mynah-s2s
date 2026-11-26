@@ -79,7 +79,7 @@ textarea { width: 100%; resize: vertical; color: var(--muted); }
 .orb-sub.small { color: var(--subtle); font-size: 11px; }
 .ghost { margin-top: 6px; background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 999px;
   padding: 7px 14px; cursor: pointer; }
-.ghost:hover { border-color: #3a4556; } .ghost:disabled { opacity: .45; cursor: default; }
+.ghost:hover { border-color: #3a4556; } .ghost:disabled { opacity: .45; cursor: default; } .ghost.on { border-color: var(--accent); color: var(--accent); }
 .ghost.tiny { padding: 2px 9px; font-size: 11px; margin: 0 0 0 auto; }
 
 .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-self: start; justify-self: end;

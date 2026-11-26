@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import struct
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from test_session import CS, FakeEngine  # noqa: E402
 
-from mynah_v2.transport.ws_server import ServerConfig, VoiceServer  # noqa: E402
+from mynah_v2.transport.ws_server import ServerConfig, VoiceServer, unpack_input_frame  # noqa: E402
 
 
 async def _session(port, n_chunks, mode="reference"):
@@ -129,6 +130,45 @@ def test_resampler_streaming_48k_to_16k_keeps_tone_and_length():
     peak_hz = np.argmax(spec) * 16000 / len(y[1000:15000])
     assert abs(peak_hz - f) < 5 and np.sqrt(np.mean(y[1000:15000] ** 2)) > 5000   # tone kept, no level loss
     assert _Resampler(16000)(x[:100]) == x[:100]                                     # 16 kHz passthrough
+
+
+def test_seq_audio_frame_decoder_is_strict_and_legacy_safe():
+    pcm = (np.arange(12) * 100).astype("<i2").tobytes()
+    assert unpack_input_frame(b"\x07\x00\x00\x00\x0c\x00\x00\x00" + pcm) == (7, 12, pcm)
+    for bad in (b"short", b"\x00" * 8 + pcm[:-2]):
+        try:
+            unpack_input_frame(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed framed audio must be rejected")
+
+
+def test_ws_seq_audio_gap_is_replaced_with_silence(tmp_path):
+    """The optional WebUI framing survives the V2 adapter and does not shift audio after a dropped packet."""
+    import websockets
+    eng = FakeEngine(eos_at=None)
+    srv = VoiceServer(eng, ServerConfig(host="127.0.0.1", port=0, trace_dir=str(tmp_path), post_fc_s=0.0))
+
+    async def main():
+        async with websockets.serve(srv.handler, "127.0.0.1", 0) as server:
+            port = server.sockets[0].getsockname()[1]
+            async with websockets.connect(f"ws://127.0.0.1:{port}/v1/session") as ws:
+                await ws.send(json.dumps({"type": "session.start", "audio_framing": "seq-v1"}))
+                await ws.recv()
+                def frame(seq, value):
+                    pcm = (np.ones(CS) * value).astype("<i2").tobytes()
+                    return struct.pack("<II", seq, CS) + pcm
+                await ws.send(frame(0, 1000))
+                await ws.send(frame(2, 2000))
+                await ws.send(json.dumps({"type": "session.end"}))
+                async for msg in ws:
+                    if isinstance(msg, str) and json.loads(msg).get("type") == "session.closed":
+                        break
+
+    asyncio.run(main())
+    assert len(eng.seen) == 3
+    assert eng.seen[0] > 0 and eng.seen[1] == 0 and eng.seen[2] > eng.seen[0]
 
 
 def test_ws_session_at_48k_reaches_the_engine_as_16k_chunks(tmp_path):

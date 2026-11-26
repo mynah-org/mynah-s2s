@@ -31,9 +31,9 @@ EVENTS = frozenset({
     "asr.piece", "asr.turn", "asr.drop", "asr.late", "asr.second_pass.request", "asr.second_pass", "asr.hold", "asr.hold_done", "asr.empty_recovery",
     "ctl.intent", "ctl.action",
     "llm.request", "llm.preemptive", "llm.preemptive_skipped", "llm.text", "llm.decided", "llm.tool", "llm.done", "llm.stale", "llm.retry", "llm.reground",
-    "tool.started", "tool.completed", "tool.waiting", "tool.validation_error",
+    "tool.started", "tool.completed", "tool.waiting", "tool.validation_error", "tool.confirmation_required",
     "tts.segment", "tts.first_audio", "tts.done", "tts.cancel", "tts.error",
-    "audio.release", "audio.flush", "audio.underrun", "audio.stale", "audio.input", "audio.input_overrun", "audio.output_overrun", "audio.client", "audio.resume",
+    "audio.release", "audio.flush", "audio.underrun", "audio.stale", "audio.input", "audio.input_overrun", "audio.input_frame_error", "audio.output_overrun", "audio.client", "audio.resume",
     "history.agent", "history.drop_user",
     "engine.session", "engine.mem", "engine.teardown",
 })

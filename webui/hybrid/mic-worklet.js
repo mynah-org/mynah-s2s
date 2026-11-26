@@ -13,6 +13,11 @@ class MynahMicProcessor extends AudioWorkletProcessor {
     this.position = 0;
     this.output = new Float32Array(CHUNK);
     this.n = 0;
+    this.pending = false;
+    this.dropped = 0;
+    this.port.onmessage = (event) => {
+      if (event.data?.type === "ack") this.pending = false;
+    };
   }
 
   process(inputs) {
@@ -24,7 +29,13 @@ class MynahMicProcessor extends AudioWorkletProcessor {
       this.output[this.n++] = this.input[i] + f * (this.input[i + 1] - this.input[i]);
       this.position += this.step;
       if (this.n === CHUNK) {
-        this.port.postMessage(this.output.buffer, [this.output.buffer]);
+        if (this.pending) {
+          this.dropped += 1;
+        } else {
+          this.pending = true;
+          this.port.postMessage({type: "chunk", pcm: this.output.buffer, dropped: this.dropped}, [this.output.buffer]);
+          this.dropped = 0;
+        }
         this.output = new Float32Array(CHUNK); this.n = 0;
       }
     }

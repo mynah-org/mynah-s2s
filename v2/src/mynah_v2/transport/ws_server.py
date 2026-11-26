@@ -4,9 +4,10 @@ Wire format (one connection = one session; ``max_sessions`` concurrent, default 
   client -> server
     websocket URL ``?probe=1`` (health probe; no session or GPU slot is allocated)
     text   {"type": "session.start", "system_prompt"?: str, "mode"?: "reference"|"enhanced",
-            "input_rate"?: int (8000-48000, default 16000)}                                       (optional, first)
+            "input_rate"?: int (8000-48000, default 16000), "audio_framing"?: "seq-v1"}          (optional, first)
     binary PCM16 little-endian mono at input_rate, any length (resampled to 16 kHz with a streaming soxr resampler,
            as in the paper's App. B client contract; chunked server-side into 160 ms engine chunks)
+           With ``audio_framing: "seq-v1"``, each packet has a uint32 sequence and sample-count header; gaps become silence.
     text   {"type": "session.end"}     graceful end: an in-flight tool call is answered first (drain), then close
     text   {"type": "session.cancel"}  immediate end: open tool calls cancelled, no drain (also: client disconnect)
     server -> client
@@ -33,6 +34,7 @@ from __future__ import annotations
 import asyncio
 import json
 import queue
+import struct
 import threading
 import time
 import uuid
@@ -47,6 +49,19 @@ from mynah_v2.runtime.session import EnhancedOptions, Mode, Session
 from mynah_v2.tracing import events as E
 
 QUIET = {E.AUDIO_RECEIVED, E.THINKER_STEP, E.AUDIO_GENERATED, E.AUDIO_BUFFERED}
+AUDIO_FRAME_HEADER = 8
+MAX_INPUT_GAP_FRAMES = 250
+
+
+def unpack_input_frame(frame: bytes) -> tuple[int, int, bytes]:
+    """Decode the optional WebUI sequence header without changing legacy raw PCM."""
+    if len(frame) < AUDIO_FRAME_HEADER:
+        raise ValueError("short framed audio packet")
+    seq, samples = struct.unpack_from("<II", frame)
+    pcm = frame[AUDIO_FRAME_HEADER:]
+    if samples * 2 != len(pcm):
+        raise ValueError("framed audio sample count does not match payload")
+    return seq, samples, pcm
 
 
 @dataclass
@@ -243,12 +258,15 @@ class VoiceServer:
             first = await asyncio.wait_for(ws.recv(), idle)
             pending_audio = None
             in_rate = 16000
+            framed = False
+            expected_seq = None
             if isinstance(first, str):
                 msg = json.loads(first)
                 if msg.get("type") == "session.start":
                     mode = msg.get("mode", mode)
                     prompt = msg.get("system_prompt", prompt)
                     in_rate = int(msg.get("input_rate", 16000))
+                    framed = msg.get("audio_framing") == "seq-v1"
                     if not 8000 <= in_rate <= 48000:
                         raise ValueError(f"input_rate {in_rate} outside 8000-48000")
             else:
@@ -281,6 +299,22 @@ class VoiceServer:
                     gone["v"] = True
                     break
                 if isinstance(msg, bytes):
+                    if framed:
+                        try:
+                            seq, samples, pcm = unpack_input_frame(msg)
+                        except ValueError as e:
+                            send_threadsafe(json.dumps({"type": "error", "error": str(e)}))
+                            continue
+                        if expected_seq is None:
+                            expected_seq = seq
+                        if seq < expected_seq:
+                            continue
+                        if seq > expected_seq:
+                            missing = seq - expected_seq
+                            gap_frames = min(missing, MAX_INPUT_GAP_FRAMES)
+                            worker.push(to16k(b"\x00" * (gap_frames * max(1, samples) * 2)))
+                        expected_seq = seq + 1
+                        msg = pcm
                     worker.push(to16k(msg))
                 else:
                     m = json.loads(msg)

@@ -48,6 +48,18 @@ def aggregate(rows: list[dict]) -> dict:
             max(1, sum(r.get("required_total", 0) for r in rows)), 4)}
 
 
+def recommend_model(small: dict, large: dict, latency_budget_ms: float = 1800.0,
+                    quality_margin: float = 0.08) -> dict:
+    """Choose a chat model only when its corpus gain justifies its latency; tools remain on the small path."""
+    sq, lq = small.get("required_hit_rate", 0.0), large.get("required_hit_rate", 0.0)
+    ll = large.get("avg_latency_ms")
+    use_large = lq >= sq + quality_margin and isinstance(ll, (int, float)) and ll <= latency_budget_ms
+    return {"chat_model": "large" if use_large else "small", "reason":
+            "quality_gain_within_latency_budget" if use_large else "small_is_safer",
+            "quality_delta": round(lq - sq, 4), "large_latency_ms": ll,
+            "latency_budget_ms": latency_budget_ms}
+
+
 def run(corpus: str, small_cmd: str, large_cmd: str, timeout_s: float) -> dict:
     cases = [json.loads(line) for line in Path(corpus).read_text().splitlines()
              if line.strip() and not line.lstrip().startswith("#")]
@@ -58,7 +70,8 @@ def run(corpus: str, small_cmd: str, large_cmd: str, timeout_s: float) -> dict:
             raw = run_command(command, str(case.get("prompt", "")), timeout_s)
             rows.append({"id": case.get("id"), **raw, **measure_text(raw["text"], case)})
         models[label] = {"summary": aggregate(rows), "rows": rows}
-    return {"corpus": corpus, "models": models}
+    return {"corpus": corpus, "models": models,
+            "recommendation": recommend_model(models["small"]["summary"], models["large"]["summary"])}
 
 
 def main() -> None:  # pragma: no cover - CLI wrapper
@@ -68,8 +81,12 @@ def main() -> None:  # pragma: no cover - CLI wrapper
     ap.add_argument("--large-cmd", required=True)
     ap.add_argument("--timeout-s", type=float, default=30)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--latency-budget-ms", type=float, default=1800.0)
+    ap.add_argument("--quality-margin", type=float, default=0.08)
     a = ap.parse_args()
     result = run(a.corpus, a.small_cmd, a.large_cmd, a.timeout_s)
+    result["recommendation"] = recommend_model(result["models"]["small"]["summary"], result["models"]["large"]["summary"],
+                                                 a.latency_budget_ms, a.quality_margin)
     Path(a.out).write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({k: v["summary"] for k, v in result["models"].items()}, ensure_ascii=False, indent=2))
 

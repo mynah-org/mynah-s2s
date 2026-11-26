@@ -8,7 +8,7 @@ const S = {
   t0: 0, timer: null, turns: 0, tools: 0, tTurn: null, firstMs: [], heardMs: [], agentLoud: 0, agentEver: false,
   jitterMargin: 0.12, jitterArrival: 0, jitterGaps: [], lastPlayStart: 0, lastOutputStats: 0, lastUnderruns: 0,
   pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null, closing: false,
-  slowWarned: false, wsDrops: 0, outputStats: null, output: null,
+  slowWarned: false, wsDrops: 0, outputStats: null, output: null, audioSeq: 0,
 };
 const IN_RATE = 16000, OUT_RATE = 22050, STEP = 1280;     // the engine's input chunk: 80 ms at 16 kHz
 
@@ -23,6 +23,15 @@ async function boot() {
   $("langsBtn").addEventListener("click", () => $("langsDlg").showModal());
   $("speakers").checked = recall("f2.speakers") !== "false";
   $("speakers").addEventListener("change", () => remember("f2.speakers", $("speakers").checked));
+  $("pushToTalk").checked = recall("f2.ptt") === "true";
+  $("pushToTalk").addEventListener("change", () => {
+    remember("f2.ptt", $("pushToTalk").checked);
+    if (S.mic) S.mic.ptt = $("pushToTalk").checked;
+  });
+  const ptt = $("pttHold");
+  const press = (down) => { if (S.mic) S.mic.pttPressed = down; ptt.classList.toggle("on", down); };
+  ptt.addEventListener("pointerdown", (e) => { e.preventDefault(); press(true); ptt.setPointerCapture?.(e.pointerId); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => ptt.addEventListener(ev, () => press(false)));
   $("lang").addEventListener("change", () => { remember("f2.lang", $("lang").value); fillScenarios(); showScenario(true); });
   $("scenario").addEventListener("change", () => { remember("f2.scenario.v2", $("scenario").value); showScenario(true); });
   $("voice").addEventListener("change", () => remember("f2.voice", $("voice").value));
@@ -187,7 +196,7 @@ async function start(mode, lines) {
     try {
       // mynahMicConstraints() remains the default-device policy; pass the selected device when one is chosen.
       const stream = await navigator.mediaDevices.getUserMedia(mynahMicConstraints($("micDevice")?.value));
-      S.mic = { stream, worklet: false };
+      S.mic = { stream, worklet: false, ptt: $("pushToTalk").checked, pttPressed: false };
       await refreshMicDevices();
       try {
         await S.inCtx.audioWorklet.addModule("/hybrid/mic-worklet.js?v=2");
@@ -208,6 +217,7 @@ async function start(mode, lines) {
     type: "session.start", transport: "gpu", language: lang, voice: $("voice").value || undefined,
     system_prompt: S.storeDemo ? undefined : ($("prompt").value.trim() || undefined),
     input_rate: mode === "demo" ? IN_RATE : (S.mic.worklet ? IN_RATE : micRate(S.inCtx.sampleRate)),
+    audio_framing: "seq-v1",
     scenario: S.storeDemo ? "store" : ($("scenario").value || undefined),
   }));
   ws.onmessage = (e) => (typeof e.data === "string" ? onJson(JSON.parse(e.data)) : onAudio(e.data));
@@ -221,6 +231,7 @@ function onSessionCreated(m) {
   act("ok", "Session open", `${m.language}${m.voice ? " · voice " + m.voice : ""}`);
   reportOutputStats(true);
   $("demoBtn").textContent = "■ End"; $("demoBtn").disabled = false;
+  $("pttHold").disabled = S.mode !== "mic";
   if (S.mode === "mic") startMic(); else startDemo();
 }
 
@@ -229,10 +240,13 @@ async function prepareOutput() {
   if (!S.outCtx?.audioWorklet || typeof AudioWorkletNode === "undefined") return;
   try {
     await S.outCtx.audioWorklet.addModule("/hybrid/output-worklet.js?v=1");
-    const node = new AudioWorkletNode(S.outCtx, "mynah-output", { processorOptions: { capacity: OUT_RATE * 3 } });
+    const node = new AudioWorkletNode(S.outCtx, "mynah-output", { processorOptions: { capacity: OUT_RATE * 3, prebuffer: OUT_RATE * 0.18 } });
     node.port.onmessage = (e) => {
       if (e.data?.type !== "stats") return;
       S.output.stats = e.data;
+      const buffered = Number(e.data.bufferedSamples) || 0;
+      S.output.end = S.outCtx.currentTime + buffered / OUT_RATE;
+      if (e.data.started === false && buffered === 0) S.loudUntil = S.outCtx.currentTime;
       reportOutputStats(true);
     };
     node.connect(S.outCtx.destination);
@@ -273,14 +287,20 @@ function startMic() {
     const fallbackEchoGate = $("speakers").checked && audible && S.mic.settings?.echoCancellation !== true;
     S.gate = echoGate(S.gate, db, fallbackEchoGate, x.length / rate * 1000);
     const k = rate / micRate(rate);
-    const [y, rest] = decimate(S.gate.pass ? x : new Float32Array(x.length), k, S.carry);
+    const pttPass = !S.mic?.ptt || S.mic.pttPressed;
+    const [y, rest] = decimate(pttPass && S.gate.pass ? x : new Float32Array(x.length), k, S.carry);
     S.carry = rest; sendPcm(y);
     upstreamCheck();
   };
   if (S.mic.worklet) {
     const node = new AudioWorkletNode(ctx, "mynah-mic", { numberOfInputs: 1, numberOfOutputs: 1,
       channelCount: 1, channelCountMode: "explicit", outputChannelCount: [1] });
-    node.port.onmessage = (e) => capture(new Float32Array(e.data), IN_RATE);
+    node.port.onmessage = (e) => {
+      if (e.data?.type !== "chunk") return;
+      capture(new Float32Array(e.data.pcm), IN_RATE);
+      node.port.postMessage({type: "ack"});
+      if (e.data.dropped) S.mic.workletDropped = (S.mic.workletDropped || 0) + e.data.dropped;
+    };
     src.connect(node); node.connect(mute); S.mic.node = node;
   } else {
     const proc = ctx.createScriptProcessor(2048, 1, 1);
@@ -347,6 +367,7 @@ function upstreamCheck() {
 }
 function sendPcm(f32) {
   if (!S.ws || S.ws.readyState !== 1) return;
+  const seq = S.audioSeq++;
   if (S.mode === "mic" && !upstreamCheck()) {
     S.wsDrops++;
     if (S.mic) S.mic.droppedChunks = (S.mic.droppedChunks || 0) + 1;
@@ -358,7 +379,10 @@ function sendPcm(f32) {
   }
   const pcm = new Int16Array(f32.length);
   for (let i = 0; i < f32.length; i++) pcm[i] = Math.max(-1, Math.min(1, f32[i])) * 32767;
-  S.ws.send(pcm.buffer);
+  const packet = new ArrayBuffer(8 + pcm.byteLength), view = new DataView(packet);
+  view.setUint32(0, seq, true); view.setUint32(4, pcm.length, true);
+  new Uint8Array(packet, 8).set(new Uint8Array(pcm.buffer));
+  S.ws.send(packet);
   if (S.mic) S.mic.sentSamples = (S.mic.sentSamples || 0) + f32.length;
   return true;
 }
@@ -383,7 +407,8 @@ function teardown(label) {
   if (S.output?.node) { try { S.output.node.disconnect(); } catch (_) {} }
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
   S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null;
-  S.slowWarned = false; S.micDropWarned = false; S.wsDrops = 0; S.outputStats = null; S.output = null; S.carry = null;
+  $("pttHold").disabled = true; $("pttHold").classList.remove("on");
+  S.slowWarned = false; S.micDropWarned = false; S.wsDrops = 0; S.audioSeq = 0; S.outputStats = null; S.output = null; S.carry = null;
   S.jitterMargin = 0.12; S.jitterArrival = 0; S.jitterGaps = []; S.lastPlayStart = 0; S.lastOutputStats = 0; S.lastUnderruns = 0;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
@@ -394,6 +419,7 @@ function fail(msg) { act("bad", "Error", msg); if (S.ws) { S.closing = true; try
 function onJson(m) {
   if (m.type === "session.created") return onSessionCreated(m);
   if (m.type === "session.closed") { act("", "Session closed", `${m.steps || 0} steps`); return; }
+  if (m.type === "tool.confirmed") { act(m.ok ? "ok" : "bad", m.ok ? "Action confirmed" : "Confirmation expired", ""); return; }
   if (m.type === "error") { act("bad", "Engine error", m.error || ""); if (m.error === "busy") fail("The engine is busy (all sessions in use)."); return; }
   if (m.type === "demo.audio" || m.type === "demo.done") return S.demo && S.demo.onLine(m);
   if (m.type !== "event") return;
@@ -417,6 +443,9 @@ function onJson(m) {
   } else if (ev === "tool.started") {
     S.tools++; S.pendingTools++; $("mTools").textContent = S.tools;
     toolChip(m); act("tool", `Tool: ${m.name}`, args(m.args)); setOrb("tool", "Looking it up…", `${m.name}(${args(m.args)})`);
+  } else if (ev === "tool.confirmation_required") {
+    act("warn", "Confirmation required", `${m.name}(${args(m.args)})`, {label: "Confirm", click: () => confirmTool(m.confirmation_id)});
+    setOrb("confirm", "Confirm action", `Press Confirm to allow ${m.name}.`);
   } else if (ev === "tool.waiting") {
     act("warn", "Tool still running", `${m.s} s`);
   } else if (ev === "tool.completed") {
@@ -431,6 +460,7 @@ function onJson(m) {
     flushAudio(); if (S.agentMsg) S.agentMsg.classList.add("cut");
     act("warn", "Barge-in", "the agent stopped talking");
   } else if (ev === "audio.input") {
+    if (Number.isFinite(m.real_time_ratio)) $("orb").dataset.inputRatio = String(m.real_time_ratio);
     // what the engine receives from the microphone, until the first turn is heard (a silent device shows here)
     if (S.mode === "mic" && !S.turns) {
       const quiet = m.rms_dbfs == null || m.rms_dbfs < -60 || m.peak < 0.01;
@@ -495,7 +525,7 @@ function playbackStatsSummary(stats) {
 function sendClientMetrics() {
   if (!S.ws || S.ws.readyState !== 1 || !S.outputStats) return;
   const capture = S.mic ? { sentSeconds: Math.round((S.mic.sentSamples || 0) / IN_RATE * 10) / 10,
-    droppedChunks: S.mic.droppedChunks || 0 } : {};
+    droppedChunks: S.mic.droppedChunks || 0, workletDroppedChunks: S.mic.workletDropped || 0 } : {};
   try { S.ws.send(JSON.stringify({ type: "client.metrics", output: S.outputStats, capture })); } catch (_) { /* closing */ }
 }
 function reportOutputStats(force = false) {
@@ -522,7 +552,7 @@ function play(b) {
   const ctx = S.outCtx;
   if (S.output?.worklet) {
     const samples = b.getChannelData(0).slice();
-    const now = ctx.currentTime, start = Math.max(now, S.output.end || now);
+    const now = ctx.currentTime, start = now + (Number(S.output.stats?.bufferedSamples) || 0) / OUT_RATE;
     S.output.node.port.postMessage({ type: "push", samples: samples.buffer }, [samples.buffer]);
     S.lastPlayStart = start; S.output.end = start + b.duration;
     return S.output.end;
@@ -665,12 +695,17 @@ function toolDone(m) {
   el.classList.add(ok ? "ok" : "bad"); el.querySelector(".st").textContent = `${ok ? "✓" : "✗ " + m.status} ${m.ms ?? "?"} ms`;
   el.title = typeof m.result === "string" ? m.result : JSON.stringify(m.result);
 }
-function act(kind, title, detail) {
+function act(kind, title, detail, action = null) {
   const li = document.createElement("li"); li.className = kind;
   const t = S.t0 ? fmtS((performance.now() - S.t0) / 1000) : "";
   li.innerHTML = '<span class="t"></span><b></b> <span class="d"></span>';
   li.querySelector(".t").textContent = t; li.querySelector("b").textContent = title; li.querySelector(".d").textContent = detail || "";
+  if (action) { const b = document.createElement("button"); b.className = "ghost tiny"; b.type = "button"; b.textContent = action.label; b.addEventListener("click", action.click); li.append(b); }
   $("act").append(li); scroll($("act"));
+}
+function confirmTool(id) {
+  if (!S.ws || S.ws.readyState !== 1 || !id) return;
+  try { S.ws.send(JSON.stringify({type: "tool.confirm", confirmation_id: id})); } catch (_) { /* closing */ }
 }
 function log(line) { const el = $("log"); el.textContent += line + "\n"; if (el.textContent.length > 60000) el.textContent = el.textContent.slice(-50000); if (!el.hidden) scroll(el); }
 function scroll(el) { el.scrollTop = el.scrollHeight; }

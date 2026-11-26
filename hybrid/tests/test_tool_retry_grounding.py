@@ -7,8 +7,9 @@ from types import SimpleNamespace as NS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required, normalize_tool_call,
-                             result_numbers, side_effects_from_schemas, tool_retry_for, validate_tool_args)  # noqa: E402
+from hybrid.llm.qwen import (MALFORMED, QwenLLM, confirmations_from_schemas, grounded, grounding_for,
+                             missing_required, normalize_tool_call, result_numbers, side_effects_from_schemas,
+                             tool_retry_for, validate_tool_args)  # noqa: E402
 from hybrid.tests.test_llm_plugins import FakeQwenProc, drain  # noqa: E402
 
 SEARCH = ("<tool_call>\n<function=search_catalog>\n<parameter=query>\nsofa\n</parameter>\n</function>\n"
@@ -118,6 +119,25 @@ def test_cancelled_side_effect_is_marked_unknown_and_not_retried():
     q.submit(2, [{"role": "user", "content": "rifai"}])
     evs = drain(q)
     assert json.loads(next(e for e in evs if e["ev"] == "tool")["result"])["status"] == "unknown"
+
+
+def test_confirmation_schema_blocks_then_allows_one_mutating_call():
+    schemas = [{"type": "function", "function": {"name": "book_table", "x-side-effect": True,
+        "x-confirmation": True, "parameters": {"type": "object", "required": ["slot"],
+        "properties": {"slot": {"type": "string"}}}}}]
+    assert confirmations_from_schemas(schemas) == {"book_table"}
+    call = "<tool_call>\n<function=book_table>\n<parameter=slot>20:00</parameter>\n</function>\n</tool_call>"
+    proc = FakeQwenProc([call, "Serve conferma.", call, "Prenotato."])
+    calls = []
+    q = QwenLLM(proc, "s", "sys", schemas, {"book_table": lambda a: (calls.append(a), '{"status":"completed"}')[1]},
+                "it", max_rounds=1)
+    q.submit(1, [{"role": "user", "content": "prenota"}])
+    first = drain(q)
+    needed = next(e for e in first if e["ev"] == "confirmation_required")
+    assert not calls and q.confirm(needed["confirmation_id"])
+    q.submit(2, [{"role": "user", "content": "confermo"}])
+    second = drain(q)
+    assert len(calls) == 1 and next(e for e in second if e["ev"] == "tool")["status"] == "completed"
 
 
 def test_auto_settings_follow_the_profile():

@@ -97,6 +97,8 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"tool: still running after {d.get('s')} s: {', '.join(d.get('names') or [])}"
     if ev == "tool.validation_error":
         return f"tool: invalid arguments for {d.get('name')} ({_cut(d.get('errors'), max_chars)})"
+    if ev == "tool.confirmation_required":
+        return f"tool: confirmation required for {d.get('name')}"
     if ev == "tool.completed":
         return f"tool: {d.get('name')} -> {d.get('status', 'completed')} in {d.get('ms', '?')} ms " \
                f"{_cut(d.get('result', ''), max(20, max_chars // 2))}"
@@ -112,6 +114,8 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"audio: flushed ({d.get('reason', '')})"
     if ev == "audio.input_overrun":
         return f"audio: input overrun, dropped {d.get('dropped_s', '?')} s"
+    if ev == "audio.input_frame_error":
+        return f"audio: invalid input frame ({d.get('error', '')})"
     if ev == "audio.output_overrun":
         return f"audio: output queue overrun, dropped {d.get('dropped', '?')} messages"
     if ev == "audio.client":

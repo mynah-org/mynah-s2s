@@ -15,7 +15,7 @@ websockets = pytest.importorskip("websockets")
 from hybrid.core import Pipeline, PipelineConfig  # noqa: E402
 from hybrid.ears.client import EarsLink  # noqa: E402
 from hybrid.llm.base import ScriptedLLM  # noqa: E402
-from hybrid.server.multi import MultiServer  # noqa: E402
+from hybrid.server.multi import MultiServer, pack_input_frame  # noqa: E402
 from hybrid.tests.fakes import FakeEarsBackend, pieces  # noqa: E402
 from hybrid.tracing import Tracer  # noqa: E402
 from hybrid.tts.base import FakeTalker  # noqa: E402
@@ -41,12 +41,14 @@ def build():
     return make, made
 
 
-async def client(port, lang, n_chunks=60):
+async def client(port, lang, n_chunks=60, framed=False):
     msgs, audio = [], bytearray()
     async with websockets.connect(f"ws://127.0.0.1:{port}/v1/session") as ws:
-        await ws.send(json.dumps({"type": "session.start", "language": lang}))
-        for _ in range(n_chunks):
-            await ws.send(np.zeros(1280, "<i2").tobytes())
+        await ws.send(json.dumps({"type": "session.start", "language": lang,
+                                  **({"audio_framing": "seq-v1"} if framed else {})}))
+        for i in range(n_chunks):
+            pcm = np.zeros(1280, "<i2").tobytes()
+            await ws.send(pack_input_frame(i, pcm) if framed else pcm)
             await asyncio.sleep(0.005)
         await asyncio.sleep(0.3)
         await ws.send(json.dumps({"type": "session.end"}))
@@ -69,7 +71,7 @@ def test_two_languages_concurrently():
         import websockets as W
         async with W.serve(srv.handler, "127.0.0.1", 0) as s:
             port = s.sockets[0].getsockname()[1]
-            return await asyncio.gather(client(port, "it"), client(port, "en"))
+            return await asyncio.gather(client(port, "it", framed=True), client(port, "en"))
     (m_it, a_it), (m_en, a_en) = asyncio.run(main())
     for msgs, lang in ((m_it, "it"), (m_en, "en")):
         created = [m for m in msgs if m.get("type") == "session.created"][0]
