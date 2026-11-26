@@ -66,6 +66,8 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"asr: \"{t()}\" ({d.get('reason', '')})"
     if ev == "asr.empty_recovery":
         return f"asr: asking caller to repeat (recovery {d.get('recovery', '?')})"
+    if ev == "asr.late":
+        return f"asr: late transcript reopened boundary ({d.get('late_frames', '?')} frames)"
     if ev == "ears.event":
         kind = d.get("kind")
         return None if kind == "BACKCHANNEL" else f"ears: {kind}" + (f" (by {d['by']})" if d.get("by") else "")
@@ -108,6 +110,9 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"audio: input overrun, dropped {d.get('dropped_s', '?')} s"
     if ev == "audio.output_overrun":
         return f"audio: output queue overrun, dropped {d.get('dropped', '?')} messages"
+    if ev == "audio.client":
+        out = d.get("output") or {}
+        return f"audio: browser latency {out.get('outputLatencyMs', '?')} ms, underruns {out.get('underruns', '?')}"
     if ev == "audio.resume":
         return f"audio: resumed after false barge"
     if ev == "ctl.action" and d.get("kind") in CTL_SHOWN:

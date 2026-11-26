@@ -228,6 +228,33 @@ def test_microphone_capture_uses_an_audio_worklet_and_refreshes_live_assets():
     assert 'self.send_header("Cache-Control", "no-store")' in server
 
 
+def test_browser_audio_backpressure_is_bounded_and_reported():
+    import re
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    js = (Path(__file__).resolve().parents[2] / "webui/hybrid/hybrid.js").read_text()
+    assert "WS_BUFFER_MAX = 256000" in js and "Audio backpressure" in js and "client.metrics" in js
+    assert "droppedChunks" in js and "bufferedAmount" in js
+    src = re.search(r"function playbackStatsSummary\(.*?\n}\n", js, re.S).group(0)
+    src += "console.log(JSON.stringify(playbackStatsSummary({underrunEvents: 2, underrunDuration: .125, averageLatency: .02, maximumLatency: .04})));"
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.strip()
+    assert json.loads(out) == {"underruns": 2, "underrunMs": 125, "avgLatencyMs": 20, "maxLatencyMs": 40}
+
+
+def test_late_asr_boundary_is_traced_and_sent_to_the_server():
+    root = Path(__file__).resolve().parents[2]
+    core = (root / "hybrid/core.py").read_text()
+    ctl = (root / "hybrid/control/controller.py").read_text()
+    trace = (root / "hybrid/tracing.py").read_text()
+    server = (root / "hybrid/server/multi.py").read_text()
+    assert 'self.tr.emit("asr.late"' in core and 'edge_cooldown' in ctl
+    assert '"asr.late"' in trace and '"audio.client"' in trace
+    assert 't == "client.metrics"' in server
+
+
 def test_optional_browser_harness_is_checked_in():
     from pathlib import Path
     harness = Path(__file__).resolve().parents[2] / "webui/hybrid/browser_e2e.py"

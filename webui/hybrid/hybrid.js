@@ -8,6 +8,7 @@ const S = {
   t0: 0, timer: null, turns: 0, tools: 0, tTurn: null, firstMs: [], heardMs: [], agentLoud: 0, agentEver: false,
   jitterMargin: 0.12, jitterArrival: 0, jitterGaps: [], lastPlayStart: 0, lastOutputStats: 0, lastUnderruns: 0,
   pendingTools: 0, lastAsr: 0, lastDone: 0, agentMsg: null, demo: null, closing: false,
+  slowWarned: false, wsDrops: 0, outputStats: null,
 };
 const IN_RATE = 16000, OUT_RATE = 22050, STEP = 1280;     // the engine's input chunk: 80 ms at 16 kHz
 
@@ -316,17 +317,31 @@ function decimate(x, k, carry) {
   return [y, all.slice(n * k)];
 }
 // audio piling up in the socket = the uplink is slower than real time: say so once
+const WS_BUFFER_WARN = 64000, WS_BUFFER_MAX = 256000;
 function upstreamCheck() {
-  if (S.ws && S.ws.bufferedAmount > 64000 && !S.slowWarned) {
+  const buffered = S.ws ? S.ws.bufferedAmount : 0;
+  if (buffered > WS_BUFFER_WARN && !S.slowWarned) {
     S.slowWarned = true;
-    act("bad", "Slow connection", "the microphone audio is queuing on the way to the engine: replies will lag");
+    act("bad", "Slow connection", `the microphone audio is queuing (${Math.round(buffered / 1024)} KiB): replies may lag`);
   }
+  return buffered <= WS_BUFFER_MAX;
 }
 function sendPcm(f32) {
   if (!S.ws || S.ws.readyState !== 1) return;
+  if (S.mode === "mic" && !upstreamCheck()) {
+    S.wsDrops++;
+    if (S.mic) S.mic.droppedChunks = (S.mic.droppedChunks || 0) + 1;
+    if (!S.micDropWarned) {
+      S.micDropWarned = true;
+      act("bad", "Audio backpressure", "the uplink is full; dropping old microphone frames to keep the conversation live");
+    }
+    return false;
+  }
   const pcm = new Int16Array(f32.length);
   for (let i = 0; i < f32.length; i++) pcm[i] = Math.max(-1, Math.min(1, f32[i])) * 32767;
   S.ws.send(pcm.buffer);
+  if (S.mic) S.mic.sentSamples = (S.mic.sentSamples || 0) + f32.length;
+  return true;
 }
 
 function stop(reason) {
@@ -347,7 +362,8 @@ function teardown(label) {
   if (S.pump) { clearInterval(S.pump); S.pump = null; }
   clearInterval(S.timer); S.timer = null;
   [S.inCtx, S.outCtx].forEach((c) => c && c.close().catch(() => {})); meter(0);
-  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null; S.slowWarned = false; S.carry = null;
+  S.inCtx = S.outCtx = null; S.ws = null; S.sources = []; S.nextPlay = 0; S.loudUntil = 0; S.gate = null;
+  S.slowWarned = false; S.micDropWarned = false; S.wsDrops = 0; S.outputStats = null; S.carry = null;
   S.jitterMargin = 0.12; S.jitterArrival = 0; S.jitterGaps = []; S.lastPlayStart = 0; S.lastOutputStats = 0; S.lastUnderruns = 0;
   $("demoBtn").textContent = "▶ Play a demo dialogue"; $("demoBtn").disabled = !(S.cfg && S.cfg.demo_dialogue);
   setOrb("idle", "Tap to talk", label === "Session ended" ? "Session ended. Its trace is in the Traces tab." : label);
@@ -450,20 +466,37 @@ function updateJitter(now, duration) {
   }
   S.jitterArrival = now;
 }
+function playbackStatsSummary(stats) {
+  const num = (key) => Number.isFinite(stats?.[key]) ? stats[key] : null;
+  return { underruns: num("underrunEvents"), underrunMs: num("underrunDuration") === null ? null : Math.round(num("underrunDuration") * 1000),
+    avgLatencyMs: num("averageLatency") === null ? null : Math.round(num("averageLatency") * 1000),
+    maxLatencyMs: num("maximumLatency") === null ? null : Math.round(num("maximumLatency") * 1000) };
+}
+function sendClientMetrics() {
+  if (!S.ws || S.ws.readyState !== 1 || !S.outputStats) return;
+  const capture = S.mic ? { sentSeconds: Math.round((S.mic.sentSamples || 0) / IN_RATE * 10) / 10,
+    droppedChunks: S.mic.droppedChunks || 0 } : {};
+  try { S.ws.send(JSON.stringify({ type: "client.metrics", output: S.outputStats, capture })); } catch (_) { /* closing */ }
+}
 function reportOutputStats(force = false) {
   const ctx = S.outCtx; if (!ctx) return;
   const now = performance.now(); if (!force && now - S.lastOutputStats < 1000) return;
   S.lastOutputStats = now;
   const base = Number.isFinite(ctx.baseLatency) ? Math.round(ctx.baseLatency * 1000) : null;
   const out = Number.isFinite(ctx.outputLatency) ? Math.round(ctx.outputLatency * 1000) : null;
-  const stats = ctx.playbackStats;
-  const underruns = Number.isFinite(stats?.underrunEvents) ? stats.underrunEvents : null;
+  const p = playbackStatsSummary(ctx.playbackStats);
+  const underruns = p.underruns;
   if (underruns !== null && underruns > S.lastUnderruns) {
-    act("warn", "Audio output underrun", `${underruns} device underrun${underruns === 1 ? "" : "s"}`);
+    act("warn", "Audio output underrun", `${underruns} device underrun${underruns === 1 ? "" : "s"}` +
+      (p.underrunMs === null ? "" : ` · ${p.underrunMs} ms total`));
     S.lastUnderruns = underruns;
   }
+  S.outputStats = { baseLatencyMs: base, outputLatencyMs: out, ...p };
+  sendClientMetrics();
   if (force) act("", "Audio output", `base ${base ?? "?"} ms · device ${out ?? "?"} ms` +
-    (underruns === null ? "" : ` · underruns ${underruns}`));
+    (underruns === null ? "" : ` · underruns ${underruns}`) +
+    (p.avgLatencyMs === null ? "" : ` · avg ${p.avgLatencyMs} ms`) +
+    (p.maxLatencyMs === null ? "" : ` · max ${p.maxLatencyMs} ms`));
 }
 function play(b) {
   const ctx = S.outCtx, src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination);

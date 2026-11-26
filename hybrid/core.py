@@ -98,7 +98,7 @@ class Pipeline:
         self.turns: dict = {}                  # (epoch, turn) -> TurnOut
         self.bc_n = 0
         self.stats = {"hops": 0, "ears_ms": [], "endpoints": [], "barges": [], "backchannels": [], "cancels": [],
-                      "continues": []}
+                      "continues": [], "late_asr": []}
         self.closed = False
         from .control.barge import BargeAssist
         self.barge = BargeAssist()
@@ -297,6 +297,7 @@ class Pipeline:
                 self.tr.emit("ears.frame", f.get("k"), **{x: f[x] for x in ("mode", "state", "p_end", "yield_prob",
                                                                           "bc_prob", "hazard", "db") if x in f})
         if r.get("pieces"):
+            late_pieces = [p for p in r["pieces"] if self.last_ep_frame is not None and p["f"] > self.last_ep_frame + 2]
             asr_delta.append(self.user.add(r["pieces"]))
             self.sp.pieces([p["f"] for p in r["pieces"] if any(ch.isalnum() for ch in p["p"]) and not _tag(p["p"])])
             to = self.turns.get((self.ctl.epoch, self.ctl.turn))
@@ -307,9 +308,16 @@ class Pipeline:
                     any(p["f"] > self.last_ep_frame + 2 and any(ch.isalnum() for ch in p["p"]) and
                         not _tag(p["p"]) and self._voiced_near(p["f"]) for p in r["pieces"]):
                 self.continues_posted = True
-                self.stats["continues"].append({"step": k})
+                late_frames = max(0, max(p["f"] for p in late_pieces) - self.last_ep_frame) if late_pieces else 0
+                boundary = late_frames <= self.cfg.controller.edge_cooldown
+                self.stats["continues"].append({"step": k, "late_frames": late_frames, "boundary": boundary})
+                self.stats["late_asr"].append({"step": k, "late_frames": late_frames})
+                self.tr.emit("asr.late", k, endpoint_frame=self.last_ep_frame, late_frames=late_frames,
+                             boundary_cooldown=self.cfg.controller.edge_cooldown, boundary=boundary)
                 heard = self.playout.turn_first_step(c.epoch, c.turn, holding=False) is not None
-                c.post(Intent("USER_CONTINUES", "ears", k, payload={"reply_heard": heard}))
+                c.post(Intent("USER_CONTINUES", "ears", k, payload={"reply_heard": heard,
+                                                                       "late_frames": late_frames,
+                                                                       "boundary_cooldown": boundary}))
         for e in r.get("events", []):
             self.tr.emit("ears.event", e.get("k"), kind=e["kind"], **{x: v for x, v in e.items()
                                                                        if x not in ("kind", "k")})

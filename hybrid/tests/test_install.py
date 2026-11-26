@@ -45,7 +45,12 @@ def test_cuda_version_from_the_query_when_the_header_has_none(tmp_path):
 
 
 def test_no_driver_reads_zero(tmp_path):
-    assert run("cuda_version", tmp_path) == "0"
+    d = tmp_path / "bin"
+    d.mkdir()
+    smi = d / "nvidia-smi"
+    smi.write_text("#!/bin/sh\nexit 127\n")
+    smi.chmod(0o755)
+    assert run("cuda_version", d) == "0"
 
 
 @pytest.mark.parametrize("cuda,idx", [("134", "cu130"), ("130", "cu130"), ("129", "cu128"), ("128", "cu128"),

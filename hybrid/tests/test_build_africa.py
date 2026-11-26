@@ -20,6 +20,12 @@ def test_afrique_preset_uses_env_model(monkeypatch):
     assert a.qwen_model == "afr"
 
 
+def test_qwen_python_defaults_to_current_interpreter(monkeypatch):
+    a = _parse(monkeypatch)
+    import sys
+    assert a.qwen_python == sys.executable
+
+
 def test_afrique_preset_keeps_an_explicit_model(monkeypatch):
     """An explicit --qwen-model (the tool LoRA, an instruct checkpoint) wins over the base model's env."""
     a = _parse(monkeypatch, "--llm-preset", "afrique", "--qwen-model", "/lora", env={"HYBRID_AFRIQUE_QWEN": "/base"})

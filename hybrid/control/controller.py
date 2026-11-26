@@ -88,6 +88,7 @@ class ControllerConfig:
     min_user_chars: int = 1            # an endpoint with a shorter transcript does not open a turn
     merge_unheard: bool = True         # a barge before anything was heard: the user's text carries into the next turn
     continue_window: int = 25          # steps (2 s) after an open in which new user words mean "not finished"
+    edge_cooldown: int = 6             # steps (480 ms) after an endpoint where late ASR may reopen the boundary
     max_reminders: int = 2             # on-hold reminders per turn while a tool runs
     reminder_silence: int = 12         # steps (~1 s) of agent silence before a reminder
     reminder_gap: int = 50             # steps (4 s) between two reminders
@@ -243,10 +244,16 @@ class Controller:
         if self.state is St.LISTENING or self.opened_k is None or k - self.opened_k > self.cfg.continue_window \
                 or p.get("reply_heard"):
             return self._act("HOLD", k, "user_words_ignored")
+        late_frames = max(0, int(p.get("late_frames", 0) or 0))
+        boundary = late_frames <= self.cfg.edge_cooldown if "late_frames" in p else False
+        # Keep the established action reason for downstream consumers; the new boundary flag is the precise
+        # diagnostic discriminator and avoids breaking UI/tests that classify all early-endpoint merges alike.
+        reason = "user_continues"
         if self.cfg.merge_unheard:
             self.carry = self.user_text
-        self._cancel(k, "user_continues", unheard=True, drop_user_turn=self.cfg.merge_unheard,
-                     barge_k=it.k, onset_s=0.0)
+        self._cancel(k, reason, unheard=True, drop_user_turn=self.cfg.merge_unheard,
+                     barge_k=it.k, onset_s=0.0, late_frames=late_frames, boundary=boundary,
+                     boundary_reason="late_asr_boundary" if boundary else "user_continues")
 
     def _on_cancel(self, it, k):
         if self.state is not St.LISTENING:

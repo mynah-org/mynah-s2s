@@ -7,8 +7,8 @@ from types import SimpleNamespace as NS
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required, result_numbers,
-                             tool_retry_for, validate_tool_args)  # noqa: E402
+from hybrid.llm.qwen import (MALFORMED, QwenLLM, grounded, grounding_for, missing_required, normalize_tool_call,
+                             result_numbers, tool_retry_for, validate_tool_args)  # noqa: E402
 from hybrid.tests.test_llm_plugins import FakeQwenProc, drain  # noqa: E402
 
 SEARCH = ("<tool_call>\n<function=search_catalog>\n<parameter=query>\nsofa\n</parameter>\n</function>\n"
@@ -47,6 +47,43 @@ def test_tool_schema_validation_is_tolerant_of_spoken_numeric_strings():
     assert validate_tool_args(schemas, "book", {"seats": "3", "kind": "sofa"}) == []
     assert "seats must be integer" in validate_tool_args(schemas, "book", {"seats": "many"})[0]
     assert validate_tool_args(schemas, "book", {}) == ["missing required parameter: seats"]
+
+
+def test_tool_call_normalization_repairs_only_unique_schema_drift():
+    schemas = [{"type": "function", "function": {"name": "search_catalog", "parameters": {
+        "type": "object", "properties": {"full_name": {"type": "string"},
+                                             "kind": {"type": "string", "enum": ["sofa", "chair"]},
+                                             "active": {"type": "boolean"}},
+    }}}]
+    call, fixes = normalize_tool_call({"name": "searchCatalog", "arguments": {
+        "fullName": "Mario Rossi", "kind": "SOFA", "active": "true"}}, schemas)
+    assert call["name"] == "search_catalog"
+    assert call["arguments"] == {"full_name": "Mario Rossi", "kind": "sofa", "active": True}
+    assert len(fixes) == 4 and call["arguments_raw"]["fullName"] == "Mario Rossi"
+
+
+def test_tool_call_normalization_does_not_guess_semantic_parameter_names():
+    schemas = [{"type": "function", "function": {"name": "search_catalog", "parameters": {
+        "type": "object", "properties": {"query": {"type": "string"}},
+    }}}]
+    call, fixes = normalize_tool_call({"name": "searchCatalog", "arguments": {"searchTerm": "sofa"}}, schemas)
+    assert call["name"] == "search_catalog" and call["arguments"] == {"searchTerm": "sofa"}
+    assert any("tool name" in x for x in fixes) and not any("searchTerm" in x and "query" in x for x in fixes)
+
+
+def test_normalized_call_reaches_backend_and_preserves_raw_args():
+    schemas = [{"type": "function", "function": {"name": "search_catalog", "parameters": {
+        "type": "object", "required": ["query"], "properties": {"query": {"type": "string"}},
+    }}}]
+    proc = FakeQwenProc(["<tool_call>\n<function=searchCatalog>\n<parameter=query>\nsofa\n</parameter>\n</function>\n</tool_call>", "Trovato."])
+    seen = []
+    q = QwenLLM(proc, "s", "sys", schemas, {"search_catalog": lambda a: (seen.append(a), RESULT)[1]}, "it")
+    q.submit(1, [{"role": "user", "content": "cerca un divano"}])
+    evs = drain(q)
+    start = next(e for e in evs if e["ev"] == "tool_start")
+    done = next(e for e in evs if e["ev"] == "tool")
+    assert seen == [{"query": "sofa"}] and start["name"] == done["name"] == "search_catalog"
+    assert start["fixes"] and done["args_raw"] == {"query": "sofa"}
 
 
 def test_auto_settings_follow_the_profile():

@@ -439,6 +439,16 @@ class MultiServer:
                             caller = CallerVoice(talker, send_threadsafe)
                             caller.start()
                         caller.say(d.get("id"), str(d.get("text", ""))[:400])
+                    elif t == "client.metrics" and runner is not None:
+                        # Browser diagnostics are bounded and informational only; they never affect audio pacing.
+                        tr = getattr(runner.p, "tr", None)
+                        if tr is not None:
+                            out = d.get("output") if isinstance(d.get("output"), dict) else {}
+                            cap = d.get("capture") if isinstance(d.get("capture"), dict) else {}
+                            tr.emit("audio.client", runner.steps,
+                                    output={k: out[k] for k in ("baseLatencyMs", "outputLatencyMs", "underruns",
+                                                                "underrunMs", "avgLatencyMs", "maxLatencyMs") if k in out},
+                                    capture={k: cap[k] for k in ("sentSeconds", "droppedChunks") if k in cap})
         except Exception as e:  # noqa: BLE001
             send_threadsafe(json.dumps({"type": "error", "error": f"{type(e).__name__}: {e}"}))
         finally:

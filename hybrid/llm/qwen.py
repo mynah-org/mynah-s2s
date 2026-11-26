@@ -70,6 +70,54 @@ def parse_calls(raw: str) -> list:
     return out
 
 
+def _schema_function(schemas: list, name: str) -> dict | None:
+    for schema in schemas or []:
+        fn = schema.get("function", schema)
+        if fn.get("name") == name:
+            return fn
+    return None
+
+
+def _compact_key(value: str) -> str:
+    """Key used only to repair casing/separator drift from a speech model."""
+    return re.sub(r"[^a-z0-9]", "", str(value).casefold())
+
+
+def normalize_tool_call(call: dict, schemas: list) -> tuple[dict, list[str]]:
+    """Repair unique schema-name drift without guessing semantic parameters."""
+    original_name = str(call.get("name", ""))
+    functions = [_schema_function(schemas, str((s.get("function", s)).get("name", ""))) for s in schemas or []]
+    functions = [f for f in functions if f and f.get("name")]
+    matches = [f for f in functions if _compact_key(f["name"]) == _compact_key(original_name)]
+    fn = matches[0] if len(matches) == 1 else _schema_function(schemas, original_name)
+    name = fn["name"] if fn is not None else original_name
+    fixes = []
+    if name != original_name:
+        fixes.append(f"tool name {original_name!r}->{name!r}")
+    args = call.get("arguments")
+    if not isinstance(args, dict):
+        return {"name": name, "arguments": args, "arguments_raw": args, "fixes": fixes}, fixes
+    props = (fn or {}).get("parameters", {}).get("properties", {}) or {}
+    out = {}
+    for key, value in args.items():
+        key_matches = [p for p in props if _compact_key(p) == _compact_key(key)]
+        canonical = key_matches[0] if len(key_matches) == 1 else key
+        if canonical != key:
+            fixes.append(f"parameter {key!r}->{canonical!r}")
+        spec = props.get(canonical) or {}
+        enum = spec.get("enum") or []
+        if isinstance(value, str) and enum:
+            enum_matches = [x for x in enum if str(x).casefold().strip() == value.casefold().strip()]
+            if len(enum_matches) == 1 and enum_matches[0] != value:
+                fixes.append(f"value {canonical!r} normalised")
+                value = enum_matches[0]
+        if spec.get("type") == "boolean" and isinstance(value, str) and value.casefold() in ("true", "false"):
+            value = value.casefold() == "true"
+            fixes.append(f"boolean {canonical!r} parsed")
+        out[key if canonical in out else canonical] = value
+    return {"name": name, "arguments": out, "arguments_raw": args, "fixes": fixes}, fixes
+
+
 # Tool-call forcing: a turn that ends saying it is searching / checking, without a call, is continued in the same
 # assistant turn with "<tool_call>" already written, so the model has to complete the call it announced (the MoE
 # narrated "Cerco il divano ..." and stopped in the f2c_025 gate, despite the tool rule in the system prompt).
@@ -117,11 +165,10 @@ def result_has_error(result: str) -> bool:
 
 def missing_required(schemas: list, name: str, args: dict) -> list:
     """The required parameters of tool ``name`` that a call left out or empty (pure; [] for an unknown tool)."""
-    for s in schemas or []:
-        f = s.get("function", s)
-        if f.get("name") == name:
-            req = (f.get("parameters") or {}).get("required") or []
-            return [k for k in req if k not in (args or {}) or args[k] in ("", None)]
+    f = _schema_function(schemas, name)
+    if f is not None:
+        req = (f.get("parameters") or {}).get("required") or []
+        return [k for k in req if k not in (args or {}) or args[k] in ("", None)]
     return []
 
 
@@ -136,8 +183,7 @@ def validate_tool_args(schemas: list, name: str, args: dict, lang: str | None = 
     # schemas; preserve that legacy path and let the handler decide.
     if not schemas:
         return []
-    fn = next((s.get("function", s) for s in schemas or []
-               if s.get("function", s).get("name") == name), None)
+    fn = _schema_function(schemas, name)
     if fn is None:
         return [f"unknown tool: {name}"]
     if not isinstance(args, dict):
@@ -433,6 +479,7 @@ class QwenLLM:
             x["fut"] = fut
             w["calls"].append(x)
             out.append({"ev": "tool_start", "rid": rid, "name": c["name"], "args": c["arguments"],
+                        "args_raw": c.get("arguments_raw", c["arguments"]), "fixes": c.get("fixes") or None,
                         "call_id": x["call_id"]})
         j["wait"] = w
 
@@ -459,9 +506,11 @@ class QwenLLM:
                 status = "timed_out" if _is_timeout(res) else "completed"   # the ledger's own deadline
             statuses.append(status)
             rec = x["rec"][0] if x["rec"] else {"args": c["arguments"], "fixes": []}
+            fixes = list(c.get("fixes") or []) + list(rec.get("fixes") or [])
             t_end = x["t_done"] if (x["t_done"] is not None and status != "timed_out") else self.clock()
-            ev = {"ev": "tool", "rid": rid, "name": c["name"], "args": rec["args"], "args_raw": c["arguments"],
-                  "fixes": rec.get("fixes"), "result": res, "status": status,
+            ev = {"ev": "tool", "rid": rid, "name": c["name"], "args": rec["args"],
+                  "args_raw": c.get("arguments_raw", c["arguments"]), "fixes": fixes or None,
+                  "result": res, "status": status,
                   "ms": round((t_end - w["t0"]) * 1000, 1), "call_id": x["call_id"]}
             self.calls.append(ev)
             out.append(ev)
@@ -524,7 +573,7 @@ class QwenLLM:
                     out.append({"ev": "decided", "rid": rid})
             elif m["ev"] == "end":
                 sp = j["split"]
-                calls = parse_calls(sp.call) if sp.in_call else []
+                calls = [normalize_tool_call(c, self.schemas)[0] for c in parse_calls(sp.call)] if sp.in_call else []
                 if (not calls and self.force_calls and not j.get("forced") and j["round"] < self.max_rounds
                         and not m.get("cancelled") and narrates_lookup(j["text"] + j.get("held", "") + sp.buf, self.lang)):
                     j["forced"] = True                  # once per request: continue the turn with the call opened

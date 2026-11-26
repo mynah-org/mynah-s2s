@@ -100,6 +100,27 @@ def test_barge_before_anything_heard_merges_user_text():
     assert acts[0].data["user_text"] == "Cerco un divano a tre posti" and acts[0].reason == "endpoint_merged"
 
 
+def test_late_asr_reopens_the_turn_boundary_with_a_distinct_reason():
+    c = Controller()
+    c.cfg.edge_cooldown = 3
+    endpoint(c, 1, "cerco un divano")
+    c.post(Intent("USER_CONTINUES", "ears", 3, payload={"reply_heard": False, "late_frames": 2}))
+    acts = c.tick(3)
+    assert acts[0].kind == "CANCEL" and acts[0].reason == "user_continues"
+    assert acts[0].data["boundary"] and acts[0].data["boundary_reason"] == "late_asr_boundary"
+    assert acts[0].data["late_frames"] == 2
+
+
+def test_late_asr_outside_the_edge_cooldown_keeps_the_generic_reason():
+    c = Controller()
+    c.cfg.edge_cooldown = 3
+    endpoint(c, 1, "cerco un divano")
+    c.post(Intent("USER_CONTINUES", "ears", 3, payload={"reply_heard": False, "late_frames": 4}))
+    acts = c.tick(3)
+    assert acts[0].kind == "CANCEL" and acts[0].reason == "user_continues" and not acts[0].data["boundary"]
+    assert acts[0].data["boundary_reason"] == "user_continues"
+
+
 def test_holding_phrase_once_and_not_after_speech():
     c = Controller()
     endpoint(c, 1)

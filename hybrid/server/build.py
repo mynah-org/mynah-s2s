@@ -60,7 +60,8 @@ def add_args(ap) -> None:
     ap.add_argument("--llm-backend", default="", choices=["", "nano", "qwen"],
                     help="nano = Nemotron Nano 9B v2 in this process; qwen = a Qwen3.5 process (own inference engine "
                          "if --qwen-src points at it, else HF generate)")
-    ap.add_argument("--qwen-python", default="")
+    ap.add_argument("--qwen-python", default=sys.executable,
+                    help="procs runtime: Qwen process's Python (default: this interpreter)")
     ap.add_argument("--qwen-src", default="", help="root that contains hybrid.llm.qwen_own (own engine)")
     ap.add_argument("--qwen-model", default=env("HYBRID_QWEN_MODEL", ""), help="Qwen3.5 snapshot dir (env HYBRID_QWEN_MODEL)")
     ap.add_argument("--qwen-mode", default="", help="own engine weights: int8 | bf16 (quantised checkpoints such as "
