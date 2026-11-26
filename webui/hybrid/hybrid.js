@@ -23,6 +23,8 @@ async function boot() {
   $("langsBtn").addEventListener("click", () => $("langsDlg").showModal());
   $("speakers").checked = recall("f2.speakers") !== "false";
   $("speakers").addEventListener("change", () => remember("f2.speakers", $("speakers").checked));
+  $("turnProfile").value = recall("f2.turnProfile") || "balanced";
+  $("turnProfile").addEventListener("change", () => remember("f2.turnProfile", $("turnProfile").value));
   $("pushToTalk").checked = recall("f2.ptt") === "true";
   $("pushToTalk").addEventListener("change", () => {
     remember("f2.ptt", $("pushToTalk").checked);
@@ -218,6 +220,7 @@ async function start(mode, lines) {
     system_prompt: S.storeDemo ? undefined : ($("prompt").value.trim() || undefined),
     input_rate: mode === "demo" ? IN_RATE : (S.mic.worklet ? IN_RATE : micRate(S.inCtx.sampleRate)),
     audio_framing: "seq-v1",
+    turn_profile: $("turnProfile").value || "balanced",
     scenario: S.storeDemo ? "store" : ($("scenario").value || undefined),
   }));
   ws.onmessage = (e) => (typeof e.data === "string" ? onJson(JSON.parse(e.data)) : onAudio(e.data));
@@ -239,7 +242,7 @@ async function prepareOutput() {
   S.output = { worklet: false, node: null, end: 0, stats: null };
   if (!S.outCtx?.audioWorklet || typeof AudioWorkletNode === "undefined") return;
   try {
-    await S.outCtx.audioWorklet.addModule("/hybrid/output-worklet.js?v=1");
+    await S.outCtx.audioWorklet.addModule("/hybrid/output-worklet.js?v=2");
     const node = new AudioWorkletNode(S.outCtx, "mynah-output", { processorOptions: { capacity: OUT_RATE * 3, prebuffer: OUT_RATE * 0.18 } });
     node.port.onmessage = (e) => {
       if (e.data?.type !== "stats") return;
@@ -250,7 +253,7 @@ async function prepareOutput() {
       reportOutputStats(true);
     };
     node.connect(S.outCtx.destination);
-    S.output = { worklet: true, node, end: S.outCtx.currentTime, stats: null };
+    S.output = { worklet: true, node, end: S.outCtx.currentTime, stats: null, prebuffer: OUT_RATE * 0.18, stable: 0 };
   } catch (_) {
     act("warn", "AudioWorklet output unavailable", "using the compatible buffered audio path");
   }
@@ -311,7 +314,20 @@ function startMic() {
   const track = S.mic.stream.getAudioTracks()[0];
   const details = mynahMicSummary(track, ctx.sampleRate);
   S.mic.settings = mynahMicSettings(track);
+  S.mic.capabilities = mynahMicCapabilities(track);
+  S.mic.track = track;
+  if (track && "contentHint" in track) track.contentHint = "speech";
+  if (track) {
+    track.addEventListener("mute", () => { if (S.mic?.track === track) act("warn", "Microphone muted", "the input device stopped delivering audio"); });
+    track.addEventListener("unmute", () => { if (S.mic?.track === track) act("ok", "Microphone resumed", "audio input is live again"); });
+    track.addEventListener("ended", () => { if (S.mic?.track === track && S.ws && !S.closing) fail("The microphone device disconnected."); });
+  }
+  ctx.addEventListener("statechange", () => {
+    if (S.mic?.track !== track || !S.ws) return;
+    if (ctx.state === "suspended") { act("warn", "Audio capture paused", "resuming the microphone context"); ctx.resume().catch(() => {}); }
+  });
   act("", "Microphone", `${track ? track.label || "default input" : "?"} · ${details}`);
+  act("", "Capture capabilities", `AEC ${S.mic.capabilities.echoCancellation} · NS ${S.mic.capabilities.noiseSuppression} · AGC ${S.mic.capabilities.autoGainControl}`);
   setOrb("listening", "Listening", "Speak naturally; interrupt the agent whenever you like. Tap to end.");
 }
 // the agent is audible while a LOUD buffer is still queued or played < 600 ms ago. Not "anything queued": the engine
@@ -460,7 +476,7 @@ function onJson(m) {
     flushAudio(); if (S.agentMsg) S.agentMsg.classList.add("cut");
     act("warn", "Barge-in", "the agent stopped talking");
   } else if (ev === "audio.input") {
-    if (Number.isFinite(m.real_time_ratio)) $("orb").dataset.inputRatio = String(m.real_time_ratio);
+    if (Number.isFinite(m.real_time_ratio)) { $("orb").dataset.inputRatio = String(m.real_time_ratio); $("mInput").textContent = `${m.real_time_ratio}x`; }
     // what the engine receives from the microphone, until the first turn is heard (a silent device shows here)
     if (S.mode === "mic" && !S.turns) {
       const quiet = m.rms_dbfs == null || m.rms_dbfs < -60 || m.peak < 0.01;
@@ -525,7 +541,9 @@ function playbackStatsSummary(stats) {
 function sendClientMetrics() {
   if (!S.ws || S.ws.readyState !== 1 || !S.outputStats) return;
   const capture = S.mic ? { sentSeconds: Math.round((S.mic.sentSamples || 0) / IN_RATE * 10) / 10,
-    droppedChunks: S.mic.droppedChunks || 0, workletDroppedChunks: S.mic.workletDropped || 0 } : {};
+    droppedChunks: S.mic.droppedChunks || 0, workletDroppedChunks: S.mic.workletDropped || 0,
+    wsDrops: S.wsDrops || 0, micPeak: Math.round((S.mic.max || 0) * 10000) / 10000,
+    inputRatio: Number($("orb").dataset.inputRatio) || null } : {};
   try { S.ws.send(JSON.stringify({ type: "client.metrics", output: S.outputStats, capture })); } catch (_) { /* closing */ }
 }
 function reportOutputStats(force = false) {
@@ -540,8 +558,20 @@ function reportOutputStats(force = false) {
     act("warn", "Audio output underrun", `${underruns} device underrun${underruns === 1 ? "" : "s"}` +
       (p.underrunMs === null ? "" : ` · ${p.underrunMs} ms total`));
     S.lastUnderruns = underruns;
+    if (S.output?.worklet) {
+      const next = Math.min(OUT_RATE * 0.5, Math.max(OUT_RATE * 0.18, (S.output.prebuffer || OUT_RATE * 0.18) + OUT_RATE * 0.08));
+      S.output.prebuffer = next; S.output.stable = 0;
+      S.output.node.port.postMessage({type: "prebuffer", samples: next});
+    }
+  } else if (S.output?.worklet && S.output.prebuffer > OUT_RATE * 0.18) {
+    S.output.stable = (S.output.stable || 0) + 1;
+    if (S.output.stable >= 20) {
+      S.output.prebuffer = Math.max(OUT_RATE * 0.18, S.output.prebuffer - OUT_RATE * 0.02);
+      S.output.node.port.postMessage({type: "prebuffer", samples: S.output.prebuffer}); S.output.stable = 0;
+    }
   }
   S.outputStats = { baseLatencyMs: base, outputLatencyMs: out, ...p };
+  if (S.outputStats.prebufferSamples != null) S.outputStats.prebufferMs = Math.round(S.outputStats.prebufferSamples / OUT_RATE * 1000);
   sendClientMetrics();
   if (force) act("", "Audio output", `base ${base ?? "?"} ms · device ${out ?? "?"} ms` +
     (underruns === null ? "" : ` · underruns ${underruns}`) +

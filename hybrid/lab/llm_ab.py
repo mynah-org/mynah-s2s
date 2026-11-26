@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shlex
 import subprocess
 import time
@@ -42,7 +43,13 @@ def aggregate(rows: list[dict]) -> dict:
     def avg(key):
         xs = [r[key] for r in rows if isinstance(r.get(key), (int, float))]
         return round(sum(xs) / len(xs), 1) if xs else None
+    def percentile(key, q=0.95):
+        xs = sorted(r[key] for r in rows if isinstance(r.get(key), (int, float)))
+        if not xs:
+            return None
+        return round(xs[min(len(xs) - 1, max(0, math.ceil(len(xs) * q) - 1))], 1)
     return {"cases": len(rows), "ok": sum(bool(r.get("ok")) for r in rows), "avg_latency_ms": avg("latency_ms"),
+            "p95_latency_ms": percentile("latency_ms"),
             "avg_words": avg("words"), "tool_marker_rate": round(sum(r.get("tool_markers", 0) > 0 for r in rows) / len(rows), 4)
             if rows else 0.0, "required_hit_rate": round(sum(r.get("required_hits", 0) for r in rows) /
             max(1, sum(r.get("required_total", 0) for r in rows)), 4)}
@@ -52,7 +59,7 @@ def recommend_model(small: dict, large: dict, latency_budget_ms: float = 1800.0,
                     quality_margin: float = 0.08) -> dict:
     """Choose a chat model only when its corpus gain justifies its latency; tools remain on the small path."""
     sq, lq = small.get("required_hit_rate", 0.0), large.get("required_hit_rate", 0.0)
-    ll = large.get("avg_latency_ms")
+    ll = large.get("p95_latency_ms", large.get("avg_latency_ms"))
     use_large = lq >= sq + quality_margin and isinstance(ll, (int, float)) and ll <= latency_budget_ms
     return {"chat_model": "large" if use_large else "small", "reason":
             "quality_gain_within_latency_budget" if use_large else "small_is_safer",

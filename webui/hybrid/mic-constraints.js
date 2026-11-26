@@ -29,6 +29,13 @@ function mynahMicSettings(track) {
   };
 }
 
+function mynahMicCapabilities(track) {
+  const c = track?.getCapabilities?.() || {};
+  const choices = (v) => Array.isArray(v) ? v.map(String).join("/") : (v == null ? "?" : String(v));
+  return { echoCancellation: choices(c.echoCancellation), noiseSuppression: choices(c.noiseSuppression),
+    autoGainControl: choices(c.autoGainControl), sampleRate: c.sampleRate ? `${c.sampleRate.min}-${c.sampleRate.max}` : "?" };
+}
+
 function mynahMicSummary(track, fallbackRate) {
   const s = mynahMicSettings(track);
   const flag = (v) => v === null ? "?" : (v ? "on" : "off");

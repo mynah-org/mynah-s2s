@@ -14,6 +14,7 @@ class MynahOutputProcessor extends AudioWorkletProcessor {
     this.port.onmessage = (event) => {
       const m = event.data || {};
       if (m.type === "flush") { this.read = this.write; this.frames = 0; this.started = false; this.report(true); return; }
+      if (m.type === "prebuffer") { this.prebuffer = Math.min(this.capacity, Math.max(2205, Number(m.samples) || this.prebuffer)); this.report(true); return; }
       if (m.type !== "push" || !m.samples) return;
       const x = new Float32Array(m.samples), keep = Math.min(x.length, this.capacity);
       if (x.length > keep) this.overrunFrames += x.length - keep;
@@ -59,7 +60,7 @@ class MynahOutputProcessor extends AudioWorkletProcessor {
     this.port.postMessage({type: "stats", underruns: this.underruns,
       underrunMs: Math.round(this.underrunFrames / sampleRate * 1000),
       overrunSamples: this.overrunFrames, bufferedSamples: this.frames,
-      playedSamples: this.playedFrames, started: this.started});
+      playedSamples: this.playedFrames, started: this.started, prebufferSamples: this.prebuffer});
     this.reported = 0;
   }
 }

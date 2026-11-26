@@ -88,6 +88,8 @@ def main():  # pragma: no cover - GPU
                          "next session or language load could run the GPU out of memory and take every session down")
     ap.add_argument("--min-free-ram-gb", type=float, default=1.0,
                     help="the same for the host's available memory (MemAvailable)")
+    ap.add_argument("--webrtc-port", type=int, default=0,
+                    help="also expose the optional WebRTC /offer server on this port; 0 keeps WebSocket-only (default)")
     ap.add_argument("--v2-server", action="store_true",
                     help="V2's single-session VoiceServer instead of the multi-session server")
     B.add_args(ap)
@@ -161,8 +163,8 @@ def main():  # pragma: no cover - GPU
     if not a.v2_server:
         from hybrid.server.multi import MultiServer
         from hybrid import scenarios as SC
-        srv = MultiServer(lambda sid, lang, voice, prompt, sink, **kw: make_pipeline(res, sid, lang, voice, prompt,
-                                                                                    sink, **kw),
+        make = lambda sid, lang, voice, prompt, sink, **kw: make_pipeline(res, sid, lang, voice, prompt, sink, **kw)
+        srv = MultiServer(make,
                           max_sessions=a.max_sessions, idle_timeout_s=a.idle_timeout,
                           profile=f"hybrid-{a.llm_backend}", languages=lambda: language_list(res),
                           voices=lambda: voice_names(res),
@@ -171,9 +173,21 @@ def main():  # pragma: no cover - GPU
                           resources=free_memory, min_vram_gb=a.min_free_vram_gb, min_ram_gb=a.min_free_ram_gb,
                           talker_stats=getattr(getattr(pocket, "langs", None), "stats", None),
                           trace_stats=getattr(store, "stats", None))
+        rtc = None
+        if a.webrtc_port:
+            from hybrid.server.webrtc import WebRtcServer
+            rtc = WebRtcServer(make, host=a.host, port=a.webrtc_port)
+
+        async def serve_all():
+            tasks = [srv.serve(a.host, a.port, ready=lambda: print(
+                f"READY port={a.port} " + json.dumps({**loads, "webrtc_port": rtc.port if rtc else None}, default=str),
+                flush=True))]
+            if rtc is not None:
+                tasks.append(rtc.serve())
+            await asyncio.gather(*tasks)
+
         try:
-            asyncio.run(srv.serve(a.host, a.port, ready=lambda: print(
-                f"READY port={a.port} " + json.dumps(loads, default=str), flush=True)))
+            asyncio.run(serve_all())
         finally:
             pocket.close()
             ears.close()

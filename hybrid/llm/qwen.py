@@ -218,44 +218,57 @@ def validate_tool_args(schemas: list, name: str, args: dict, lang: str | None = 
         return [f"unknown tool: {name}"]
     if not isinstance(args, dict):
         return ["arguments must be an object"]
-    params = fn.get("parameters") or {}
-    errors = [f"missing required parameter: {k}" for k in (params.get("required") or [])
-              if k not in args or args[k] in ("", None)]
-    props = params.get("properties") or {}
-    if params.get("additionalProperties") is False:
-        errors.extend(f"unexpected parameter: {k}" for k in args if k not in props)
+    return _schema_errors(args, fn.get("parameters") or {}, "")
 
-    def number_like(value):
-        if isinstance(value, bool):
-            return False
-        if isinstance(value, (int, float)):
-            return True
-        return isinstance(value, str) and bool(re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", value.strip()))
 
-    for key, value in args.items():
-        spec = props.get(key)
-        if not spec or value in (None, ""):
-            continue
-        expected = spec.get("type")
-        valid = True
-        if expected == "string":
-            valid = isinstance(value, str)
-        elif expected == "number":
-            valid = number_like(value)
-        elif expected == "integer":
-            valid = number_like(value) and (isinstance(value, int) or
-                                            (isinstance(value, str) and bool(re.fullmatch(r"[-+]?\d+", value.strip()))))
-        elif expected == "boolean":
-            valid = isinstance(value, bool) or (isinstance(value, str) and value.lower() in ("true", "false"))
-        elif expected == "array":
-            valid = isinstance(value, list)
-        elif expected == "object":
-            valid = isinstance(value, dict)
-        if not valid:
-            errors.append(f"{key} must be {expected}, got {type(value).__name__}")
-        enum = spec.get("enum")
-        if valid and enum and value not in enum and str(value) not in {str(x) for x in enum}:
-            errors.append(f"{key} must be one of {enum}")
+def _schema_errors(value, schema: dict, path: str) -> list[str]:
+    """Validate the JSON-Schema subset useful at a voice/tool boundary, recursively.
+
+    Numeric strings remain accepted because spoken-number normalisation runs immediately before handlers.
+    """
+    if not isinstance(schema, dict):
+        return []
+    label = path or "arguments"
+    errors = []
+    expected = schema.get("type")
+    number_like = (not isinstance(value, bool) and
+                   (isinstance(value, (int, float)) or
+                    isinstance(value, str) and bool(re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", value.strip()))))
+    integer_like = number_like and (isinstance(value, int) or
+                                    isinstance(value, str) and bool(re.fullmatch(r"[-+]?\d+", value.strip())))
+    valid = {"object": isinstance(value, dict), "array": isinstance(value, list), "string": isinstance(value, str),
+             "number": number_like, "integer": integer_like, "boolean": isinstance(value, bool),
+             "null": value is None}.get(expected, True)
+    if not valid:
+        return [f"{label} must be {expected}, got {type(value).__name__}"]
+    enum = schema.get("enum")
+    if enum and value not in enum and str(value) not in {str(x) for x in enum}:
+        errors.append(f"{label} must be one of {enum}")
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < int(schema["minLength"]): errors.append(f"{label} is too short")
+        if "maxLength" in schema and len(value) > int(schema["maxLength"]): errors.append(f"{label} is too long")
+        if schema.get("pattern"):
+            try:
+                if not re.search(str(schema["pattern"]), value): errors.append(f"{label} has invalid format")
+            except re.error:
+                errors.append(f"{label} schema has invalid pattern")
+    if number_like and not isinstance(value, str):
+        if "minimum" in schema and value < schema["minimum"]: errors.append(f"{label} is below minimum")
+        if "maximum" in schema and value > schema["maximum"]: errors.append(f"{label} is above maximum")
+    if isinstance(value, dict):
+        props = schema.get("properties") or {}
+        errors.extend(f"missing required parameter: {path + '.' if path else ''}{key}"
+                      for key in (schema.get("required") or []) if key not in value or value[key] in ("", None))
+        if schema.get("additionalProperties") is False:
+            errors.extend(f"unexpected parameter: {path + '.' if path else ''}{key}" for key in value if key not in props)
+        for key, child in props.items():
+            if key in value and value[key] not in ("", None):
+                errors.extend(_schema_errors(value[key], child, f"{path}.{key}" if path else key))
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < int(schema["minItems"]): errors.append(f"{label} has too few items")
+        if "maxItems" in schema and len(value) > int(schema["maxItems"]): errors.append(f"{label} has too many items")
+        if isinstance(schema.get("items"), dict):
+            for i, child in enumerate(value): errors.extend(_schema_errors(child, schema["items"], f"{label}[{i}]"))
     return errors
 
 
@@ -390,7 +403,8 @@ class QwenLLM:
     def __init__(self, proc, ss: str, system: str, tool_schemas: list, bound: dict, lang: str, max_rounds: int = 3,
                  user_texts=None, tool_timeout_s: float = 10.0, first_wait_s: float = 1.5, wait_tick_s: float = 1.0,
                  timeout_reply: str = "canned", pool=None, clock=time.monotonic, max_tool_calls: int = 8,
-                 max_tool_arg_chars: int = 4000, side_effects: dict | None = None, confirmations: set[str] | None = None):
+                 max_tool_arg_chars: int = 4000, side_effects: dict | None = None, confirmations: set[str] | None = None,
+                 confirmation_ttl_s: float = 30.0):
         self.p, self.ss, self.system, self.schemas, self.lang = proc, ss, system, tool_schemas, lang
         self.record: list = []
         self.last_msgs: list = []
@@ -410,8 +424,9 @@ class QwenLLM:
         self.max_tool_arg_chars = max(256, int(max_tool_arg_chars))
         self.side_effects = dict(side_effects or side_effects_from_schemas(tool_schemas))
         self.confirmations = set(confirmations or confirmations_from_schemas(tool_schemas))
-        self.confirmed: set[str] = set()
-        self.pending_confirmations: dict[str, str] = {}
+        self.pending_confirmations: dict[str, tuple[str, int, float]] = {}
+        self.confirmed: dict[str, tuple[int, float]] = {}
+        self.confirmation_ttl_s = max(1.0, float(confirmation_ttl_s))
         self.side_effect_ledger: dict[tuple[str, str], str] = {}
         self.n_started = 0
         self.timeouts = 0                      # requests closed with the canned "could not retrieve" reply
@@ -451,6 +466,12 @@ class QwenLLM:
     def submit(self, rid, messages):
         note_caller_turn(getattr(self, "backend", None), messages)
         self.last_msgs = list(messages)
+        # A browser confirmation is allowed to bridge the confirmation-only model
+        # round, but becomes owned by exactly the next request so cancellation
+        # cannot leave an approval armed for a later turn.
+        now = self.clock()
+        self.confirmed = {key: (rid, created) for key, (old_rid, created) in self.confirmed.items()
+                          if now - created <= self.confirmation_ttl_s}
         self.jobs[rid] = {"msgs": list(messages), "round": 0, "split": SpeechSplitter(), "text": "", "decided": False,
                           "call_keys": set(), "tool_calls": 0}
         self._gen(rid, self.jobs[rid]["msgs"])
@@ -459,6 +480,8 @@ class QwenLLM:
         j = self.jobs.pop(rid, None)
         if j is None:
             return
+        self.pending_confirmations = {cid: item for cid, item in self.pending_confirmations.items() if item[1] != rid}
+        self.confirmed = {key: item for key, item in self.confirmed.items() if item[0] != rid}
         w = j.get("wait")
         if w is not None:                       # parked on tools: nothing is generating, the results are dropped
             for c in w["calls"]:
@@ -498,10 +521,15 @@ class QwenLLM:
 
     def confirm(self, confirmation_id: str) -> bool:
         """Authorize one previously blocked call; the idempotency ledger still prevents repeats."""
-        key = self.pending_confirmations.pop(str(confirmation_id), None)
-        if key is None:
+        item = self.pending_confirmations.pop(str(confirmation_id), None)
+        if item is None:
             return False
-        self.confirmed.add(key)
+        key, rid, created = item
+        # The browser may click after the model has finished its confirmation-only round;
+        # the next user turn is allowed to consume the same short-lived approval.
+        if self.clock() - created > self.confirmation_ttl_s:
+            return False
+        self.confirmed[key] = (rid, self.clock())
         return True
 
     def _start_tools(self, rid, j, calls, out):
@@ -523,6 +551,10 @@ class QwenLLM:
             confirmation_key = self._confirmation_key(c["name"], side_key, c["arguments"])
             confirmation_id = hashlib.sha256(confirmation_key.encode()).hexdigest()[:16]
             x["confirmation_key"] = confirmation_key
+            approved = self.confirmed.get(confirmation_key)
+            if approved is not None and (approved[0] != rid or self.clock() - approved[1] > self.confirmation_ttl_s):
+                self.confirmed.pop(confirmation_key, None)
+                approved = None
             if j["tool_calls"] > self.max_tool_calls:
                 fut = pool.submit(lambda: json.dumps({"error": "tool call limit", "message": "too many tool calls in one turn"}))
                 out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
@@ -542,8 +574,8 @@ class QwenLLM:
                 fut = pool.submit(lambda: json.dumps({"status": "already_done", "message": "this request was already completed"}))
             elif prior == "unknown":
                 fut = pool.submit(lambda: json.dumps({"status": "unknown", "message": "the previous request outcome is unknown; do not repeat it"}))
-            elif c["name"] in self.confirmations and confirmation_key not in self.confirmed:
-                self.pending_confirmations[confirmation_id] = confirmation_key
+            elif c["name"] in self.confirmations and approved is None:
+                self.pending_confirmations[confirmation_id] = (confirmation_key, rid, self.clock())
                 fut = pool.submit(lambda cid=confirmation_id: json.dumps({"status": "confirmation_required",
                                                        "confirmation_id": cid, "message": "user confirmation required"}))
                 out.append({"ev": "confirmation_required", "rid": rid, "name": c["name"],
@@ -552,6 +584,7 @@ class QwenLLM:
                 fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
                                                              "missing": m}))
             elif c["name"] in self.tools:
+                self.confirmed.pop(confirmation_key, None)
                 invalid = validate_tool_args(self.schemas, c["name"], c["arguments"], self.lang)
                 if invalid:
                     out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
@@ -594,7 +627,7 @@ class QwenLLM:
                 res = fut.result()
                 status = _result_status(res) or ("timed_out" if _is_timeout(res) else "completed")
                 if x.get("confirmation_key") in self.confirmed and status == "completed":
-                    self.confirmed.discard(x["confirmation_key"])
+                    self.confirmed.pop(x["confirmation_key"], None)
                 if x.get("side_key") is not None:
                     if status in ("completed", "already_done"):
                         self.side_effect_ledger[(c["name"], x["side_key"])] = "completed"

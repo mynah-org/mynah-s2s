@@ -11,14 +11,15 @@ def test_llm_ab_metrics_are_model_agnostic():
     m = measure_text("Ho trovato il divano: 499 euro. Non uso <tool_call>.", case)
     assert m["tool_markers"] == 1 and m["mentions_expected_tool"] is False
     assert m["required_hits"] == 2 and m["required_total"] == 2
-    assert aggregate([{**m, "ok": True, "latency_ms": 100}, {**m, "ok": False, "latency_ms": 300}])["avg_latency_ms"] == 200
+    summary = aggregate([{**m, "ok": True, "latency_ms": 100}, {**m, "ok": False, "latency_ms": 300}])
+    assert summary["avg_latency_ms"] == 200 and summary["p95_latency_ms"] == 300
 
 
 def test_llm_ab_recommends_large_chat_only_model_only_inside_budget():
-    small = {"required_hit_rate": .50, "avg_latency_ms": 400}
-    large = {"required_hit_rate": .70, "avg_latency_ms": 1200}
+    small = {"required_hit_rate": .50, "avg_latency_ms": 400, "p95_latency_ms": 500}
+    large = {"required_hit_rate": .70, "avg_latency_ms": 1200, "p95_latency_ms": 1500}
     assert recommend_model(small, large)["chat_model"] == "large"
-    assert recommend_model(small, {**large, "avg_latency_ms": 2200})["chat_model"] == "small"
+    assert recommend_model(small, {**large, "p95_latency_ms": 2200})["chat_model"] == "small"
 
 
 def test_trace_replay_is_ordered_and_reports_timestamp_errors(tmp_path):

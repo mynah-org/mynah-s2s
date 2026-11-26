@@ -182,6 +182,26 @@ https://<public-ip>:<port> {
 Anyone who reaches the port can use the GPU behind it, so restrict the port or
 add `basic_auth` when this is not a trusted LAN.
 
+### Optional WebRTC transport
+
+WebSocket is the default and remains the simplest self-hosted path. The hybrid
+engine can additionally expose a browser-native WebRTC offer endpoint when the
+optional extra is installed:
+
+```bash
+uv pip install -e '.[webrtc]'
+python hybrid/server/serve.py --trace-dir /tmp/mynah-traces --webrtc-port 8790
+```
+
+The endpoint is `POST /offer` on port `8790`; send the browser SDP offer plus an
+optional `session` object containing the same `language`, `voice`,
+`system_prompt`, `scenario`, and `turn_profile` fields used by WebSocket. The
+data channel carries JSON events and tool confirmations; audio is the WebRTC
+audio track. Put the endpoint behind the same HTTPS origin (for example
+`handle /offer { reverse_proxy 127.0.0.1:8790 }`) before enabling a WebRTC
+client. This adapter is intentionally opt-in: it does not change the existing
+WebSocket UI or its protocol.
+
 ### LAN access with Docker Compose
 
 For a Linux GPU host such as DGX2, `compose.yaml` runs only Caddy. The engine

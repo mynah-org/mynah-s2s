@@ -161,6 +161,22 @@ def test_session_runner_traces_the_input_level_every_few_seconds():
     assert [e for e, _ in ev] == ["audio.input"] and ev[0][1]["seconds"] == 5.0 and ev[0][1]["rms_dbfs"] == -20.0
 
 
+def test_session_runner_flushes_short_input_sessions_with_final_marker():
+    import numpy as np
+    from hybrid.server import multi
+
+    class Tr:
+        def __init__(self): self.ev = []
+        def emit(self, ev, k=None, **f): self.ev.append((ev, f))
+
+    p = NS(sid="s", tr=Tr())
+    r = multi.SessionRunner(p, lambda m: None, None, lambda x: x)
+    r._report_input(np.full(320, 0.1, np.float32))
+    r._report_input(force=True)
+    assert len(p.tr.ev) == 1 and p.tr.ev[0][1]["final"] is True
+    assert p.tr.ev[0][1]["seconds"] == 0.0
+
+
 def test_framed_session_runner_inserts_missing_audio_time():
     import numpy as np
     from hybrid.server import multi

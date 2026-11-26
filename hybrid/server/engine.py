@@ -80,7 +80,7 @@ def served_languages(res) -> tuple:
 
 
 def make_pipeline(res: Resources, sid: str, language: str, voice: str = "", system_prompt: str | None = None,
-                  sink=None, trace: bool = True, scenario: str | None = None):
+                  sink=None, trace: bool = True, scenario: str | None = None, turn_profile: str = "balanced"):
     """One session's Pipeline on the shared resources (language and voice fixed for the session)."""
     from hybrid.core import Pipeline, PipelineConfig
     from hybrid.ears.client import EarsLink
@@ -95,7 +95,8 @@ def make_pipeline(res: Resources, sid: str, language: str, voice: str = "", syst
                 sink=fanout(sink, *res.sinks), store_text=res.store_text)
     llm = res.make_llm(sid, language, system_prompt, **({"scenario": scenario} if scenario else {}))
     talker = res.make_talker(sid, language, voice_for(res, voice, language))
-    ears = EarsLink(res.ears, sid, language, thr=res.ears_thr.get(language))
+    from hybrid.control.profiles import endpoint_override
+    ears = EarsLink(res.ears, sid, language, thr=endpoint_override(turn_profile, res.ears_thr.get(language)))
     if res.africa_guard:
         from hybrid.ears.guard import GuardedEarsLink
         ears = GuardedEarsLink(ears)
@@ -104,7 +105,8 @@ def make_pipeline(res: Resources, sid: str, language: str, voice: str = "", syst
                                                         second_pass=_sp(res), omni=omni,
                                                         preemptive_llm=res.preemptive_llm,
                                                         preemptive_max_speech_s=res.preemptive_max_speech_s,
-                                                        preemptive_max_retries=res.preemptive_max_retries), tr)
+                                                        preemptive_max_retries=res.preemptive_max_retries,
+                                                        turn_profile=turn_profile), tr)
     p.open()
     orig = p.close
 

@@ -30,10 +30,11 @@ def build():
         2: {"pieces": pieces(4, TEXT[lang_of[s]]), "events": [{"kind": "ENDPOINT", "k": 11}]}}.get(n))
     made = {}
 
-    def make(sid, lang, voice, prompt, sink):
+    def make(sid, lang, voice, prompt, sink, **kwargs):
         lang_of[sid] = lang
         llm = ScriptedLLM(lambda m, lang=lang: [("text", REPLY[lang])], lang=lang)
-        p = Pipeline(sid, EarsLink(be, sid, lang), llm, FakeTalker(lang=lang), PipelineConfig(lang=lang),
+        p = Pipeline(sid, EarsLink(be, sid, lang), llm, FakeTalker(lang=lang),
+                     PipelineConfig(lang=lang, turn_profile=kwargs.get("turn_profile", "balanced")),
                      Tracer(session_id=sid, sink=sink))
         p.open()
         made[sid] = (p, llm)
@@ -41,11 +42,12 @@ def build():
     return make, made
 
 
-async def client(port, lang, n_chunks=60, framed=False):
+async def client(port, lang, n_chunks=60, framed=False, profile=None):
     msgs, audio = [], bytearray()
     async with websockets.connect(f"ws://127.0.0.1:{port}/v1/session") as ws:
         await ws.send(json.dumps({"type": "session.start", "language": lang,
-                                  **({"audio_framing": "seq-v1"} if framed else {})}))
+                                  **({"audio_framing": "seq-v1"} if framed else {}),
+                                  **({"turn_profile": profile} if profile else {})}))
         for i in range(n_chunks):
             pcm = np.zeros(1280, "<i2").tobytes()
             await ws.send(pack_input_frame(i, pcm) if framed else pcm)
@@ -82,6 +84,22 @@ def test_two_languages_concurrently():
     assert len(a_it) > 0 and len(a_en) > 0
     hist = {p.lang: p.conv.messages for p, _ in made.values()}
     assert hist["it"][-1]["content"] == REPLY["it"] and hist["en"][-1]["content"] == REPLY["en"]
+
+
+def test_turn_profile_round_trips_and_changes_pipeline_config():
+    make, made = build()
+    srv = MultiServer(make, max_sessions=1)
+
+    async def main():
+        import websockets as W
+        async with W.serve(srv.handler, "127.0.0.1", 0) as s:
+            port = s.sockets[0].getsockname()[1]
+            return await client(port, "it", n_chunks=20, profile="patient")
+
+    msgs, _ = asyncio.run(main())
+    created = next(m for m in msgs if m.get("type") == "session.created")
+    assert created["turn_profile"] == "patient"
+    assert made[next(iter(made))][0].cfg.turn_profile == "patient"
 
 
 def test_health_probe_lists_the_served_languages():

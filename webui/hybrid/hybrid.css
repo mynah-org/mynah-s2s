@@ -38,6 +38,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px 16px 40px; }
 .pickers { display: grid; gap: 12px; align-self: start; }
 .pickers label { display: grid; gap: 5px; color: var(--subtle); font-size: 11px; text-transform: uppercase;
   letter-spacing: .6px; }
+.field-hint { color: var(--subtle); font-size: 10px; text-transform: none; letter-spacing: 0; }
 select, textarea { background: var(--panel2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px;
   text-transform: none; letter-spacing: 0; font-size: 13px; }
 textarea { width: 100%; resize: vertical; color: var(--muted); }

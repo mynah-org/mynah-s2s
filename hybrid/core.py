@@ -24,7 +24,7 @@ holding phrases and backchannels.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -32,6 +32,7 @@ from .audio.playout import Playout, SecondEar
 from .control.continuation import wants_more
 from .control.second_pass import SecondPassConfig, Suspicion, TurnAudio, choose
 from .control.controller import Controller, ControllerConfig, Intent, St
+from .control.profiles import profile_config
 from .control.history import Conversation
 from .ears.client import UserText
 from .text.chunker import Chunker, speech_text
@@ -72,6 +73,7 @@ class PipelineConfig:
     preemptive_ttl_steps: int = 38           # do not keep a stale speculative job beyond ~3 seconds
     preemptive_max_speech_s: float = 10.0    # long, mutation-prone utterances stay endpoint-confirmed
     preemptive_max_retries: int = 3          # cap speculative restarts while one utterance is still changing
+    turn_profile: str = "balanced"          # quick | balanced | patient; transport-safe UX tuning only
 
 
 @dataclass
@@ -88,6 +90,12 @@ class TurnOut:
 
 class Pipeline:
     def __init__(self, sid: str, ears, llm, talker, cfg: PipelineConfig, tracer):
+        ctl_cfg, hold_steps = profile_config(cfg.turn_profile, cfg.controller)
+        # A caller that explicitly set the legacy hold value (notably 0 to
+        # disable continuation holding) keeps that choice over the profile.
+        if cfg.continuation_hold_steps != PipelineConfig.__dataclass_fields__["continuation_hold_steps"].default:
+            hold_steps = cfg.continuation_hold_steps
+        cfg = replace(cfg, controller=ctl_cfg, continuation_hold_steps=hold_steps)
         self.sid, self.ears, self.llm, self.talker, self.cfg, self.tr = sid, ears, llm, talker, cfg, tracer
         self.omni = cfg.omni
         self.lang = cfg.lang

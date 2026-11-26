@@ -50,6 +50,22 @@ def test_tool_schema_validation_is_tolerant_of_spoken_numeric_strings():
     assert validate_tool_args(schemas, "book", {}) == ["missing required parameter: seats"]
 
 
+def test_nested_tool_schema_validation_catches_voice_parameter_drift():
+    schemas = [{"type": "function", "function": {"name": "book", "parameters": {
+        "type": "object", "additionalProperties": False, "required": ["guest", "slots"],
+        "properties": {
+            "guest": {"type": "object", "required": ["name"], "properties": {
+                "name": {"type": "string", "minLength": 2},
+            }},
+            "slots": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 1}},
+        },
+    }}}]
+    errors = validate_tool_args(schemas, "book", {"guest": {"name": "A"}, "slots": ["many"], "extra": True})
+    assert any("guest.name" in x for x in errors)
+    assert any("slots[0] must be integer" in x for x in errors)
+    assert any("unexpected parameter: extra" in x for x in errors)
+
+
 def test_tool_call_normalization_repairs_only_unique_schema_drift():
     schemas = [{"type": "function", "function": {"name": "search_catalog", "parameters": {
         "type": "object", "properties": {"full_name": {"type": "string"},
@@ -138,6 +154,22 @@ def test_confirmation_schema_blocks_then_allows_one_mutating_call():
     q.submit(2, [{"role": "user", "content": "confermo"}])
     second = drain(q)
     assert len(calls) == 1 and next(e for e in second if e["ev"] == "tool")["status"] == "completed"
+
+
+def test_confirmation_expires_before_a_late_browser_click():
+    now = [100.0]
+    schemas = [{"type": "function", "function": {"name": "book_table", "x-side-effect": True,
+        "x-confirmation": True, "parameters": {"type": "object", "required": ["slot"],
+        "properties": {"slot": {"type": "string"}}}}}]
+    call = "<tool_call>\n<function=book_table>\n<parameter=slot>20:00</parameter>\n</function>\n</tool_call>"
+    proc = FakeQwenProc([call, "Serve conferma."])
+    q = QwenLLM(proc, "s", "sys", schemas, {"book_table": lambda a: "{}"}, "it",
+                max_rounds=1, clock=lambda: now[0], confirmation_ttl_s=5)
+    q.submit(1, [{"role": "user", "content": "prenota"}])
+    first = drain(q)
+    confirmation_id = next(e for e in first if e["ev"] == "confirmation_required")["confirmation_id"]
+    now[0] += 6
+    assert not q.confirm(confirmation_id)
 
 
 def test_auto_settings_follow_the_profile():

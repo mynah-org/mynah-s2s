@@ -3,7 +3,7 @@ own language, on one set of shared resources (ears process, LLM model, talker pr
 
 Wire (as mynah_v2.transport.ws_server, optional fields added):
   client -> server   {"type": "session.start", "language": "it"|"en"|"fr", "voice"?, "system_prompt"?,
-                      "input_rate"?: 16000, "caller_voice"?, "scenario"? (hybrid/scenarios.py)}  then binary PCM16 mono; {"type": "session.end"} |
+                      "input_rate"?: 16000, "turn_profile"?: "quick"|"balanced"|"patient", "caller_voice"?, "scenario"?} then binary PCM16 mono; {"type": "session.end"} |
                      {"type": "session.cancel"} | {"type": "demo.say", "id", "text"} (demo dialogue: the engine
                      speaks ``text`` with a caller voice and returns it, see below; the client plays it and streams it
                      back as the session's input, like a microphone)
@@ -19,6 +19,7 @@ process links are thread-safe; the LLM serialises requests across sessions; noth
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import queue
 import struct
@@ -208,6 +209,7 @@ class SessionRunner(threading.Thread):
             except Exception:  # noqa: BLE001
                 pass
         finally:
+            self._report_input(force=True)
             self.p.close()
 
 
@@ -216,9 +218,10 @@ class SessionRunner(threading.Thread):
         if tr is not None:
             tr.emit("audio.input_frame_error", self.steps, error=error[:160])
 
-    def _report_input(self, x16) -> None:
-        self.inp.append(x16)
-        if sum(len(a) for a in self.inp) >= INPUT_REPORT_S * 16000:
+    def _report_input(self, x16=None, force: bool = False) -> None:
+        if x16 is not None and len(x16):
+            self.inp.append(x16)
+        if self.inp and (force or sum(len(a) for a in self.inp) >= INPUT_REPORT_S * 16000):
             x = np.concatenate(self.inp)
             self.inp, self.in_s = [], self.in_s + len(x) / 16000
             tr = getattr(self.p, "tr", None)
@@ -227,7 +230,8 @@ class SessionRunner(threading.Thread):
                 tr.emit("audio.input", self.steps, seconds=round(self.in_s, 1), wall_s=round(wall_s, 1),
                         real_time_ratio=real_time_ratio(self.received_s, wall_s), queue_chunks=self.q.qsize(),
                         dropped_s=round(self.dropped_s, 3), gap_s=round(self.input_gap_s, 3),
-                        gap_frames=self.input_gap_frames, reordered=self.input_reordered, **input_level(x))
+                        gap_frames=self.input_gap_frames, reordered=self.input_reordered, final=force,
+                        **input_level(x))
 
 
 class CallerVoice(threading.Thread):
@@ -458,14 +462,30 @@ class MultiServer:
                     send_threadsafe(json.dumps({"type": "event", **d, **({"log": line} if line else {})},
                                                default=str))
             sc = start.get("scenario")
+            turn_profile = str(start.get("turn_profile") or "balanced")
+            from hybrid.control.profiles import profile_names
+            if turn_profile not in profile_names():
+                raise ValueError(f"unknown turn profile {turn_profile!r}; choose one of {list(profile_names())}")
+            kwargs = {"turn_profile": turn_profile}
+            if sc:
+                kwargs["scenario"] = sc
+            try:
+                params = inspect.signature(self.make_pipeline).parameters.values()
+                accepts_kwargs = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
+                accepts = accepts_kwargs or any(k in inspect.signature(self.make_pipeline).parameters for k in kwargs)
+            except (TypeError, ValueError):
+                accepts = True
+            if not accepts:
+                kwargs = {}
             p = await loop.run_in_executor(None, lambda: self.make_pipeline(
-                sid, lang, voice, start.get("system_prompt"), sink, **({"scenario": sc} if sc else {})))
+                sid, lang, voice, start.get("system_prompt"), sink, **kwargs))
             from hybrid.audio.playout import Resampler
             framed = start.get("audio_framing") == "seq-v1"
             runner = SessionRunner(p, send_threadsafe, Resampler(p.talker.sr, OUT_SR), Resampler(in_rate, 16000),
                                    in_rate, framed=framed)
             send_threadsafe(json.dumps({"type": "session.created", "session_id": sid, "language": lang, "voice": voice,
                                         "mode": "hybrid", "input_rate": in_rate, "output_rate": OUT_SR,
+                                        "turn_profile": turn_profile,
                                         "backend_profile": self.profile}))
             runner.start()
             if isinstance(first, bytes):
@@ -504,8 +524,10 @@ class MultiServer:
                             cap = d.get("capture") if isinstance(d.get("capture"), dict) else {}
                             tr.emit("audio.client", runner.steps,
                                     output={k: out[k] for k in ("baseLatencyMs", "outputLatencyMs", "underruns",
-                                                                "underrunMs", "avgLatencyMs", "maxLatencyMs") if k in out},
-                                    capture={k: cap[k] for k in ("sentSeconds", "droppedChunks", "workletDroppedChunks") if k in cap})
+                                                                "underrunMs", "avgLatencyMs", "maxLatencyMs",
+                                                                "prebufferMs") if k in out},
+                                    capture={k: cap[k] for k in ("sentSeconds", "droppedChunks", "workletDroppedChunks",
+                                                                  "wsDrops", "micPeak", "inputRatio") if k in cap})
                     elif t == "tool.confirm" and runner is not None:
                         ok = runner.p.confirm_tool(str(d.get("confirmation_id", "")))
                         send_threadsafe(json.dumps({"type": "tool.confirmed", "ok": ok,

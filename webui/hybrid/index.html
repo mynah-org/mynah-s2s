@@ -45,6 +45,9 @@
           <p class="blurb" id="blurb"></p>
           <label>Language <select id="lang"></select></label>
           <label>Voice <select id="voice"></select></label>
+          <label>Response timing <select id="turnProfile">
+            <option value="balanced">Balanced</option><option value="quick">Quick</option><option value="patient">Patient</option>
+          </select><small class="field-hint">Quick answers sooner; Patient tolerates pauses better.</small></label>
           <label>Microphone <select id="micDevice"><option value="">Default microphone</option></select></label>
           <label class="check"><input type="checkbox" id="speakers" checked> speakers, no headphones
             <small>while the agent talks only a voice clearly louder than its echo gets through, so it does not
@@ -79,6 +82,7 @@
           <div><small>heard after buffer</small><b id="mHeard">—</b></div>
           <div><small>turns</small><b id="mTurns">0</b></div>
           <div><small>tool calls</small><b id="mTools">0</b></div>
+          <div><small>mic flow</small><b id="mInput">—</b></div>
           <div><small>session</small><b id="mTime">—</b></div>
         </div>
       </div>
