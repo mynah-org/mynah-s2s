@@ -74,6 +74,8 @@ class PipelineConfig:
     preemptive_max_speech_s: float = 10.0    # long, mutation-prone utterances stay endpoint-confirmed
     preemptive_max_retries: int = 3          # cap speculative restarts while one utterance is still changing
     turn_profile: str = "balanced"          # quick | balanced | patient; transport-safe UX tuning only
+    history_max_messages: int = 40
+    history_max_chars: int = 12000
 
 
 @dataclass
@@ -100,7 +102,7 @@ class Pipeline:
         self.omni = cfg.omni
         self.lang = cfg.lang
         self.ctl = Controller(cfg.controller, tracer=tracer)
-        self.conv = Conversation()
+        self.conv = Conversation(max_context_messages=cfg.history_max_messages, max_context_chars=cfg.history_max_chars)
         self.user = UserText()
         self.playout = Playout(client_delay_steps=cfg.client_delay_steps)
         self.ear = SecondEar(cfg.client_delay_steps, sr_in=talker.sr)
@@ -111,7 +113,8 @@ class Pipeline:
                       "continues": [], "late_asr": []}
         self.closed = False
         from .control.barge import BargeAssist
-        self.barge = BargeAssist()
+        self.barge = BargeAssist(min_frames=cfg.controller.interrupt_min_frames,
+                                 min_words=cfg.controller.interrupt_min_words)
         self.barge_cand = None
         self.last_ep_frame = None
         self.continues_posted = False
@@ -283,7 +286,8 @@ class Pipeline:
         self.preemptive_attempts += 1
         self.preemptive = {"rid": rid, "text": self._pre_text(text), "started_k": k,
                            "events": [], "unsafe": False, "active": False, "done": False}
-        self.llm.submit(rid, self.conv.for_llm() + [{"role": "user", "content": text}])
+        self.llm.submit(rid, self.conv.for_llm(self.cfg.history_max_messages, self.cfg.history_max_chars) +
+                        [{"role": "user", "content": text}])
         self.tr.emit("llm.preemptive", k, request_id=rid, words=len(text.split()))
 
     def _on_preemptive(self, e: dict, k: int) -> None:
@@ -465,7 +469,8 @@ class Pipeline:
                          errors=e.get("errors"), turn_id=self.ctl.turn)
         elif kind == "confirmation_required":
             self.tr.emit("tool.confirmation_required", k, request_id=rid, name=e.get("name"), args=e.get("args"),
-                         confirmation_id=e.get("confirmation_id"), turn_id=self.ctl.turn)
+                         confirmation_id=e.get("confirmation_id"), confirmation_summary=e.get("confirmation_summary"),
+                         turn_id=self.ctl.turn)
         elif kind == "waiting":
             po = self.playout
             silent = 0 if po.audible() else po.step - (po.last_agent_step() + po.client_delay_steps)
@@ -520,7 +525,8 @@ class Pipeline:
             self.tr.emit("asr.turn", k, turn_id=a.turn, text=d["user_text"], reason=a.reason)
         elif a.kind == "REQUEST_REPLY":
             if not self._promote_preemptive(d["request_id"], d.get("user_text", ""), k):
-                self.llm.submit(d["request_id"], self.conv.for_llm())
+                self.llm.submit(d["request_id"], self.conv.for_llm(self.cfg.history_max_messages,
+                                                                    self.cfg.history_max_chars))
             self.tr.emit("llm.request", k, request_id=d["request_id"], turn_id=a.turn,
                          n_messages=len(self.conv.messages))
         elif a.kind == "HOLDING_PHRASE":

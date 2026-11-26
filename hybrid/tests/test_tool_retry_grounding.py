@@ -172,6 +172,20 @@ def test_confirmation_expires_before_a_late_browser_click():
     assert not q.confirm(confirmation_id)
 
 
+def test_invalid_mutating_args_are_rejected_before_confirmation():
+    schemas = [{"type": "function", "function": {"name": "book_table", "x-side-effect": True,
+        "x-confirmation": True, "parameters": {"type": "object", "required": ["slot"],
+        "properties": {"slot": {"type": "string", "pattern": r"^\d{2}:\d{2}$"}}}}}]
+    call = "<tool_call>\n<function=book_table>\n<parameter=slot>tomorrow</parameter>\n</function>\n</tool_call>"
+    proc = FakeQwenProc([call, "Indico un orario valido."])
+    calls = []
+    q = QwenLLM(proc, "s", "sys", schemas, {"book_table": lambda a: calls.append(a) or "{}"}, "it", max_rounds=1)
+    q.submit(1, [{"role": "user", "content": "prenota"}])
+    evs = drain(q)
+    assert not calls and not any(e["ev"] == "confirmation_required" for e in evs)
+    assert any(e["ev"] == "validation_error" for e in evs)
+
+
 def test_auto_settings_follow_the_profile():
     assert tool_retry_for(NS(talker="africa", tool_retry="auto")) == 2
     assert tool_retry_for(NS(talker="swap", tool_retry="auto")) == 1

@@ -522,12 +522,16 @@ class MultiServer:
                         if tr is not None:
                             out = d.get("output") if isinstance(d.get("output"), dict) else {}
                             cap = d.get("capture") if isinstance(d.get("capture"), dict) else {}
+                            rtc = cap.get("rtc") if isinstance(cap.get("rtc"), dict) else {}
                             tr.emit("audio.client", runner.steps,
                                     output={k: out[k] for k in ("baseLatencyMs", "outputLatencyMs", "underruns",
                                                                 "underrunMs", "avgLatencyMs", "maxLatencyMs",
                                                                 "prebufferMs") if k in out},
                                     capture={k: cap[k] for k in ("sentSeconds", "droppedChunks", "workletDroppedChunks",
-                                                                  "wsDrops", "micPeak", "inputRatio") if k in cap})
+                                                                  "wsDrops", "micPeak", "inputRatio", "captureAgeMs",
+                                                                  "captureToSendMs", "captureIntervalMs", "lastSeq") if k in cap},
+                                    rtc={k: rtc[k] for k in ("jitterMs", "packetsLost", "concealedSamples",
+                                                             "concealmentRate", "jitterBufferMs", "rttMs") if k in rtc})
                     elif t == "tool.confirm" and runner is not None:
                         ok = runner.p.confirm_tool(str(d.get("confirmation_id", "")))
                         send_threadsafe(json.dumps({"type": "tool.confirmed", "ok": ok,

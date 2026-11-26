@@ -139,6 +139,13 @@ def confirmations_from_schemas(schemas: list) -> set[str]:
     return out
 
 
+def confirmation_summary(name: str, args: dict, limit: int = 240) -> str:
+    """A short UI-safe preview; the structured args remain available in the trace."""
+    values = ", ".join(f"{k}={str(v).replace(chr(10), ' ')[:80]}" for k, v in (args or {}).items())
+    text = f"{name}: {values}" if values else name
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
 def _result_status(result: str) -> str | None:
     try:
         status = json.loads(result).get("status")
@@ -545,6 +552,8 @@ class QwenLLM:
             j["tool_calls"] += 1
             arg_size = len(json.dumps(c.get("arguments") or {}, ensure_ascii=False, default=str))
             miss = missing_required(self.schemas, c["name"], c["arguments"]) if c["name"] in self.tools else []
+            invalid = validate_tool_args(self.schemas, c["name"], c["arguments"], self.lang) \
+                if c["name"] in self.tools and not miss else []
             side_key = self._side_effect_key(c["name"], c["arguments"])
             x["side_key"] = side_key
             prior = self.side_effect_ledger.get((c["name"], side_key)) if side_key is not None else None
@@ -574,27 +583,28 @@ class QwenLLM:
                 fut = pool.submit(lambda: json.dumps({"status": "already_done", "message": "this request was already completed"}))
             elif prior == "unknown":
                 fut = pool.submit(lambda: json.dumps({"status": "unknown", "message": "the previous request outcome is unknown; do not repeat it"}))
+            elif miss:
+                fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
+                                                             "missing": m}))
+                out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
+                            "args": c["arguments"], "errors": [f"missing required parameter: {x}" for x in miss]})
+            elif invalid:
+                out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
+                            "args": c["arguments"], "errors": invalid})
+                fut = pool.submit(lambda e=invalid: json.dumps({"error": "invalid tool arguments",
+                                                                 "message": "; ".join(e)}))
             elif c["name"] in self.confirmations and approved is None:
                 self.pending_confirmations[confirmation_id] = (confirmation_key, rid, self.clock())
                 fut = pool.submit(lambda cid=confirmation_id: json.dumps({"status": "confirmation_required",
                                                        "confirmation_id": cid, "message": "user confirmation required"}))
                 out.append({"ev": "confirmation_required", "rid": rid, "name": c["name"],
-                            "args": c["arguments"], "confirmation_id": confirmation_id})
-            elif miss:                            # the backend is not called: the model is told what is missing
-                fut = pool.submit(lambda m=miss: json.dumps({"error": "missing required parameter",
-                                                             "missing": m}))
+                            "args": c["arguments"], "confirmation_id": confirmation_id,
+                            "confirmation_summary": confirmation_summary(c["name"], c["arguments"])})
             elif c["name"] in self.tools:
                 self.confirmed.pop(confirmation_key, None)
-                invalid = validate_tool_args(self.schemas, c["name"], c["arguments"], self.lang)
-                if invalid:
-                    out.append({"ev": "validation_error", "rid": rid, "name": c["name"],
-                                "args": c["arguments"], "errors": invalid})
-                    fut = pool.submit(lambda e=invalid: json.dumps({"error": "invalid tool arguments",
-                                                                     "message": "; ".join(e)}))
-                else:
-                    if side_key is not None:
-                        self.side_effect_ledger[(c["name"], side_key)] = "in_flight"
-                    fut = pool.submit(self.tools[c["name"]], c["arguments"], box)
+                if side_key is not None:
+                    self.side_effect_ledger[(c["name"], side_key)] = "in_flight"
+                fut = pool.submit(self.tools[c["name"]], c["arguments"], box)
             else:
                 fut = pool.submit(lambda n=c["name"]: json.dumps({"error": f"unknown tool {n}"}))
             fut.add_done_callback(lambda f, x=x: x.__setitem__("t_done", self.clock()))

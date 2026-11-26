@@ -120,7 +120,9 @@ def summarize(ev: str, d: dict, max_chars: int = 90) -> str | None:
         return f"audio: output queue overrun, dropped {d.get('dropped', '?')} messages"
     if ev == "audio.client":
         out = d.get("output") or {}
-        return f"audio: browser latency {out.get('outputLatencyMs', '?')} ms, underruns {out.get('underruns', '?')}"
+        rtc = d.get("rtc") or {}
+        extra = f", jitter {rtc['jitterMs']} ms" if "jitterMs" in rtc else ""
+        return f"audio: browser latency {out.get('outputLatencyMs', '?')} ms, underruns {out.get('underruns', '?')}{extra}"
     if ev == "audio.resume":
         return f"audio: resumed after false barge"
     if ev == "ctl.action" and d.get("kind") in CTL_SHOWN:

@@ -96,6 +96,8 @@ class ControllerConfig:
     reminder_after_s: float = 2.5      # ... or this long into the tool call (x2 for the second), silent or not
     false_barge_timeout: int = 25      # steps (~2 s) before resuming a reply interrupted by noise
     max_empty_recoveries: int = 1      # never loop a repeat prompt on repeated noise
+    interrupt_min_frames: int = 3      # sustained speech frames before a candidate interruption
+    interrupt_min_words: int = 1       # ASR words required; long speech fallback still applies
 
 
 class Controller:

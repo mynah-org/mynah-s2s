@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 
 BACKCHANNEL_WORDS = {
     "sì", "si", "mh", "mhm", "mm", "mmh", "ok", "okay", "certo", "ah", "eh", "oh", "bene", "va", "d'accordo",
-    "yes", "yeah", "yep", "uh", "huh", "hmm", "right", "sure", "oui", "ouais", "d'accord", "hm", "ja", "no",
+    "yes", "yeah", "yep", "uh", "huh", "hmm", "right", "sure", "oui", "ouais", "d'accord", "hm", "ja",
 }
 
 
@@ -53,6 +53,7 @@ class BargeAssist:
 
     prior_n: int = 20                # the prior counts as this many observations in the median
     learned_n: int = 20              # long_speech needs this many observed echo steps (a learned coupling)
+    min_words: int = 1               # real words needed to confirm an interruption
 
     @property
     def coupling(self) -> float:
@@ -113,7 +114,7 @@ class BargeAssist:
         echo = {w.strip(".,;:!?\"'") for w in agent_text.lower().split()}
         real = [w for w in words if len(w) > 1 and any(c.isalpha() for c in w) and w not in BACKCHANNEL_WORDS
                 and w not in echo]
-        if real:
+        if len(real) >= max(1, self.min_words):
             self.fired = True
             return "asr_word"
         if cand["frames"] >= self.force_frames and cand.get("now") and len(self.coup) >= self.learned_n:

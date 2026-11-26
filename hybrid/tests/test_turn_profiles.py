@@ -16,6 +16,7 @@ def test_profiles_are_explicit_and_preserve_custom_base_settings():
     patient, hold = profile_config("patient", base)
     assert quick.edge_cooldown < base.edge_cooldown
     assert patient.reminder_gap == 77 and patient.continue_window > base.continue_window and hold > 10
+    assert quick.interrupt_min_frames < base.interrupt_min_frames < patient.interrupt_min_frames
 
 
 def test_profile_endpoint_adjustment_is_small_and_rejects_unknown_values():

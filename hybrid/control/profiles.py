@@ -14,7 +14,7 @@ TURN_PROFILES = {
     "quick": {
         "description": "faster replies; may end on shorter pauses",
         "controller": {"edge_cooldown": 4, "start_cooldown": 4, "continue_window": 19,
-                        "false_barge_timeout": 19},
+                        "false_barge_timeout": 19, "interrupt_min_frames": 2},
         "continuation_hold_steps": 6,
         "endpoint_delta": -0.02,
     },
@@ -27,7 +27,7 @@ TURN_PROFILES = {
     "patient": {
         "description": "waits longer through pauses and false interruptions",
         "controller": {"edge_cooldown": 9, "start_cooldown": 8, "continue_window": 31,
-                        "false_barge_timeout": 31},
+                        "false_barge_timeout": 31, "interrupt_min_frames": 4},
         "continuation_hold_steps": 16,
         "endpoint_delta": 0.02,
     },

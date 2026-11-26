@@ -198,7 +198,7 @@ async function start(mode, lines) {
     try {
       // mynahMicConstraints() remains the default-device policy; pass the selected device when one is chosen.
       const stream = await navigator.mediaDevices.getUserMedia(mynahMicConstraints($("micDevice")?.value));
-      S.mic = { stream, worklet: false, ptt: $("pushToTalk").checked, pttPressed: false };
+      S.mic = { stream, worklet: false, ptt: $("pushToTalk").checked, pttPressed: false, recoveries: 0 };
       await refreshMicDevices();
       try {
         await S.inCtx.audioWorklet.addModule("/hybrid/mic-worklet.js?v=2");
@@ -267,10 +267,15 @@ function wsUrl(loc, wsPort) {
 
 function startMic() {
   const ctx = S.inCtx, src = ctx.createMediaStreamSource(S.mic.stream);
+  if (S.mic.watchdog) clearInterval(S.mic.watchdog);
   if (ctx.state !== "running") ctx.resume();
   const mute = ctx.createGain(); mute.gain.value = 0;
   S.mic.peak = 0; S.mic.t0 = performance.now(); S.mic.warned = false;
+  S.mic.lastCapture = performance.now(); S.mic.lastSend = S.mic.lastSend || 0; S.mic.captureIntervalMs = null;
   const capture = (x, rate) => {
+    const capturedAt = performance.now();
+    if (S.mic.lastCapture) S.mic.captureIntervalMs = Math.round(capturedAt - S.mic.lastCapture);
+    S.mic.lastCapture = capturedAt;
     let pk = 0;
     for (let i = 0; i < x.length; i += 8) pk = Math.max(pk, Math.abs(x[i]));
     S.mic.peak = Math.max(pk, S.mic.peak * 0.9); meter(S.mic.peak);
@@ -284,15 +289,16 @@ function startMic() {
     const audible = S.outCtx && agentAudible(S.loudUntil, S.outCtx.currentTime, S.agentLoud, performance.now());
     let sum = 0; for (let i = 0; i < x.length; i++) sum += x[i] * x[i];
     const db = 10 * Math.log10(sum / x.length + 1e-12);
+    S.mic.calibration = micCalibration(S.mic.calibration, db, audible, x.length / rate * 1000);
     // Let the browser's WebRTC AEC do the normal work. The amplitude gate is
     // only a fallback for devices that report AEC unavailable; otherwise it
     // can clip the first syllables of a genuine barge-in.
     const fallbackEchoGate = $("speakers").checked && audible && S.mic.settings?.echoCancellation !== true;
-    S.gate = echoGate(S.gate, db, fallbackEchoGate, x.length / rate * 1000);
+    S.gate = echoGate(S.gate, db, fallbackEchoGate, x.length / rate * 1000, S.mic.calibration?.noiseDb);
     const k = rate / micRate(rate);
     const pttPass = !S.mic?.ptt || S.mic.pttPressed;
     const [y, rest] = decimate(pttPass && S.gate.pass ? x : new Float32Array(x.length), k, S.carry);
-    S.carry = rest; sendPcm(y);
+    S.carry = rest; sendPcm(y, capturedAt);
     upstreamCheck();
   };
   if (S.mic.worklet) {
@@ -328,6 +334,20 @@ function startMic() {
   });
   act("", "Microphone", `${track ? track.label || "default input" : "?"} · ${details}`);
   act("", "Capture capabilities", `AEC ${S.mic.capabilities.echoCancellation} · NS ${S.mic.capabilities.noiseSuppression} · AGC ${S.mic.capabilities.autoGainControl}`);
+  S.mic.watchdog = setInterval(() => {
+    const action = micWatchdog(S.mic, performance.now(), ctx.state, S.ws?.bufferedAmount || 0);
+    if (action === "resume_context") {
+      act("warn", "Audio capture paused", "resuming the microphone context"); ctx.resume().catch(() => {});
+    } else if (action === "recover") {
+      recoverMic();
+    } else if (action === "stalled" && !S.mic.warnedStalled) {
+      S.mic.warnedStalled = true;
+      act("bad", "Microphone stalled", "the browser stopped delivering audio; hold-to-speak or reconnect the microphone");
+    } else if (action === "backpressure" && !S.mic.warnedBackpressure) {
+      S.mic.warnedBackpressure = true;
+      act("warn", "Microphone uplink delayed", "network buffering is high; audio frames are being dropped to stay live");
+    }
+  }, 700);
   setOrb("listening", "Listening", "Speak naturally; interrupt the agent whenever you like. Tap to end.");
 }
 // the agent is audible while a LOUD buffer is still queued or played < 600 ms ago. Not "anything queued": the engine
@@ -339,10 +359,46 @@ function agentAudible(loudUntil, ctxNow, lastLoudMs, nowMs) {
 // barge-in. Learn the echo's level then and let the microphone through only when it is clearly louder (the caller
 // talking over the agent: 10 dB over the echo for 160 ms), and keep it open for a second after; else send silence.
 const GATE = { over_db: 10, open_ms: 160, hold_ms: 1000, warm_ms: 300 };
-function echoGate(g, db, audible, ms) {
+function micCalibration(c, db, audible, ms) {
+  c = c || { ms: 0, noiseDb: null, peakDb: -120, ready: false };
+  // Only learn quiet ambience. A caller's first sentence arrives before the first reply and must not become the
+  // supposed noise floor used by the speaker echo gate.
+  if (!audible && c.ms < 1200 && db < -42) {
+    c.ms += ms; c.peakDb = Math.max(c.peakDb, db);
+    c.noiseDb = c.noiseDb === null ? db : 0.85 * c.noiseDb + 0.15 * db;
+    c.ready = c.ms >= 300;
+  }
+  return c;
+}
+function micWatchdog(m, now, ctxState, buffered) {
+  if (!m) return "none";
+  if (ctxState === "suspended") return "resume_context";
+  if (now - (m.lastCapture ?? now) > 1400) return (m.recoveries || 0) < 1 ? "recover" : "stalled";
+  if (buffered > WS_BUFFER_WARN * 2) return "backpressure";
+  return "ok";
+}
+async function recoverMic() {
+  if (!S.mic || S.mic.recovering || S.closing || (S.mic.recoveries || 0) >= 1) return;
+  const mic = S.mic;
+  mic.recovering = true; mic.recoveries = (mic.recoveries || 0) + 1;
+  act("warn", "Recovering microphone", "reopening the browser audio input once");
+  [mic.node, mic.proc, mic.src].forEach((n) => n && n.disconnect && n.disconnect());
+  mic.stream?.getTracks?.().forEach((t) => t.stop());
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(mynahMicConstraints($("micDevice")?.value));
+    if (S.mic !== mic || S.closing) { stream.getTracks().forEach((t) => t.stop()); return; }
+    mic.stream = stream; mic.recovering = false; mic.warnedStalled = false; startMic();
+    act("ok", "Microphone recovered", "audio input is live again");
+  } catch (e) {
+    if (S.mic === mic) mic.recovering = false;
+    act("bad", "Microphone recovery failed", `${e.name || e}; use Hold to speak or reconnect the device`);
+  }
+}
+function echoGate(g, db, audible, ms, noiseDb = null) {
   g = g || { floor: null, warm: 0, loud: 0, hold: 0 };
   if (!audible) return { floor: g.floor, warm: 0, loud: 0, hold: 0, pass: true };
   const n = { ...g, warm: g.warm + ms };
+  if (n.floor === null && Number.isFinite(noiseDb)) n.floor = noiseDb;
   if (n.floor === null || n.warm <= GATE.warm_ms) {                  // the first 300 ms of a reply: echo only
     n.floor = n.floor === null ? db : 0.7 * n.floor + 0.3 * db;
     return { ...n, loud: 0, hold: 0, pass: false };
@@ -381,7 +437,7 @@ function upstreamCheck() {
   }
   return buffered <= WS_BUFFER_MAX;
 }
-function sendPcm(f32) {
+function sendPcm(f32, capturedAt = null) {
   if (!S.ws || S.ws.readyState !== 1) return;
   const seq = S.audioSeq++;
   if (S.mode === "mic" && !upstreamCheck()) {
@@ -399,7 +455,12 @@ function sendPcm(f32) {
   view.setUint32(0, seq, true); view.setUint32(4, pcm.length, true);
   new Uint8Array(packet, 8).set(new Uint8Array(pcm.buffer));
   S.ws.send(packet);
-  if (S.mic) S.mic.sentSamples = (S.mic.sentSamples || 0) + f32.length;
+  if (S.mic) {
+    S.mic.sentSamples = (S.mic.sentSamples || 0) + f32.length;
+    S.mic.lastSend = performance.now();
+    S.mic.captureToSendMs = capturedAt == null ? null : Math.round(S.mic.lastSend - capturedAt);
+    S.mic.lastSeq = seq;
+  }
   return true;
 }
 
@@ -415,6 +476,7 @@ function stop(reason) {
 function teardown(label) {
   if (S.demo) S.demo.cancelled = true;
   if (S.mic) {
+    if (S.mic.watchdog) clearInterval(S.mic.watchdog);
     [S.mic.node, S.mic.proc, S.mic.src].forEach((n) => n && n.disconnect && n.disconnect());
     S.mic.stream.getTracks().forEach((t) => t.stop()); S.mic = null;
   }
@@ -460,7 +522,7 @@ function onJson(m) {
     S.tools++; S.pendingTools++; $("mTools").textContent = S.tools;
     toolChip(m); act("tool", `Tool: ${m.name}`, args(m.args)); setOrb("tool", "Looking it up…", `${m.name}(${args(m.args)})`);
   } else if (ev === "tool.confirmation_required") {
-    act("warn", "Confirmation required", `${m.name}(${args(m.args)})`, {label: "Confirm", click: () => confirmTool(m.confirmation_id)});
+    act("warn", "Confirmation required", m.confirmation_summary || `${m.name}(${args(m.args)})`, {label: "Confirm", click: () => confirmTool(m.confirmation_id)});
     setOrb("confirm", "Confirm action", `Press Confirm to allow ${m.name}.`);
   } else if (ev === "tool.waiting") {
     act("warn", "Tool still running", `${m.s} s`);
@@ -543,7 +605,11 @@ function sendClientMetrics() {
   const capture = S.mic ? { sentSeconds: Math.round((S.mic.sentSamples || 0) / IN_RATE * 10) / 10,
     droppedChunks: S.mic.droppedChunks || 0, workletDroppedChunks: S.mic.workletDropped || 0,
     wsDrops: S.wsDrops || 0, micPeak: Math.round((S.mic.max || 0) * 10000) / 10000,
-    inputRatio: Number($("orb").dataset.inputRatio) || null } : {};
+    inputRatio: Number($("orb").dataset.inputRatio) || null,
+    captureAgeMs: S.mic.lastCapture ? Math.round(performance.now() - S.mic.lastCapture) : null,
+    captureToSendMs: S.mic.captureToSendMs ?? null, captureIntervalMs: S.mic.captureIntervalMs ?? null,
+    lastSeq: S.mic.lastSeq ?? null } : {};
+  if (S.rtcStats && typeof mynahRtcStats === "function") capture.rtc = S.rtcStats;
   try { S.ws.send(JSON.stringify({ type: "client.metrics", output: S.outputStats, capture })); } catch (_) { /* closing */ }
 }
 function reportOutputStats(force = false) {

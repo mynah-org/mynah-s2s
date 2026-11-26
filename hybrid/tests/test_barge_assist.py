@@ -55,3 +55,9 @@ def test_echo_words_of_the_agent_text_do_not_confirm():
     c = {"onset": 0, "frames": 4}
     assert b.decide(c, pieces(0, "il suo ordine"), agent_text="Il suo ordine è partito.") is None
     assert b.decide(c, pieces(0, "aspetti"), agent_text="Il suo ordine è partito.") == "asr_word"
+
+
+def test_no_is_a_real_interrupting_word_not_a_backchannel():
+    b = BargeAssist()
+    c = {"onset": 0, "frames": 4, "now": True}
+    assert b.decide(c, pieces(0, "no")) == "asr_word"

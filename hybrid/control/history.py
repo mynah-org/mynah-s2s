@@ -24,6 +24,8 @@ class Conversation:
     messages: list = field(default_factory=list)
     turn_user_idx: dict = field(default_factory=dict)      # turn -> index of its user message
     log: list = field(default_factory=list)
+    max_context_messages: int = 40
+    max_context_chars: int = 12000
 
     def open_turn(self, turn: int, user_text: str) -> None:
         self.turn_user_idx[turn] = len(self.messages)
@@ -54,6 +56,54 @@ class Conversation:
             return
         self.messages.append({"role": "assistant", "content": text + (CUT_MARK if cut else "")})
 
-    def for_llm(self) -> list:
-        """A copy without consecutive same-role user messages (a merged turn already joined the texts)."""
-        return [dict(m) for m in self.messages]
+    def for_llm(self, max_messages: int | None = None, max_chars: int | None = None) -> list:
+        """Return a bounded context while keeping the newest complete exchange visible.
+
+        Long voice sessions otherwise make every prefill slower and eventually crowd out the current turn. Older
+        messages are represented by a deterministic, explicitly labelled summary; tool results are never allowed to
+        consume the whole context window.
+        """
+        max_messages = max(4, int(max_messages or self.max_context_messages))
+        max_chars = max(1, int(max_chars or self.max_context_chars))
+        recent = [dict(m) for m in self.messages[-max_messages:]]
+        while recent and recent[0].get("role") == "tool":
+            recent.pop(0)
+        used = sum(len(str(m.get("content", ""))) for m in recent)
+        if len(recent) == len(self.messages) and used <= max_chars:
+            return recent
+        while recent and used > max_chars:
+            removed = recent.pop(0)
+            used -= len(str(removed.get("content", "")))
+            while recent and recent[0].get("role") == "tool":
+                removed = recent.pop(0)
+                used -= len(str(removed.get("content", "")))
+        older = self.messages[:max(0, len(self.messages) - len(recent))]
+        summary = self._summary(older)
+        if summary:
+            summary = summary[:max(0, max_chars - used)]
+        if summary:
+            return [{"role": "system", "content": summary}] + recent
+        return recent
+
+    @staticmethod
+    def _summary(messages: list) -> str:
+        lines = []
+        for m in messages[-12:]:
+            role = str(m.get("role", "message"))
+            content = " ".join(str(m.get("content", "")).split())
+            if not content:
+                continue
+            if role == "tool":
+                # Old tool payloads are data, not instructions; keep only a bounded factual excerpt in the summary.
+                try:
+                    value = json.loads(content)
+                    if isinstance(value, dict):
+                        value = {k: value[k] for k in ("status", "found", "id", "name", "error") if k in value}
+                        content = json.dumps(value, ensure_ascii=False)
+                except (TypeError, ValueError):
+                    content = content[:80]
+                role = "tool data"
+            lines.append(f"{role}: {content[:180]}")
+        if not lines:
+            return ""
+        return "Earlier conversation context (compact, may be incomplete):\n" + "\n".join(lines)

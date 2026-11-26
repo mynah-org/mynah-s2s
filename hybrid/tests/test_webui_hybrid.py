@@ -244,6 +244,33 @@ def test_browser_audio_backpressure_is_bounded_and_reported():
     assert json.loads(out) == {"underruns": 2, "underrunMs": 125, "avgLatencyMs": 20, "maxLatencyMs": 40}
 
 
+def test_mic_watchdog_calibration_timing_and_webrtc_stats_are_deterministic():
+    import re
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    root = Path(__file__).resolve().parents[2]
+    js = (root / "webui/hybrid/hybrid.js").read_text()
+    rtc = (root / "webui/hybrid/rtc-stats.js").read_text()
+    src = re.search(r"function micCalibration\(.*?\n}\n", js, re.S).group(0)
+    src += "\n" + re.search(r"function micWatchdog\(.*?\n}\n", js, re.S).group(0)
+    src += "\nconst WS_BUFFER_WARN = 64000;\n"
+    src += re.search(r"function mynahRtcStats\(.*?\n}\n", rtc, re.S).group(0)
+    src += """
+    let c = null; c = micCalibration(c, -60, false, 400); c = micCalibration(c, -20, false, 400);
+    console.log(c.ready, Math.round(c.noiseDb), micWatchdog({lastCapture: -1, recoveries: 0}, 1500, "running", 0),
+      micWatchdog({lastCapture: 1490, recoveries: 0}, 1500, "suspended", 0),
+      JSON.stringify(mynahRtcStats([{type:"inbound-rtp",kind:"audio",jitter:.012,packetsLost:2,concealedSamples:4,totalSamplesReceived:1000,jitterBufferDelay:.8,jitterBufferEmittedCount:1000},{type:"remote-inbound-rtp",kind:"audio",roundTripTime:.045}])));
+    """
+    out = subprocess.run([node, "-e", src], capture_output=True, text=True, check=True).stdout.splitlines()
+    assert out == ["true -60 recover resume_context {\"jitterMs\":12,\"packetsLost\":2,\"concealedSamples\":4,\"concealmentRate\":0.004,\"jitterBufferMs\":1,\"rttMs\":45}"]
+    assert "captureAgeMs" in js and "captureToSendMs" in js and "Recovering microphone" in js
+    assert "concealedSamples" in rtc and "jitterBufferMs" in rtc and 'rtc={k: rtc[k]' in (root / "hybrid/server/multi.py").read_text()
+
+
 def test_output_audio_worklet_has_a_bounded_ring_and_flush_path():
     root = Path(__file__).resolve().parents[2]
     worklet = (root / "webui/hybrid/output-worklet.js").read_text()
