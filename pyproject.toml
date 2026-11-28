@@ -46,7 +46,7 @@ african = [
 ]
 test = ["pytest==9.1.1"]
 # Optional browser-native transport. WebSocket remains the default and has no extra dependencies.
-webrtc = ["aiohttp>=3.10,<4", "aiortc>=1.9,<2"]
+webrtc = ["aiohttp==3.14.5", "aiortc==1.17.0"]
 
 [tool.uv]
 package = false
