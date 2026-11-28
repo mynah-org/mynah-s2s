@@ -173,10 +173,11 @@ What this repository trains, and where:
 | web UI | [`webui/README.md`](webui/README.md) |
 
 **Code layout.** The hybrid engine (both profiles) is `hybrid/`, the voicechat engine `v2/`, the web UI
-`webui/`, research and training `labs/`. Older names, still in file names and env variables: "Frankenstein v2" is the
-hybrid-multi profile's first version (`make f2*` still works), "Frankenstein v3" the hybrid-african one (`make f3*`,
-`F3_*`). `frankenstein/` holds an earlier experimental design (VoiceChat's duplex loop for timing, its Thinker in text
-mode, the Sophon Flash talker; [`frankenstein/README.md`](frankenstein/README.md)).
+`webui/`, research and training `labs/`, a header-only model architecture inspector `tools/inspect/`
+([`tools/inspect/README.md`](tools/inspect/README.md)). Older names, still in file names and env variables:
+"Frankenstein v2" is the hybrid-multi profile's first version (`make f2*` still works), "Frankenstein v3" the
+hybrid-african one (`make f3*`, `F3_*`). `frankenstein/` holds an earlier experimental design (VoiceChat's duplex loop
+for timing, its Thinker in text mode, the Sophon Flash talker; [`frankenstein/README.md`](frankenstein/README.md)).
 
 ## Research
 
