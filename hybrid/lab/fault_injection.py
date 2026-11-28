@@ -1,7 +1,7 @@
 """Deterministic offline transport faults for engine and WebUI regression tests.
 
 This module does not open sockets or touch models. It transforms timestamped test chunks so a local fake session can
-exercise delayed, bursty, dropped and disconnected audio without requiring DGX2.
+exercise delayed, bursty, dropped and disconnected audio without requiring a GPU.
 """
 
 from __future__ import annotations

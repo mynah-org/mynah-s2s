@@ -204,7 +204,7 @@ WebSocket UI or its protocol.
 
 ### LAN access with Docker Compose
 
-For a Linux GPU host such as DGX2, `compose.yaml` runs only Caddy. The engine
+For a Linux GPU host, `compose.yaml` runs only Caddy. The engine
 and bridge stay on the host, so the container does not need CUDA, model mounts,
 or the Python environment. Caddy exposes one HTTPS origin and proxies the page
 and its WebSocket while keeping ports `8787` and `8788` on localhost. This LAN
@@ -241,4 +241,4 @@ The harness uses Chromium's fake capture device, checks the permission path,
 visible mic diagnostics and page errors, and with `--expect-dialogue` waits for
 one ASR turn plus first agent audio and prints the WebUI latency/tool metrics.
 It never opens a real microphone. Run it only against an idle test server; it
-does not start DGX2.
+does not start the GPU engine.
