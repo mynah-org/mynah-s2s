@@ -1,10 +1,15 @@
 # Our African G2P rule tables (MIT)
 
-`zu.csv`, `ha.csv`, `rw.csv`, `lg.csv`, `yo.csv`: spelling -> IPA rules for Zulu, Hausa, Kinyarwanda, Luganda and
-Yoruba, read by `rule_g2p.py` (longest match left to right, lower case, hyphens dropped, an apostrophe inside a word
-read as a glottal stop; a foreign letter with a diacritic reads as its base letter). Written for this repository
-from the languages' public spelling conventions; licensed like the repository (MIT). espeak-ng reads Swahili and
-Amharic, so they keep espeak-ng.
+`zu xh sn yo ha lg rw sw am` (`<lang>.csv`): spelling -> IPA rules for Zulu, Xhosa, Shona, Yoruba, Hausa, Luganda,
+Kinyarwanda, Swahili and Amharic, read by `rule_g2p.py` (longest match left to right, lower case, hyphens dropped; an
+apostrophe is read only where a table has a row for it; a foreign letter with a diacritic reads as its base letter).
+Written for this repository from the languages' public spelling conventions; licensed like the repository (MIT).
+
+Per language, two optional files around the table: `<lang>.pre.json` (regex rewrites of the normalised spelling
+before the rules: Hausa `'y` -> `ƴ` before a leading apostrophe is stripped; Yoruba prevocalic `n` -> `N`, a table row
+read as alveolar n, so the vowel + n rows cannot take it) and `<lang>.rewrites.json` (regex rewrites of the IPA after
+the rules: Swahili syllabic nasals, Amharic sixth order and b lenition). For Hausa, `ipa_words.words_of(text, "ha")`
+also keeps a leading `'y` that would otherwise be stripped as a quote mark.
 
 The symbol choices (e.g. `ɡ`, `tʰ`, `ᵑǂ`, tone letters `˥ ˩` after the Yoruba vowel, `ä` for Yoruba *a*) follow the
 IPA the African phoneme model was first trained on, so the tables replace that G2P without retraining. Check:
@@ -13,8 +18,8 @@ IPA the African phoneme model was first trained on, so the tables replace that G
 python labs/phoneme_tts/rule_g2p.py compare --map labs/phoneme_tts/g2p/zu.csv --pairs DATA/zu --max-entries 100000
 ```
 
-Word agreement with the training IPA on the training text: zu 0.9999, ha 0.9999, rw 0.9999, lg 0.9997, yo 0.998
-(the Yoruba rest is mostly doubled tone marks in the source text).
+Before the 2026-12 review the tables reproduced the IPA the first African model was trained on (word agreement
+zu 0.9999, ha 0.9999, rw 0.9999, lg 0.9997, yo 0.998). The review fixes below deliberately depart from it.
 
 All nine African languages of the multilingual model take their training labels from these tables (relabel,
 2026-12). Swahili and Amharic were labelled by espeak-ng before. Labels are generated through `ipa_words.RuleG2P`
@@ -23,19 +28,24 @@ segmenter does not read removed. Every relabelled segment parses with the UPB fe
 clicks with ᵑ / ᶢ need feature version 2, as before.
 
 Word agreement with the earlier labels on the full training manifest (one entry per utterance, stress marks
-ignored):
+ignored; tables after the 2026-12 review fixes; the column "before review" is the first relabel):
 
-| lang | utterances | words | agreement | where the tables now differ |
-|---|---|---|---|---|
-| zu | 1,776 | 24,558 | 1.000 | |
-| xh | 2,598 | 37,321 | 0.999 | apostrophe no longer read as ʔ |
-| sn | 1,880 | 29,249 | 1.000 | |
-| yo | 1,886 | 44,332 | 1.000 | |
-| ha | 2,368 | 54,311 | 0.964 | `sh` = ʃ (the earlier labels kept the spelling) |
-| lg | 11,587 | 88,150 | 1.000 | |
-| rw | 13,495 | 89,832 | 1.000 | |
-| sw | 14,954 | 156,135 | 0.969 | syllabic m̩ / n̩ before a voiceless consonant, liquid or nasal; espeak was inconsistent (m̩koa but mkubwa) |
-| am | 2,057 | 33,451 | 0.980 | ህ = h (espeak wrote x / ç); English-like readings of Latin words dropped |
+| lang | utterances | words | agreement | before review | where the tables now differ (all intended) |
+|---|---|---|---|---|---|
+| zu | 1,776 | 24,558 | 0.686 | 1.000 | `b` = ɓ, `ng` = ŋɡ, `x` click = ǁ (lateral), `mbh` = mbʱ |
+| xh | 2,598 | 37,321 | 0.693 | 0.999 | `b` = ɓ, `ng` = ŋɡ, `nty` / `ndy` = ɲc / ɲɟ, `mbh` = mbʱ |
+| sn | 1,880 | 29,249 | 0.808 | 1.000 | `mb` / `nd` = mb / nd (not implosive), `ng` = ŋɡ |
+| yo | 1,886 | 44,332 | 0.816 | 1.000 | prevocalic `n` = n (was ŋ or taken into a nasal vowel); `ún` `ọ́n` ... = ũ˥ ɔ̃˥ (was u˥ŋ) |
+| ha | 2,368 | 54,311 | 0.947 | 0.964 | `sh` = ʃ; `ts` = t͡sʼ; `'y` = ʔʲ again (the first relabel read it as j) |
+| lg | 11,587 | 88,150 | 0.980 | 1.000 | `nny` = ɲː (was nɲ) |
+| rw | 13,495 | 89,832 | 0.846 | 1.000 | `sh` = ʃ (was s h), `ng` / `nk` = ŋɡ / ŋk, `mb` = mb (was mβ) |
+| sw | 14,954 | 156,135 | 0.968 | 0.969 | as before, plus class m̩ before ɟ ɡ d z (mji, mgeni, mdogo, mzuri) and `nk` = ŋk |
+| am | 2,057 | 33,451 | 0.963 | 0.980 | as before (ህ = h), plus ጸ / ፀ series = t͡sʼ, ሏ = lwa |
+
+Every relabelled segment parses with the UPB feature segmenter v2 (0 unknown characters in all nine languages).
+New segments: ɓ (zu, xh), ǁ ǁʰ ǁʱ (zu, replacing ǂ), t͡sʼ (ha, am), ɲː (lg), n and the tone-bearing nasal vowels
+ã˥ ã˩ ĩ˥ ĩ˩ ũ˥ ũ˩ ɛ̃˥ ɛ̃˩ ɔ̃˥ ɔ̃˩ (yo). A model trained on the earlier labels reads the old symbols: the new labels are
+for the next training run.
 
 Table fixes made for the relabel:
 - `ha`: `y` = j, `g` = ɡ, `sh` = ʃ, `ƴ` = ʔʲ.
@@ -45,20 +55,48 @@ Table fixes made for the relabel:
 - `am`: the ejective mark is ʼ (was a backtick); the Latin letters c, y and q have readings.
 - `sw`: `sw.rewrites.json` adds the syllabic nasal.
 
-Open point: a Hausa word written with a leading `'y` (for ƴ) loses the apostrophe before the rules run, so it reads as
-j (81 words).
+Fixes from the independent table review (2026-12), each covered by `test_rule_tables_review_fixes_2026_12`:
+- `zu`, `xh`: plain `b` = ɓ (implosive), `mb` = mb, `bh` = bʱ, `mbh` = mbʱ; `ng` = ŋɡ (the click rows `ngc ngq ngx`
+  stay longer matches); `zu` click letter `x` = lateral ǁ (`x xh gx nx ngx`); `xh` `nty ntyh ndy` = ɲc ɲcʰ ɲɟ.
+- `sn`: `mb` = mb, `nd` = nd (prenasalised oral stops, not implosive), with `mbh mbv ndh ndz ndzv ndy` kept as before;
+  `ng` = ŋɡ (`n'` = ŋ unchanged).
+- `rw`: `sh` = ʃ (`shw` unchanged), `nk` = ŋk, `ng` = ŋɡ, `mb` = mb (`mbw` / `mby` keep their earlier reading).
+- `lg`: `nny` = ɲː. `ha`: `ts` = t͡sʼ; `'y ’y ‘y ʼy` = ƴ (ʔʲ), also word-initially (`ha.pre.json`).
+- `sw`: `nk` = ŋk (`nkh` = nx for loans); class m̩ before ɟ ɡ d z (`mbwa mvua ndio nj ng` stay prenasalised).
+- `am`: ጸ / ፀ series = t͡sʼ (with ፂ ፄ added), ሏ = lwa, missing syllabograms added (ጬ ጯ ዠ ዤ ዧ, the ሐ ሠ ኀ ኸ ዐ ጰ
+  series), the ፣ row removed.
+- `yo`: prevocalic `n` = n; a vowel with an acute / grave before a non-prevocalic n = the tone-bearing nasal vowel;
+  the duplicate `ẹ́n` row removed.
+- Untrained tables: `ny ln ff kam wo` `ng` = ŋɡ; `wo` plain `e o` = ɛ ɔ, `ee oo` = ɛː ɔː, `ée óo` = eː oː; `ln` grave
+  vowels = low tone; `ig` apostrophe no longer read as ʔ. Their broad agreement figures below predate these fixes.
 
-## Tables for languages no model was trained on yet
+Open debt (recorded, not implemented):
+- `lg` vowel length not written before NC clusters and after C + glide (needs morphology); `ng'` that is elided
+  `nga` (read ŋ, should be ŋɡ + vowel).
+- `am` sixth order: C vs Cɨ needs a lexicon or syllabification; intervocalic b -> β policy; Latin-script spans.
+- Tone policies (unwritten tone in zu xh sn ha lg rw; Yoruba syllabic nasals m̩ n̩ with their tone, mid tone, doubled
+  marks); Swahili stress; Hausa unit labialised / palatalised velars and hooked-letter restoration.
+- `sn` whistled `sv zv tsv dzv` (labialised proxy) and `pf bv` as affricates: both wait for the feature-encoder
+  change below (a tied p͡f keeps only the labiodental place).
+- Numerals (expand per language or flag), punctuation inside words (Ethiopic comma ፣ as a boundary), foreign spans,
+  a per-word status carried through the relabel.
+- UPB feature encoder (versioning needed): v1 splits ᵑ / ᶢ click prefixes and ç into unknown segments (pin v2);
+  tied affricates keep only the release place (t͡ʃ = c͡ʃ, d͡ʒ = ɟ͡ʒ, p͡f has no bilabial onset), tied double stops
+  lose their order (k͡p = p͡k); Chao tone letters keep only the endpoints; Yoruba ä is front a + centralised.
+- The experimental Kabyle and Arabic donor G2Ps live with their research runs, not here; their review fixes are
+  versioned there (new files, new manifests) so running experiments keep their frozen labels.
+
+## Cross-check against another G2P (first written as untrained tables)
 
 `xh`, `sn`, `ny`, `ig`, `wo`, `ln`, `nso`, `ff`, `kam`, `umb`: same symbol conventions, written from each language's
 spelling. They are cross-checked on the words of the language's FLEURS transcripts against another G2P
 (`g2p_reference.py`, then `rule_g2p.py compare --pairs-json ... --broad`: a broad comparison, since another G2P
-writes other conventions). Broad word agreement and the open points:
+writes other conventions). Broad word agreement (measured before the 2026-12 review fixes) and the open points:
 
 | lang | broad agreement | open points (where the reference differs; ours kept unless noted) |
 |---|---|---|
-| xh | 0.85 | `ng` = ŋɡ (reference ŋ); `x` = ǁ (lateral click, correct for Xhosa) |
-| sn | 0.89 | `ng` = ŋɡ (reference ŋ): to check with a native speaker |
+| xh | 0.85 | `x` = ǁ (lateral click, correct for Xhosa); `ng` now ŋɡ (reference ŋ) |
+| sn | 0.89 | `ng` now ŋɡ (reference ŋ): to check with a native speaker |
 | ny | 0.97 | loanword `c` |
 | ig | 0.94 | reference drops `gb` / `kp` after `m`; tones as Yoruba (˥ ˩) |
 | wo | 0.9997 | |
@@ -76,5 +114,5 @@ A table is final for a language only after a model trained with it is scored on 
 independent reference; WikiPron code Apache-2.0, its data under Wiktionary's terms: used to measure, never copied
 into the tables). Broad word agreement: zu 0.83, xh 0.80, ha 0.87, yo 0.90, ny 0.59. Most differences are
 allophones the spelling does not write (Zulu intervocalic k as a voiced stop, Chichewa l / r) or narrow-vs-broad
-conventions. One real error found: the Yoruba table nasalises a vowel before n + vowel (o-ni read as õ-i), as the
-IPA the model was trained on does; keep it for that model, fix it (n + vowel = n) before the next training run.
+conventions. One real error found: the Yoruba table nasalised a vowel before n + vowel (o-ni read as õ-i), as the
+IPA the first model was trained on does; fixed in the 2026-12 review (n + vowel = n).
