@@ -86,6 +86,36 @@ Open debt (recorded, not implemented):
 - The experimental Kabyle and Arabic donor G2Ps live with their research runs, not here; their review fixes are
   versioned there (new files, new manifests) so running experiments keep their frozen labels.
 
+## Maturity, provenance, ambiguity
+
+Maturity levels: experimental < structurally validated (every output parses with the feature segmenter, unit tests)
+< phonologically reviewed (independent review, fixes applied) < acoustically validated (labels checked against audio)
+< training validated (a model trained on them scored on held-out audio). Phonological correctness decides a row, not
+agreement with earlier labels or espeak-ng.
+
+| tables | level today |
+|---|---|
+| zu xh sn yo ha lg rw sw am | structurally validated + phonologically reviewed (2026-12 review, fixes applied); not acoustically or training validated |
+| ny ig wo ln nso ff kam umb | experimental (reviewed; only the clear fixes applied; no audio, no training) |
+| Kabyle, Arabic donor G2Ps (v2, research runs) | experimental |
+
+Provenance: every table is our own rules, written from each language's public spelling conventions (MIT). No
+third-party table data is recorded as copied in; row-level independence is NOT VERIFIED for zu yo ha lg rw, whose
+first versions were tuned until they reproduced africa-g2p 0.3.5 output word for word. Used only to measure, never
+copied: the earlier training labels (africa-g2p 0.3.5 for zu yo ha lg rw, espeak-ng 1.51 for sw am), espeak-ng
+(symbol conventions, reference IPA), WikiPron (Wiktionary data), and the reference G2Ps of `g2p_reference.py`.
+
+Unresolved by the spelling (labels carry no claim): lexical tone where unwritten (zu xh sn ha lg rw ny ig ff kam umb;
+Yoruba mid tone and syllabic nasals), vowel and consonant length where unwritten (Hausa, Luganda before NC and after
+C + glide), Hausa hooked letters typed plain (ɓ ɗ ƙ ƴ cannot be restored from plain b d k y), Amharic sixth order
+(C vs Cɨ) and gemination, Swahili stress, dialect choices (Nguni plain-stop phonation, Wolof a / à, Northern Sotho e / o
+heights, Kamba ky / sy, Umbundu j). The default reading is documented, never presented as verified.
+
+Feature-v2 collision audit (2026-12-04, report only): the 161 distinct segments the 17 tables, their rewrites and the
+two donor G2Ps can emit map to 161 distinct UPB feature-v2 vectors (no collision; no unknown character). Collisions
+exist only against phones the tables do not emit (t͡ʃ = c͡ʃ, d͡ʒ = ɟ͡ʒ, k͡p = p͡k, ɡ͡b = b͡ɡ, a˥˩ = a˥˧˩), and pf
+written as two segments keeps both places. Encoder changes are versioned separately.
+
 ## Cross-check against another G2P (first written as untrained tables)
 
 `xh`, `sn`, `ny`, `ig`, `wo`, `ln`, `nso`, `ff`, `kam`, `umb`: same symbol conventions, written from each language's
