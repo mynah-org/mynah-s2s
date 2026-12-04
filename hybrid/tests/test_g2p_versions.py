@@ -132,3 +132,14 @@ def test_recipe_passes_a_declared_table_version_and_nothing_otherwise():
     ipa = [argv for what, argv in v2 if what.startswith("ipa ")]
     assert ipa and all(argv[-2:] == ["--g2p-tables", "v2"] for argv in ipa)
     assert R.tables_of({}) == {} and R.tables_args({}) == []
+
+
+def test_v2_drops_symbols_inside_words_as_its_training_labels_do():
+    """The v2 labels were cleaned of punctuation, digits and symbols inside words; v1 keeps main's behaviour."""
+    v2 = PF.PhonemeFrontend({"sw": "rules", "ha": "rules", "zu": "rules"}, g2p_tables="v2")
+    assert v2.ipa("sera/mkataba, ofisini,kibwebwe", "sw") == "seramkataba ofisinikibwebwe"
+    assert v2.ipa("Kasar U.S. ta", "ha") == "kasaɾ us ta"
+    assert v2.ipa("ama-“black box” 10", "zu") == "amaɓlaǀk ɓoǁ"                 # the digit-only word is dropped
+    v1 = PF.PhonemeFrontend({"ha": "rules"})
+    assert v1.ipa("Kasar U.S. ta", "ha") == "kasaɾ u.s ta"
+    assert IW.drop_symbols("ä˩wɔ̃˥") == "ä˩wɔ̃˥" and IW.drop_symbols("ʔʲa") == "ʔʲa"

@@ -90,7 +90,17 @@ class RuleG2P:
         out = [apply_rules(w, self.rules, pre=self.pre) for w in words]
         for rx, b in self.rewrites:
             out = [rx.sub(b, x) for x in out]
+        if self.version == "v2":                       # v2 labels carry no punctuation, digit or symbol inside a word
+            out = [drop_symbols(x) for x in out]
         return out
+
+
+def drop_symbols(ipa: str) -> str:
+    """A word's IPA without punctuation, digits and math / currency / other symbols (U.S. -> us, sera/mkataba ->
+    seramkataba), as the v2 training labels were cleaned; tone letters and modifier letters stay (pure)."""
+    import unicodedata
+    return "".join(c for c in ipa if not unicodedata.category(c).startswith(("P", "N"))
+                   and unicodedata.category(c) not in ("Sm", "Sc", "So"))
 
 
 def backend(lang: str, g2p: str = "espeak", g2p_tables: str | None = None):  # pragma: no cover - espeak
