@@ -77,7 +77,9 @@ class RuleG2P:
     def __init__(self, lang: str, tables=None, version: str | None = None):
         from rule_g2p import load_map
         d = Path(tables) if tables else g2p_tables_dir(version)
-        self.version = None if tables else (version or DEFAULT_G2P_TABLES)
+        known = Path(tables).resolve().parent == G2P_ROOT.resolve() and Path(tables).name in G2P_TABLES if tables \
+            else False
+        self.version = (Path(tables).name if known else None) if tables else (version or DEFAULT_G2P_TABLES)
         self.rules = load_map((d / f"{lang}.csv").read_text(encoding="utf-8"))
         rw = d / f"{lang}.rewrites.json"               # optional [[regex, replacement], ...] after the rules
         self.rewrites = [(re.compile(a), b) for a, b in json.loads(rw.read_text(encoding="utf-8"))] if rw.exists() else []
@@ -90,14 +92,13 @@ class RuleG2P:
         out = [apply_rules(w, self.rules, pre=self.pre) for w in words]
         for rx, b in self.rewrites:
             out = [rx.sub(b, x) for x in out]
-        if self.version == "v2":                       # v2 labels carry no punctuation, digit or symbol inside a word
-            out = [drop_symbols(x) for x in out]
         return out
 
 
 def drop_symbols(ipa: str) -> str:
     """A word's IPA without punctuation, digits and math / currency / other symbols (U.S. -> us, sera/mkataba ->
-    seramkataba), as the v2 training labels were cleaned; tone letters and modifier letters stay (pure)."""
+    seramkataba), as the v2 training labels were cleaned (after the tie bars: Mbit/s -> mbits, not mbit͡s); tone
+    letters and modifier letters stay (pure)."""
     import unicodedata
     return "".join(c for c in ipa if not unicodedata.category(c).startswith(("P", "N"))
                    and unicodedata.category(c) not in ("Sm", "Sc", "So"))
@@ -115,7 +116,10 @@ def backend(lang: str, g2p: str = "espeak", g2p_tables: str | None = None):  # p
 
 def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # pragma: no cover - espeak
     if isinstance(be, (AfricaG2P, RuleG2P)):
-        return [clean(x, keep_stress) for x in be.phonemize(words)]
+        out = [clean(x, keep_stress) for x in be.phonemize(words)]
+        if getattr(be, "version", None) == "v2":     # v2 labels carry no punctuation, digit or symbol inside a word
+            out = [drop_symbols(x) for x in out]     # (after clean, as the labels were made: Mbit/s -> mbits)
+        return out
     from phonemizer.separator import Separator
     out = be.phonemize(words, separator=Separator(phone="", word=" ", syllable=""), strip=True)
     return [clean(x, keep_stress) for x in out]
@@ -125,15 +129,57 @@ def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # prag
 # word split). v2: Hausa 'y is the letter ƴ, not an opening quote mark.
 KEEP_LEADING = {"v1": {}, "v2": {"ha": re.compile("^['’‘`ʼ][yY]")}}
 
+# v2 word boundaries (resolved before the G2P): double quotes are never part of a word; a single quote pair around a
+# token is a quote pair; inside a word, hyphens join (the rules drop them) and apostrophes stay apostrophes (U+02BC
+# too); any other punctuation or symbol separates words (a/b -> a, b; "ofisini,kibwebwe" -> two words). A token with
+# a digit is kept whole: it is a numeral, for the number expander or the caller to route, never split into pieces.
+V2_JOIN = "-‐‑"
+V2_APOS = "'’‘`ʼ"
+V2_QUOTES = '"“”„‟«»‹›'
+
+
+def split_token_v2(token: str, lang: str | None = None) -> list:
+    """One space-separated token -> its words under the v2 boundary rules (pure)."""
+    import unicodedata
+    t = "".join(c for c in token if c not in V2_QUOTES)
+    if any(c.isdigit() for c in t):
+        t = t.strip("".join(c for c in set(t) if unicodedata.category(c).startswith(("P", "S")) and c not in "%"))
+        return [t] if t else []
+    t = re.sub(r"^\W*?(['‘`])(.*?)(['’])\W*$", lambda m: m.group(2), t) if re.fullmatch(r"\W*['‘`].*['’]\W*", t) \
+        and len(t) > 2 else t                    # ‘yaro’ / 'yaro': a quote pair, not Hausa 'y + a final glottal stop
+    keep = KEEP_LEADING["v2"].get(lang or "")
+    parts, cur = [], ""
+    for c in t:
+        cat = unicodedata.category(c)
+        if c in V2_JOIN or c in V2_APOS:
+            cur += "'" if c == "ʼ" else c
+        elif cat.startswith("P") or cat in ("Sm", "Sc", "So"):
+            parts.append(cur); cur = ""
+        else:
+            cur += c
+    parts.append(cur)
+    out = []
+    for w in parts:
+        while w and (w[0] in V2_APOS + V2_JOIN) and not (keep and keep.match(w)):
+            w = w[1:]
+        while w and w[-1] in V2_APOS + V2_JOIN:
+            w = w[:-1]
+        if w:
+            out.append(w)
+    return out
+
 
 def words_of(text: str, lang: str | None = None, g2p_tables: str | None = None) -> list:
     """The words of a sentence: split on spaces, punctuation stripped at both ends (pure). Not a \\w regex: vowel
     signs of Devanagari and other scripts are combining marks, which \\w does not match, and would split words.
-    `lang` + `g2p_tables` keep a leading mark that is part of a letter in that language (v2: Hausa 'y)."""
+    v1 (default): exactly the split the released models were trained with. v2: boundaries resolved before the G2P
+    (split_token_v2: punctuation inside a token separates words, quotes are quotes, Hausa 'y kept)."""
     import unicodedata
-    out, keep = [], KEEP_LEADING[g2p_tables or DEFAULT_G2P_TABLES].get(lang or "")
+    if (g2p_tables or DEFAULT_G2P_TABLES) == "v2":
+        return [w for tok in text.split() for w in split_token_v2(tok, lang)]
+    out = []
     for w in text.split():
-        while w and unicodedata.category(w[0]).startswith(("P", "S")) and not (keep and keep.match(w)):
+        while w and unicodedata.category(w[0]).startswith(("P", "S")):
             w = w[1:]
         while w and unicodedata.category(w[-1]).startswith(("P", "S")):
             w = w[:-1]

@@ -70,17 +70,54 @@ def apply_rules(word: str, rules: dict, rewrites: list | None = None, pre: list 
     return unicodedata.normalize("NFC", ipa)
 
 
-def word_pairs(aligned: list, ipa: list) -> list:
+def word_pairs(aligned: list, ipa: list, stats: dict | None = None) -> list:
     """[(written word, trained IPA word)] from the aligned and IPA manifests, entries matched by audio path and words
-    one to one (pure). An entry whose word counts differ is skipped (the IPA step dropped it)."""
+    one to one (pure). An entry with no IPA row or whose word counts differ cannot be compared: it is counted in
+    ``stats`` (entries, compared, missing_path, word_count_mismatch, words), never silently dropped from the record."""
     by = {r["path"]: r for r in ipa}
+    st = stats if stats is not None else {}
+    for k in ("entries", "compared", "missing_path", "word_count_mismatch", "words"):
+        st.setdefault(k, 0)
     out = []
     for r in aligned:
+        st["entries"] += 1
         q = by.get(r["path"])
-        if q is None or len(q["words"]) != len(r["words"]):
+        if q is None:
+            st["missing_path"] += 1
             continue
+        if len(q["words"]) != len(r["words"]):
+            st["word_count_mismatch"] += 1
+            continue
+        st["compared"] += 1
+        st["words"] += len(r["words"])
         out += [(a["word"], b["word"]) for a, b in zip(r["words"], q["words"])]
     return out
+
+
+def backend_for_map(map_path, rewrites_json: str = ""):
+    """The word G2P the comparison uses for a table file: the production RuleG2P over the table's folder (its
+    ``<lang>.pre.json`` and ``<lang>.rewrites.json`` included), so compare / agreement read every word exactly as
+    labelling and serving do. ``rewrites_json`` (legacy --rewrites: plain [from, to] replacements) adds those after."""
+    import ipa_words as IW
+    p = Path(map_path)
+    be = IW.RuleG2P(p.stem.split(".")[0], tables=p.parent)
+    if rewrites_json:
+        extra = json.loads(Path(rewrites_json).read_text())
+        base = be.phonemize
+
+        def phonemize(words, separator=None, strip=True):
+            out = base(words)
+            for a, b in extra:
+                out = [x.replace(a, b) for x in out]
+            return out
+        be.phonemize = phonemize
+    return be
+
+
+def ours_of(words: list, be) -> list:
+    """The production IPA of words (ipa_words.phonemize_words: rules, pre-rules, rewrites, cleaning) (pure given be)."""
+    import ipa_words as IW
+    return IW.phonemize_words(be, list(words))
 
 
 COARSE = str.maketrans({"ɛ": "e", "ɔ": "o", "ä": "a", "ɡ": "g", "ɓ": "b", "ɗ": "d", "ʄ": "j", "ɠ": "g", "ŋ": "n",
@@ -104,13 +141,21 @@ def coarse(ipa: str) -> str:
     return "".join(c for i, c in enumerate(s) if i == 0 or c != s[i - 1])     # length / gemination as one
 
 
-def agreement(pairs: list, rules: dict, rewrites: list | None = None, top: int = 20, broad: bool = False) -> dict:
+def agreement(pairs: list, rules: dict, rewrites: list | None = None, top: int = 20, broad: bool = False,
+              pre: list | None = None, be=None) -> dict:
     """Word agreement of the rules with the trained IPA, and the most frequent differing (trained, ours) pairs
-    (pure). Words are compared after stripping punctuation the trained IPA kept."""
+    (pure). Words are compared after stripping punctuation the trained IPA kept. ``be`` (backend_for_map / RuleG2P):
+    read every word through the production path (pre-rules, regex rewrites, cleaning); else apply_rules with
+    ``pre`` (the language's pre-rules, never omitted for a table that has them) and plain ``rewrites``."""
     strip = lambda s: "".join(c for c in s if unicodedata.category(c)[0] != "P")  # noqa: E731
     same, diff = 0, Counter()
+    got = {}
+    if be is not None:
+        uniq = list(dict.fromkeys(w for w, _ in pairs))
+        got = dict(zip(uniq, ours_of(uniq, be)))
     for w, ref in pairs:
-        ours, ref = strip(apply_rules(w, rules, rewrites)), strip(unicodedata.normalize("NFC", ref))
+        o = got[w] if be is not None else apply_rules(w, rules, rewrites, pre=pre)
+        ours, ref = strip(o), strip(unicodedata.normalize("NFC", ref))
         if broad:
             ours, ref = coarse(ours), coarse(ref)
         if ours == ref:
@@ -132,7 +177,7 @@ def main() -> None:  # pragma: no cover - files
     ap.add_argument("--broad", action="store_true", help="compare broad forms (another G2P's conventions)")
     a = ap.parse_args()
     rules = load_map(Path(a.map).read_text(encoding="utf-8"))
-    rw = json.loads(Path(a.rewrites).read_text()) if a.rewrites else []
+    be = backend_for_map(a.map, a.rewrites)          # the production path, pre-rules and rewrites included
     if a.pairs_tsv:
         d = Path(a.pairs_tsv)
         pairs = [(r[0], r[1].replace(" ", "")) for r in (x.split("\t") for x in d.read_text(encoding="utf-8").splitlines())
@@ -143,8 +188,10 @@ def main() -> None:  # pragma: no cover - files
     else:
         d = Path(a.pairs)
         read = lambda p: [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()[:a.max_entries] if x.strip()]  # noqa: E731
-        pairs = word_pairs(read(d / "train_aligned.jsonl"), read(d / "train_ipa.jsonl"))
-    r = agreement(pairs, rules, rw, a.top, a.broad)
+        st: dict = {}
+        pairs = word_pairs(read(d / "train_aligned.jsonl"), read(d / "train_ipa.jsonl"), st)
+        print("PAIRS", d.name, st, flush=True)       # entries not compared are reported, not dropped silently
+    r = agreement(pairs, rules, top=a.top, broad=a.broad, be=be)
     print("AGREEMENT", d.name, r["agreement"], "words", r["words"], flush=True)
     for (ref, ours), n in r["top"]:
         print(f"DIFF {n:6d}  trained {ref!r:28} ours {ours!r}", flush=True)

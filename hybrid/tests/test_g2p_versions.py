@@ -134,12 +134,77 @@ def test_recipe_passes_a_declared_table_version_and_nothing_otherwise():
     assert R.tables_of({}) == {} and R.tables_args({}) == []
 
 
-def test_v2_drops_symbols_inside_words_as_its_training_labels_do():
-    """The v2 labels were cleaned of punctuation, digits and symbols inside words; v1 keeps main's behaviour."""
-    v2 = PF.PhonemeFrontend({"sw": "rules", "ha": "rules", "zu": "rules"}, g2p_tables="v2")
-    assert v2.ipa("sera/mkataba, ofisini,kibwebwe", "sw") == "seramkataba ofisinikibwebwe"
-    assert v2.ipa("Kasar U.S. ta", "ha") == "kasaɾ us ta"
+def test_v2_resolves_boundaries_and_drops_symbols():
+    """v2: punctuation inside a token separates words, quotes are quotes, leftovers are dropped; v1 = main."""
+    v2 = PF.PhonemeFrontend({"sw": "rules", "ha": "rules", "zu": "rules", "yo": "rules"}, g2p_tables="v2")
+    assert v2.ipa("sera/mkataba, ofisini,kibwebwe", "sw") == "sera m̩kataba ofisini kibwebwe"   # PIPE1: boundaries
+    assert v2.ipa("Kasar U.S. ta", "ha") == "kasaɾ u s ta"
+    assert v2.ipa("Mbit/s", "yo") == "mbit s"
     assert v2.ipa("ama-“black box” 10", "zu") == "amaɓlaǀk ɓoǁ"                 # the digit-only word is dropped
     v1 = PF.PhonemeFrontend({"ha": "rules"})
     assert v1.ipa("Kasar U.S. ta", "ha") == "kasaɾ u.s ta"
     assert IW.drop_symbols("ä˩wɔ̃˥") == "ä˩wɔ̃˥" and IW.drop_symbols("ʔʲa") == "ʔʲa"
+
+
+def test_v2_word_boundaries_pipe1():
+    W = IW.words_of
+    assert W("a/b ofisini,kibwebwe", "rw", "v2") == ["a", "b", "ofisini", "kibwebwe"]
+    assert W("a/b ofisini,kibwebwe", "rw") == ["a/b", "ofisini,kibwebwe"]                     # v1 untouched
+    assert W("‘yaro’ 'yan ‘yar. jamaʼa", "ha", "v2") == ["yaro", "'yan", "‘yar", "jama'a"]    # quote pair vs 'y
+    assert W("ama-“black box” — n'anga y’imyaka", "zu", "v2") == ["ama-black", "box", "n'anga", "y’imyaka"]
+    assert W("10,000 3.5 (12)", "sw", "v2") == ["10,000", "3.5", "12"]                       # numerals kept whole
+
+
+def test_label_words_outcomes_keep_word_ids():
+    import label_words as LW
+    be = IW.RuleG2P("ha", version="v2")
+    got = LW.analyse("‘yaro’ jamaʼa 'yan U.S. 12 —", "ha", be)
+    assert [(w.id, w.status, w.ipa) for w in got] == [
+        (0, "ok", "jaɾo"), (1, "ok", "d͡ʒamaʔa"), (2, "ok", "ʔʲan"), (3, "split", "u s"), (4, "numeral", "")]
+    assert not LW.usable(got)                                         # a numeral without an expander: routed out
+    sw = LW.analyse("watu 10", "sw", IW.RuleG2P("sw", version="v2"), expand=lambda t, lang: "kumi")
+    assert [(w.status, w.ipa) for w in sw] == [("ok", "watu"), ("expanded", "kumi")] and LW.usable(sw)
+
+
+def test_ipa_structure_up3():
+    import ipa_structure as S
+    for bad, code in (("͡", "tie"), ("p͡", "tie"), ("ː", "baseless"), ("ᵑ", "click_prefix"), ("aʼ", "ejective_vowel"),
+                      ("", "empty"), ("u.s", "foreign_char"), ("˥a", "baseless")):
+        assert code in S.problems(bad), bad
+    for ok in ("t͡ʃ", "t͡sʼ", "ᵑǁʱa", "ᶢǁʱa", "kʼa", "ä˩wɔ̃˥", "ŋ˥", "ɲːo", "mbʱa", "k͡pɛ˩", "m̩ɟi", "ʔʲan"):
+        assert S.problems(ok) == [], ok
+
+
+def test_v2_fixture_labels_are_structurally_valid():
+    import ipa_structure as S
+    for lang in ("zu", "xh", "sn", "yo", "ha", "lg", "rw", "sw", "am"):
+        be = IW.RuleG2P(lang, version="v2")
+        words = [w for w, _ in FIXTURE["words"][lang] if not any(c.isdigit() for c in w)]
+        bad = {w: S.problems(x) for w, x in zip(words, IW.phonemize_words(be, words)) if x and S.problems(x)}
+        assert not {w: p for w, p in bad.items() if p != ["baseless"] or len(w) > 1}, (lang, bad)
+
+
+def test_compare_path_reads_words_like_production_pipe2():
+    """rule_g2p compare / agreement read every word through the production RuleG2P path, pre-rules included."""
+    import rule_g2p as G
+    for v in ("v1", "v2"):
+        for csvp in sorted((LAB / "g2p" / v).glob("*.csv")):
+            lang = csvp.stem
+            words = [w for w, _ in FIXTURE["words"][lang]] + ["inú", "'yan", "umsebenzi", "abantu"]
+            assert G.ours_of(words, G.backend_for_map(csvp)) == IW.phonemize_words(IW.RuleG2P(lang, version=v), words)
+    be = G.backend_for_map(LAB / "g2p" / "v2" / "ha.csv")
+    r = G.agreement([("'yan", "ʔʲan"), ("tsuntsu", "t͡sʼunt͡sʼu")], {}, be=be)
+    assert r["agreement"] == 1.0
+    pre = G.load_pre((LAB / "g2p" / "v2" / "ha.pre.json").read_text())
+    rules = G.load_map((LAB / "g2p" / "v2" / "ha.csv").read_text())
+    assert G.apply_rules("'yan", rules, pre=pre) == "ʔʲan" != G.apply_rules("'yan", rules)   # without pre: wrong
+
+
+def test_word_pairs_counts_what_it_cannot_compare():
+    import rule_g2p as G
+    al = [{"path": "a", "words": [{"word": "x"}]}, {"path": "b", "words": [{"word": "y"}]},
+          {"path": "c", "words": [{"word": "z"}, {"word": "w"}]}]
+    ipa = [{"path": "a", "words": [{"word": "X"}]}, {"path": "c", "words": [{"word": "Z"}]}]
+    st = {}
+    assert G.word_pairs(al, ipa, st) == [("x", "X")]
+    assert st == {"entries": 3, "compared": 1, "missing_path": 1, "word_count_mismatch": 1, "words": 1}
