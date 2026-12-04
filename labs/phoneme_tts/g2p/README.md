@@ -16,6 +16,25 @@ python labs/phoneme_tts/rule_g2p.py compare --map labs/phoneme_tts/g2p/zu.csv --
 Word agreement with the training IPA on the training text: zu 0.9999, ha 0.9999, rw 0.9999, lg 0.9997, yo 0.998
 (the Yoruba rest is mostly doubled tone marks in the source text).
 
+Re-measured on the full multilingual training manifest, one entry per utterance. The tables now generate these
+languages' training labels directly (relabel, 2026-12):
+
+| lang | utterances | words | word agreement with the earlier labels | difference |
+|---|---|---|---|---|
+| zu | 1,776 | 24,155 | 0.9993 | |
+| yo | 1,886 | 42,656 | 0.9989 | doubled tone marks |
+| lg | 11,587 | 86,863 | 0.9999 | |
+| rw | 13,495 | 87,964 | 0.9999 | |
+| ha | 2,368 | 53,802 | 0.964 | deliberate: `sh` = ʃ; earlier labels kept the spelling `sh` |
+
+Table fixes made for that relabel:
+- `ha`: `y` = j, `g` = ɡ, `sh` = ʃ, `ƴ` = ʔʲ.
+- `lg`: an apostrophe marks elision and is dropped, not read as a glottal stop; `ng'` = ŋ.
+- `rw`: the apostrophe marks elision and is dropped.
+
+Open point: a Hausa word written with a leading `'y` (for ƴ) loses the apostrophe before the rules run, so it reads as
+j (81 words).
+
 ## Tables for languages no model was trained on yet
 
 `xh`, `sn`, `ny`, `ig`, `wo`, `ln`, `nso`, `ff`, `kam`, `umb`: same symbol conventions, written from each language's
