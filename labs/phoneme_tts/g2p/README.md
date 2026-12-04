@@ -16,21 +16,34 @@ python labs/phoneme_tts/rule_g2p.py compare --map labs/phoneme_tts/g2p/zu.csv --
 Word agreement with the training IPA on the training text: zu 0.9999, ha 0.9999, rw 0.9999, lg 0.9997, yo 0.998
 (the Yoruba rest is mostly doubled tone marks in the source text).
 
-Re-measured on the full multilingual training manifest, one entry per utterance. The tables now generate these
-languages' training labels directly (relabel, 2026-12):
+All nine African languages of the multilingual model take their training labels from these tables (relabel,
+2026-12). Swahili and Amharic were labelled by espeak-ng before. Labels are generated through `ipa_words.RuleG2P`
+(rules, then the regex rewrites, then the usual cleaning), with punctuation and symbols the phonetic-feature
+segmenter does not read removed. Every relabelled segment parses with the UPB feature segmenter. Zulu and Xhosa
+clicks with ᵑ / ᶢ need feature version 2, as before.
 
-| lang | utterances | words | word agreement with the earlier labels | difference |
+Word agreement with the earlier labels on the full training manifest (one entry per utterance, stress marks
+ignored):
+
+| lang | utterances | words | agreement | where the tables now differ |
 |---|---|---|---|---|
-| zu | 1,776 | 24,155 | 0.9993 | |
-| yo | 1,886 | 42,656 | 0.9989 | doubled tone marks |
-| lg | 11,587 | 86,863 | 0.9999 | |
-| rw | 13,495 | 87,964 | 0.9999 | |
-| ha | 2,368 | 53,802 | 0.964 | deliberate: `sh` = ʃ; earlier labels kept the spelling `sh` |
+| zu | 1,776 | 24,558 | 1.000 | |
+| xh | 2,598 | 37,321 | 0.999 | apostrophe no longer read as ʔ |
+| sn | 1,880 | 29,249 | 1.000 | |
+| yo | 1,886 | 44,332 | 1.000 | |
+| ha | 2,368 | 54,311 | 0.964 | `sh` = ʃ (the earlier labels kept the spelling) |
+| lg | 11,587 | 88,150 | 1.000 | |
+| rw | 13,495 | 89,832 | 1.000 | |
+| sw | 14,954 | 156,135 | 0.969 | syllabic m̩ / n̩ before a voiceless consonant, liquid or nasal; espeak was inconsistent (m̩koa but mkubwa) |
+| am | 2,057 | 33,451 | 0.980 | ህ = h (espeak wrote x / ç); English-like readings of Latin words dropped |
 
-Table fixes made for that relabel:
+Table fixes made for the relabel:
 - `ha`: `y` = j, `g` = ɡ, `sh` = ʃ, `ƴ` = ʔʲ.
-- `lg`: an apostrophe marks elision and is dropped, not read as a glottal stop; `ng'` = ŋ.
-- `rw`: the apostrophe marks elision and is dropped.
+- `lg`, `rw`, `zu`, `xh`, `yo`: an apostrophe is dropped, not read as a glottal stop. It marks elision in these
+  orthographies or is a quote mark.
+- `lg`: `ng'` = ŋ; the look-alike letters ղ and η read as ŋ.
+- `am`: the ejective mark is ʼ (was a backtick); the Latin letters c, y and q have readings.
+- `sw`: `sw.rewrites.json` adds the syllabic nasal.
 
 Open point: a Hausa word written with a leading `'y` (for ƴ) loses the apostrophe before the rules run, so it reads as
 j (81 words).
