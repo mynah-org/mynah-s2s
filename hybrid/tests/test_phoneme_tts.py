@@ -242,40 +242,27 @@ def test_our_african_rule_tables_read_known_words():
 
 
 def test_v2_rule_tables_read_known_words():
+    """v2 tables of xh sn sw am (the zu yo ha lg rw packs: test_g2p_v2_packs.py)."""
     import ipa_words as IW
-    cases = {"zu": [("ngenxa", "ŋɡeᵑǁa"), ("ukuthi", "ukutʰi"), ("indlela", "inɮela"), ("njengoba", "ɲd͡ʒeŋɡoɓa")],
-             "ha": [("cikin", "t͡ʃikin"), ("tare", "taɾe"), ("ƙetare", "kʼetaɾe")],
-             "rw": [("cyane", "cane"), ("abantu", "aβantu"), ("ibyo", "ibɟo"), ("umwe", "umŋe")],
-             "lg": [("abaana", "abaːna"), ("nnyo", "ɲːo"), ("gye", "ɡje")],
-             "yo": [("àwọn", "ä˩wɔ̃"), ("ní", "ni˥"), ("wọ́n", "wɔ̃˥"), ("pẹ̀lú", "k͡pɛ˩lu˥"), ("kan", "kã")]}
+    cases = {"xh": [("abantu", "aɓantu"), ("ingoma", "iŋɡoma")], "sw": [("mji", "m̩ɟi")]}
     for lang, pairs in cases.items():
         be = IW.RuleG2P(lang, version="v2")
         assert IW.phonemize_words(be, [w for w, _ in pairs]) == [p for _, p in pairs], lang
 
 
 def test_rule_tables_review_fixes_2026_12():
-    """One case per fix of the 2026-12 independent table review (tables v2), and the neighbours each fix must leave
-    alone."""
+    """One case per fix of the 2026-12 independent table review (tables v2: xh sn sw am and the untrained tables; zu
+    yo ha lg rw are the clean-room packs, tested by test_g2p_v2_packs.py)."""
     import ipa_words as IW
     cases = {
-        "zu": [("abantu", "aɓantu"), ("imbali", "imbali"), ("umbhalo", "umbʱalo"), ("bhala", "bʱala"),
-               ("ingane", "iŋɡane"), ("inkosi", "iŋkosi"), ("ukuxoxa", "ukuǁoǁa"), ("Xhosa", "ǁʰosa"),
-               ("gxa", "ᶢǁʱa"), ("nxa", "ᵑǁa"), ("ngxa", "ᵑǁʱa"), ("ngcono", "ᵑǀʱono"), ("iqanda", "iǃanda")],
         "xh": [("abantu", "aɓantu"), ("lombhali", "lombʱali"), ("ingoma", "iŋɡoma"), ("intyatyambo", "iɲcacambo"),
                ("ndyebo", "ɲɟeɓo"), ("ntyhila", "ɲcʰila"), ("xa", "ǁa"), ("ngqa", "ᵑǃʱa")],
         "sn": [("mbudzi", "mbud͡zi"), ("ndima", "ndima"), ("ngoma", "ŋɡoma"), ("n'anga", "ŋaŋɡa"),
                ("ndzvi", "nd͡zʷi"), ("mbva", "mbva"), ("ndhiri", "ndiɾi"), ("baba", "ɓaɓa"), ("kupfuura", "kupfuuɾa")],
-        "rw": [("ishuri", "iʃuɾi"), ("shwa", "ʃkwa"), ("inka", "iŋka"), ("ingoma", "iŋɡoma"), ("imbere", "imbeɾe"),
-               ("imbwa", "imbɡa"), ("mbyo", "mbɟo"), ("abantu", "aβantu")],
-        "lg": [("nnyo", "ɲːo"), ("nyabo", "ɲabo")],
-        "ha": [("'yan", "ʔʲan"), ("‘yar", "ʔʲaɾ"), ("'ya'ya", "ʔʲaʔʲa"), ("shari'a", "ʃaɾiʔa"), ("yaro", "jaɾo"),
-               ("tsuntsu", "t͡sʼunt͡sʼu")],
         "sw": [("mji", "m̩ɟi"), ("mgeni", "m̩ɡeni"), ("mdogo", "m̩doɡo"), ("mzuri", "m̩zuri"), ("mbwa", "mbwa"),
                ("mvua", "mvua"), ("mtu", "m̩tu"), ("ndio", "ndio"), ("benki", "beŋki"), ("Tutankhamuni", "tutanxamuni")],
         "am": [("ፀሐይ", "t͡sʼəhaj"), ("ጸሎት", "t͡sʼəlot"), ("ብሏል", "bɨlwal"), ("ፂ", "t͡sʼi"), ("ጬ", "t͡ʃʼe"), ("ዠ", "ʒə"),
                ("ይህ", "jɨh")],
-        "yo": [("inú", "inu˥"), ("ọ̀nà", "ɔ˩nä˩"), ("fún", "fũ˥"), ("wọn", "wɔ̃"), ("ìyàn", "i˩jã˩"), ("ń", "ŋ˥"),
-               ("nínú", "ni˥nu˥")],
         "wo": [("réew", "reːw"), ("góor", "ɡoːr"), ("jàng", "ɟaŋɡ")],
         "ln": [("mɔ̀tɔ", "mɔ˩tɔ"), ("ngomba", "ŋɡomba")],
         "ny": [("ngoma", "ŋɡoma"), ("ng'ombe", "ŋombe")],

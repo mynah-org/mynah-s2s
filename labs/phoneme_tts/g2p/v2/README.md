@@ -3,6 +3,11 @@
 The tables of the next models (`g2p_tables: v2`); provenance and per-language status: `PROVENANCE.md`. The
 released models use the frozen `../v1/`.
 
+**zu yo ha lg rw are the clean-room packs (2026-12-04): their rules, provenance, ambiguities and fixtures are in
+`packs/<lang>/` and `packs/REPORT.md`.** The review notes below about these five languages describe the earlier
+(placeholder) tables they replaced and are kept as history; they apply as written to xh sn sw am and the untrained
+tables.
+
 `zu xh sn yo ha lg rw sw am` (`<lang>.csv`): spelling -> IPA rules for Zulu, Xhosa, Shona, Yoruba, Hausa, Luganda,
 Kinyarwanda, Swahili and Amharic, read by `rule_g2p.py` (longest match left to right, lower case, hyphens dropped; an
 apostrophe is read only where a table has a row for it; a foreign letter with a diacritic reads as its base letter).

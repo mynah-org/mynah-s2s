@@ -7,12 +7,14 @@ in its manifest (and its profile), and ships its own `lexicon/` rebuilt with the
 **Independent implementation.** v2 is to be an implementation written independently of any third-party G2P, row by
 row from each language's public spelling conventions.
 
-> **PLACEHOLDER — zu, yo, ha, lg, rw.** The tables of these five languages are, for now, the reviewed tables of
-> 2026-12 (v1 lineage plus the review fixes). Their first versions were tuned to reproduce africa-g2p 0.3.5 output,
-> so their independence is NOT VERIFIED. They will be **replaced** by a separately developed clean-room
-> implementation before any v2 model is released; until then they are for experiments only (e.g. the matched
-> label-source micro-training) and must not ship with a model. Replacing them changes labels: every manifest,
-> lexicon and evaluation made with these placeholders is regenerated with the replacement.
+**zu, yo, ha, lg, rw: independent clean-room implementation (integrated 2026-12-04).** Written in isolation from
+the earlier tables, the earlier training labels and any third-party G2P table, from each language's public spelling
+conventions; per-rule-group sources in `packs/<lang>/PROVENANCE.md`, unresolved readings in
+`packs/<lang>/AMBIGUITY.md` (with per-word flags, `packs/tools/flags.py`), fixtures in `packs/<lang>/fixtures.tsv`
+(build record: `packs/REPORT.md`, `packs/tools/`). Passed an independent review (791 tests, 0 unknown characters and
+0 feature collisions under UPB feature v2). They replace the placeholder tables of the first v2 draft (v1 lineage +
+review fixes), which no model was trained on. Yoruba: `yo.pre.json` is the default; `packs/yo/yo.pre.fullymarked.json`
+is an alternative only for a corpus declared fully tone-marked (not loaded by RuleG2P).
 
 ## Status per language
 
@@ -22,11 +24,11 @@ feature segmenter, unit tests) < phonologically reviewed (independent review, fi
 
 | lang | origin of the current table | maturity | note |
 |---|---|---|---|
-| zu | PLACEHOLDER (v1 lineage + review fixes) | structurally validated + phonologically reviewed | to be replaced (clean room) |
-| yo | PLACEHOLDER (v1 lineage + review fixes) | structurally validated + phonologically reviewed | to be replaced (clean room) |
-| ha | PLACEHOLDER (v1 lineage + review fixes) | structurally validated + phonologically reviewed | to be replaced (clean room) |
-| lg | PLACEHOLDER (v1 lineage + review fixes) | structurally validated + phonologically reviewed | to be replaced (clean room) |
-| rw | PLACEHOLDER (v1 lineage + review fixes) | structurally validated + phonologically reviewed | to be replaced (clean room) |
+| zu | clean-room pack (`packs/zu/`) | structurally validated + phonologically reviewed | flags: `packs/tools/flags.py` |
+| yo | clean-room pack (`packs/yo/`) | structurally validated + phonologically reviewed | flags: `packs/tools/flags.py` |
+| ha | clean-room pack (`packs/ha/`) | structurally validated + phonologically reviewed | flags: `packs/tools/flags.py` |
+| lg | clean-room pack (`packs/lg/`) | structurally validated + phonologically reviewed | flags: `packs/tools/flags.py` |
+| rw | clean-room pack (`packs/rw/`) | structurally validated + phonologically reviewed | flags: `packs/tools/flags.py` |
 | xh | written for this repository + review fixes | structurally validated + phonologically reviewed | |
 | sn | written for this repository + review fixes | structurally validated + phonologically reviewed | |
 | sw | written for this repository + review fixes (`sw.rewrites.json`) | structurally validated + phonologically reviewed | replaces espeak-ng labels; no word stress |

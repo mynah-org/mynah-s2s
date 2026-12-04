@@ -1,0 +1,14 @@
+[
+ [
+  "[^\\w'ʼ̀-ͯ]+",
+  ""
+ ],
+ [
+  "^um(?=[bcdfghjklnpqrstvxz])",
+  "uM"
+ ],
+ [
+  "^(ngu|no|ngo|njengo|lo|wo|yo|zo|so|bo|e)m(?=[cdghjklnqrstxz])",
+  "\\1M"
+ ]
+]
