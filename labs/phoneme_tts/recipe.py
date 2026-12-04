@@ -85,10 +85,12 @@ def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", b
     langs = languages_until(profile, stage)
     sdir = work / stage
     cmds = []
+    tab = tables_args(profile)
     for lang in st["add"]:
-        cmds += data_cmds(lang, profile["languages"][lang], work / "data" / lang, python, omni, omni_tokenizer)
+        cmds += data_cmds(lang, {**profile["languages"][lang], **tables_of(profile)}, work / "data" / lang, python,
+                          omni, omni_tokenizer)
     for lang, spec in (st.get("extra") or {}).items():          # a second data source for a language already in
-        base = profile["languages"][lang]
+        base = {**profile["languages"][lang], **tables_of(profile)}
         cmds += data_cmds(lang, {**base, **spec}, work / "data" / f"{lang}.{spec['source']}", python, omni,
                           omni_tokenizer)
     weights = {**{k: v for s in profile["stages"][:stage_index(profile, stage) + 1] for k, v in
@@ -105,7 +107,7 @@ def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", b
                 cmds.append((f"ipa {x} {split} stress", [python, str(HERE / "ipa_words.py"),
                                                           str(d / f"{split}_aligned.jsonl"), str(d / f"{split}{name}.jsonl"),
                                                           "--lang", x, "--g2p", profile["languages"][x].get("g2p", "espeak"),
-                                                          "--keep-stress"]))
+                                                          "--keep-stress"] + tab))
     cmds.append(("mix", ["mix", str(sdir), f"--name={name}"] + [f"{d}={weights.get(x, 1.0)}" for d, x in dirs]))
     cmds.append(("config", [python, str(HERE / "smoke_config.py"), "--repo", trainer_repo, "--weights", base_weights,
                             "--train", str(sdir / "train_ipa.jsonl"), "--valid", str(sdir / "valid_ipa.jsonl"),
@@ -113,7 +115,7 @@ def plan(profile: dict, work: Path, stage: str, trainer_repo: str = "TRAINER", b
                             "--n-bins", str(t.get("n_bins", 4000)), "--lang", ",".join(x for x in langs if x in sample_langs()),
                             "--g2p", profile["languages"][(st["add"] or langs)[0]].get("g2p", "espeak"),
                             "--out-dir", str(sdir), "--steps", str(st["to_step"]), "--batch", str(t.get("batch", 32)),
-                            "--every", str(t.get("every", 500))] + (["--lr", str(st["lr"])] if "lr" in st else [])
+                            "--every", str(t.get("every", 500))] + (["--lr", str(st["lr"])] if "lr" in st else []) + tab
                            + (["--keep-stress"] if stress else [])))
     src = resume or st.get("from", "base")
     ck = checkpoint_of(src, work)
@@ -147,8 +149,19 @@ def data_cmds(lang: str, L: dict, d: Path, python: str, omni: str, omni_tokenize
             argv = [python, "-m", "training.scripts.align_data", src, dst, "--model", L["aligner"], "--device", "cuda"]
         cmds.append((f"align {lang} {split}", argv))
         cmds.append((f"ipa {lang} {split}", [python, str(HERE / "ipa_words.py"), dst, str(d / f"{split}_ipa.jsonl"),
-                                             "--lang", lang, "--g2p", L.get("g2p", "espeak")]))
+                                             "--lang", lang, "--g2p", L.get("g2p", "espeak")] + tables_args(L)))
     return cmds
+
+
+def tables_of(spec: dict) -> dict:
+    """{"g2p_tables": v} when a profile (or a language spec built from it) declares its rule-table version, else {}:
+    a profile without it labels with v1, the released models' tables, and its commands stay as they were (pure)."""
+    return {"g2p_tables": spec["g2p_tables"]} if spec.get("g2p_tables") else {}
+
+
+def tables_args(spec: dict) -> list:
+    """["--g2p-tables", v] for a spec that declares a rule-table version, else [] (pure)."""
+    return ["--g2p-tables", spec["g2p_tables"]] if spec.get("g2p_tables") else []
 
 
 def stage_index(profile: dict, stage: str) -> int:

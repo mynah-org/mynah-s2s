@@ -2,7 +2,8 @@
 
 The G2P is the model's word tables (``<model>/lexicon/<lang>.tsv``, or --phoneme-lexicon DIR): a language served
 through espeak-ng needs its table, since nothing GPL is imported into the engine's process; the African rule tables
-(ours, MIT) and africa-g2p stay usable as the fallback for words a table lacks."""
+(ours, MIT) of the model's own version (manifest.json "g2p_tables", default v1 = the released models' tables) and
+africa-g2p stay usable as the fallback for words a table lacks."""
 
 from __future__ import annotations
 
@@ -36,7 +37,8 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
     from hybrid.tts.phonemes import frontend as PF
     from hybrid.tts.phonemes.batch import DEFAULTS, PhonemeBatchTTS
     from hybrid.tts.phonemes.inproc import InProcPhonemeTalker
-    from hybrid.tts.phonemes.server import check_manifest, manifest_keep_stress, parse_voices, resolve_voice
+    from hybrid.tts.phonemes.server import (check_manifest, manifest_g2p_tables, manifest_keep_stress, parse_voices,
+                                            resolve_voice)
     model = a.phoneme_model or os.environ.get(PHONEME_ENV[mode], "")
     if not model:
         raise SystemExit(f"--talker-mode {mode} needs --phoneme-model DIR or {PHONEME_ENV[mode]}")
@@ -45,21 +47,22 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
     g2p = {c: PF.parse_g2p(a.phoneme_g2p, profile)[c] for c in langs}
     root = Path(lexicon_dir(a, model))
     tables = {p.stem for p in root.glob("*.tsv")} if root.is_dir() else set()
-    rule_dir = Path(PF.LAB) / "g2p"
+    g2p_tables = manifest_g2p_tables(model)            # the tables the model was trained on (v1 when undeclared)
+    rule_dir = PF.rule_tables_dir(g2p_tables)
     plan, missing = g2p_plan(g2p, tables, {p.stem for p in rule_dir.glob("*.csv")} if rule_dir.is_dir() else set())
     if missing:
         raise SystemExit(f"phoneme talker in the single runtime: no word table for {missing} under {root} "
                          "(espeak-ng is not loaded into the engine; run the model setup again, or --runtime procs)")
-    backends, front_g2p = dict(PF.BACKENDS), {}
+    backends, front_g2p = dict(PF.backends_for(g2p_tables)), {}
     for lang, (name, fb) in plan.items():
         if name == "lexicon":
             key = f"lexicon+{fb}" if fb else "lexicon"
-            backends.setdefault(key, PF.lexicon_factory(root, fb))
+            backends.setdefault(key, PF.lexicon_factory(root, fb, g2p_tables))
             front_g2p[lang] = key
         else:
             front_g2p[lang] = name
     keep_stress = bool(getattr(a, "phoneme_keep_stress", False)) or manifest_keep_stress(model)
-    front = PF.PhonemeFrontend(front_g2p, backends=backends, keep_stress=keep_stress)
+    front = PF.PhonemeFrontend(front_g2p, backends=backends, keep_stress=keep_stress, g2p_tables=g2p_tables)
     for c in langs:
         front.backend(c)                                  # every table read now: a broken one fails at start
     emit_frames = max(1, int(round(a.phoneme_emit_ms / 1000 * 12.5)))
@@ -79,5 +82,5 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
         except Exception as e:  # noqa: BLE001
             print(f"phoneme talker: no default voice for {c}: {e}", file=sys.stderr, flush=True)
     t.ready.update({"model": str(model), "g2p": {k: v[0] + (f"+{v[1]}" if v[1] else "") for k, v in plan.items()},
-                    "lexicon": str(root), "keep_stress": keep_stress, **getattr(tts, "info", {})})
+                    "lexicon": str(root), "g2p_tables": g2p_tables, "keep_stress": keep_stress, **getattr(tts, "info", {})})
     return t

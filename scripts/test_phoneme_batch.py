@@ -161,7 +161,7 @@ def main() -> None:  # pragma: no cover - GPU
     import torch
     from hybrid.tts.phonemes.batch import PhonemeBatchTTS
     from hybrid.tts.phonemes.frontend import PhonemeFrontend, parse_g2p, served, setup_espeak
-    from hybrid.tts.phonemes.server import parse_voices, resolve_voice
+    from hybrid.tts.phonemes.server import manifest_g2p_tables, parse_voices, resolve_voice
     report: dict = {"args": vars(a)}
     g2p = parse_g2p(a.g2p, a.profile)
     a.langs_list = list(served(a.langs, g2p))
@@ -169,7 +169,8 @@ def main() -> None:  # pragma: no cover - GPU
     if "espeak" in {g2p[c] for c in a.langs_list}:
         es = setup_espeak()
         check(report, "espeak", not es["warning"], **es)
-    front = PhonemeFrontend({c: g2p[c] for c in a.langs_list}, keep_stress=a.keep_stress)
+    g2p_tables = manifest_g2p_tables(a.model)                  # the model's rule-table version (v1 if undeclared)
+    front = PhonemeFrontend({c: g2p[c] for c in a.langs_list}, keep_stress=a.keep_stress, g2p_tables=g2p_tables)
     from hybrid.tts.phonemes.frontend import _ipa_words
     ipa_words = _ipa_words()                                     # labs/phoneme_tts/ipa_words.py
     rows = []                                                    # (lang, i, text, ipa)
@@ -177,7 +178,7 @@ def main() -> None:  # pragma: no cover - GPU
         for i, s in enumerate(sentences(lang, a.n)):
             ipa = front.ipa(s, lang)
             rows.append((lang, i, s, ipa))
-            same = ipa == ipa_words.to_ipa(s, lang, keep_stress=a.keep_stress, g2p=g2p[lang])
+            same = ipa == ipa_words.to_ipa(s, lang, keep_stress=a.keep_stress, g2p=g2p[lang], g2p_tables=g2p_tables)
             report.setdefault("ipa", []).append({"lang": lang, "text": s, "ipa": ipa, "same_as_training": same})
     check(report, "frontend", all(x["same_as_training"] for x in report["ipa"]) and all(r[3] for r in rows),
           rows=len(rows), langs=a.langs_list)

@@ -229,6 +229,19 @@ def test_espeak_ipa_parse_and_trained_form():
 
 
 def test_our_african_rule_tables_read_known_words():
+    """v1 (the released models' tables, the default): as on main before the tables were versioned."""
+    import ipa_words as IW
+    cases = {"zu": [("ngenxa", "nɡeᵑǂa"), ("ukuthi", "ukutʰi"), ("indlela", "inɮela"), ("njengoba", "ɲd͡ʒenɡoba")],
+             "ha": [("cikin", "t͡ʃikin"), ("tare", "taɾe"), ("ƙetare", "kʼetaɾe")],
+             "rw": [("cyane", "cane"), ("abantu", "aβantu"), ("ibyo", "ibɟo"), ("umwe", "umŋe")],
+             "lg": [("abaana", "abaːna"), ("nnyo", "nɲo"), ("gye", "ɡje")],
+             "yo": [("àwọn", "ä˩wɔ̃"), ("ní", "ŋi˥"), ("wọ́n", "wɔ˥ŋ"), ("pẹ̀lú", "k͡pɛ˩lu˥"), ("kan", "kã")]}
+    for lang, pairs in cases.items():
+        for be in (IW.RuleG2P(lang), IW.RuleG2P(lang, version="v1")):
+            assert IW.phonemize_words(be, [w for w, _ in pairs]) == [p for _, p in pairs], lang
+
+
+def test_v2_rule_tables_read_known_words():
     import ipa_words as IW
     cases = {"zu": [("ngenxa", "ŋɡeᵑǁa"), ("ukuthi", "ukutʰi"), ("indlela", "inɮela"), ("njengoba", "ɲd͡ʒeŋɡoɓa")],
              "ha": [("cikin", "t͡ʃikin"), ("tare", "taɾe"), ("ƙetare", "kʼetaɾe")],
@@ -236,12 +249,13 @@ def test_our_african_rule_tables_read_known_words():
              "lg": [("abaana", "abaːna"), ("nnyo", "ɲːo"), ("gye", "ɡje")],
              "yo": [("àwọn", "ä˩wɔ̃"), ("ní", "ni˥"), ("wọ́n", "wɔ̃˥"), ("pẹ̀lú", "k͡pɛ˩lu˥"), ("kan", "kã")]}
     for lang, pairs in cases.items():
-        be = IW.RuleG2P(lang)
+        be = IW.RuleG2P(lang, version="v2")
         assert IW.phonemize_words(be, [w for w, _ in pairs]) == [p for _, p in pairs], lang
 
 
 def test_rule_tables_review_fixes_2026_12():
-    """One case per fix of the 2026-12 independent table review, and the neighbours each fix must leave alone."""
+    """One case per fix of the 2026-12 independent table review (tables v2), and the neighbours each fix must leave
+    alone."""
     import ipa_words as IW
     cases = {
         "zu": [("abantu", "aɓantu"), ("imbali", "imbali"), ("umbhalo", "umbʱalo"), ("bhala", "bʱala"),
@@ -267,16 +281,17 @@ def test_rule_tables_review_fixes_2026_12():
         "ny": [("ngoma", "ŋɡoma"), ("ng'ombe", "ŋombe")],
         "ig": [("n'ụlọ", "nʊlɔ")]}
     for lang, pairs in cases.items():
-        got = IW.phonemize_words(IW.RuleG2P(lang), IW.words_of(" ".join(w for w, _ in pairs), lang))
+        got = IW.phonemize_words(IW.RuleG2P(lang, version="v2"), IW.words_of(" ".join(w for w, _ in pairs), lang, "v2"))
         assert got == [p for _, p in pairs], (lang, got)
 
 
 def test_pre_step_and_leading_apostrophe_are_language_guarded():
     import ipa_words as IW
     import rule_g2p as G
-    assert IW.words_of("'yan ‘yar.", "ha") == ["'yan", "‘yar"]
-    assert IW.words_of("'yan ‘yar.") == ["yan", "yar"] == IW.words_of("'yan ‘yar.", "zu")
-    assert IW.words_of("'hello'", "ha") == ["hello"]
+    assert IW.words_of("'yan ‘yar.", "ha", "v2") == ["'yan", "‘yar"]
+    assert IW.words_of("'yan ‘yar.") == ["yan", "yar"] == IW.words_of("'yan ‘yar.", "zu", "v2")
+    assert IW.words_of("'yan ‘yar.", "ha") == ["yan", "yar"] == IW.words_of("'yan ‘yar.", "ha", "v1")   # v1 = main
+    assert IW.words_of("'hello'", "ha", "v2") == ["hello"]
     pre = G.load_pre('[["\'y", "ƴ"]]')
     rules = G.load_map("Orth,Phon\nƴ,ʔʲ\ny,j\na,a\nn,n\n")
     assert G.apply_rules("'yan", rules, pre=pre) == "ʔʲan" and G.apply_rules("'yan", rules) == "jan"

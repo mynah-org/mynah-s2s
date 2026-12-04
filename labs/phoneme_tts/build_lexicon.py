@@ -67,6 +67,8 @@ def main() -> None:  # pragma: no cover - espeak
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", required=True)
     ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
+    ap.add_argument("--g2p-tables", default="v1", choices=["v1", "v2"],
+                    help="rule-table version of --g2p rules; also the word split serving uses with it")
     ap.add_argument("--keep-stress", action="store_true")
     ap.add_argument("--text", nargs="+", required=True)
     ap.add_argument("--numbers", type=int, default=10000)
@@ -81,10 +83,10 @@ def main() -> None:  # pragma: no cover - espeak
     if out.exists():
         raise SystemExit(f"{out} exists: pick a new --out")
     texts = (s for p in a.text for s in sentences(Path(p)))
-    words = vocabulary(texts, I.words_of, a.numbers, a.min_count)
+    words = vocabulary(texts, lambda t: I.words_of(t, a.lang, a.g2p_tables), a.numbers, a.min_count)
     if a.max_words:
         words = words[:a.max_words]
-    be = I.backend(a.lang, a.g2p)
+    be = I.backend(a.lang, a.g2p, a.g2p_tables)
     rows, missing = {}, 0
     for i in range(0, len(words), a.batch):
         part = words[i:i + a.batch]

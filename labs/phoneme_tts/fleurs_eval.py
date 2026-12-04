@@ -118,7 +118,7 @@ def say_main(a) -> None:  # pragma: no cover - model run
                 return mimi.encode_to_latent(w[None, None].to(dev))[0]
         for lang in langs:
             li = [x for x in items if x["lang"] == lang]
-            ipa = [to_ipa(x["text"], lang, keep_stress=a.keep_stress, g2p=g2p.get(lang, "espeak")) for x in li]
+            ipa = [to_ipa(x["text"], lang, keep_stress=a.keep_stress, g2p=g2p.get(lang, "espeak"), g2p_tables=a.g2p_tables) for x in li]
             voices = {"native": [prompt(native[lang])] * len(li)} if lang in native else {}
             if all(x.get("real") for x in li):            # no real recording (stress_suite.py): native voice only
                 voices["clone"] = [prompt(li[(k + 1) % len(li)]["real"]) for k in range(len(li))]
@@ -127,7 +127,7 @@ def say_main(a) -> None:  # pragma: no cover - model run
                     d = out / "wav" / (tag + "_chunked") / lang
                     d.mkdir(parents=True, exist_ok=True)
                     for k, x in enumerate(li):
-                        toks = [torch.tensor(tok(to_ipa(t, lang, keep_stress=a.keep_stress, g2p=g2p.get(lang, "espeak"))), dtype=torch.long)
+                        toks = [torch.tensor(tok(to_ipa(t, lang, keep_stress=a.keep_stress, g2p=g2p.get(lang, "espeak"), g2p_tables=a.g2p_tables)), dtype=torch.long)
                                 for t in x["parts"]]
                         with torch.no_grad():
                             gens = model.generate(toks, [vl[k]] * len(toks), temp=a.temp, cfg_coef=a.cfg,
@@ -216,6 +216,8 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--ckpt", action="append", default=[], help="TAG=RUN_DIR:CHECKPOINT (repeatable)")
     ap.add_argument("--native", action="append", default=[], help="LANG=voice.wav (repeatable)")
     ap.add_argument("--g2p", action="append", default=[], help="LANG=espeak|africa-g2p (default espeak; repeatable)")
+    ap.add_argument("--g2p-tables", default="v1", choices=["v1", "v2"],
+                    help="rule-table version of LANG=rules (the model's manifest \"g2p_tables\"; default v1)")
     ap.add_argument("--voice-sec", type=float, default=5.0); ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--temp", type=float, default=0.3); ap.add_argument("--cfg", type=float, default=2.0)
     ap.add_argument("--omni", default=""); ap.add_argument("--omni-tokens", default="")

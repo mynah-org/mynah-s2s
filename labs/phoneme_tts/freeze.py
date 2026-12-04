@@ -46,6 +46,9 @@ def main() -> None:  # pragma: no cover - files, torch
     ap.add_argument("--langs", required=True); ap.add_argument("--report", default="")
     ap.add_argument("--note", default=""); ap.add_argument("--device", default="cpu")
     ap.add_argument("--keep-stress", action="store_true", help="the model reads IPA with word stress (manifest)")
+    ap.add_argument("--g2p-tables", default="", choices=["", "v1", "v2"],
+                    help="the rule-table version the model was trained on (manifest \"g2p_tables\"; serving reads it, "
+                         "absent = v1)")
     ap.add_argument("--tokenizer", default="", help="the IPA tokenizer json, copied as tokenizer.json (serving needs it)")
     a = ap.parse_args()
     out = Path(a.out)
@@ -70,6 +73,8 @@ def main() -> None:  # pragma: no cover - files, torch
     files = {p.name: sha256(p) for p in sorted(out.iterdir()) if p.is_file()}
     m = manifest(a.name, a.langs.split(","), step, files, a.note, {"run": str(run), "checkpoint": ck.name})
     m["keep_stress"] = a.keep_stress
+    if a.g2p_tables:
+        m["g2p_tables"] = a.g2p_tables
     (out / "manifest.json").write_text(json.dumps(m, indent=1))
     print("FROZEN", a.name, "step", step, "files", len(files), flush=True)
 

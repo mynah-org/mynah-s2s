@@ -10,6 +10,8 @@ cannot drift from training; it only adds what a server needs on top:
   * one cached backend per (language, G2P) instead of a new one per sentence;
   * a pluggable G2P registry (``register_backend``): "espeak", "rules" (our tables, labs/phoneme_tts/g2p) and
     "africa-g2p" are built in; another backend can be added under a new name and selected per language;
+  * the rule-table version of the model (``g2p_tables``: its manifest.json "g2p_tables", default v1 = the tables of
+    every released model; ``backends_for``): a model is always served with the tables it was trained on;
   * espeak-ng selection and version check: the models were trained with libespeak-ng 1.51. ``espeak_library`` honours
     PHONEMIZER_ESPEAK_LIBRARY, else finds a libespeak-ng (never the old libespeak 1.48, whose IPA differs), and
     ``check_espeak_version`` warns (or refuses, ``require=True``) when another version is loaded.
@@ -35,6 +37,25 @@ PROFILES: dict = {
                "lg": "rules", "rw": "rules"},
 }
 TRAINED_ESPEAK = (1, 51)          # libespeak-ng of the training manifests
+
+# Rule-table versions under labs/phoneme_tts/g2p/ (= ipa_words.G2P_TABLES). A model without "g2p_tables" in its
+# manifest.json was trained on v1 (every released model); v2 only when the model declares it.
+G2P_TABLES = ("v1", "v2")
+DEFAULT_G2P_TABLES = "v1"
+
+
+def g2p_tables_of(manifest: dict | None) -> str:
+    """A model manifest's rule-table version: its "g2p_tables", default v1; an unknown one is an error, never a
+    silent fallback to other tables (pure)."""
+    v = (manifest or {}).get("g2p_tables") or DEFAULT_G2P_TABLES
+    if v not in G2P_TABLES:
+        raise ValueError(f"the phoneme model declares G2P tables {v!r}; this engine knows {list(G2P_TABLES)}")
+    return v
+
+
+def rule_tables_dir(g2p_tables: str | None = None) -> Path:
+    """labs/phoneme_tts/g2p/<version> (pure)."""
+    return LAB / "g2p" / g2p_tables_of({"g2p_tables": g2p_tables})
 
 # Where a libespeak-ng usually is (system library dirs only; PHONEMIZER_ESPEAK_LIBRARY wins).
 ESPEAK_NG_CANDIDATES = (
@@ -112,9 +133,9 @@ def _ipa_words():
 class _LabBackend:  # pragma: no cover - espeak / africa-g2p
     """A G2P of ipa_words.py: ``phonemize(words) -> [ipa per word]`` with ipa_words.phonemize_words (= training)."""
 
-    def __init__(self, lang: str, g2p: str, keep_stress: bool = False):
+    def __init__(self, lang: str, g2p: str, keep_stress: bool = False, g2p_tables: str | None = None):
         self.I = _ipa_words()
-        self.be = self.I.backend(lang, g2p)
+        self.be = self.I.backend(lang, g2p, *([g2p_tables] if g2p_tables else []))   # = main's call for v1
         self.keep_stress = keep_stress
 
     def phonemize(self, words: list) -> list:
@@ -129,8 +150,8 @@ def _africa_g2p_factory(lang, keep_stress=False):  # pragma: no cover - africa-g
     return _LabBackend(lang, "africa-g2p", keep_stress)
 
 
-def _rules_factory(lang, keep_stress=False):  # pragma: no cover - files
-    return _LabBackend(lang, "rules", keep_stress)
+def _rules_factory(lang, keep_stress=False, g2p_tables=None):  # pragma: no cover - files
+    return _LabBackend(lang, "rules", keep_stress, g2p_tables)
 
 
 STRESS_MARKS = ("ˈ", "ˌ")
@@ -268,9 +289,10 @@ def rules_path(root, lang: str):
     return None
 
 
-def lexicon_factory(root, fallback=None):
+def lexicon_factory(root, fallback=None, g2p_tables=None):
     """A backend factory over ``root/<lang>.tsv`` (the model folder's lexicon/); ``fallback``: a backend name used for
-    the words a table lacks (e.g. "rules" for the African languages), "spell", or None. "spell": the language's own
+    the words a table lacks (e.g. "rules" for the African languages, read from the model's ``g2p_tables`` version),
+    "spell", or None. "spell": the language's own
     learned rules (``rules/<lang>.json``, hybrid/tts/phonemes/context_g2p.py) first, then the English table for a
     word they cannot read (another script, a name), then the word's letters (SpellFallback)."""
     def make(lang, keep_stress=False):
@@ -284,7 +306,7 @@ def lexicon_factory(root, fallback=None):
                 own = ContextG2P.load(rp, keep_stress=True)
             fb = ChainFallback([own, SpellFallback(table, read_lexicon(en) if en.exists() and lang != "en" else None)])
         else:
-            fb = BACKENDS[fallback](lang, keep_stress) if fallback else None
+            fb = backends_for(g2p_tables)[fallback](lang, keep_stress) if fallback else None
         return LexiconG2P(table, keep_stress, fb)
     return make
 
@@ -293,16 +315,26 @@ def lexicon_factory(root, fallback=None):
 BACKENDS: dict = {"espeak": _espeak_factory, "africa-g2p": _africa_g2p_factory, "rules": _rules_factory}
 
 
+def backends_for(g2p_tables: str | None = None) -> dict:
+    """The registry for a model's rule-table version: BACKENDS itself for v1 (the released models), else a copy whose
+    "rules" reads that version; every other backend is the same object (pure)."""
+    v = g2p_tables_of({"g2p_tables": g2p_tables})
+    if v == DEFAULT_G2P_TABLES:
+        return BACKENDS
+    import functools
+    return {**BACKENDS, "rules": functools.partial(_rules_factory, g2p_tables=v)}
+
+
 def register_backend(name: str, factory) -> None:
     """Add a G2P (e.g. our own rule tables) selectable as LANG=name in the G2P map."""
     BACKENDS[name] = factory
 
 
-def words_of(text: str, lang: str | None = None) -> list:
-    """ipa_words.words_of (the training word split, with the language's kept leading marks: Hausa 'y); a copy without
-    them only when labs is absent (an installed package)."""
+def words_of(text: str, lang: str | None = None, g2p_tables: str | None = None) -> list:
+    """ipa_words.words_of (the training word split; with v2 tables, the language's kept leading marks: Hausa 'y); a
+    copy without them only when labs is absent (an installed package)."""
     try:
-        return _ipa_words().words_of(text, lang)
+        return _ipa_words().words_of(text, lang, g2p_tables)
     except ImportError:  # pragma: no cover - labs always ships with the repo
         import unicodedata
         out = []
@@ -339,12 +371,15 @@ def setup_espeak(require: bool = False, environ=None, version_fn=None, set_libra
 class PhonemeFrontend:
     """Session text (already normalised by the engine) -> the IPA string the model was trained on.
 
-    ``g2p``: {lang: backend name}; ``backends``: the registry (default BACKENDS). Thread-safe: backends are created
-    once per (lang, backend) under a lock; the conversion itself runs on the caller's thread."""
+    ``g2p``: {lang: backend name}; ``backends``: the registry (default ``backends_for(g2p_tables)``);
+    ``g2p_tables``: the model's rule-table version (default v1). Thread-safe: backends are created once per (lang,
+    backend) under a lock; the conversion itself runs on the caller's thread."""
 
-    def __init__(self, g2p: dict, backends: dict | None = None, keep_stress: bool = False):
+    def __init__(self, g2p: dict, backends: dict | None = None, keep_stress: bool = False,
+                 g2p_tables: str | None = None):
         self.g2p = dict(g2p)
-        self.backends = BACKENDS if backends is None else backends
+        self.g2p_tables = g2p_tables_of({"g2p_tables": g2p_tables})
+        self.backends = backends_for(self.g2p_tables) if backends is None else backends
         self.keep_stress = keep_stress
         self._cache: dict = {}
         self._lock = threading.Lock()
@@ -365,7 +400,7 @@ class PhonemeFrontend:
         """= ipa_words.to_ipa(text, lang, g2p=...) with a cached backend: words phonemized one by one, words the
         G2P cannot read dropped, joined by single spaces; "" when nothing is left (punctuation only)."""
         be = self.backend(lang)
-        words = words_of(text or "", lang)
+        words = words_of(text or "", lang, self.g2p_tables)
         if not words:
             return ""
         return " ".join(x for x in be.phonemize(words) if x)

@@ -89,6 +89,19 @@ def manifest_keep_stress(model_dir: str) -> bool:
         return False
 
 
+def manifest_g2p_tables(model_dir: str) -> str:
+    """The rule-table version a frozen model was trained on (its manifest.json "g2p_tables"; v1 when absent, as for
+    every released model, or when the manifest is missing or unreadable). A version this engine does not know is an
+    error (a model is never served with other tables than its own)."""
+    from hybrid.tts.phonemes.frontend import g2p_tables_of
+    m = _P(model_dir) / "manifest.json"
+    try:
+        data = json.loads(m.read_text()) if m.exists() else {}
+    except (OSError, ValueError):
+        data = {}
+    return g2p_tables_of(data if isinstance(data, dict) else {})
+
+
 def main():  # pragma: no cover - model process
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="frozen model folder (model.safetensors, model.yaml, manifest.json)")
@@ -143,7 +156,8 @@ def main():  # pragma: no cover - model process
             from hybrid.tts.phonemes.frontend import setup_espeak
             espeak = setup_espeak(require=not a.espeak_any)
         keep_stress = a.keep_stress or manifest_keep_stress(a.model)
-        front = PhonemeFrontend(g2p, keep_stress=keep_stress)
+        g2p_tables = manifest_g2p_tables(a.model)
+        front = PhonemeFrontend(g2p, keep_stress=keep_stress, g2p_tables=g2p_tables)
         for c in langs:                                   # load every G2P now: a missing package fails at start
             front.backend(c)
         import numpy as np
@@ -173,7 +187,7 @@ def main():  # pragma: no cover - model process
         return d
 
     emit({"ev": "ready", "backend": "phoneme-pocket", "profile": a.profile, "device": dev, "sr": sr,
-          "languages": list(langs), "g2p": g2p, "espeak": espeak, **tts.info,
+          "languages": list(langs), "g2p": g2p, "g2p_tables": g2p_tables, "espeak": espeak, **tts.info,
           "sampler": {"temp": a.temperature, "cfg": a.cfg, "eos_threshold": a.eos_threshold,
                       "eos_countdown": a.eos_countdown, "max_frames": a.max_frames, "voice_sec": a.voice_sec},
           "batch_size": a.batch_size, **mem()})

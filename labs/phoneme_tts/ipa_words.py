@@ -17,6 +17,7 @@ import argparse
 import json
 import re
 import sys
+from pathlib import Path
 
 ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it": "it", "de": "de"}   # code -> voice
 # africa-g2p (Apache-2.0 code; its rule tables are "for research and language-technology use", check each language
@@ -24,6 +25,21 @@ ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it"
 AFRICA_G2P = {"sw": "swh", "zu": "zul", "xh": "xho", "yo": "yor", "ha": "hau", "ig": "ibo", "rw": "kin", "lg": "lug",
               "sn": "sna", "am": "amh", "ny": "nya", "wo": "wol", "ln": "lin", "nso": "nso", "ff": "fuc", "kam": "kam",
               "umb": "umb"}
+# Our rule tables are versioned (g2p/<version>/): a model is served with the tables it was trained on.
+# v1 = the tables of the released models (frozen); v2 = the frontend of the next models (g2p/v2/PROVENANCE.md).
+G2P_ROOT = Path(__file__).resolve().parent / "g2p"
+G2P_TABLES = ("v1", "v2")
+DEFAULT_G2P_TABLES = "v1"
+
+
+def g2p_tables_dir(version: str | None = None) -> Path:
+    """The rule-table folder of a version (None = v1, the released models' tables) (pure)."""
+    v = version or DEFAULT_G2P_TABLES
+    if v not in G2P_TABLES:
+        raise ValueError(f"unknown G2P table version {v!r} (known: {list(G2P_TABLES)})")
+    return G2P_ROOT / v
+
+
 TIES = [("tʃ", "t͡ʃ"), ("dʒ", "d͡ʒ"), ("ts", "t͡s"), ("dz", "d͡z")]
 STRESS = re.compile("[ˈˌ]")
 
@@ -55,13 +71,13 @@ class AfricaG2P:  # pragma: no cover - optional package
 
 
 class RuleG2P:
-    """Our own rule tables (labs/phoneme_tts/g2p/<lang>.csv, MIT) as a word phonemizer: the languages espeak-ng does
-    not read. Their symbols match the IPA the African model was trained on (rule_g2p.py compare)."""
+    """Our own rule tables (labs/phoneme_tts/g2p/<version>/<lang>.csv, MIT) as a word phonemizer. ``version``: the
+    table version (default v1, the tables of the released models); ``tables``: a folder instead."""
 
-    def __init__(self, lang: str, tables=None):
-        from pathlib import Path
+    def __init__(self, lang: str, tables=None, version: str | None = None):
         from rule_g2p import load_map
-        d = Path(tables) if tables else Path(__file__).resolve().parent / "g2p"
+        d = Path(tables) if tables else g2p_tables_dir(version)
+        self.version = None if tables else (version or DEFAULT_G2P_TABLES)
         self.rules = load_map((d / f"{lang}.csv").read_text(encoding="utf-8"))
         rw = d / f"{lang}.rewrites.json"               # optional [[regex, replacement], ...] after the rules
         self.rewrites = [(re.compile(a), b) for a, b in json.loads(rw.read_text(encoding="utf-8"))] if rw.exists() else []
@@ -77,9 +93,10 @@ class RuleG2P:
         return out
 
 
-def backend(lang: str, g2p: str = "espeak"):  # pragma: no cover - espeak / africa-g2p
+def backend(lang: str, g2p: str = "espeak", g2p_tables: str | None = None):  # pragma: no cover - espeak
+    """A word G2P; ``g2p_tables`` is the rule-table version of "rules" (default v1)."""
     if g2p == "rules":
-        return RuleG2P(lang)
+        return RuleG2P(lang, version=g2p_tables)
     if g2p == "africa-g2p":
         return AfricaG2P(lang)
     from phonemizer.backend import EspeakBackend
@@ -94,15 +111,17 @@ def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # prag
     return [clean(x, keep_stress) for x in out]
 
 
-KEEP_LEADING = {"ha": re.compile("^['’‘`ʼ][yY]")}   # Hausa 'y is the letter ƴ, not an opening quote mark
+# A leading mark that is part of a letter, per table version and language (v1 keeps none: the released models'
+# word split). v2: Hausa 'y is the letter ƴ, not an opening quote mark.
+KEEP_LEADING = {"v1": {}, "v2": {"ha": re.compile("^['’‘`ʼ][yY]")}}
 
 
-def words_of(text: str, lang: str | None = None) -> list:
+def words_of(text: str, lang: str | None = None, g2p_tables: str | None = None) -> list:
     """The words of a sentence: split on spaces, punctuation stripped at both ends (pure). Not a \\w regex: vowel
     signs of Devanagari and other scripts are combining marks, which \\w does not match, and would split words.
-    `lang` keeps a leading mark that is part of a letter in that language (Hausa 'y)."""
+    `lang` + `g2p_tables` keep a leading mark that is part of a letter in that language (v2: Hausa 'y)."""
     import unicodedata
-    out, keep = [], KEEP_LEADING.get(lang or "")
+    out, keep = [], KEEP_LEADING[g2p_tables or DEFAULT_G2P_TABLES].get(lang or "")
     for w in text.split():
         while w and unicodedata.category(w[0]).startswith(("P", "S")) and not (keep and keep.match(w)):
             w = w[1:]
@@ -113,9 +132,11 @@ def words_of(text: str, lang: str | None = None) -> list:
     return out
 
 
-def to_ipa(text: str, lang: str, keep_stress: bool = False, g2p: str = "espeak") -> str:  # pragma: no cover
-    words = words_of(text, lang)
-    return " ".join(x for x in phonemize_words(backend(lang, g2p), words, keep_stress) if x)
+def to_ipa(text: str, lang: str, keep_stress: bool = False, g2p: str = "espeak",
+           g2p_tables: str | None = None) -> str:  # pragma: no cover
+    words = words_of(text, lang, g2p_tables)
+    be = backend(lang, g2p, g2p_tables) if g2p_tables else backend(lang, g2p)
+    return " ".join(x for x in phonemize_words(be, words, keep_stress) if x)
 
 
 def main() -> None:  # pragma: no cover - espeak
@@ -124,8 +145,10 @@ def main() -> None:  # pragma: no cover - espeak
     ap.add_argument("--lang", required=True, help="espeak-ng voice: it, es, de, ...")
     ap.add_argument("--keep-stress", action="store_true")
     ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
+    ap.add_argument("--g2p-tables", default=DEFAULT_G2P_TABLES, choices=list(G2P_TABLES),
+                    help="rule-table version of --g2p rules (v1: the released models' tables)")
     a = ap.parse_args()
-    be = backend(a.lang, a.g2p)
+    be = backend(a.lang, a.g2p, a.g2p_tables)
     kept = dropped = 0
     with open(a.inp) as fi, open(a.out, "w") as fo:
         for line in fi:

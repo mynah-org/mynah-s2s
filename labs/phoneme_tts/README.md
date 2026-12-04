@@ -30,8 +30,9 @@ got better, not worse. `stress_suite.py` has short sentences dense in stress pai
 as automatic measures and do not separate the models yet (the real recordings score no better).
 
 **African G2P.** espeak-ng reads only Swahili and Amharic of these languages; for the others our own spelling -> IPA
-tables (`g2p/`, MIT, `rule_g2p.py`) give the IPA the model was trained on word for word (agreement .998-.9999), so
-the model needs no other G2P. Yoruba tones are tone letters.
+tables (`g2p/v1/`, MIT, `rule_g2p.py`) give the IPA the model was trained on word for word (agreement .998-.9999), so
+the model needs no other G2P. Yoruba tones are tone letters. The tables are versioned (`g2p/README.md`): released
+models are served with the frozen v1; the reviewed v2 is for the next models, selected by their manifest.
 
 Lessons from the runs:
 
@@ -56,7 +57,7 @@ python -c "from phonemizer.backend import EspeakBackend as E; print(E.version())
 
 - **G2P = part of the model.** The IPA a model was trained on comes from espeak-ng 1.51 through phonemizer 3.6.0
   (affricates with tie bars, `ipa_words.py`; stress marks kept for the 14-language model, `--keep-stress`, dropped for
-  the African one), and for zu, yo, ha, lg, rw from africa-g2p 0.3.5 at training time, which our tables in `g2p/`
+  the African one), and for zu, yo, ha, lg, rw from africa-g2p 0.3.5 at training time, which our tables in `g2p/v1/`
   reproduce at serving time (the `africa` extra is only needed to retrain on the old IPA). Serving must give the same IPA: another espeak-ng version can change it. If the old `espeak` is installed too,
   set `PHONEMIZER_ESPEAK_LIBRARY` or phonemizer may load the wrong library.
 - **Trainer**: Kyutai's Pocket TTS training code as vendored in `AfriSpeech/africa-tts` (MIT), commit `b4508ae`; its
