@@ -298,10 +298,11 @@ def register_backend(name: str, factory) -> None:
     BACKENDS[name] = factory
 
 
-def words_of(text: str) -> list:
-    """ipa_words.words_of (the training word split); a copy only when labs is absent (an installed package)."""
+def words_of(text: str, lang: str | None = None) -> list:
+    """ipa_words.words_of (the training word split, with the language's kept leading marks: Hausa 'y); a copy without
+    them only when labs is absent (an installed package)."""
     try:
-        return _ipa_words().words_of(text)
+        return _ipa_words().words_of(text, lang)
     except ImportError:  # pragma: no cover - labs always ships with the repo
         import unicodedata
         out = []
@@ -364,7 +365,7 @@ class PhonemeFrontend:
         """= ipa_words.to_ipa(text, lang, g2p=...) with a cached backend: words phonemized one by one, words the
         G2P cannot read dropped, joined by single spaces; "" when nothing is left (punctuation only)."""
         be = self.backend(lang)
-        words = words_of(text or "")
+        words = words_of(text or "", lang)
         if not words:
             return ""
         return " ".join(x for x in be.phonemize(words) if x)

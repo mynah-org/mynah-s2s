@@ -1,6 +1,6 @@
 Orth,Phon
 a,a
-b,b
+b,ɓ
 bh,bʱ
 c,ǀ
 ch,ǀʰ
@@ -12,7 +12,7 @@ f,f
 g,ɡ
 gc,ᶢǀʱ
 gq,ᶢǃʱ
-gx,ᶢǂʱ
+gx,ᶢǁʱ
 h,h
 hh,ɦ
 hl,ɬ
@@ -24,14 +24,14 @@ l,l
 m,m
 n,n
 nc,ᵑǀ
-ng,nɡ
+ng,ŋɡ
 ngc,ᵑǀʱ
 ngq,ᵑǃʱ
-ngx,ᵑǂʱ
+ngx,ᵑǁʱ
 nj,ɲd͡ʒ
 nk,ŋk
 nq,ᵑǃ
-nx,ᵑǂ
+nx,ᵑǁ
 ny,ɲ
 o,o
 p,p
@@ -47,8 +47,8 @@ tsh,t͡ʃʼ
 u,u
 v,v
 w,w
-x,ǂ
-xh,ǂʰ
+x,ǁ
+xh,ǁʰ
 y,j
 z,z
 ntsh,ɲt͡ʃʼ
@@ -66,9 +66,10 @@ dz,d͡z
 ú,u
 ñ,ɲ
 kl,kx
-mbh,mbh
+mbh,mbʱ
 ã,a
 õ,o
 ê,e
 ô,o
 â,a
+mb,mb

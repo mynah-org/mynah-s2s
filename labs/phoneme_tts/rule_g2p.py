@@ -34,17 +34,26 @@ def load_map(text: str) -> dict:
 APOS = "'’‘`"
 
 
-def norm_word(word: str) -> str:
+def norm_word(word: str, pre: list | None = None) -> str:
     """The spelling the rules read: NFC, lower case, hyphens out, apostrophes as "'" (a table may read them, e.g. as
-    a glottal stop; else they are dropped) (pure)."""
+    a glottal stop; else they are dropped) (pure). `pre` is a language's [(compiled regex, replacement), ...] run on
+    that spelling before a leading apostrophe is stripped (Hausa 'y -> ƴ; Yoruba onset n -> N, a table row)."""
     w = unicodedata.normalize("NFC", word).lower()
     w = "".join("'" if c in APOS else c for c in w if c != "-")
+    for rx, b in pre or []:
+        w = rx.sub(b, w)
     return w.lstrip("'")                    # an opening quote mark, not an apostrophe (word-final ' can be ʔ)
 
 
-def apply_rules(word: str, rules: dict, rewrites: list | None = None) -> str:
+def load_pre(text: str) -> list:
+    """A `<lang>.pre.json` ([[regex, replacement], ...]) as compiled pairs for norm_word (pure)."""
+    import re
+    return [(re.compile(a), b) for a, b in json.loads(text)]
+
+
+def apply_rules(word: str, rules: dict, rewrites: list | None = None, pre: list | None = None) -> str:
     """Longest-match left-to-right rewrite of a word; a character no rule covers is kept (pure)."""
-    w, out, i = norm_word(word), [], 0
+    w, out, i = norm_word(word, pre), [], 0
     longest = max((len(k) for k in rules), default=1)
     while i < len(w):
         for n in range(min(longest, len(w) - i), 0, -1):

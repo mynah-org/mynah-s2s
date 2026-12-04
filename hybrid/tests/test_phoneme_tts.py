@@ -230,14 +230,56 @@ def test_espeak_ipa_parse_and_trained_form():
 
 def test_our_african_rule_tables_read_known_words():
     import ipa_words as IW
-    cases = {"zu": [("ngenxa", "nɡeᵑǂa"), ("ukuthi", "ukutʰi"), ("indlela", "inɮela"), ("njengoba", "ɲd͡ʒenɡoba")],
+    cases = {"zu": [("ngenxa", "ŋɡeᵑǁa"), ("ukuthi", "ukutʰi"), ("indlela", "inɮela"), ("njengoba", "ɲd͡ʒeŋɡoɓa")],
              "ha": [("cikin", "t͡ʃikin"), ("tare", "taɾe"), ("ƙetare", "kʼetaɾe")],
              "rw": [("cyane", "cane"), ("abantu", "aβantu"), ("ibyo", "ibɟo"), ("umwe", "umŋe")],
-             "lg": [("abaana", "abaːna"), ("nnyo", "nɲo"), ("gye", "ɡje")],
-             "yo": [("àwọn", "ä˩wɔ̃"), ("ní", "ŋi˥"), ("wọ́n", "wɔ˥ŋ"), ("pẹ̀lú", "k͡pɛ˩lu˥"), ("kan", "kã")]}
+             "lg": [("abaana", "abaːna"), ("nnyo", "ɲːo"), ("gye", "ɡje")],
+             "yo": [("àwọn", "ä˩wɔ̃"), ("ní", "ni˥"), ("wọ́n", "wɔ̃˥"), ("pẹ̀lú", "k͡pɛ˩lu˥"), ("kan", "kã")]}
     for lang, pairs in cases.items():
         be = IW.RuleG2P(lang)
         assert IW.phonemize_words(be, [w for w, _ in pairs]) == [p for _, p in pairs], lang
+
+
+def test_rule_tables_review_fixes_2026_12():
+    """One case per fix of the 2026-12 independent table review, and the neighbours each fix must leave alone."""
+    import ipa_words as IW
+    cases = {
+        "zu": [("abantu", "aɓantu"), ("imbali", "imbali"), ("umbhalo", "umbʱalo"), ("bhala", "bʱala"),
+               ("ingane", "iŋɡane"), ("inkosi", "iŋkosi"), ("ukuxoxa", "ukuǁoǁa"), ("Xhosa", "ǁʰosa"),
+               ("gxa", "ᶢǁʱa"), ("nxa", "ᵑǁa"), ("ngxa", "ᵑǁʱa"), ("ngcono", "ᵑǀʱono"), ("iqanda", "iǃanda")],
+        "xh": [("abantu", "aɓantu"), ("lombhali", "lombʱali"), ("ingoma", "iŋɡoma"), ("intyatyambo", "iɲcacambo"),
+               ("ndyebo", "ɲɟeɓo"), ("ntyhila", "ɲcʰila"), ("xa", "ǁa"), ("ngqa", "ᵑǃʱa")],
+        "sn": [("mbudzi", "mbud͡zi"), ("ndima", "ndima"), ("ngoma", "ŋɡoma"), ("n'anga", "ŋaŋɡa"),
+               ("ndzvi", "nd͡zʷi"), ("mbva", "mbva"), ("ndhiri", "ndiɾi"), ("baba", "ɓaɓa"), ("kupfuura", "kupfuuɾa")],
+        "rw": [("ishuri", "iʃuɾi"), ("shwa", "ʃkwa"), ("inka", "iŋka"), ("ingoma", "iŋɡoma"), ("imbere", "imbeɾe"),
+               ("imbwa", "imbɡa"), ("mbyo", "mbɟo"), ("abantu", "aβantu")],
+        "lg": [("nnyo", "ɲːo"), ("nyabo", "ɲabo")],
+        "ha": [("'yan", "ʔʲan"), ("‘yar", "ʔʲaɾ"), ("'ya'ya", "ʔʲaʔʲa"), ("shari'a", "ʃaɾiʔa"), ("yaro", "jaɾo"),
+               ("tsuntsu", "t͡sʼunt͡sʼu")],
+        "sw": [("mji", "m̩ɟi"), ("mgeni", "m̩ɡeni"), ("mdogo", "m̩doɡo"), ("mzuri", "m̩zuri"), ("mbwa", "mbwa"),
+               ("mvua", "mvua"), ("mtu", "m̩tu"), ("ndio", "ndio"), ("benki", "beŋki"), ("Tutankhamuni", "tutanxamuni")],
+        "am": [("ፀሐይ", "t͡sʼəhaj"), ("ጸሎት", "t͡sʼəlot"), ("ብሏል", "bɨlwal"), ("ፂ", "t͡sʼi"), ("ጬ", "t͡ʃʼe"), ("ዠ", "ʒə"),
+               ("ይህ", "jɨh")],
+        "yo": [("inú", "inu˥"), ("ọ̀nà", "ɔ˩nä˩"), ("fún", "fũ˥"), ("wọn", "wɔ̃"), ("ìyàn", "i˩jã˩"), ("ń", "ŋ˥"),
+               ("nínú", "ni˥nu˥")],
+        "wo": [("réew", "reːw"), ("góor", "ɡoːr"), ("jàng", "ɟaŋɡ")],
+        "ln": [("mɔ̀tɔ", "mɔ˩tɔ"), ("ngomba", "ŋɡomba")],
+        "ny": [("ngoma", "ŋɡoma"), ("ng'ombe", "ŋombe")],
+        "ig": [("n'ụlọ", "nʊlɔ")]}
+    for lang, pairs in cases.items():
+        got = IW.phonemize_words(IW.RuleG2P(lang), IW.words_of(" ".join(w for w, _ in pairs), lang))
+        assert got == [p for _, p in pairs], (lang, got)
+
+
+def test_pre_step_and_leading_apostrophe_are_language_guarded():
+    import ipa_words as IW
+    import rule_g2p as G
+    assert IW.words_of("'yan ‘yar.", "ha") == ["'yan", "‘yar"]
+    assert IW.words_of("'yan ‘yar.") == ["yan", "yar"] == IW.words_of("'yan ‘yar.", "zu")
+    assert IW.words_of("'hello'", "ha") == ["hello"]
+    pre = G.load_pre('[["\'y", "ƴ"]]')
+    rules = G.load_map("Orth,Phon\nƴ,ʔʲ\ny,j\na,a\nn,n\n")
+    assert G.apply_rules("'yan", rules, pre=pre) == "ʔʲan" and G.apply_rules("'yan", rules) == "jan"
 
 
 def test_recipe_keep_stress_stage_rephonemises_every_language_and_mixes_stress_files():

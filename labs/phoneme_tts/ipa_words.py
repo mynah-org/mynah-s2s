@@ -65,10 +65,13 @@ class RuleG2P:
         self.rules = load_map((d / f"{lang}.csv").read_text(encoding="utf-8"))
         rw = d / f"{lang}.rewrites.json"               # optional [[regex, replacement], ...] after the rules
         self.rewrites = [(re.compile(a), b) for a, b in json.loads(rw.read_text(encoding="utf-8"))] if rw.exists() else []
+        pre = d / f"{lang}.pre.json"                   # optional [[regex, replacement], ...] on the spelling first
+        from rule_g2p import load_pre
+        self.pre = load_pre(pre.read_text(encoding="utf-8")) if pre.exists() else []
 
     def phonemize(self, words, separator=None, strip=True):
         from rule_g2p import apply_rules
-        out = [apply_rules(w, self.rules) for w in words]
+        out = [apply_rules(w, self.rules, pre=self.pre) for w in words]
         for rx, b in self.rewrites:
             out = [rx.sub(b, x) for x in out]
         return out
@@ -91,13 +94,17 @@ def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # prag
     return [clean(x, keep_stress) for x in out]
 
 
-def words_of(text: str) -> list:
+KEEP_LEADING = {"ha": re.compile("^['’‘`ʼ][yY]")}   # Hausa 'y is the letter ƴ, not an opening quote mark
+
+
+def words_of(text: str, lang: str | None = None) -> list:
     """The words of a sentence: split on spaces, punctuation stripped at both ends (pure). Not a \\w regex: vowel
-    signs of Devanagari and other scripts are combining marks, which \\w does not match, and would split words."""
+    signs of Devanagari and other scripts are combining marks, which \\w does not match, and would split words.
+    `lang` keeps a leading mark that is part of a letter in that language (Hausa 'y)."""
     import unicodedata
-    out = []
+    out, keep = [], KEEP_LEADING.get(lang or "")
     for w in text.split():
-        while w and unicodedata.category(w[0]).startswith(("P", "S")):
+        while w and unicodedata.category(w[0]).startswith(("P", "S")) and not (keep and keep.match(w)):
             w = w[1:]
         while w and unicodedata.category(w[-1]).startswith(("P", "S")):
             w = w[:-1]
@@ -107,7 +114,7 @@ def words_of(text: str) -> list:
 
 
 def to_ipa(text: str, lang: str, keep_stress: bool = False, g2p: str = "espeak") -> str:  # pragma: no cover
-    words = words_of(text)
+    words = words_of(text, lang)
     return " ".join(x for x in phonemize_words(backend(lang, g2p), words, keep_stress) if x)
 
 
