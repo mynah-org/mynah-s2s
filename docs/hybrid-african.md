@@ -1,8 +1,9 @@
-# The hybrid-african profile (commercial phoneme baseline)
+# The hybrid-african profile (historical/lab profile)
 
-The official setup is phoneme-only and commercial-safe: it uses the repository-authored G2P tables or eSpeak-ng and
-the CC-BY-4.0 phoneme Pocket model. The former AfricaTTS/AfricaG2P path, checkpoints, voices and measurements are
-historical lab material only; they are not installed, selected, or included in the release baseline.
+The current commercial release has no African adapted checkpoint. The independent v2 frontend uses repository-authored
+tables or eSpeak-ng, but remains a validation candidate until matched acoustic adaptation is complete. The former
+AfricaTTS/AfricaG2P path, checkpoints, voices and measurements are historical lab material only; they are not release
+inputs or commercial runtime dependencies.
 
 The second profile of the hybrid engine, for African languages (first called Frankenstein v3; `make f3` still works): Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
@@ -29,7 +30,7 @@ the controller (`asr/omni/bridge.py`), which replaces the hybrid-multi profile's
 |---|---|---|
 | Omni CTC v2 300M / 1B / 3B | `https://dl.fbaipublicfiles.com/mms/omniASR-CTC-{300M,1B,3B}-v2.pt` + `omniASR_tokenizer_written_v2.model` (official `.pt`, December 2025) | Apache-2.0 |
 | AfriqueQwen3.5 4B 50Langs Instruct v1 | `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` (+ our tool LoRA: `gabrione/afriqueqwen3.5-4b-50langs-instruct-tools`) | CC-BY-4.0 |
-| commercial talker | `gabrione/pocket-tts-phonemes-africa` | CC-BY-4.0 model; repository-authored G2P tables/eSpeak-ng |
+| historical/lab talker | `gabrione/pocket-tts-phonemes-africa` | historical checkpoint lineage only; not a current commercial release |
 
 The Hugging Face repos `facebook/omniASR-CTC-300M` / `-1B` hold the older v1 checkpoints (9812-token tokenizer):
 use the v2 files above (`gabrione/omniasr-ctc-v2-safetensors` holds them converted). The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
@@ -73,10 +74,11 @@ are not part of the commercial phoneme checkpoint.
 | ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as the hybrid-multi profile) |
 | ASR | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): Meta's v2 checkpoints as safetensors, one size |
 | LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v8`); without it the model never calls the store's tools |
-| talker | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) |
+| historical talker checkpoint | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) |
 
 The setup installs the commercial `pocket-tts` phoneme path into the engine environment without replacing its torch,
-and writes the model/ASR/LLM paths to `hybrid-african.env`. It does not install AfricaTTS or AfricaG2P.
+and writes the model/ASR/LLM paths to `hybrid-african.env`. This is a historical/lab reproducibility path, not a
+current commercial release path; it does not install AfricaTTS or AfricaG2P.
 
 Defaults of the profile: Omni 1B int4 (3B bf16 only when it is the one set up, `AFRICAN_OMNI=3b`, or asked
 for with `--omni-size 3b`); the LoRA when

@@ -47,8 +47,8 @@ test-gpu: ## GPU tests (weights needed)
 # (the same MoE in AWQ int4) | nano (Nemotron Nano 9B v2, legacy). HYBRID_LANGS: the hybrid-multi languages to set up.
 # MULTI_ENV / AFRICAN_ENV: the paths a setup writes (by hand: hybrid/scripts/african.env.example).
 # hybrid-multi defaults to TALKER=phonemes: one phoneme model for every EU language; TALKER=delta compares the
-# legacy English-base + per-language delta loader. The African profile is commercial phoneme-only; the old
-# AfricaTTS/AfricaG2P path is historical lab material and is not installed or selected here.
+# legacy English-base + per-language delta loader. The African profile is historical/lab-only in this baseline;
+# the old AfricaTTS/AfricaG2P path is not installed or selected here.
 # The old names (F2_PYTHON, F2_LLM, F2_LANGS, F2_HF_HOME, F2_ENV, F3_ENV, F2_ARGS, F3_ARGS, F3_OMNI, F2_TALKER_MODE,
 # F3_TALKER_MODE, F2_TRACE_DIR, and F2_* / F3_* in env files) still work.
 HYBRID_LANGS_DEFAULT := it,en,fr
@@ -91,7 +91,7 @@ hybrid-multi-serve: ## hybrid-multi profile: WebSocket server on :8772 (paths fr
 hybrid-multi: ## hybrid-multi profile (15 languages, recommended): server + web UI on http://127.0.0.1:8787
 	set -a; . "$(MULTI_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
 		HYBRID_SERVE_ARGS="$(MULTI_SERVE_ARGS)" WEBUI_ARGS="$(TRACE_DB) $(WEBUI_ARGS)"
-hybrid-african-setup: ## commercial African profile: download ears, Omni CTC v2, AfriqueQwen + tool LoRA and our phoneme talker
+hybrid-african-setup: ## historical/lab African profile: download its preserved research inputs (not a commercial release)
 	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --env-file $(AFRICAN_ENV) \
 		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)
 	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part african --out "$(E2E_DIR)"; fi

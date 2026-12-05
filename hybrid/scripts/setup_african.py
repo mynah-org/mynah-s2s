@@ -1,12 +1,11 @@
-"""Download and set up the commercial hybrid-african profile, and write its env file.
+"""Reproduce the historical/lab hybrid-african profile, and write its env file.
 
   ears    nineninesix/tyger                                    turn-taking (the same bundle as hybrid-multi)
   ASR     gabrione/omniasr-ctc-v2-safetensors                  Omni CTC v2, one size (3b / 1b / 300m), bf16 or int4
   LLM     gabrione/afriqueqwen3.5-4b-50langs-instruct-tools    AfriqueQwen 4B 50Langs Instruct + our tool LoRA, merged
                                                                (without it the model never calls the store's tools)
-  talker  gabrione/pocket-tts-phonemes-africa                  our phoneme-input Pocket (CC-BY-4.0, sw am zu yo ha lg rw)
-                                                               with repository-authored G2P tables and eSpeak-ng;
-                                                               it runs in the engine's process.
+  talker  gabrione/pocket-tts-phonemes-africa                  historical phoneme-input Pocket checkpoint
+                                                               (not a current commercial release input)
 
 The former AfricaTTS/AfricaG2P path is intentionally not installed by this script: its non-commercial resources are
 historical lab material, not part of the commercial baseline.
@@ -112,7 +111,7 @@ def main(argv=None) -> int:  # pragma: no cover - downloads
     ap.add_argument("--langs", default="sw,sn,lg,zu,xh,ha,ig,yo,rw,am")
     ap.add_argument("--env-file", default="", help="default <hf-home>/hybrid-african.env")
     ap.add_argument("--dry-run", action="store_true", help="list what would be downloaded and its size")
-    ap.add_argument("--phonemes", action="store_true", help="compatibility flag; the commercial phoneme talker is always installed")
+    ap.add_argument("--phonemes", action="store_true", help="compatibility flag for the historical/lab phoneme talker")
     a = ap.parse_args(argv)
     precision = a.omni_precision or ("bf16" if a.omni == "3b" else "int4")
     from huggingface_hub import HfApi, snapshot_download

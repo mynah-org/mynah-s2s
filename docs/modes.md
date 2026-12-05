@@ -12,10 +12,10 @@ model mixes; the third is a single duplex model.
 | turn-taking | Tyger GRU | Tyger GRU + energy / hangover guard | the model itself |
 | user text | Nemotron 3.5 ASR Streaming (+ an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn | the model itself |
 | LLM (tools) | Qwen3.5 4B, int8, native tool calls | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA | the model itself |
-| talker | one phoneme-input Pocket model (14 languages); optional legacy mode: a 4-bit delta per language on one English base | one commercial phoneme-input Pocket model (7 languages); AfricaTTS is historical lab-only and excluded | the model itself (EarTTS) |
+| talker | one phoneme-input Pocket model (14 languages); optional legacy mode: a 4-bit delta per language on one English base | independent African v2 frontend/table candidate; no current adapted commercial checkpoint; historical AfricaTTS/AfricaG2P lineage is excluded | the model itself (EarTTS) |
 | processes | one (`--runtime single`; `procs` with the phoneme talker) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
 | GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB (delta), 19.7 (phonemes) | 23.5 GiB with commercial phonemes and Omni 1B int4; 24.4 with Omni 3B bf16 | 46 GB or more |
-| licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | commercial baseline uses our CC-BY-4.0 phoneme model; historical AfricaTTS is excluded | OpenMDW 1.1 |
+| licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | no African checkpoint is claimed for the current commercial release; historical model lineage is retained only for provenance | OpenMDW 1.1 |
 | web UI | http://127.0.0.1:8787 | the same page | the same page |
 | details | [hybrid-multi.md](hybrid-multi.md), [languages](hybrid-multi-languages.md) | [hybrid-african.md](hybrid-african.md) | [voicechat.md](voicechat.md) |
 
@@ -121,17 +121,17 @@ with `TALKER=delta`; the African profile is phoneme-only in the commercial basel
 
 | `--talker-mode` | profile | model (Hugging Face) | G2P per language |
 |---|---|---|---|
-| `auto` (default) | any | `phonemes-eu` for hybrid-multi, `phonemes-africa` with `--profile hybrid-african` | - |
+| `auto` (default) | any | `phonemes-eu` for hybrid-multi; African profile requires an explicit lab checkpoint and is not a commercial release configuration | - |
 | `phonemes-eu` | multilingual | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (`eu14-s9-15000`): it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko; reads word stress | espeak-ng, stress marks kept |
-| `phonemes-africa` | hybrid-african (`--profile hybrid-african`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
+| `phonemes-africa` | hybrid-african (historical/lab opt-in) | historical `gabrione/pocket-tts-phonemes-africa` (`africa-a6-11000`); not a current commercial release or new v2 checkpoint | eSpeak-ng for sw/am and independent v2 rule tables for the candidate frontend |
 
 ```bash
 make hybrid-multi-setup                        # + the default EU phoneme model, word tables and voices
 make hybrid-multi                              # one process: ears, LLM and the phoneme model on the GPU
 make hybrid-multi-setup TALKER=delta            # optional legacy delta setup
 make hybrid-multi TALKER=delta                  # optional legacy delta server
-make hybrid-african-setup                     # downloads the commercial phoneme model and writes its env
-make hybrid-african
+make hybrid-african-setup                     # historical/lab path; use only with an explicitly retained local checkpoint
+make hybrid-african                            # not a current commercial release configuration
 # or directly: serve.py ... --talker-mode phonemes-eu --phoneme-model DIR [--phoneme-lexicon DIR] \
 #   [--phoneme-langs it,es] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2] [--phoneme-precision w4]
 ```

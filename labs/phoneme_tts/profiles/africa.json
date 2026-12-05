@@ -1,7 +1,8 @@
 {
  "name": "africa",
  "g2p_tables": "v2",
- "_note": "African pilot, our own pipeline: FLEURS data (CC-BY-4.0), word timestamps with our Omni CTC forced aligner (omni_align.py, Apache-2.0 weights, any language), espeak-ng IPA for the languages it covers (sw, am); the others need africa-g2p (Apache-2.0 code; its rule tables are for research and language-technology use: check each language file's source before a release). a1 resumes from the European model, a1base starts from the English base: does a European phoneme model transfer? Since 2026-11-21 zu yo ha lg rw use our own rule tables (g2p/, MIT), which give the same IPA as the africa-g2p tables the first stages were trained with (word agreement 0.998-0.9999; FLEURS WER unchanged).",
+ "_status": "historical/lab profile; independent v2 frontend candidate; no current adapted commercial checkpoint",
+ "_note": "African pilot and provenance record: FLEURS data (CC-BY-4.0), Omni CTC forced alignment, eSpeak-ng for sw/am, and historical training labels from an external research G2P for earlier rows. Current v2 tables in g2p/ are independently authored and MIT; the external G2P and AfricaTTS/AfricaG2P resources are never release inputs or runtime dependencies.",
  "trainer": {
   "batch": 32,
   "every": 500,

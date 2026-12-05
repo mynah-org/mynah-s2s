@@ -1,5 +1,9 @@
 # One multilingual Pocket TTS that reads phonemes (research)
 
+Status: the European model is the current release lineage. The African v1/v2 work below is historical/lab research:
+the old African checkpoint and AfricaG2P/AfricaTTS references are provenance only, not current commercial release
+inputs. The independently authored v2 tables are a candidate frontend and have no newly adapted checkpoint yet.
+
 The question: can one small Pocket TTS that reads IPA phonemes speak many languages as well as our per-language
 delta packages, the way AfricaTTS (AfriSpeech/africa-tts) does for about ninety African languages? AfricaTTS
 fine-tunes Kyutai's English 24-layer Pocket TTS with a fresh IPA text table (Kyutai's new-language recipe). Its

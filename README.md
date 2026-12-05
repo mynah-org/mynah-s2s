@@ -104,7 +104,7 @@ flowchart LR
 | | delta packages | phoneme model |
 |---|---|---|
 | what loads | one English Pocket base; each language a small delta, swapped in and out of VRAM | one model for all its languages: no swapping, sessions of different languages in one batch |
-| languages | the 15 with a Pocket model (Kyutai's seven, eight community models) | 14 European / Asian ([`pocket-tts-phonemes-multilang`](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang), word stress included); 7 African ([`pocket-tts-phonemes-africa`](https://huggingface.co/gabrione/pocket-tts-phonemes-africa)) |
+| languages | the 15 with a Pocket model (Kyutai's seven, eight community models) | 14 European / Asian ([`pocket-tts-phonemes-multilang`](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang), word stress included); African v2 tables are a validation candidate with no current adapted release checkpoint |
 | a new language | a language's Pocket model, turned into a delta | a G2P (espeak-ng or a rule table), a short training stage, its word table |
 | extra dependencies | none | pocket-tts (MIT) in the engine's environment; no G2P program at serving time (the model repos ship word tables; espeak-ng only to build new ones) |
 | voices | the agent's reference voice | a native voice per language (Kyutai's CC0 voice donations): the model takes the voice's accent |
@@ -133,7 +133,7 @@ packs), with a tool controller: the V2 engine (`v2/`). English only, 46 GB or mo
 | LLM, hybrid-african | [McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1](https://huggingface.co/McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1) | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): + tool LoRA |
 | ASR, hybrid-african | Meta [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) CTC v2 | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): 300M / 1B / 3B as safetensors |
 | talker, delta | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) + community language models | [gabrione/pocket-tts-deltas](https://huggingface.co/gabrione/pocket-tts-deltas): the per-language deltas |
-| talker, phonemes | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) (the base we fine-tuned) | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (14 languages), [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (7, with our G2P tables) |
+| talker, phonemes | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) (the base we fine-tuned) | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (14 languages); the older African checkpoint is historical/lab-only, while the independent v2 tables remain a candidate frontend |
 | VoiceChat | [nvidia/NVIDIA-NemotronLabs-VoiceChat-11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B) | |
 
 The setups download what their profile needs. The end-to-end tests' recorded caller lines are a dataset,
