@@ -32,7 +32,7 @@ def main() -> None:  # pragma: no cover - network, G2P
     from ipa_words import backend, phonemize_words
     ap = argparse.ArgumentParser()
     ap.add_argument("--fleurs", required=True); ap.add_argument("--lang", required=True)
-    ap.add_argument("--g2p", default="africa-g2p"); ap.add_argument("--out", required=True)
+    ap.add_argument("--g2p", default="espeak", choices=["espeak"]); ap.add_argument("--out", required=True)
     ap.add_argument("--cache", default=None)
     a = ap.parse_args()
     texts = []

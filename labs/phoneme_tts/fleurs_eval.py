@@ -215,7 +215,7 @@ def main() -> None:  # pragma: no cover - CLI
     ap.add_argument("--n", type=int, default=30); ap.add_argument("--cache", default="")
     ap.add_argument("--ckpt", action="append", default=[], help="TAG=RUN_DIR:CHECKPOINT (repeatable)")
     ap.add_argument("--native", action="append", default=[], help="LANG=voice.wav (repeatable)")
-    ap.add_argument("--g2p", action="append", default=[], help="LANG=espeak|africa-g2p (default espeak; repeatable)")
+    ap.add_argument("--g2p", action="append", default=[], help="LANG=espeak|rules (default espeak; repeatable)")
     ap.add_argument("--g2p-tables", default="v1", choices=["v1", "v2"],
                     help="rule-table version of LANG=rules (the model's manifest \"g2p_tables\"; default v1)")
     ap.add_argument("--voice-sec", type=float, default=5.0); ap.add_argument("--batch", type=int, default=8)

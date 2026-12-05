@@ -1075,15 +1075,7 @@ def start(a, log_dir=None) -> dict:  # pragma: no cover - GPU
         talker.ready = {"ev": "ready", "inproc": True}
         return talker, catalog
 
-    if mode == "africatts":                             # AfricaTTS's model on the continuous sampler, in this process
-        from .tts.africatts.inproc import start_africa_talker
-        t0 = time.monotonic()
-        talker = sched.call(lambda: start_africa_talker(a, sched), timeout=1800)
-        catalog = None
-        sched.talker = talker
-        ready["talker"] = {"load_s": round(time.monotonic() - t0, 1), **talker.ready, **sched.mem(),
-                           "rss_peak_gb": rss()}
-    elif mode.startswith("phonemes"):                   # the phoneme model in this process (word tables, no G2P)
+    if mode.startswith("phonemes"):                     # the commercial phoneme model in this process (word tables, no G2P)
         from .tts.phonemes.inproc_build import start_phoneme_talker
         t0 = time.monotonic()
         talker = sched.call(lambda: start_phoneme_talker(a, sched, mode), timeout=1800)

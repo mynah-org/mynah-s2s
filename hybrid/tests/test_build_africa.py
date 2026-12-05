@@ -65,7 +65,7 @@ def test_stack_tells_the_web_ui_what_runs(monkeypatch):
     build.resolve_llm(a)
     s = build.stack(a)
     assert s["mode"] == "hybrid-african"
-    assert s["asr"].startswith("Omni CTC v2 3B bf16") and "AfriqueQwen" in s["llm"] and "AfricaTTS" in s["talker"]
+    assert s["asr"].startswith("Omni CTC v2 3B bf16") and "AfriqueQwen" in s["llm"] and "Phoneme Pocket" in s["talker"]
     assert s["llm_model"] == "tools-v5"
     h = _parse(monkeypatch, "--talker", "africa", "--llm-preset", "afrique",
                "--qwen-model", "/hf/hub/models--gabrione--afriqueqwen-tools/snapshots/6075dd9b")

@@ -24,7 +24,6 @@ IMPORTS = {
          "hybrid.llm.qwen_own.engine", "hybrid.tts.pocket.lang_cache", "hybrid.tts.pocket.cross_step",
          "hybrid.text.normalize"],
     "phonemes": ["pocket_tts", "hybrid.tts.phonemes.batch", "hybrid.tts.phonemes.frontend"],
-    "african": ["pocket_tts", "africa_tts", "africa_g2p", "librosa"],
 }
 
 
@@ -66,7 +65,7 @@ def installed_version(name):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--extras", default="", help="comma-separated pyproject extras to check too (phonemes, african)")
+    ap.add_argument("--extras", default="", help="comma-separated pyproject extras to check too (phonemes)")
     ap.add_argument("--no-imports", action="store_true")
     ap.add_argument("--cuda", action="store_true", help="also require torch to see a GPU")
     a = ap.parse_args(argv)

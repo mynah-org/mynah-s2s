@@ -31,19 +31,8 @@ phonemes = [
   "requests==2.34.2",
   "pydantic==2.14.4",
 ]
-# the hybrid-african profile: AfricaTTS (weights CC-BY-NC-4.0) and its G2P, in the engine's process
-african = [
-  "pocket-tts==4.0.1",
-  "einops==0.8.2",
-  "sentencepiece==0.2.3",
-  "pyyaml==6.0.4",
-  "soundfile==0.14.0",
-  "requests==2.34.2",
-  "pydantic==2.14.4",
-  "africa-tts==0.5.2",
-  "africa-g2p==0.3.5",
-  "librosa==1.0.1",
-]
+# The old AfricaTTS/AfricaG2P profile is deliberately not packaged here: its weights/data are not part of the
+# commercial baseline. The supported African phoneme path uses the `phonemes` extra plus eSpeak-ng or our tables.
 test = ["pytest==9.1.1"]
 # Optional browser-native transport. WebSocket remains the default and has no extra dependencies.
 webrtc = ["aiohttp==3.14.5", "aiortc==1.17.0"]

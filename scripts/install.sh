@@ -4,7 +4,7 @@
 #
 #   bash scripts/install.sh                         # hybrid-multi, 15 languages, delta talker
 #   bash scripts/install.sh hybrid-multi --phonemes # + the phoneme talker (one model, 14 languages)
-#   bash scripts/install.sh hybrid-african          # the ten African languages (AfricaTTS; --phonemes: + ours)
+#   bash scripts/install.sh hybrid-african          # the commercial African phoneme profile (our tables/eSpeak)
 #   bash scripts/install.sh all --phonemes          # both profiles, both talkers
 #
 # Options: --venv DIR (default .venv), --langs it,en,... (hybrid-multi; default all 15), --e2e (also the recorded
@@ -79,7 +79,7 @@ if [ "$PROFILE" = hybrid-african ] || [ "$PROFILE" = all ]; then
   make hybrid-african-setup HYBRID_PYTHON="$PY" $PHON $E2E
 fi
 EXTRAS=""; [ -n "$PHON" ] && EXTRAS=phonemes
-{ [ "$PROFILE" = hybrid-african ] || [ "$PROFILE" = all ]; } && EXTRAS=african${PHON:+,phonemes}
+{ [ "$PROFILE" = hybrid-african ] || [ "$PROFILE" = all ]; } && EXTRAS=phonemes
 "$PY" scripts/check_env.py --extras "$EXTRAS" --cuda || { echo "the installed environment is not the validated one (see above)"; exit 1; }
 say "done in $(( $(date +%s) - t0 )) s. Start it (web UI on http://127.0.0.1:8787; on a remote box: ssh -L 8787:localhost:8787 ...):"
 [ "$PROFILE" = hybrid-african ] || echo "  make hybrid-multi HYBRID_PYTHON=$PY HYBRID_LANGS=$LANGS $PHON"

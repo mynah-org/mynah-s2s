@@ -2,9 +2,9 @@
 
     serve.py --profile hybrid-african ...   = --talker africa --llm-preset afrique (unless given), one process
 
-hybrid-multi needs no flag (its defaults are the server's own). The talker is chosen on top with --talker-mode
-(make: TALKER=phonemes): delta packages or the phoneme model for hybrid-multi, AfricaTTS or the phoneme model for
-hybrid-african. Pure: no model is imported here.
+hybrid-multi needs no flag (its defaults are the server's own). The talker is chosen on top with --talker-mode:
+delta packages or the phoneme model for hybrid-multi, and the commercial phoneme model for hybrid-african.
+Pure: no model is imported here.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ PROFILES = {
         "defaults": {},
     },
     "hybrid-african": {
-        "what": "10 African languages: Tyger ears + Omni CTC v2, AfriqueQwen 4B + tool LoRA, AfricaTTS or phonemes",
+        "what": "African phoneme profile: Tyger ears + Omni CTC v2, AfriqueQwen 4B + tool LoRA, our phoneme Pocket",
         "port": 8773,
-        "talkers": ("africatts", "phonemes-africa"),
+        "talkers": ("phonemes-africa",),
         # attribute: (the server's own default it replaces, the profile's value)
         "defaults": {"talker": ("swap", "africa"), "llm_choice": ("qwen4b", "afrique")},   # one process (single runtime)
     },

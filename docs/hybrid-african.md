@@ -1,10 +1,14 @@
-# The hybrid-african profile (opt-in)
+# The hybrid-african profile (commercial phoneme baseline)
+
+The official setup is phoneme-only and commercial-safe: it uses the repository-authored G2P tables or eSpeak-ng and
+the CC-BY-4.0 phoneme Pocket model. The former AfricaTTS/AfricaG2P path, checkpoints, voices and measurements are
+historical lab material only; they are not installed, selected, or included in the release baseline.
 
 The second profile of the hybrid engine, for African languages (first called Frankenstein v3; `make f3` still works): Swahili (`sw`), Shona (`sn`), Luganda (`lg`), Zulu
 (`zu`), Xhosa (`xh`), Hausa (`ha`), Igbo (`ig`), Yoruba (`yo`), Kinyarwanda (`rw`) and Amharic (`am`)
 (`HYBRID_AFRICA_LANGS` picks a subset). The hybrid-multi profile
 (the 15 languages of `docs/hybrid-multi-languages.md`: Tyger ears, Qwen3.5 4B, Pocket TTS packages) is unchanged and
-stays the default; the hybrid-african profile is selected with `--profile hybrid-african` (`hybrid/profiles.py`: `--talker africa --llm-preset afrique`, one process; `make hybrid-african` passes it).
+stays the default; the hybrid-african profile is selected with `--profile hybrid-african` (`hybrid/profiles.py`: `--talker africa --talker-mode phonemes-africa --llm-preset afrique`, one process; `make hybrid-african` passes it).
 
 ## How it differs from the hybrid-multi profile
 
@@ -13,7 +17,7 @@ stays the default; the hybrid-african profile is selected with `--profile hybrid
 | turn-taking | Tyger ears (streaming ASR + GRU endpoint) | the same Tyger GRU, wrapped by an energy / hangover guard (`ears/guard.py`) |
 | user text | Tyger's streaming transcript (second pass on uncertain turns) | **Omni CTC v2** (`omni/`): the whole turn transcribed when the ears end it |
 | LLM | Qwen3.5 4B, tools by native tool calls | **AfriqueQwen3.5 4B 50Langs Instruct v1 + tool LoRA (v8)**, native tool calls |
-| talker | Pocket TTS, one package per language | **AfricaTTS** (one 110M model, per-language G2P), in the engine's process on our continuous sampler (16 slots, CUDA graph, int4, audio as it is made); opt-in: our phoneme-input Pocket model for sw, am, zu, yo, ha, lg, rw (`TALKER=phonemes`: the whole server in one process, [modes.md](modes.md#talker-modes-opt-in-phoneme-input-pocket-tts)) |
+| talker | Pocket TTS, one package per language | **Our phoneme-input Pocket model** for sw, am, zu, yo, ha, lg, rw (the whole server in one process, [modes.md](modes.md#talker-modes-phoneme-input-pocket-tts)) |
 
 The ears have a prompt only for Swahili (`sw-KE`); every other African language maps to `auto`
 (`ears/server.py`, `LANG_ALIASES`): the ears only decide when the turn ends, and Omni gives the text. With Omni on, the pipeline waits for Omni's transcript before the endpoint goes to
@@ -25,7 +29,7 @@ the controller (`asr/omni/bridge.py`), which replaces the hybrid-multi profile's
 |---|---|---|
 | Omni CTC v2 300M / 1B / 3B | `https://dl.fbaipublicfiles.com/mms/omniASR-CTC-{300M,1B,3B}-v2.pt` + `omniASR_tokenizer_written_v2.model` (official `.pt`, December 2025) | Apache-2.0 |
 | AfriqueQwen3.5 4B 50Langs Instruct v1 | `McGill-NLP/AfriqueQwen3.5-4B-50Langs-Instruct-v1` (+ our tool LoRA: `gabrione/afriqueqwen3.5-4b-50langs-instruct-tools`) | CC-BY-4.0 |
-| AfricaTTS | `AfriSpeech/africa-tts` | **CC-BY-NC-4.0** weights (MIT code): non-commercial unless licensed separately |
+| commercial talker | `gabrione/pocket-tts-phonemes-africa` | CC-BY-4.0 model; repository-authored G2P tables/eSpeak-ng |
 
 The Hugging Face repos `facebook/omniASR-CTC-300M` / `-1B` hold the older v1 checkpoints (9812-token tokenizer):
 use the v2 files above (`gabrione/omniasr-ctc-v2-safetensors` holds them converted). The Omni checkpoint is mapped once to safetensors by `scripts/prepare_omni_safetensors.py` (PyTorch and SentencePiece;
@@ -53,15 +57,14 @@ planned.
 
 ```bash
 make hybrid-african-plan          # what will be downloaded: about 12 GB with Omni 1B int4 (AFRICAN_OMNI=3b: about 17 GB)
-make hybrid-african-setup         # ears, Omni CTC v2, the AfriqueQwen tool model, AfricaTTS + a Python for the talker
-make hybrid-african               # server + web UI on http://127.0.0.1:8787 (make hybrid-african-serve: the server alone, on :8773)
-make hybrid-african-setup TALKER=phonemes && make hybrid-african TALKER=phonemes   # our phoneme talker instead
+make hybrid-african-setup         # ears, Omni CTC v2, AfriqueQwen tool model and our phoneme talker
+make hybrid-african               # server + web UI on http://127.0.0.1:8787 (server alone: make hybrid-african-serve)
 make test-hybrid-african-e2e      # the store dialogue in the served languages against a running f3-serve
 ```
 
-With `TALKER=phonemes` the whole server runs in one process (ears, Omni, the LLM and the phoneme model under one
-scheduler; 23.5 GiB with eight sessions, every dialogue answered) and speaks seven of the ten languages: sw, am, zu,
-yo, ha, lg, rw (sn, xh, ig need AfricaTTS). On those seven, `make test-hybrid-african-e2e` passed 23 of 28.
+The whole server runs in one process (ears, Omni, the LLM and the phoneme model under one scheduler; 23.5 GiB with
+eight sessions) and speaks seven of the ten ASR languages: sw, am, zu, yo, ha, lg, rw. The remaining sn, xh and ig
+are not part of the commercial phoneme checkpoint.
 
 `make hybrid-african-setup` (`hybrid/scripts/setup_african.py`) downloads:
 
@@ -70,18 +73,16 @@ yo, ha, lg, rw (sn, xh, ig need AfricaTTS). On those seven, `make test-hybrid-af
 | ears | [nineninesix/tyger](https://huggingface.co/nineninesix/tyger) (the same bundle as the hybrid-multi profile) |
 | ASR | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): Meta's v2 checkpoints as safetensors, one size |
 | LLM | [gabrione/afriqueqwen3.5-4b-50langs-instruct-tools](https://huggingface.co/gabrione/afriqueqwen3.5-4b-50langs-instruct-tools): AfriqueQwen 4B 50Langs Instruct v1 with the tool LoRA merged (tag `v8`); without it the model never calls the store's tools |
-| talker | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) |
+| talker | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) |
 
-The whole server is one process: the setup installs `pocket-tts`, `africa-tts` and `africa-g2p` into the engine's
-environment without their dependencies (the engine's torch stays), and AfricaTTS's model runs on the engine's
-continuous sampler (`hybrid/tts/africatts/inproc.py`). It also makes a venv for `--runtime procs`, where AfricaTTS and
-the ears run as separate processes. It writes the paths to `hybrid-african.env` (by hand:
-`hybrid/scripts/african.env.example`).
+The setup installs the commercial `pocket-tts` phoneme path into the engine environment without replacing its torch,
+and writes the model/ASR/LLM paths to `hybrid-african.env`. It does not install AfricaTTS or AfricaG2P.
 
 Defaults of the profile: Omni 1B int4 (3B bf16 only when it is the one set up, `AFRICAN_OMNI=3b`, or asked
 for with `--omni-size 3b`); the LoRA when
 `HYBRID_AFRIQUE_QWEN_LORA` is set (an explicit `--qwen-model` wins); the guard on (`--no-africa-guard`); the catalogue
-router off (`--africa-tool-router` turns it on, see below); AfricaTTS on the continuous sampler (`--phoneme-batch-size` slots, `--phoneme-kv-capacity`; 1024 fits its
+router off (`--africa-tool-router` turns it on, see below); the commercial phoneme model on the continuous sampler (`--phoneme-batch-size` slots, `--phoneme-kv-capacity`;
+1024 fits its
 512-frame limit); with `--runtime procs` its own process with a true tensor batch (`--no-africa-tensor-batch` falls
 back to `--africa-workers` model copies).
 
@@ -166,7 +167,7 @@ nearly orthogonal direction (cosine about 0). Measured on the same two held-out 
 
 The LoRA is both cheaper (84 cases, 600 steps) and far better in every language.
 
-### Talker (AfricaTTS)
+### Historical non-commercial lab measurements (excluded)
 
 How intelligible the talker is, per language (`hybrid/lab/african/tts_intelligibility.py`): the same 20 FLEURS
 test sentences per language as real recordings and as AfricaTTS speech, all transcribed by Omni v2 3B. The real WER is

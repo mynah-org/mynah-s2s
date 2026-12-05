@@ -12,10 +12,10 @@ model mixes; the third is a single duplex model.
 | turn-taking | Tyger GRU | Tyger GRU + energy / hangover guard | the model itself |
 | user text | Nemotron 3.5 ASR Streaming (+ an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn | the model itself |
 | LLM (tools) | Qwen3.5 4B, int8, native tool calls | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA | the model itself |
-| talker | one phoneme-input Pocket model (14 languages); optional legacy mode: a 4-bit delta per language on one English base | AfricaTTS: one 110M model, per-language phonemes; opt-in: one phoneme-input Pocket model (7 languages) | the model itself (EarTTS) |
+| talker | one phoneme-input Pocket model (14 languages); optional legacy mode: a 4-bit delta per language on one English base | one commercial phoneme-input Pocket model (7 languages); AfricaTTS is historical lab-only and excluded | the model itself (EarTTS) |
 | processes | one (`--runtime single`; `procs` with the phoneme talker) | ears, LLM, talker in their own processes (`--runtime procs`) | one |
-| GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB (delta), 19.7 (phonemes) | 19.1 GiB (AfricaTTS), 20.5 (phonemes), 24.4 with Omni 3B bf16 | 46 GB or more |
-| licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | AfricaTTS weights CC-BY-NC-4.0: non-commercial | OpenMDW 1.1 |
+| GPU memory (measured peak, all processes, 8 sessions) | 17.7 GiB (delta), 19.7 (phonemes) | 23.5 GiB with commercial phonemes and Omni 1B int4; 24.4 with Omni 3B bf16 | 46 GB or more |
+| licence of the weights | open (Kyutai voices CC-BY-4.0; our phoneme model CC-BY-4.0) | commercial baseline uses our CC-BY-4.0 phoneme model; historical AfricaTTS is excluded | OpenMDW 1.1 |
 | web UI | http://127.0.0.1:8787 | the same page | the same page |
 | details | [hybrid-multi.md](hybrid-multi.md), [languages](hybrid-multi-languages.md) | [hybrid-african.md](hybrid-african.md) | [voicechat.md](voicechat.md) |
 
@@ -29,8 +29,7 @@ its answer to the talker sentence by sentence. Everything shares one GPU process
 **african.** The same control loop and controller. The difference is where the user's text comes from: the
 ears only decide the turn (their ASR has no prompt for most African languages), and when the turn ends Omni CTC
 transcribes the whole turn in one pass. The LLM is an African continued-pretraining model with instruction tuning,
-plus a small LoRA that teaches it the store's tools; the talker is AfricaTTS, which reads phonemes, so one small
-model speaks about ninety African languages.
+plus a small LoRA that teaches it the store's tools; the commercial talker is our seven-language phoneme Pocket.
 
 **VoiceChat.** One 11B model does everything at the frame level (hearing, thinking, tool calls, speaking): NVIDIA's
 reference step, on our multi-session engine with CUDA graphs and int8 / int4 kernels.
@@ -49,7 +48,7 @@ hybrid-african profile (the default: Omni 1B int4, 8 LLM slots), one row per pro
 | ears (Tyger bundle) | 5.1 GiB |
 | LLM (int8 weights 4.5 GB, CUDA graphs and KV for 8 slots) | 12.8 GiB |
 | server: Omni CTC v2 1B in int4 + controller | 0.7 GiB |
-| AfricaTTS | 0.6 GiB |
+| commercial phoneme Pocket | included in the phoneme model process |
 | **total** | **19.1 GiB** |
 
 Omni 3B in bf16 adds about 5.3 GiB (24.4 GiB); in int8 it is as accurate at half the weights (3.1 GB instead of
@@ -67,17 +66,12 @@ every dialogue was answered unless noted:
 | hybrid-multi, delta | it, en, fr, 4 LLM slots | 14.1 | 15.0 | **15.5** | |
 | hybrid-multi, delta | all 15 languages in VRAM, 8 LLM slots | 16.3 | 17.2 | 18.0 | **18.8** |
 | hybrid-multi, phonemes | 14 languages (one model, int4, 16 slots), 8 LLM slots, one process | **19.8** | 20.2 | 20.8 | **21.6** |
-| hybrid-african, AfricaTTS (default) | Omni 1B int4, 8 LLM slots, one process (AfricaTTS on the continuous sampler, 16 slots, int4) | **18.9** | 22.6 | 22.6 (3 of 4 answered) | **23.4** |
-| hybrid-african, AfricaTTS | Omni 1B int4, 8 LLM slots, separate processes (`--runtime procs`) | 19.1 | 19.6 | 16.4 | 16.8 |
-| hybrid-african, AfricaTTS | Omni 1B int4, 4 LLM slots | **19.1** | 19.6 | 15.0 | |
-| hybrid-african, AfricaTTS | Omni 3B bf16, 8 LLM slots | **24.4** | 24.8 | 21.9 | 22.3 (2 of 8 dialogues not fully answered) |
+| hybrid-african, historical AfricaTTS (excluded) | historical non-commercial measurement; not a current release configuration | — | — | — | — |
 | hybrid-african, phonemes | 7 languages (one model, int4, 16 slots), Omni 1B int4, 8 LLM slots, one process | **20.1** | 22.7 | 22.8 | **23.5** (idle 22.7 after the e2e run) |
 
-In one process AfricaTTS's model runs on the same continuous sampler as the phoneme models (its own text prompt,
-EOS and decoding settings): `make test-hybrid-african-e2e` passed 34 of 40 in 8.9 min (separate processes: 31 and 25
-of 40, 10.5 min). The one-process rows after the e2e run hold about 3.7 GiB more than at READY (allocator caches).
-The phoneme rows run everything in one process (the single runtime: ears, LLM and the phoneme model under one
-scheduler, Omni in the same process for hybrid-african); every dialogue was answered at 8 sessions, with the ears
+The historical AfricaTTS rows are retained only as provenance and are not a commercial result. The phoneme rows run
+everything in one process (the single runtime: ears, LLM and the phoneme model under one scheduler, Omni in the same
+process for hybrid-african); every dialogue was answered at 8 sessions, with the ears
 2 to 3 steps (160 to 240 ms) behind real time at the median. The first version ran the phoneme talker and the ears as
 separate processes: they could not share the GPU's scheduler, the ears fell up to 24 s behind at 8 sessions and most
 dialogues were lost.
@@ -123,11 +117,11 @@ VoiceChat: the 11B model in bf16 peaks at about 42 GB for one session; int4 / in
 
 The hybrid-multi profile runs one **phoneme-input Pocket TTS** by default: a Pocket model fine-tuned from the English
 24-layer base on IPA (`labs/phoneme_tts`), one model for all its languages. The legacy delta packages remain available
-with `TALKER=delta`; AfricaTTS remains the African profile's default.
+with `TALKER=delta`; the African profile is phoneme-only in the commercial baseline.
 
 | `--talker-mode` | profile | model (Hugging Face) | G2P per language |
 |---|---|---|---|
-| `auto` (default) | any | `phonemes-eu` for hybrid-multi, `africatts` with `--profile hybrid-african` | - |
+| `auto` (default) | any | `phonemes-eu` for hybrid-multi, `phonemes-africa` with `--profile hybrid-african` | - |
 | `phonemes-eu` | multilingual | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (`eu14-s9-15000`): it, es, fr, de, en, nl, pt, pl, cs, ru, tr, et, hi, ko; reads word stress | espeak-ng, stress marks kept |
 | `phonemes-africa` | hybrid-african (`--profile hybrid-african`) | [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (`africa-a6-11000`): sw, am, zu, yo, ha, lg, rw | espeak-ng for sw, am; our rule tables (in the model repo, `g2p/`, MIT) for the others |
 
@@ -136,8 +130,8 @@ make hybrid-multi-setup                        # + the default EU phoneme model,
 make hybrid-multi                              # one process: ears, LLM and the phoneme model on the GPU
 make hybrid-multi-setup TALKER=delta            # optional legacy delta setup
 make hybrid-multi TALKER=delta                  # optional legacy delta server
-make hybrid-african-setup TALKER=phonemes     # + the model; the agent's voices come from AfricaTTS's voice folder
-make hybrid-african TALKER=phonemes
+make hybrid-african-setup                     # downloads the commercial phoneme model and writes its env
+make hybrid-african
 # or directly: serve.py ... --talker-mode phonemes-eu --phoneme-model DIR [--phoneme-lexicon DIR] \
 #   [--phoneme-langs it,es] [--phoneme-voice LANG=wav | default=wav] [--phoneme-cfg 2] [--phoneme-precision w4]
 ```

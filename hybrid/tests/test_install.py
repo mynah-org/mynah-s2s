@@ -107,7 +107,7 @@ def test_env_check_reads_every_pin_of_the_extras():
     import sys
     sys.path.insert(0, str(ROOT / "scripts"))
     from check_env import IMPORTS, pins
-    p = pins(["phonemes", "african"])
-    assert p["torch"] == "2.13.0" and p["africa-tts"] == "0.5.2" and p["pydantic"] and "pytest" not in p
-    assert set(IMPORTS) == {"", "phonemes", "african"}
+    p = pins(["phonemes"])
+    assert p["torch"] == "2.13.0" and p["pydantic"] and "pytest" not in p
+    assert set(IMPORTS) == {"", "phonemes"}
     del tomllib

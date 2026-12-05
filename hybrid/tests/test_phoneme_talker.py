@@ -122,10 +122,10 @@ def test_frontend_equals_the_training_conversion(monkeypatch):
     monkeypatch.setattr(I, "backend", fake_backend)
     monkeypatch.setattr(I, "phonemize_words", fake_phonemize)
     text = "Pizza e tsunami, x per tutti!"
-    f = PF.PhonemeFrontend({"it": "espeak", "yo": "africa-g2p"})
+    f = PF.PhonemeFrontend({"it": "espeak", "yo": "rules"})
     assert f.ipa(text, "it") == I.to_ipa(text, "it", g2p="espeak") == "pizza e t͡sunami per tutti"
-    assert f.ipa(text, "yo") == I.to_ipa(text, "yo", g2p="africa-g2p")
-    assert ("it", "espeak") in calls and ("yo", "africa-g2p") in calls
+    assert f.ipa(text, "yo") == I.to_ipa(text, "yo", g2p="rules")
+    assert ("it", "espeak") in calls and ("yo", "rules") in calls
 
 
 def test_core_modules_import_no_gpl_package_or_torch():
@@ -268,8 +268,8 @@ def test_defaults_are_unchanged(monkeypatch):
     assert a.talker_mode == "auto" and build.talker_mode(a) == "delta" and build.talker_languages(a) is None
     assert "Pocket TTS (English base" in build.stack(a)["talker"]
     f = _parse(monkeypatch, "--talker", "africa")
-    assert build.talker_mode(f) == "africatts" and "AfricaTTS" in build.stack(f)["talker"]
-    assert build.talker_languages(f) == ("sw", "sn", "lg", "zu", "xh", "ha", "ig", "yo", "rw", "am")
+    assert build.talker_mode(f) == "phonemes-africa" and "Phoneme Pocket" in build.stack(f)["talker"]
+    assert build.talker_languages(f) == ("sw", "am", "zu", "yo", "ha", "lg", "rw")
 
 
 def test_talker_mode_checks_the_profile_and_runtime(monkeypatch):
@@ -322,13 +322,10 @@ def test_setup_african_phonemes_adds_the_repo_and_the_env_paths():
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     import setup_african as S
-    assert S.PHONEMES not in [r for r, *_ in S.plan("1b", "int4")]
-    assert [r for r, *_ in S.plan("1b", "int4", True)][-1] == S.PHONEMES
-    assert S.ENGLISH_TABLE[0] in [r for r, *_ in S.plan("1b", "int4")]
-    paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.TTS: "/t", S.PHONEMES: "/p", S.ENGLISH_TABLE[0]: "/en"}
+    assert S.PHONEMES in [r for r, *_ in S.plan("1b", "int4")]
+    paths = {S.EARS: "/e", S.OMNI: "/o", S.LLM: "/l", S.PHONEMES: "/p"}
     env = S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
-    assert env["HYBRID_ENGLISH_LEXICON"] == "/en/lexicon/en.tsv"
-    assert env["HYBRID_PHONEME_AFRICA_MODEL"] == "/p" and "HYBRID_PHONEME_PYTHON" not in env   # in the engine
+    assert env["HYBRID_PHONEME_AFRICA_MODEL"] == "/p" and env["HYBRID_PHONEME_PYTHON"] == "/v/bin/python"
     del paths[S.PHONEMES]
     assert "HYBRID_PHONEME_AFRICA_MODEL" not in S.env_lines(paths, "1b", "int4", "/v/bin/python", "/h", "sw")
 
@@ -340,8 +337,8 @@ def test_phoneme_argv_africa_agent_voices_from_the_setup(monkeypatch, tmp_path):
                "--voice", f"caller={tmp_path / 'kin.wav'}", "--phoneme-model", "/m", "--phoneme-python", "/py",
                "--phoneme-voice", "zu=/v/zu.wav", env={"HYBRID_AGENT_VOICES": str(tmp_path)})
     s = " ".join(build.phoneme_argv(a, "phonemes-africa"))
-    assert f"--voice sw={tmp_path / 'swh.wav'}" in s and f"--voice rw={tmp_path / 'kin.wav'}" in s
-    assert "--voice zu=/v/zu.wav" in s and "zul.wav" not in s            # an explicit voice wins
+    assert "swh.wav" not in s and "zul.wav" not in s
+    assert "--voice zu=/v/zu.wav" in s                         # explicit commercial voice wins
     assert f"--voice default={tmp_path / 'kin.wav'}" in s                  # no session without a voice
 
 
@@ -418,8 +415,8 @@ def test_admit_plan_with_step_rebases_never_overflows():
 
 def test_inproc_g2p_plan_needs_a_table_for_espeak_languages():
     from hybrid.tts.phonemes.inproc_build import g2p_plan
-    plan, missing = g2p_plan({"it": "espeak", "sw": "rules", "yo": "africa-g2p", "de": "espeak"}, {"it", "sw"})
-    assert plan == {"it": ("lexicon", "spell"), "sw": ("lexicon", "rules"), "yo": ("africa-g2p", None)}
+    plan, missing = g2p_plan({"it": "espeak", "sw": "rules", "yo": "rules", "de": "espeak"}, {"it", "sw"})
+    assert plan == {"it": ("lexicon", "spell"), "sw": ("lexicon", "rules"), "yo": ("rules", None)}
     assert missing == ["de"]
 
 

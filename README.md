@@ -12,7 +12,7 @@ of open models (ears, LLM with tools, talker), with a model mix for 15 languages
 | | languages | set up (once) | run | GPU memory (peak, all processes, 8 sessions) |
 |---|---|---|---|---|
 | **hybrid-multi** (recommended) | 15: it, en, fr, de, es, pt, nl, ko, tr, ja, cs, hi, pl, ru, et | `make hybrid-multi-setup` | `make hybrid-multi` | 21.6 GiB (phoneme model); legacy delta: 17.7 GiB with 3 languages in VRAM, 18.8 with all 15 |
-| **hybrid-african** | 10: sw, sn, lg, zu, xh, ha, ig, yo, rw, am | `make hybrid-african-setup` | `make hybrid-african` | 18.9 GiB idle, 23.4 GiB with 8 sessions (AfricaTTS, Omni 1B int4); 23.5 GiB with `TALKER=phonemes` |
+| **hybrid-african** | ASR: 10; commercial phoneme talker: sw, am, zu, yo, ha, lg, rw | `make hybrid-african-setup` | `make hybrid-african` | 23.5 GiB with Omni 1B int4 and 8 phoneme sessions |
 | **voicechat** (NVIDIA 11B) | English | `make setup-all` | `make voicechat` | 46 GB or more |
 
 One command on a Linux machine with an NVIDIA GPU (a venv, torch for the driver's CUDA, the requirements, the
@@ -27,7 +27,7 @@ With uv, the locked environment (`pyproject.toml` + `uv.lock`; torch from the Py
 `scripts/install.sh` picks the index for older drivers):
 
 ```bash
-uv sync --extra phonemes --extra test          # hybrid-multi; --extra african for the African profile
+uv sync --extra phonemes --extra test          # hybrid-multi or the commercial African phoneme profile
 ```
 
 Or step by step:
@@ -63,7 +63,7 @@ flowchart LR
     ears -. "turn audio<br/>(hybrid-african)" .-> omni["Omni CTC v2<br/>whole-turn ASR"] -.-> ctl
     ctl <--> llm["LLM<br/>Qwen3.5 4B<br/>or AfriqueQwen 4B + tool LoRA"]
     llm <-. "async tool calls<br/>(holding phrase meanwhile)" .-> tools[(tools)]
-    ctl --> talker["talker<br/>Pocket TTS deltas / phoneme Pocket<br/>or AfricaTTS"] --> spk([agent audio])
+    ctl --> talker["talker<br/>Pocket TTS deltas / phoneme Pocket"] --> spk([agent audio])
 ```
 
 Audio reaches the ears every 80 ms. They decide when the caller's turn ends, when the caller barges in and when a
@@ -76,9 +76,9 @@ sentence. Many sessions share the models and are batched together, each session 
 | turn-taking | Tyger GRU on the Nemotron encoder | the same, plus an energy / hangover guard |
 | user text | the ears' streaming transcript (an offline second pass on uncertain turns) | Omni CTC v2 1B int4 (or 3B) on the whole turn: the ears' ASR has no prompt for most African languages |
 | LLM | Qwen3.5 4B, int8, on our own batched engine with CUDA graphs | AfriqueQwen3.5 4B 50Langs Instruct + our tool LoRA, same engine |
-| talker (default) | one phoneme-input Pocket model, 14 languages | AfricaTTS: one 110M model, phonemes per language (non-commercial weights) |
-| talker (optional) | Pocket TTS: an English base + a 4-bit delta per language | one phoneme-input Pocket model, 7 languages |
-| processes | one (`--runtime single`), also with the phoneme talker | one (`--runtime single`): AfricaTTS and the phoneme model on the engine's continuous sampler |
+| talker (default) | one phoneme-input Pocket model, 14 languages | one commercial phoneme-input Pocket model, 7 languages |
+| talker (optional) | Pocket TTS: an English base + a 4-bit delta per language | none; the old AfricaTTS path is historical lab-only |
+| processes | one (`--runtime single`), also with the phoneme talker | one (`--runtime single`) with Omni, LLM and the phoneme model |
 | tests | 15 languages end to end from recorded callers; tool suites and multi-session gates in it, en, fr | store dialogue 37 of 40 runs over the ten languages (Omni 3B); tools never seen in training work in all ten |
 
 **Tool LoRA** (hybrid-african profile). No published AfriqueQwen calls tools: their instruction tuning had none. A small
@@ -134,7 +134,6 @@ packs), with a tool controller: the V2 engine (`v2/`). English only, 46 GB or mo
 | ASR, hybrid-african | Meta [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) CTC v2 | [gabrione/omniasr-ctc-v2-safetensors](https://huggingface.co/gabrione/omniasr-ctc-v2-safetensors): 300M / 1B / 3B as safetensors |
 | talker, delta | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) + community language models | [gabrione/pocket-tts-deltas](https://huggingface.co/gabrione/pocket-tts-deltas): the per-language deltas |
 | talker, phonemes | [kyutai/pocket-tts](https://huggingface.co/kyutai/pocket-tts) (the base we fine-tuned) | [gabrione/pocket-tts-phonemes-multilang](https://huggingface.co/gabrione/pocket-tts-phonemes-multilang) (14 languages), [gabrione/pocket-tts-phonemes-africa](https://huggingface.co/gabrione/pocket-tts-phonemes-africa) (7, with our G2P tables) |
-| talker, hybrid-african | [AfriSpeech/africa-tts](https://huggingface.co/AfriSpeech/africa-tts) (non-commercial) | |
 | VoiceChat | [nvidia/NVIDIA-NemotronLabs-VoiceChat-11B](https://huggingface.co/nvidia/NVIDIA-NemotronLabs-VoiceChat-11B) | |
 
 The setups download what their profile needs. The end-to-end tests' recorded caller lines are a dataset,
@@ -189,6 +188,7 @@ duplex models: [`docs/research-summary.md`](docs/research-summary.md).
 Original code: MIT (see `LICENSE`). A few portions are modified copies of Apache-2.0 code from NVIDIA NeMo Speech
 and the NemotronH model code; they stay under Apache-2.0 (`LICENSES/Apache-2.0.txt`), marked with SPDX headers and
 listed in `NOTICE.md`. Model weights and upstream components keep their own licenses (VoiceChat model card:
-OpenMDW 1.1; NeMo Speech: Apache-2.0; AfricaTTS weights: CC-BY-NC-4.0; our phoneme models: CC-BY-4.0); this
-repository does not redistribute them. phonemizer and espeak-ng (GPL-3.0) are optional, installed by the setup into
-the phoneme talker's own environment, never bundled.
+OpenMDW 1.1; NeMo Speech: Apache-2.0; our phoneme models: CC-BY-4.0); this repository does not redistribute them.
+The historical AfricaTTS/AfricaG2P lab path and its non-commercial resources are excluded from the commercial setup
+and release baseline. phonemizer and espeak-ng (GPL-3.0) are optional, installed by the setup into the phoneme
+talker's own environment, never bundled.

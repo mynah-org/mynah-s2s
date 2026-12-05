@@ -47,7 +47,8 @@ test-gpu: ## GPU tests (weights needed)
 # (the same MoE in AWQ int4) | nano (Nemotron Nano 9B v2, legacy). HYBRID_LANGS: the hybrid-multi languages to set up.
 # MULTI_ENV / AFRICAN_ENV: the paths a setup writes (by hand: hybrid/scripts/african.env.example).
 # hybrid-multi defaults to TALKER=phonemes: one phoneme model for every EU language; TALKER=delta compares the
-# legacy English-base + per-language delta loader. The African profile keeps AfricaTTS as its default.
+# legacy English-base + per-language delta loader. The African profile is commercial phoneme-only; the old
+# AfricaTTS/AfricaG2P path is historical lab material and is not installed or selected here.
 # The old names (F2_PYTHON, F2_LLM, F2_LANGS, F2_HF_HOME, F2_ENV, F3_ENV, F2_ARGS, F3_ARGS, F3_OMNI, F2_TALKER_MODE,
 # F3_TALKER_MODE, F2_TRACE_DIR, and F2_* / F3_* in env files) still work.
 HYBRID_LANGS_DEFAULT := it,en,fr
@@ -68,14 +69,14 @@ AFRICAN_ARGS ?= $(F3_ARGS)
 AFRICAN_OMNI ?= $(or $(F3_OMNI),1b)
 TALKER ?=
 MULTI_TALKER_MODE ?= $(or $(F2_TALKER_MODE),$(if $(filter delta,$(TALKER)),delta,phonemes-eu))
-AFRICAN_TALKER_MODE ?= $(or $(F3_TALKER_MODE),$(if $(filter phonemes,$(TALKER)),phonemes-africa,$(filter-out delta,$(TALKER))))
+AFRICAN_TALKER_MODE ?= $(or $(F3_TALKER_MODE),phonemes-africa)
 # a value from the sourced env file, under its new or old name
 envv = $${HYBRID_$(1):-$${F2_$(1):-$$F3_$(1)}}
 MULTI_SERVE_ARGS = --pocket-preload "$(call envv,LANGS)" $(if $(MULTI_TALKER_MODE),--talker-mode $(MULTI_TALKER_MODE)) \
 	$(MULTI_ARGS)
 AFRICAN_SERVE_ARGS = --profile hybrid-african --qwen-src $(CURDIR) --qwen-python $(HYBRID_PYTHON) \
-	--ears-python "$(call envv,EARS_PYTHON)" --africa-python "$(call envv,AFRICA_PYTHON)" --africa-device cuda --omni-device cuda \
-	--voice caller="$(call envv,CALLER_VOICE)" $(if $(AFRICAN_TALKER_MODE),--talker-mode $(AFRICAN_TALKER_MODE)) $(AFRICAN_ARGS)
+	--ears-python "$(call envv,EARS_PYTHON)" --omni-device cuda --phoneme-python "$(HYBRID_PYTHON)" \
+	$(if $(AFRICAN_TALKER_MODE),--talker-mode $(AFRICAN_TALKER_MODE)) $(AFRICAN_ARGS)
 TRACE_DB = --trace-db $(HYBRID_TRACE_DIR)/f2_traces.sqlite
 hybrid-multi-setup: ## hybrid-multi profile: download ears, Qwen3.5 4B and the default 14-language phoneme talker (TALKER=delta keeps the legacy packages)
 	$(HYBRID_PYTHON) hybrid/scripts/setup_multi.py --llm $(HYBRID_LLM) --langs $(HYBRID_LANGS) --hf-home $(HYBRID_HF_HOME) \
@@ -90,7 +91,7 @@ hybrid-multi-serve: ## hybrid-multi profile: WebSocket server on :8772 (paths fr
 hybrid-multi: ## hybrid-multi profile (15 languages, recommended): server + web UI on http://127.0.0.1:8787
 	set -a; . "$(MULTI_ENV)"; set +a; $(MAKE) webui-gpu ENGINE=hybrid WEBUI_PYTHON="$(HYBRID_PYTHON)" \
 		HYBRID_SERVE_ARGS="$(MULTI_SERVE_ARGS)" WEBUI_ARGS="$(TRACE_DB) $(WEBUI_ARGS)"
-hybrid-african-setup: ## hybrid-african profile: download ears, Omni CTC v2 (AFRICAN_OMNI=1b|3b|300m), AfriqueQwen + tool LoRA, AfricaTTS; TALKER=phonemes: + the phoneme talker
+hybrid-african-setup: ## commercial African profile: download ears, Omni CTC v2, AfriqueQwen + tool LoRA and our phoneme talker
 	$(HYBRID_PYTHON) hybrid/scripts/setup_african.py --omni $(AFRICAN_OMNI) --hf-home $(HYBRID_HF_HOME) --env-file $(AFRICAN_ENV) \
 		$(if $(filter phonemes-africa,$(AFRICAN_TALKER_MODE)),--phonemes)
 	@if [ "$(E2E_SAMPLES)" = 1 ]; then $(HYBRID_PYTHON) hybrid/scripts/fetch_e2e_samples.py --part african --out "$(E2E_DIR)"; fi

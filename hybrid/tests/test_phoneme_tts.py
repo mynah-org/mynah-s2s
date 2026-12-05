@@ -188,7 +188,7 @@ def test_cv_rows_filter_and_choose_round_robin_with_speaker_cap():
 
 def test_recipe_cv_source_prepares_with_prepare_cv():
     import recipe as R
-    cmds = R.data_cmds("lg", {"source": "cv", "hours": 20, "aligner": "omni", "g2p": "africa-g2p"}, Path("/d/lg"),
+    cmds = R.data_cmds("lg", {"source": "cv", "hours": 20, "aligner": "omni", "g2p": "rules"}, Path("/d/lg"),
                        "py", "o.st", "o.txt")
     what, argv = cmds[0]
     assert what == "prepare lg" and argv[1].endswith("prepare_cv.py") and argv[argv.index("--lang") + 1] == "lg"

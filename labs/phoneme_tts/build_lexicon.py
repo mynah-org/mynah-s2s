@@ -66,7 +66,7 @@ def write_table(path: Path, rows: dict) -> None:
 def main() -> None:  # pragma: no cover - espeak
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", required=True)
-    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
+    ap.add_argument("--g2p", default="espeak", choices=["espeak", "rules"])
     ap.add_argument("--g2p-tables", default="v1", choices=["v1", "v2"],
                     help="rule-table version of --g2p rules; also the word split serving uses with it")
     ap.add_argument("--keep-stress", action="store_true")

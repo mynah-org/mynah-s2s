@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-TALKER_MODES = ("auto", "delta", "phonemes-eu", "africatts", "phonemes-africa")
+TALKER_MODES = ("auto", "delta", "phonemes-eu", "phonemes-africa")
 # Hugging Face repositories of the phoneme models (make hybrid-multi-setup / hybrid-african-setup TALKER=phonemes download them).
 PHONEME_REPOS = {"phonemes-eu": "gabrione/pocket-tts-phonemes-multilang",
                  "phonemes-africa": "gabrione/pocket-tts-phonemes-africa"}
@@ -38,8 +38,8 @@ def add_args(ap) -> None:
     ap.add_argument("--tenant", default="tenant_furniture.json")
     ap.add_argument("--nano-dir", default=env("HYBRID_NANO_DIR", ""))
     ap.add_argument("--profile", default=env("HYBRID_PROFILE", ""), choices=["", "hybrid-multi", "hybrid-african"],
-                    help="the profile's defaults (hybrid/profiles.py): hybrid-african = --talker africa --llm-preset "
-                         "afrique --runtime procs; explicit flags win")
+                    help="the profile's defaults (hybrid/profiles.py): hybrid-african = --talker africa --talker-mode "
+                         "phonemes-africa --llm-preset afrique; explicit flags win")
     ap.add_argument("--respell", default=env("HYBRID_RESPELL", ""),
                     help="pronunciation overrides, a TSV of lang <TAB> written <TAB> spoken ('*' = every language): "
                          "brand and product names said the tenant's way, before the number normaliser")
@@ -123,11 +123,11 @@ def add_args(ap) -> None:
     ap.add_argument("--omni-overlap-s", type=float, default=1.0)
     ap.add_argument("--omni-max-seconds", type=float, default=40.0)
     ap.add_argument("--africa-python", default=env("HYBRID_AFRICA_PYTHON", ""),
-                    help="interpreter with africa-tts + africa-g2p + pocket-tts (--talker africa)")
+                    help="legacy non-commercial interpreter; not used by the commercial phoneme profile")
     ap.add_argument("--africa-hf-home", default=env("HYBRID_AFRICA_HF_HOME", ""),
                     help="HF cache for the Africa TTS process (fallback: --pocket-hf-home)")
-    ap.add_argument("--africa-model", default=env("HYBRID_AFRICA_MODEL", "africa-tts"),
-                    help="Africa TTS model repo id or local folder")
+    ap.add_argument("--africa-model", default=env("HYBRID_AFRICA_MODEL", ""),
+                    help="legacy non-commercial model path; not used by the commercial phoneme profile")
     ap.add_argument("--africa-device", default=env("HYBRID_AFRICA_DEVICE", "cpu"), choices=["cpu", "cuda"])
     ap.add_argument("--africa-langs", default=env("HYBRID_AFRICA_LANGS", "sw,sn,lg,zu,xh,ha,ig,yo,rw,am"),
                     help="comma-separated session languages served by the African profile")
@@ -153,10 +153,10 @@ def add_args(ap) -> None:
     ap.add_argument("--africa-batch-size", type=int, default=4)
     ap.add_argument("--africa-batch-wait-ms", type=float, default=12.0)
     ap.add_argument("--talker-mode", default=env("HYBRID_TALKER_MODE", "auto"), choices=TALKER_MODES,
-                    help="auto = today's talker of the profile (delta packages, or AfricaTTS with --talker africa); "
+                    help="auto = today's talker of the profile (delta packages, or commercial phonemes with --talker africa); "
                          "phonemes-eu = one phoneme-input Pocket model for 14 European/Asian languages; "
                          "phonemes-africa = one phoneme-input Pocket model for the African profile (with --talker "
-                         "africa); delta / africatts name today's talkers explicitly. Phoneme modes need --runtime "
+                         "africa); delta names the legacy delta talker. Phoneme modes need --runtime "
                          "procs and --phoneme-python (env HYBRID_TALKER_MODE)")
     ap.add_argument("--phoneme-python", default=env("HYBRID_PHONEME_PYTHON", ""),
                     help="interpreter with torch + pocket-tts>=4.0.1 + phonemizer/libespeak-ng (written by the setup "
@@ -169,7 +169,7 @@ def add_args(ap) -> None:
     ap.add_argument("--phoneme-langs", default=env("HYBRID_PHONEME_LANGS", ""),
                     help="served codes (default: every language of the mode's profile)")
     ap.add_argument("--phoneme-g2p", default=env("HYBRID_PHONEME_G2P", ""),
-                    help="G2P overrides LANG=espeak|rules|africa-g2p, comma-separated (default: the profile's map)")
+                    help="G2P overrides LANG=espeak|rules, comma-separated (default: the profile's map)")
     ap.add_argument("--phoneme-voice", action="append", default=[],
                     help="LANG=reference.wav or default=reference.wav (repeatable); sessions whose voice is an "
                          "audio file use it (default: --voice's default voice)")
@@ -335,14 +335,14 @@ def config_summary(a) -> dict:
     profile, the talker, each model's precision, the preloaded languages, the talker language cache and the limits."""
     from hybrid import profiles
     from hybrid.llm.qwen import grounding_for, tool_retry_for
-    tm = getattr(a, "talker_mode", "") or "auto"
+    tm = talker_mode(a)
     phon = tm.startswith("phonemes")
     africa = getattr(a, "talker", "") == "africa"
     q = {"llm": f"{getattr(a, 'llm_choice', '')} {getattr(a, 'qwen_mode', '') or 'auto'}".strip()}
     if phon:
         q["talker"] = f"phoneme model {getattr(a, 'phoneme_precision', '')}"
     elif africa:
-        q["talker"] = "AfricaTTS"
+        q["talker"] = "commercial phoneme model"
     else:
         q["talker"] = (f"delta packages {getattr(a, 'pocket_precision', '')}, "
                        f"base {getattr(a, 'pocket_base_precision', '')}")
@@ -363,7 +363,7 @@ def config_summary(a) -> dict:
 
 def talker_label(a, ready: dict | None = None) -> str:
     """One line for the web UI: which talker runs (and, for a phoneme model, its name and espeak-ng version)."""
-    if (getattr(a, "talker_mode", "") or "").startswith("phonemes"):
+    if talker_mode(a).startswith("phonemes"):
         r = ready or {}
         label = "Phoneme Pocket TTS (one model, IPA input"
         if r.get("model"):
@@ -373,7 +373,7 @@ def talker_label(a, ready: dict | None = None) -> str:
             label += f", espeak-ng {es['version']}" + (" - not the training version" if es.get("warning") else "")
         return label + ")"
     if getattr(a, "talker", "") == "africa":
-        return "AfricaTTS (one model, per-language phonemes)"
+        return "commercial phoneme model"
     return "Pocket TTS (English base + per-language delta)"
 
 
@@ -462,14 +462,16 @@ def start_africa(a, log_dir: Path):  # pragma: no cover - process
 
 
 def talker_mode(a, check_runtime: bool = False) -> str:
-    """--talker-mode resolved and checked against the profile: delta | africatts | phonemes-eu | phonemes-africa.
+    """--talker-mode resolved and checked against the profile: delta | phonemes-eu | phonemes-africa.
     ``check_runtime``: kept for callers; a phoneme talker runs in either runtime (single: in the engine's process,
     with its word tables)."""
     mode = getattr(a, "talker_mode", "auto") or "auto"
     africa = getattr(a, "talker", "") == "africa"
     if mode == "auto":
-        return "africatts" if africa else "delta"
-    if mode in ("africatts", "phonemes-africa") and not africa:
+        return "phonemes-africa" if africa else "delta"
+    if mode == "africatts":
+        raise SystemExit("AfricaTTS is not part of the commercial baseline; use --talker-mode phonemes-africa")
+    if mode == "phonemes-africa" and not africa:
         raise SystemExit(f"--talker-mode {mode} is the African profile's talker: add --talker africa")
     if mode in ("delta", "phonemes-eu") and africa:
         raise SystemExit(f"--talker-mode {mode} is not a talker of the African profile (--talker africa): use "
@@ -511,7 +513,6 @@ def phoneme_argv(a, mode: str) -> list:
 
 def phoneme_voices(a, mode: str) -> list:
     """The phoneme talker's reference voices, ["LANG=wav", ..., "default=wav"] (pure: paths are not checked)."""
-    profile = "africa" if mode == "phonemes-africa" else "eu"
     pv = list(a.phoneme_voice or [])
     given = {v.split("=", 1)[0] for v in pv}
     for v in (os.environ.get("HYBRID_PHONEME_VOICES", "") or "").split(","):   # the setup's native voice per language
@@ -521,14 +522,6 @@ def phoneme_voices(a, mode: str) -> list:
     if not any(v.startswith("default=") for v in pv):
         vs = voices(a)                                   # --voice "default", else its first non-caller voice
         default = vs.get("default") or next((v for k, v in vs.items() if k != "caller"), "")
-        given = {v.split("=", 1)[0] for v in pv}
-        folder = os.environ.get("HYBRID_AGENT_VOICES", "") if profile == "africa" else ""
-        if folder and not default:                       # f3-setup: the AfricaTTS reference voice of each language
-            from hybrid.tts.africatts.langs import MAP
-            for code in phoneme_languages(a, mode):
-                wav = Path(folder) / f"{MAP.get(code, code)}.wav"
-                if code not in given and wav.exists():
-                    pv.append(f"{code}={wav}")
         default = default or vs.get("caller", "")        # never a session without a voice
         if default:
             pv.append(f"default={default}")
@@ -539,9 +532,6 @@ def phoneme_languages(a, mode: str) -> tuple:
     """The session languages a phoneme talker serves (pure; the process checks the same list)."""
     from hybrid.tts.phonemes.frontend import parse_g2p, served
     codes = served(a.phoneme_langs, parse_g2p(a.phoneme_g2p, "africa" if mode == "phonemes-africa" else "eu"))
-    if mode == "phonemes-africa":
-        from hybrid.tts.africatts.langs import session_codes
-        session_codes(",".join(codes))                # the African profile's language table must know each code
     return codes
 
 
@@ -550,9 +540,6 @@ def talker_languages(a):
     mode = talker_mode(a)
     if mode.startswith("phonemes"):
         return phoneme_languages(a, mode)
-    if mode == "africatts":
-        from hybrid.tts.africatts.langs import session_codes
-        return session_codes(a.africa_langs)
     return None
 
 
@@ -571,7 +558,7 @@ def start_talker(a, log_dir: Path):  # pragma: no cover - process
     mode = talker_mode(a)
     if mode.startswith("phonemes"):
         return start_phonemes(a, log_dir, mode)
-    return start_africa(a, log_dir) if mode == "africatts" else start_pocket(a, log_dir)
+    return start_pocket(a, log_dir)
 
 
 def start_qwen(a, log_dir: Path):  # pragma: no cover - process

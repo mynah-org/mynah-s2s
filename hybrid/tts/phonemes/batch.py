@@ -607,7 +607,7 @@ class ContinuousPhonemeTTS:  # pragma: no cover - torch / weights
         z_all = o[:, -1].float()
         z = z_all[self.S:] + tts.cfg * (z_all[:self.S] - z_all[self.S:]) if self.cfg else z_all
         noise = tts.temp ** 0.5 * torch.randn(self.S, fl.ldim, device=self.dev, dtype=z.dtype)
-        clamp = getattr(tts, "noise_clamp", None)      # pocket-tts's sampler option (AfricaTTS sets it)
+        clamp = getattr(tts, "noise_clamp", None)      # optional pocket-tts sampler setting
         if clamp:
             noise = noise.clamp(-float(clamp), float(clamp))
         latent = tts._decode(partial(fl.flow_net, z), noise, tts.n_steps)

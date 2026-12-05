@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Aligned manifest (words with timestamps in the normal spelling) -> the same manifest with every word in IPA, the
-input of a phoneme-input Pocket TTS (AfricaTTS's recipe, with espeak-ng instead of africa-g2p for our languages).
+input of a phoneme-input Pocket TTS (with espeak-ng or our own rule tables for the languages we serve).
 
     PHONEMIZER_ESPEAK_LIBRARY=/path/libespeak-ng.so.1 \
     python labs/phoneme_tts/ipa_words.py IN.jsonl OUT.jsonl --lang it [--keep-stress]
@@ -21,11 +21,6 @@ import unicodedata
 from pathlib import Path
 
 ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it": "it", "de": "de"}   # code -> voice
-# africa-g2p (Apache-2.0 code; its rule tables are "for research and language-technology use", check each language
-# file's source before a commercial release) takes ISO 639-3 codes.
-AFRICA_G2P = {"sw": "swh", "zu": "zul", "xh": "xho", "yo": "yor", "ha": "hau", "ig": "ibo", "rw": "kin", "lg": "lug",
-              "sn": "sna", "am": "amh", "ny": "nya", "wo": "wol", "ln": "lin", "nso": "nso", "ff": "fuc", "kam": "kam",
-              "umb": "umb"}
 # Our rule tables are versioned (g2p/<version>/): a model is served with the tables it was trained on.
 # v1 = the tables of the released models (frozen); v2 = the frontend of the next models (g2p/v2/PROVENANCE.md).
 G2P_ROOT = Path(__file__).resolve().parent / "g2p"
@@ -115,17 +110,6 @@ def amharic_sixth_order(ipa: str) -> str:
     return "".join(atoms)
 
 
-class AfricaG2P:  # pragma: no cover - optional package
-    """africa-g2p as a word phonemizer with the espeak backend's interface."""
-
-    def __init__(self, lang: str):
-        from africa_g2p import AfricaPipeline
-        self.pipe = AfricaPipeline(lang=AFRICA_G2P.get(lang, lang), output="ipa")
-
-    def phonemize(self, words, separator=None, strip=True):
-        return [self.pipe.run(w, sep="") for w in words]
-
-
 class RuleG2P:
     """Our own rule tables (labs/phoneme_tts/g2p/<version>/<lang>.csv, MIT) as a word phonemizer. ``version``: the
     table version (default v1, the tables of the released models); ``tables``: a folder instead."""
@@ -178,8 +162,8 @@ def backend(lang: str, g2p: str = "espeak", g2p_tables: str | None = None):  # p
     """A word G2P; ``g2p_tables`` is the rule-table version of "rules" (default v1)."""
     if g2p == "rules":
         return RuleG2P(lang, version=g2p_tables)
-    if g2p == "africa-g2p":
-        return AfricaG2P(lang)
+    if g2p != "espeak":
+        raise ValueError(f"unsupported G2P backend {g2p!r}; use 'espeak' or 'rules'")
     from phonemizer.backend import EspeakBackend
     return EspeakBackend(ESPEAK.get(lang, lang), preserve_punctuation=False, with_stress=True)
 
@@ -187,11 +171,6 @@ def backend(lang: str, g2p: str = "espeak", g2p_tables: str | None = None):  # p
 def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # pragma: no cover - espeak
     if isinstance(be, RuleG2P):
         out = [clean(x, keep_stress) for x in be.phonemize(words, keep_stress=keep_stress)]
-        if getattr(be, "version", None) == "v2":     # v2 labels carry no punctuation, digit or symbol inside a word
-            out = [drop_symbols(x) for x in out]     # (after clean, as the labels were made: Mbit/s -> mbits)
-        return out
-    if isinstance(be, AfricaG2P):
-        out = [clean(x, keep_stress) for x in be.phonemize(words)]
         if getattr(be, "version", None) == "v2":     # v2 labels carry no punctuation, digit or symbol inside a word
             out = [drop_symbols(x) for x in out]     # (after clean, as the labels were made: Mbit/s -> mbits)
         return out
@@ -275,7 +254,7 @@ def main() -> None:  # pragma: no cover - espeak
     ap.add_argument("inp"); ap.add_argument("out")
     ap.add_argument("--lang", required=True, help="espeak-ng voice: it, es, de, ...")
     ap.add_argument("--keep-stress", action="store_true")
-    ap.add_argument("--g2p", default="espeak", choices=["espeak", "africa-g2p", "rules"])
+    ap.add_argument("--g2p", default="espeak", choices=["espeak", "rules"])
     ap.add_argument("--g2p-tables", default=DEFAULT_G2P_TABLES, choices=list(G2P_TABLES),
                     help="rule-table version of --g2p rules (v1: the released models' tables)")
     a = ap.parse_args()

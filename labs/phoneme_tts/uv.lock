@@ -3,15 +3,6 @@ revision = 1
 requires-python = "==3.12.*"
 
 [[package]]
-name = "africa-g2p"
-version = "0.3.5"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/8f/98/e06c2dc375b02467bdc94854f838d4709604675d84f01f064756a7665509/africa_g2p-0.3.5.tar.gz", hash = "sha256:701f838a0eb7e86d7aee55528ba50aaaa5bb8b650bea33728d0b704e653f8044", size = 643373 }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a5/f9/0f40e30909342035ea3965eb748331864b956b7d808f66a85e725680da0c/africa_g2p-0.3.5-py3-none-any.whl", hash = "sha256:c9d8190df811a9478f12f00833581e384ea0fe02b10de6de6fe10df61e18264a", size = 1012146 },
-]
-
-[[package]]
 name = "annotated-doc"
 version = "0.0.7"
 source = { registry = "https://pypi.org/simple" }
@@ -469,9 +460,6 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-africa = [
-    { name = "africa-g2p" },
-]
 eval = [
     { name = "jiwer" },
     { name = "transformers" },
@@ -479,7 +467,6 @@ eval = [
 
 [package.metadata]
 requires-dist = [
-    { name = "africa-g2p", marker = "extra == 'africa'", specifier = "==0.3.5" },
     { name = "dlinfo", specifier = "==2.0.0" },
     { name = "einops", specifier = "==0.8.2" },
     { name = "huggingface-hub", specifier = "==1.33.0" },
@@ -498,7 +485,7 @@ requires-dist = [
     { name = "tqdm", specifier = "==4.70.1" },
     { name = "transformers", marker = "extra == 'eval'", specifier = "==5.14.1" },
 ]
-provides-extras = ["eval", "africa"]
+provides-extras = ["eval"]
 
 [[package]]
 name = "networkx"

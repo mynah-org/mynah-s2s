@@ -110,7 +110,7 @@ def main():  # pragma: no cover - model process
     ap.add_argument("--n-bins", type=int, default=0)
     ap.add_argument("--device", default="cuda", choices=["cpu", "cuda"])
     ap.add_argument("--langs", default="", help="served codes (default: every language of the profile)")
-    ap.add_argument("--g2p", default="", help="LANG=espeak|africa-g2p|<registered> overrides, comma-separated")
+    ap.add_argument("--g2p", default="", help="LANG=espeak|rules|<registered> overrides, comma-separated")
     ap.add_argument("--voice", action="append", default=[], help="LANG=reference.wav or default=reference.wav")
     ap.add_argument("--temperature", type=float, default=DEFAULTS["temp"])
     ap.add_argument("--cfg", type=float, default=DEFAULTS["cfg"], help="classifier-free guidance (1 = off)")

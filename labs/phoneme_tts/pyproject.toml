@@ -26,8 +26,6 @@ dependencies = [
 [project.optional-dependencies]
 # evaluation: WER / CER (the Omni CTC ASR comes from the engine's own requirements)
 eval = ["jiwer==4.0.0", "transformers==5.14.1"]
-# the G2P of the African languages espeak-ng does not read (until our own rule tables replace it)
-africa = ["africa-g2p==0.3.5"]
 
 [tool.uv]
 package = false

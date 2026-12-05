@@ -123,7 +123,7 @@ def main():  # pragma: no cover - GPU
     t0 = time.monotonic()
     ears = B.start_ears(a, td)
     spec = B.tenant(a)
-    pocket = B.start_talker(a, td)               # delta packages / AfricaTTS (defaults), or a phoneme model
+    pocket = B.start_talker(a, td)               # delta packages or the commercial phoneme model
     qproc = None
     if a.llm_backend == "qwen":                  # Qwen3.5 on our own inference engine (default), in its process
         qproc = B.start_qwen(a, td)
@@ -145,7 +145,7 @@ def main():  # pragma: no cover - GPU
                                       and (a.omni_size or (a.omni_safetensors and a.omni_tokens))))
     cat = getattr(getattr(pocket, "catalog", None), "languages", None)
     served = B.talker_languages(a)
-    if served is not None:                       # AfricaTTS / a phoneme model: the languages of its profile
+    if served is not None:                       # the phoneme model: the languages of its profile
         res.languages = served
     elif cat is not None:                        # packages: every language folder is served, found by scanning
         res.languages = cat

@@ -8,8 +8,8 @@ period, no leading spaces). This module calls the same functions of ``ipa_words`
 cannot drift from training; it only adds what a server needs on top:
 
   * one cached backend per (language, G2P) instead of a new one per sentence;
-  * a pluggable G2P registry (``register_backend``): "espeak", "rules" (our tables, labs/phoneme_tts/g2p) and
-    "africa-g2p" are built in; another backend can be added under a new name and selected per language;
+  * a pluggable G2P registry (``register_backend``): "espeak" and "rules" (our tables,
+    labs/phoneme_tts/g2p) are built in; another backend can be added under a new name and selected per language;
   * the rule-table version of the model (``g2p_tables``: its manifest.json "g2p_tables", default v1 = the tables of
     every released model; ``backends_for``): a model is always served with the tables it was trained on;
   * espeak-ng selection and version check: the models were trained with libespeak-ng 1.51. ``espeak_library`` honours
@@ -66,7 +66,7 @@ ESPEAK_NG_CANDIDATES = (
 
 
 def parse_g2p(spec: str, profile: str) -> dict:
-    """``"yo=espeak,sw=africa-g2p"`` on top of the profile's map -> {lang: g2p} (pure). An unknown language is added
+    """``"yo=espeak,sw=rules"`` on top of the profile's map -> {lang: g2p} (pure). An unknown language is added
     (a model trained on more languages than this table knows); an empty spec = the profile's map."""
     if profile not in PROFILES:
         raise ValueError(f"unknown phoneme profile {profile!r} (known: {sorted(PROFILES)})")
@@ -130,7 +130,7 @@ def _ipa_words():
     return ipa_words
 
 
-class _LabBackend:  # pragma: no cover - espeak / africa-g2p
+class _LabBackend:  # pragma: no cover - espeak
     """A G2P of ipa_words.py: ``phonemize(words) -> [ipa per word]`` with ipa_words.phonemize_words (= training)."""
 
     def __init__(self, lang: str, g2p: str, keep_stress: bool = False, g2p_tables: str | None = None):
@@ -144,10 +144,6 @@ class _LabBackend:  # pragma: no cover - espeak / africa-g2p
 
 def _espeak_factory(lang, keep_stress=False):  # pragma: no cover - espeak
     return _LabBackend(lang, "espeak", keep_stress)
-
-
-def _africa_g2p_factory(lang, keep_stress=False):  # pragma: no cover - africa-g2p
-    return _LabBackend(lang, "africa-g2p", keep_stress)
 
 
 def _rules_factory(lang, keep_stress=False, g2p_tables=None):  # pragma: no cover - files
@@ -312,7 +308,7 @@ def lexicon_factory(root, fallback=None, g2p_tables=None):
 
 
 # name -> factory(lang, keep_stress) -> object with .phonemize(words) -> list of IPA strings (one per word, "" = none)
-BACKENDS: dict = {"espeak": _espeak_factory, "africa-g2p": _africa_g2p_factory, "rules": _rules_factory}
+BACKENDS: dict = {"espeak": _espeak_factory, "rules": _rules_factory}
 
 
 def backends_for(g2p_tables: str | None = None) -> dict:

@@ -1,9 +1,9 @@
 """Build the in-process phoneme talker from the server's flags (--phoneme-*), for hybrid/runtime.py.
 
 The G2P is the model's word tables (``<model>/lexicon/<lang>.tsv``, or --phoneme-lexicon DIR): a language served
-through espeak-ng needs its table, since nothing GPL is imported into the engine's process; the African rule tables
-(ours, MIT) of the model's own version (manifest.json "g2p_tables", default v1 = the released models' tables) and
-africa-g2p stay usable as the fallback for words a table lacks."""
+through espeak-ng needs its table, since nothing GPL is imported into the engine's process; the rule tables
+(ours, MIT) of the model's own version (manifest.json "g2p_tables", default v1 = the released models' tables)
+stay usable as the fallback for words a table lacks."""
 
 from __future__ import annotations
 
