@@ -272,19 +272,19 @@ def test_rule_tables_review_fixes_2026_12():
         assert got == [p for _, p in pairs], (lang, got)
 
 
-def test_v2_swahili_stress_is_opt_in_and_counts_syllabic_nasals():
+def test_v2_swahili_stress_is_opt_in_and_precedes_syllable_onset():
     import ipa_words as IW
     be = IW.RuleG2P("sw", version="v2")
-    words = ["mji", "mvua", "ndio", "benki", "kuoa"]
-    assert IW.phonemize_words(be, words) == ["m̩ɟi", "mvua", "ndio", "beŋki", "kuoa"]
-    assert IW.phonemize_words(be, words, keep_stress=True) == ["ˈm̩ɟi", "mvˈua", "ndˈio", "bˈeŋki", "kuˈoa"]
+    words = ["mji", "mgeni", "mdogo", "mvua", "ndio", "benki", "kuoa", "mtoto", "nchini"]
+    assert IW.phonemize_words(be, words) == ["m̩ɟi", "m̩ɡeni", "m̩doɡo", "mvua", "ndio", "beŋki", "kuoa", "m̩toto", "n̩t͡ʃini"]
+    assert IW.phonemize_words(be, words, keep_stress=True) == ["ˈm̩ɟi", "m̩ˈɡeni", "m̩ˈdoɡo", "ˈmvua", "ˈndio", "ˈbeŋki", "kuˈoa", "m̩ˈtoto", "n̩ˈt͡ʃini"]
 
 
 def test_v2_amharic_sixth_order_policy_preserves_initial_and_uses_reviewed_exception():
     import ipa_words as IW
     be = IW.RuleG2P("am", version="v2")
-    got = IW.phonemize_words(be, ["እ", "አስተማሪ", "ይህ", "ብሏል"])
-    assert got == ["ʔɨ", "ʔastəmari", "jɨh", "bɨlwal"]
+    got = IW.phonemize_words(be, ["እ", "አስተማሪ", "ይህ", "ብሏል", "በቤተሰብ"])
+    assert got == ["ʔɨ", "ʔastəmari", "jɨh", "bɨlwal", "bəβetəsəb"]
 
 
 def test_pre_step_and_leading_apostrophe_are_language_guarded():

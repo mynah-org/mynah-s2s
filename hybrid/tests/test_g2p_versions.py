@@ -75,7 +75,7 @@ def test_v2_swahili_stress_choice_is_explicit_in_serving_api():
     plain = PF.PhonemeFrontend({"sw": "rules"}, g2p_tables="v2", keep_stress=False)
     stressed = PF.PhonemeFrontend({"sw": "rules"}, g2p_tables="v2", keep_stress=True)
     assert plain.ipa("mji mvua ndio", "sw") == "m̩ɟi mvua ndio"
-    assert stressed.ipa("mji mvua ndio", "sw") == "ˈm̩ɟi mvˈua ndˈio"
+    assert stressed.ipa("mji mvua ndio", "sw") == "ˈm̩ɟi ˈmvua ˈndio"
 
 
 def test_v2_changes_no_language_whose_tables_are_unchanged():

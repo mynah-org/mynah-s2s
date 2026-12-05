@@ -47,7 +47,8 @@ See the reconciled matrix for exact manifests, hashes, metrics and release gates
 ## Postprocess provenance (2026-12-05)
 
 - `sw.post.json`: the postprocessor is our implementation of the documented Standard Swahili penultimate-stress
-  convention. It is opt-in and does not alter the stress-free v2 training labels. The implementation was checked
+  convention. It is opt-in and does not alter the stress-free v2 training labels. The stress mark is placed before
+  the onset of the selected penultimate syllable, including a syllabic nasal nucleus. The implementation was checked
   against the independent table review and the Swahili Language Handbook; no external code or table was copied.
 - `am.post.json`: the sixth-order handler and the `አስተማሪ` exception are our conservative implementation of the
   ambiguity documented in the independent review. The design is consistent with the published observation that the

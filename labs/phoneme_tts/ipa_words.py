@@ -72,21 +72,27 @@ def _ipa_atoms(ipa: str) -> list[str]:
 
 
 def swahili_penultimate_stress(ipa: str) -> str:
-    """Attach predictable Swahili stress to the penultimate syllabic nucleus.
+    """Attach predictable Swahili stress before the onset of the penultimate syllable.
 
     Standard Swahili counts each vowel as a syllable; a preconsonantal syllabic
     nasal can also be the nucleus. This is deliberately opt-in: ordinary v2
-    training labels remain stress-free, while ``keep_stress`` callers get the
-    language's predictable word stress.
+    training labels remain stress-free, while ``keep_stress`` callers get
+    predictable word stress. The stress mark is placed at the syllable onset,
+    not immediately before the nucleus: ``m̩ˈtoto``, not ``m̩tˈoto``.
     """
     atoms = _ipa_atoms(STRESS.sub("", ipa))
     vowels = set("aeiouəɛɔɑɨɪʊ")
-    nuclei = [i for i, atom in enumerate(atoms)
-              if atom[0] in vowels or any(c in "\u0329\u030d" for c in atom)]
+    def is_nucleus(atom: str) -> bool:
+        return atom[0] in vowels or any(c in "\u0329\u030d" for c in atom)
+
+    nuclei = [i for i, atom in enumerate(atoms) if is_nucleus(atom)]
     if not nuclei:
         return ipa
     target = nuclei[-2] if len(nuclei) > 1 else nuclei[-1]
-    atoms.insert(target, "ˈ")
+    onset = target
+    while onset > 0 and not is_nucleus(atoms[onset - 1]):
+        onset -= 1
+    atoms.insert(onset, "ˈ")
     return "".join(atoms)
 
 
@@ -146,13 +152,16 @@ class RuleG2P:
             key = unicodedata.normalize("NFC", w)
             ipa = self.post.get("overrides", {}).get(key)
             out.append(ipa if ipa is not None else apply_rules(w, self.rules, pre=self.pre))
+        handler = self.post.get("handler")
+        # Amharic's sixth-order policy must run before the b→β rewrite: deleting
+        # a final ɨ can otherwise make a preceding b appear prevocalic and
+        # silently change it to β. Swahili stress runs after segmental rewrites.
+        if handler == "amharic_sixth_order":
+            out = [amharic_sixth_order(x) for x in out]
         for rx, b in self.rewrites:
             out = [rx.sub(b, x) for x in out]
-        handler = self.post.get("handler")
         if handler == "swahili_penultimate_stress" and keep_stress:
             out = [swahili_penultimate_stress(x) for x in out]
-        elif handler == "amharic_sixth_order":
-            out = [amharic_sixth_order(x) for x in out]
         return out
 
 
