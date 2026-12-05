@@ -17,6 +17,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 ESPEAK = {"fr": "fr-fr", "en": "en-us", "pt": "pt", "nl": "nl", "es": "es", "it": "it", "de": "de"}   # code -> voice
@@ -59,6 +60,55 @@ def clean(ipa: str, keep_stress: bool = False) -> str:
     return tie(ipa)
 
 
+def _ipa_atoms(ipa: str) -> list[str]:
+    """Group an IPA string into a base character plus following combining marks."""
+    atoms: list[str] = []
+    for ch in ipa:
+        if atoms and unicodedata.combining(ch):
+            atoms[-1] += ch
+        else:
+            atoms.append(ch)
+    return atoms
+
+
+def swahili_penultimate_stress(ipa: str) -> str:
+    """Attach predictable Swahili stress to the penultimate syllabic nucleus.
+
+    Standard Swahili counts each vowel as a syllable; a preconsonantal syllabic
+    nasal can also be the nucleus. This is deliberately opt-in: ordinary v2
+    training labels remain stress-free, while ``keep_stress`` callers get the
+    language's predictable word stress.
+    """
+    atoms = _ipa_atoms(STRESS.sub("", ipa))
+    vowels = set("aeiouəɛɔɑɨɪʊ")
+    nuclei = [i for i, atom in enumerate(atoms)
+              if atom[0] in vowels or any(c in "\u0329\u030d" for c in atom)]
+    if not nuclei:
+        return ipa
+    target = nuclei[-2] if len(nuclei) > 1 else nuclei[-1]
+    atoms.insert(target, "ˈ")
+    return "".join(atoms)
+
+
+def amharic_sixth_order(ipa: str) -> str:
+    """Apply the conservative v2 policy for ambiguous Amharic sixth-order ɨ.
+
+    Ethiopic sixth-order fidel can encode either a pronounced /ɨ/ or a bare
+    consonant. Text alone cannot resolve every occurrence. We retain a single
+    sixth-order nucleus (including standalone words) and suppress only a
+    word-final sixth-order vowel when another vowel is already present.
+    Lexical/contextual exceptions are supplied by the table postprocess.
+    """
+    atoms = _ipa_atoms(ipa)
+    if not atoms or atoms[-1][0] != "ɨ":
+        return ipa
+    vowel_bases = set("aeiouəɛɔɑɨɪʊ")
+    nuclei = [a for a in atoms if a[0] in vowel_bases]
+    if len(nuclei) > 1:
+        atoms.pop()
+    return "".join(atoms)
+
+
 class AfricaG2P:  # pragma: no cover - optional package
     """africa-g2p as a word phonemizer with the espeak backend's interface."""
 
@@ -86,12 +136,23 @@ class RuleG2P:
         pre = d / f"{lang}.pre.json"                   # optional [[regex, replacement], ...] on the spelling first
         from rule_g2p import load_pre
         self.pre = load_pre(pre.read_text(encoding="utf-8")) if pre.exists() else []
+        post = d / f"{lang}.post.json"                 # optional explicit language-specific postprocessing
+        self.post = json.loads(post.read_text(encoding="utf-8")) if post.exists() else {}
 
-    def phonemize(self, words, separator=None, strip=True):
+    def phonemize(self, words, separator=None, strip=True, keep_stress=False):
         from rule_g2p import apply_rules
-        out = [apply_rules(w, self.rules, pre=self.pre) for w in words]
+        out = []
+        for w in words:
+            key = unicodedata.normalize("NFC", w)
+            ipa = self.post.get("overrides", {}).get(key)
+            out.append(ipa if ipa is not None else apply_rules(w, self.rules, pre=self.pre))
         for rx, b in self.rewrites:
             out = [rx.sub(b, x) for x in out]
+        handler = self.post.get("handler")
+        if handler == "swahili_penultimate_stress" and keep_stress:
+            out = [swahili_penultimate_stress(x) for x in out]
+        elif handler == "amharic_sixth_order":
+            out = [amharic_sixth_order(x) for x in out]
         return out
 
 
@@ -115,7 +176,12 @@ def backend(lang: str, g2p: str = "espeak", g2p_tables: str | None = None):  # p
 
 
 def phonemize_words(be, words: list, keep_stress: bool = False) -> list:  # pragma: no cover - espeak
-    if isinstance(be, (AfricaG2P, RuleG2P)):
+    if isinstance(be, RuleG2P):
+        out = [clean(x, keep_stress) for x in be.phonemize(words, keep_stress=keep_stress)]
+        if getattr(be, "version", None) == "v2":     # v2 labels carry no punctuation, digit or symbol inside a word
+            out = [drop_symbols(x) for x in out]     # (after clean, as the labels were made: Mbit/s -> mbits)
+        return out
+    if isinstance(be, AfricaG2P):
         out = [clean(x, keep_stress) for x in be.phonemize(words)]
         if getattr(be, "version", None) == "v2":     # v2 labels carry no punctuation, digit or symbol inside a word
             out = [drop_symbols(x) for x in out]     # (after clean, as the labels were made: Mbit/s -> mbits)

@@ -13,14 +13,16 @@ Kinyarwanda, Swahili and Amharic, read by `rule_g2p.py` (longest match left to r
 apostrophe is read only where a table has a row for it; a foreign letter with a diacritic reads as its base letter).
 Written for this repository from the languages' public spelling conventions; licensed like the repository (MIT).
 
-Per language, two optional files around the table: `<lang>.pre.json` (regex rewrites of the normalised spelling
+Per language, optional files around the table include `<lang>.pre.json` (regex rewrites of the normalised spelling
 before the rules: Hausa `'y` -> `ƴ` before a leading apostrophe is stripped; Yoruba prevocalic `n` -> `N`, a table row
 read as alveolar n, so the vowel + n rows cannot take it) and `<lang>.rewrites.json` (regex rewrites of the IPA after
-the rules: Swahili syllabic nasals, Amharic sixth order and b lenition). For Hausa, `ipa_words.words_of(text, "ha")`
+the rules: Swahili syllabic nasals and Amharic b lenition). `<lang>.post.json` contains explicit language-specific
+postprocessing: Swahili's opt-in penultimate stress and Amharic's conservative sixth-order policy. For Hausa, `ipa_words.words_of(text, "ha")`
 also keeps a leading `'y` that would otherwise be stripped as a quote mark.
 
-The symbol choices (e.g. `ɡ`, `tʰ`, `ᵑǂ`, tone letters `˥ ˩` after the Yoruba vowel, `ä` for Yoruba *a*) follow the
-IPA the African phoneme model was first trained on, so the tables replace that G2P without retraining. Check:
+The symbol choices (e.g. `ɡ`, `tʰ`, `ᵑǂ`, tone letters `˥ ˩` after the Yoruba vowel, `ä` for Yoruba *a*) are
+explicitly versioned. The overnight matched adaptation measured whether the model could consume the v2 labels;
+it did not retroactively change the historical model or prove every phonetic contrast. Check:
 
 ```bash
 python labs/phoneme_tts/rule_g2p.py compare --map labs/phoneme_tts/g2p/v2/zu.csv --pairs DATA/zu --max-entries 100000
@@ -29,11 +31,13 @@ python labs/phoneme_tts/rule_g2p.py compare --map labs/phoneme_tts/g2p/v2/zu.csv
 Before the 2026-12 review the tables reproduced the IPA the first African model was trained on (word agreement
 zu 0.9999, ha 0.9999, rw 0.9999, lg 0.9997, yo 0.998). The review fixes below deliberately depart from it.
 
-All nine African languages of the multilingual model take their training labels from these tables (relabel,
-2026-12). Swahili and Amharic were labelled by espeak-ng before. Labels are generated through `ipa_words.RuleG2P`
-(rules, then the regex rewrites, then the usual cleaning), with punctuation and symbols the phonetic-feature
-segmenter does not read removed. Every relabelled segment parses with the UPB feature segmenter. Zulu and Xhosa
-clicks with ᵑ / ᶢ need feature version 2, as before.
+The matched v2 adaptation relabelled the nine African language streams in a frozen copy of Mixed23 `data_N`.
+That candidate manifest is not the historical multilingual model: the historical Africa profile used rules for
+`zu yo ha lg rw` and eSpeak-ng for `sw am`, with the other language stages recorded separately. No historical
+checkpoint is being retroactively described as v2-trained. Labels are generated through `ipa_words.RuleG2P` (rules,
+then regex rewrites, then the usual cleaning), with punctuation and symbols the phonetic-feature segmenter does not
+read removed. Every relabelled segment parsed with the UPB feature segmenter in that run. Zulu and Xhosa clicks with
+ᵑ / ᶢ need feature version 2, as before.
 
 Word agreement with the earlier labels on the full training manifest (one entry per utterance, stress marks
 ignored; tables after the 2026-12 review fixes; the column "before review" is the first relabel):
@@ -61,7 +65,11 @@ Table fixes made for the relabel:
   orthographies or is a quote mark.
 - `lg`: `ng'` = ŋ; the look-alike letters ղ and η read as ŋ.
 - `am`: the ejective mark is ʼ (was a backtick); the Latin letters c, y and q have readings.
-- `sw`: `sw.rewrites.json` adds the syllabic nasal.
+- `sw`: `sw.rewrites.json` adds the syllabic nasal; `sw.post.json` restores predictable penultimate stress only when
+  `keep_stress=True` / `--keep-stress` is requested.
+- `am`: `am.post.json` preserves a standalone/initial sixth-order nucleus, drops only an ambiguous word-final `ɨ`
+  when another vowel is present, and records the reviewed consonant-only reading of `አስተማሪ`. Internal sixth-order
+  cases without lexical or acoustic evidence remain unresolved.
 
 Fixes from the independent table review (2026-12), each covered by `test_rule_tables_review_fixes_2026_12`:
 - `zu`, `xh`: plain `b` = ɓ (implosive), `mb` = mb, `bh` = bʱ, `mbh` = mbʱ; `ng` = ŋɡ (the click rows `ngc ngq ngx`
@@ -81,9 +89,9 @@ Fixes from the independent table review (2026-12), each covered by `test_rule_ta
 Open debt (recorded, not implemented):
 - `lg` vowel length not written before NC clusters and after C + glide (needs morphology); `ng'` that is elided
   `nga` (read ŋ, should be ŋɡ + vowel).
-- `am` sixth order: C vs Cɨ needs a lexicon or syllabification; intervocalic b -> β policy; Latin-script spans.
+- `am` internal sixth order: C vs Cɨ still needs a broader lexicon or syllabification; intervocalic b -> β policy; Latin-script spans.
 - Tone policies (unwritten tone in zu xh sn ha lg rw; Yoruba syllabic nasals m̩ n̩ with their tone, mid tone, doubled
-  marks); Swahili stress; Hausa unit labialised / palatalised velars and hooked-letter restoration.
+  marks); Swahili phrase-level stress and loan/hiatus exceptions; Hausa unit labialised / palatalised velars and hooked-letter restoration.
 - `sn` whistled `sv zv tsv dzv` (labialised proxy) and `pf bv` as affricates: both wait for the feature-encoder
   change below (a tied p͡f keeps only the labiodental place).
 - Numerals (expand per language or flag), punctuation inside words (Ethiopic comma ፣ as a boundary), foreign spans,
@@ -103,9 +111,20 @@ agreement with earlier labels or espeak-ng.
 
 | tables | level today |
 |---|---|
-| zu xh sn yo ha lg rw sw am | structurally validated + phonologically reviewed (2026-12 review, fixes applied); not acoustically or training validated |
+| zu lg | structurally reviewed; **TESTED/PASS** for the measured 3cab5b8 matched CER gate; contrast cells remain INCONCLUSIVE and release validation is open |
+| xh | structurally reviewed; **TESTED/PASS** for the measured 3cab5b8 matched CER gate; contrast cells remain INCONCLUSIVE and release validation is open |
+| sn rw yo ha sw am | structurally reviewed; **TESTED/INCONCLUSIVE** or **TESTED/FAIL** in the measured 3cab5b8 campaign as recorded in `research/upb/reviews/20261205_report_update/G2P_COMPATIBILITY_MATRIX.md` |
 | ny ig wo ln nso ff kam umb | experimental (reviewed; only the clear fixes applied; no audio, no training) |
 | Kabyle, Arabic donor G2Ps (v2, research runs) | experimental |
+
+The measured 3cab5b8 matched micro-training is evidence for that exact table
+revision only. It returned per-language results rather than a blanket promotion:
+`zu`, `xh` and `lg` passed the CER non-inferiority gate; `sn`, `rw`, `ha`,
+`sw` and `am` were inconclusive; `yo` failed the preregistered duration gate.
+No changed phonetic contrast has an independent calibrated acoustic result.
+Thus a table can be TESTED without being a release-validated or universally
+acoustically validated table. The exact manifest, checkpoint, label hashes and
+metrics are in `research/upb/reviews/20261205_report_update/G2P_COMPATIBILITY_MATRIX.md`.
 
 Provenance: every table is our own rules, written from each language's public spelling conventions (MIT). No
 third-party table data is recorded as copied in; row-level independence is NOT VERIFIED for zu yo ha lg rw, whose
@@ -115,8 +134,8 @@ copied: the earlier training labels (africa-g2p 0.3.5 for zu yo ha lg rw, espeak
 
 Unresolved by the spelling (labels carry no claim): lexical tone where unwritten (zu xh sn ha lg rw ny ig ff kam umb;
 Yoruba mid tone and syllabic nasals), vowel and consonant length where unwritten (Hausa, Luganda before NC and after
-C + glide), Hausa hooked letters typed plain (ɓ ɗ ƙ ƴ cannot be restored from plain b d k y), Amharic sixth order
-(C vs Cɨ) and gemination, Swahili stress, dialect choices (Nguni plain-stop phonation, Wolof a / à, Northern Sotho e / o
+C + glide), Hausa hooked letters typed plain (ɓ ɗ ƙ ƴ cannot be restored from plain b d k y), Amharic internal sixth order
+(C vs Cɨ) and gemination, Swahili phrase-level stress and loan/hiatus exceptions, dialect choices (Nguni plain-stop phonation, Wolof a / à, Northern Sotho e / o
 heights, Kamba ky / sy, Umbundu j). The default reading is documented, never presented as verified.
 
 Feature-v2 collision audit (2026-12-04, report only): the 161 distinct segments the 17 tables, their rewrites and the

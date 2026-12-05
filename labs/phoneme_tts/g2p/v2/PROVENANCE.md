@@ -4,8 +4,10 @@
 agreement with earlier labels. No released model uses v2; a model trained on it must declare `"g2p_tables": "v2"`
 in its manifest (and its profile), and ships its own `lexicon/` rebuilt with these tables.
 
-**Independent implementation.** v2 is to be an implementation written independently of any third-party G2P, row by
-row from each language's public spelling conventions.
+**Independent implementation.** v2 is an implementation written from each language's public spelling conventions.
+The source-owned rules and postprocessors are not copied from a third-party table. The five clean-room packs retain a
+separate caveat: their integrated first versions were tuned against historical AfricaG2P output, so row-level
+independence is not asserted until that history is fully audited.
 
 **zu, yo, ha, lg, rw: independent clean-room implementation (integrated 2026-12-04).** Written in isolation from
 the earlier tables, the earlier training labels and any third-party G2P table, from each language's public spelling
@@ -31,13 +33,27 @@ feature segmenter, unit tests) < phonologically reviewed (independent review, fi
 | rw | clean-room pack (`packs/rw/`) | structurally validated + phonologically reviewed | flags: `packs/tools/flags.py` |
 | xh | written for this repository + review fixes | structurally validated + phonologically reviewed | |
 | sn | written for this repository + review fixes | structurally validated + phonologically reviewed | |
-| sw | written for this repository + review fixes (`sw.rewrites.json`) | structurally validated + phonologically reviewed | replaces espeak-ng labels; no word stress |
-| am | written for this repository + review fixes (`am.rewrites.json`) | structurally validated + phonologically reviewed | replaces espeak-ng labels; no word stress |
+| sw | written for this repository + review fixes (`sw.rewrites.json`, `sw.post.json`) | structurally validated + phonologically reviewed; prior table revision TESTED/INCONCLUSIVE | replaces historical eSpeak labels in the candidate relabel; current opt-in stress postprocess was not in the matched run |
+| am | written for this repository + review fixes (`am.rewrites.json`, `am.post.json`) | structurally validated + phonologically reviewed; prior table revision TESTED/INCONCLUSIVE | ejective rows were in the matched run; current sixth-order rewrite/postprocess was not |
 | ny ig wo ln nso ff kam umb | written for this repository; only clear fixes applied | experimental | no audio, no training |
 
-None is acoustically or training validated yet. The training check is the matched micro-training (two twin
-fine-tunes that differ only in the label source of the nine African languages): a table reaches "training
-validated" only through its preregistered decision, and only for the version it was run with.
+The matched micro-training is not a blanket validation. It measured the exact
+`3cab5b8` revision with twin 2,000-step fine-tunes from the same Mixed23 N@14250
+checkpoint. `zu`, `xh` and `lg` passed the prespecified CER non-inferiority gate;
+`sn`, `rw`, `ha`, `sw` and `am` were inconclusive; `yo` failed the duration gate.
+The changed phonetic contrasts had no calibrated independent acoustic evaluators.
+See the reconciled matrix for exact manifests, hashes, metrics and release gates.
+
+## Postprocess provenance (2026-12-05)
+
+- `sw.post.json`: the postprocessor is our implementation of the documented Standard Swahili penultimate-stress
+  convention. It is opt-in and does not alter the stress-free v2 training labels. The implementation was checked
+  against the independent table review and the Swahili Language Handbook; no external code or table was copied.
+- `am.post.json`: the sixth-order handler and the `አስተማሪ` exception are our conservative implementation of the
+  ambiguity documented in the independent review. The design is consistent with the published observation that the
+  sixth-order fidel can be pronounced or vowelless depending on context; it is not a claim that the spelling-only
+  heuristic resolves Amharic generally. No external code, lexicon or audio was copied.
+- Both postprocessors are frontend-only, versioned with v2, and remain below acoustic/training validation maturity.
 
 Used only to measure, never copied into the tables: the earlier training labels (africa-g2p 0.3.5 for zu yo ha lg
 rw, espeak-ng 1.51 for sw am), espeak-ng, WikiPron (Wiktionary data) and the reference G2Ps of `g2p_reference.py`.

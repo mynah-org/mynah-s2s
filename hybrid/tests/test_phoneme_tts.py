@@ -272,6 +272,21 @@ def test_rule_tables_review_fixes_2026_12():
         assert got == [p for _, p in pairs], (lang, got)
 
 
+def test_v2_swahili_stress_is_opt_in_and_counts_syllabic_nasals():
+    import ipa_words as IW
+    be = IW.RuleG2P("sw", version="v2")
+    words = ["mji", "mvua", "ndio", "benki", "kuoa"]
+    assert IW.phonemize_words(be, words) == ["m̩ɟi", "mvua", "ndio", "beŋki", "kuoa"]
+    assert IW.phonemize_words(be, words, keep_stress=True) == ["ˈm̩ɟi", "mvˈua", "ndˈio", "bˈeŋki", "kuˈoa"]
+
+
+def test_v2_amharic_sixth_order_policy_preserves_initial_and_uses_reviewed_exception():
+    import ipa_words as IW
+    be = IW.RuleG2P("am", version="v2")
+    got = IW.phonemize_words(be, ["እ", "አስተማሪ", "ይህ", "ብሏል"])
+    assert got == ["ʔɨ", "ʔastəmari", "jɨh", "bɨlwal"]
+
+
 def test_pre_step_and_leading_apostrophe_are_language_guarded():
     import ipa_words as IW
     import rule_g2p as G

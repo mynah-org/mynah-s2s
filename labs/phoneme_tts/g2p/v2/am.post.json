@@ -1,0 +1,7 @@
+{
+  "handler": "amharic_sixth_order",
+  "overrides": {
+    "አስተማሪ": "ʔastəmari"
+  },
+  "provenance": "Conservative sixth-order policy; the lexical override is a reviewed consonant-only reading. Other ambiguous internal cases remain unresolved without lexical or acoustic evidence."
+}

@@ -1,0 +1,4 @@
+{
+  "handler": "swahili_penultimate_stress",
+  "provenance": "Standard Swahili penultimate stress; enabled only with keep_stress/--keep-stress."
+}

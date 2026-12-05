@@ -59,6 +59,25 @@ def test_v2_is_selectable_and_differs_where_the_review_changed_the_tables():
     assert old.ipa("ní", "yo") == "ŋi˥"
 
 
+def test_v2_amharic_ejective_ts_series_is_consistent():
+    """Both Ethiopic ጸ/ፀ series spellings use the reviewed ejective affricate rows."""
+    expected = {
+        "ጸ": "t͡sʼə", "ፀ": "t͡sʼə", "ጹ": "t͡sʼu", "ጺ": "t͡sʼi", "ጻ": "t͡sʼa",
+        "ጽ": "t͡sʼɨ", "ጾ": "t͡sʼo", "ጿ": "t͡sʼwa", "ፁ": "t͡sʼu", "ፂ": "t͡sʼi",
+        "ፃ": "t͡sʼa", "ፄ": "t͡sʼe", "ፅ": "t͡sʼɨ", "ፆ": "t͡sʼo", "ጼ": "t͡sʼe",
+    }
+    got = IW.phonemize_words(IW.RuleG2P("am", version="v2"), list(expected))
+    assert got == list(expected.values())
+
+
+def test_v2_swahili_stress_choice_is_explicit_in_serving_api():
+    """The measured relabel path was stress-free; serving must opt in explicitly."""
+    plain = PF.PhonemeFrontend({"sw": "rules"}, g2p_tables="v2", keep_stress=False)
+    stressed = PF.PhonemeFrontend({"sw": "rules"}, g2p_tables="v2", keep_stress=True)
+    assert plain.ipa("mji mvua ndio", "sw") == "m̩ɟi mvua ndio"
+    assert stressed.ipa("mji mvua ndio", "sw") == "ˈm̩ɟi mvˈua ndˈio"
+
+
 def test_v2_changes_no_language_whose_tables_are_unchanged():
     """A language whose table files are byte-identical in v1 and v2 reads every fixture word the same way."""
     v1, v2 = LAB / "g2p" / "v1", LAB / "g2p" / "v2"
