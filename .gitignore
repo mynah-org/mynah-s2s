@@ -65,3 +65,8 @@ id_*
 # hybrid engine trace stores (make traces)
 .hybrid-traces/
 .f2-traces/
+output/pdf/
+docs/RELEASE_APPROVAL_*.md
+scripts/build_release_pdfs.py
+labs/phoneme_tts/g2p/v2/MODEL_CARD_DRAFT.md
+labs/phoneme_tts/g2p/v2/RELEASE_CANDIDATE.md
