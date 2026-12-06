@@ -2,7 +2,7 @@
 """Is this environment the one the engine is validated with? Every pinned package of pyproject.toml (the runtime and
 the extras asked for) installed at exactly its version, and every module the server loads importable.
 
-    python scripts/check_env.py [--extras phonemes,african] [--no-imports] [--cuda]
+    python scripts/check_env.py [--extras phonemes] [--no-imports] [--cuda]
 
 Prints one line per problem and exits 1 when there is any; ENV_OK otherwise. Run by scripts/install.sh, by
 `make smoke` and by CI after a clean install.
