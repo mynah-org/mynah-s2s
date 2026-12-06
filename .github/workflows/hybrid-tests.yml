@@ -4,9 +4,10 @@ name: hybrid-tests
 on:
   push:
     paths: ["hybrid/**", "frankenstein/frankenstein_s2s/**", "frankenstein/e1/tools_bench.py",
-            "labs/multilingual/scripts/agentbench/**", "v2/src/mynah_v2/agent/**", ".github/workflows/hybrid-tests.yml"]
+            "labs/multilingual/scripts/agentbench/**", "v2/src/mynah_v2/agent/**", "pyproject.toml", "uv.lock",
+            "scripts/check_env.py", ".github/workflows/hybrid-tests.yml"]
   pull_request:
-    paths: ["hybrid/**", ".github/workflows/hybrid-tests.yml"]
+    paths: ["hybrid/**", "pyproject.toml", "uv.lock", "scripts/check_env.py", ".github/workflows/hybrid-tests.yml"]
 jobs:
   unit:
     runs-on: ubuntu-latest
