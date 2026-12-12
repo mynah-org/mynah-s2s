@@ -72,34 +72,52 @@ def rss_gb(key="VmRSS"):
 
 
 def check_manifest(langs, trained) -> None:
-    """A served language the model was not trained on is a start error, never a warning (it would be read as noise)."""
-    trained = set(trained or [])
-    extra = sorted(set(langs) - trained) if trained else []
+    """A served language the model was not trained on is a start error, never a warning (it would be read as noise).
+    ``trained`` is the manifest's language list. None = the model declares none (a folder from before manifests
+    listed languages): nothing can be checked and nothing is refused, as before. A list that is PRESENT but empty
+    is a broken manifest, not a licence to serve every language (it used to be read as one)."""
+    if trained is None:
+        return
+    if isinstance(trained, (str, bytes)) or not isinstance(trained, (list, tuple, set, frozenset)) or not trained:
+        raise ValueError(f"the phoneme model's manifest lists no usable languages ({trained!r}): it cannot be served")
+    trained = set(trained)
+    extra = sorted(set(langs) - trained)
     if extra:
         raise ValueError(f"languages {extra} are not in the phoneme model's manifest {sorted(trained)}: "
                          "drop them from --phoneme-langs")
 
 
+def read_manifest(model_dir: str) -> dict:
+    """A frozen model's manifest.json. An ABSENT file is {} (folders from before manifests: the released defaults
+    apply). A file that is there but unreadable, not JSON or not an object is an ERROR: it used to be read as
+    "v1 tables, no stress" (or to crash with an AttributeError on a JSON list), which serves a v2 or stressed model
+    with the wrong front end without a word."""
+    m = _P(model_dir) / "manifest.json"
+    if not m.exists():
+        return {}
+    try:
+        data = json.loads(m.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{m} cannot be read as JSON ({type(exc).__name__}): the model's front end is unknown") from exc
+    if not isinstance(data, dict):
+        raise ValueError(f"{m} is not a JSON object: the model's front end is unknown")
+    return data
+
+
 def manifest_keep_stress(model_dir: str) -> bool:
     """Whether a frozen model was trained on IPA with word stress (its manifest.json "keep_stress", default no)."""
-    m = _P(model_dir) / "manifest.json"
-    try:
-        return bool(json.loads(m.read_text()).get("keep_stress", False)) if m.exists() else False
-    except (OSError, ValueError):
-        return False
+    v = read_manifest(model_dir).get("keep_stress", False)
+    if not isinstance(v, bool):
+        raise ValueError(f"manifest.json: keep_stress must be true or false, not {v!r}")
+    return v
 
 
 def manifest_g2p_tables(model_dir: str) -> str:
-    """The rule-table version a frozen model was trained on (its manifest.json "g2p_tables"; v1 when absent, as for
-    every released model, or when the manifest is missing or unreadable). A version this engine does not know is an
-    error (a model is never served with other tables than its own)."""
+    """The rule-table version a frozen model was trained on (its manifest.json "g2p_tables"; v1 when the key or the
+    whole file is absent, as for every released model). A manifest that cannot be read, or a version this engine
+    does not know, is an error (a model is never served with other tables than its own)."""
     from hybrid.tts.phonemes.frontend import g2p_tables_of
-    m = _P(model_dir) / "manifest.json"
-    try:
-        data = json.loads(m.read_text()) if m.exists() else {}
-    except (OSError, ValueError):
-        data = {}
-    return g2p_tables_of(data if isinstance(data, dict) else {})
+    return g2p_tables_of(read_manifest(model_dir))
 
 
 def main():  # pragma: no cover - model process
