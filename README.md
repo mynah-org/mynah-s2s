@@ -183,6 +183,13 @@ for timing, its Thinker in text mode, the Sophon Flash talker; [`frankenstein/RE
 What we surveyed (Moshi-family models, PersonaPlex, MoshiRAG, VoiceChat, omni models) and learned about tool calls in
 duplex models: [`docs/research-summary.md`](docs/research-summary.md).
 
+## Related projects
+
+This runtime is one of three independent projects: **UPB** (phonetic model research, training and releases,
+https://github.com/mynah-org/upb) and **STIT** (reusable speech analysis, calibration and integrity tooling,
+https://github.com/mynah-org/mynah-stit). Who owns what and how a model reaches this runtime:
+[docs/related-projects.md](docs/related-projects.md).
+
 ## License
 
 Original code: MIT (see `LICENSE`). A few portions are modified copies of Apache-2.0 code from NVIDIA NeMo Speech
