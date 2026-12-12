@@ -71,6 +71,16 @@ def rss_gb(key="VmRSS"):
     return -1.0
 
 
+def declared_languages(info: dict):
+    """What check_manifest is given: the model's language list when it declares one, None when it declares none.
+    A talker whose info says the list is not declared (a folder without it) carries [] in the ready message: that
+    [] must not reach the check, where an empty DECLARED list is an error (pure)."""
+    info = info or {}
+    if info.get("languages_declared") is False:
+        return None
+    return info.get("languages")
+
+
 def check_manifest(langs, trained) -> None:
     """A served language the model was not trained on is a start error, never a warning (it would be read as noise).
     ``trained`` is the manifest's language list. None = the model declares none (a folder from before manifests
@@ -93,7 +103,7 @@ def read_manifest(model_dir: str) -> dict:
     "v1 tables, no stress" (or to crash with an AttributeError on a JSON list), which serves a v2 or stressed model
     with the wrong front end without a word."""
     m = _P(model_dir) / "manifest.json"
-    if not m.exists():
+    if not m.exists() and not m.is_symlink():          # a link that points nowhere is a broken manifest, not an absent one
         return {}
     try:
         data = json.loads(m.read_text(encoding="utf-8"))
@@ -173,7 +183,8 @@ def main():  # pragma: no cover - model process
         if "espeak" in g2p.values():
             from hybrid.tts.phonemes.frontend import setup_espeak
             espeak = setup_espeak(require=not a.espeak_any)
-        keep_stress = a.keep_stress or manifest_keep_stress(a.model)
+        manifest_stress = manifest_keep_stress(a.model)       # read FIRST: a broken manifest is an error also when the flag is given
+        keep_stress = a.keep_stress or manifest_stress
         g2p_tables = manifest_g2p_tables(a.model)
         front = PhonemeFrontend(g2p, keep_stress=keep_stress, g2p_tables=g2p_tables)
         for c in langs:                                   # load every G2P now: a missing package fails at start
@@ -191,7 +202,7 @@ def main():  # pragma: no cover - model process
                                    eos_countdown=a.eos_countdown, max_frames=a.max_frames, voice_sec=a.voice_sec,
                                    emit_frames=emit_frames)
         sr = tts.sr or sr_probe
-        check_manifest(langs, tts.info.get("languages"))
+        check_manifest(langs, declared_languages(tts.info))
     except Exception as e:  # noqa: BLE001 - a clean startup error, never a hung wait_ready
         emit({"ev": "error", "op": "load", "error": f"{type(e).__name__}: {str(e)[:400]}"})
         return

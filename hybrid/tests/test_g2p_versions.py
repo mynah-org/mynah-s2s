@@ -278,3 +278,47 @@ def test_case_words_of_refuses_an_unknown_table_version_like_the_backends_do():
 def test_case_a_word_without_a_syllable_loses_the_stress_marks_it_came_with():
     assert IW.swahili_penultimate_stress("ˈstr") == "str"
     assert "ˈ" in IW.swahili_penultimate_stress("mtoto") and IW.swahili_penultimate_stress("mtoto").replace("ˈ", "") == "mtoto"
+
+
+# --- verification review of the fixes above (2026-12-13) -----------------------------------------------------------------
+def test_case_a_legacy_folder_without_a_language_list_is_still_served_and_a_declared_empty_one_is_not(tmp_path):
+    """The talker reports [] for a folder that declares no languages; that [] must not be read as a declared empty list."""
+    from hybrid.tts.phonemes.batch import manifest_languages, manifest_languages_declared
+    from hybrid.tts.phonemes.server import check_manifest, declared_languages
+    assert manifest_languages_declared(tmp_path) is None and manifest_languages(tmp_path) == []        # no manifest
+    info = {"languages": manifest_languages(tmp_path), "languages_declared": manifest_languages_declared(tmp_path) is not None}
+    check_manifest(["it", "zu"], declared_languages(info))                                               # served as before
+    (tmp_path / "manifest.json").write_text(json.dumps({"keep_stress": True}))                           # a manifest without the key
+    assert manifest_languages_declared(tmp_path) is None
+    (tmp_path / "manifest.json").write_text(json.dumps({"languages": ["zu"]}))
+    info = {"languages": manifest_languages(tmp_path), "languages_declared": True}
+    check_manifest(["zu"], declared_languages(info))
+    with pytest.raises(ValueError):
+        check_manifest(["it"], declared_languages(info))
+    with pytest.raises(ValueError):
+        check_manifest(["it"], declared_languages({"languages": [], "languages_declared": True}))
+    assert declared_languages({}) is None and declared_languages(None) is None and declared_languages({"languages": ["a"]}) == ["a"]
+    for bad in ('{"languages": null}', '{"languages": "zu"}', '{"languages": [1]}', "[1]", "{broken"):
+        (tmp_path / "manifest.json").write_text(bad)
+        with pytest.raises(ValueError):
+            manifest_languages_declared(tmp_path)
+
+
+def test_case_a_manifest_link_that_points_nowhere_is_a_broken_manifest(tmp_path):
+    import os
+    from hybrid.tts.phonemes.batch import manifest_languages_declared
+    from hybrid.tts.phonemes.server import manifest_g2p_tables, manifest_keep_stress
+    os.symlink(str(tmp_path / "nowhere.json"), tmp_path / "manifest.json")
+    for fn in (manifest_g2p_tables, manifest_keep_stress):
+        with pytest.raises(ValueError):
+            fn(str(tmp_path))
+    with pytest.raises(OSError):
+        manifest_languages_declared(tmp_path)
+
+
+def test_case_only_a_version_that_is_not_given_is_the_default_and_secondary_stress_is_stripped_too():
+    for bad in ("", 0, False, "v99"):
+        with pytest.raises(ValueError):
+            IW.words_of("a/b", "sw", bad)
+    assert IW.swahili_penultimate_stress("ˌstr") == "str"
+    assert IW.words_of("a/b", "sw") == ["a/b"]

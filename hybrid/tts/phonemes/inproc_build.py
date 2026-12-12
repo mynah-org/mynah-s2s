@@ -37,7 +37,7 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
     from hybrid.tts.phonemes import frontend as PF
     from hybrid.tts.phonemes.batch import DEFAULTS, PhonemeBatchTTS
     from hybrid.tts.phonemes.inproc import InProcPhonemeTalker
-    from hybrid.tts.phonemes.server import (check_manifest, manifest_g2p_tables, manifest_keep_stress, parse_voices,
+    from hybrid.tts.phonemes.server import (check_manifest, declared_languages, manifest_g2p_tables, manifest_keep_stress, parse_voices,
                                             resolve_voice)
     model = a.phoneme_model or os.environ.get(PHONEME_ENV[mode], "")
     if not model:
@@ -61,7 +61,8 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
             front_g2p[lang] = key
         else:
             front_g2p[lang] = name
-    keep_stress = bool(getattr(a, "phoneme_keep_stress", False)) or manifest_keep_stress(model)
+    manifest_stress = manifest_keep_stress(model)          # read first: a broken manifest is an error also when the flag is given
+    keep_stress = bool(getattr(a, "phoneme_keep_stress", False)) or manifest_stress
     front = PF.PhonemeFrontend(front_g2p, backends=backends, keep_stress=keep_stress, g2p_tables=g2p_tables)
     for c in langs:
         front.backend(c)                                  # every table read now: a broken one fails at start
@@ -70,7 +71,7 @@ def start_phoneme_talker(a, sched, mode: str):  # pragma: no cover - torch / wei
                                cfg=a.phoneme_cfg, eos_threshold=a.phoneme_eos_threshold,
                                eos_countdown=DEFAULTS["eos_countdown"], max_frames=DEFAULTS["max_frames"],
                                voice_sec=DEFAULTS["voice_sec"], emit_frames=emit_frames)
-    check_manifest(langs, getattr(tts, "info", {}).get("languages"))   # an untrained language fails the start
+    check_manifest(langs, declared_languages(getattr(tts, "info", {})))   # an untrained language fails the start
     voices = parse_voices(phoneme_voices(a, mode))
     t = InProcPhonemeTalker(sched, tts, front, langs, voices, resolve_voice, slots=a.phoneme_batch_size,
                             capacity=getattr(a, "phoneme_kv_capacity", 768), graphs=getattr(a, "phoneme_graphs", "on") == "on",

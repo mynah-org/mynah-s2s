@@ -74,11 +74,26 @@ def n_bins_of(smoke: dict | None, explicit: int = 0) -> int:
     return int(ov.get("flow_lm.lookup_table.n_bins", 4000))
 
 
-def manifest_languages(folder: Path) -> list:
+def manifest_languages_declared(folder: Path):
+    """The language list a model folder DECLARES, or None when it declares none (no manifest, or a manifest without
+    the key: folders from before the list existed). A manifest that is there but cannot be read, is not an object,
+    or whose list is not a list is an error — never an empty list, which used to mean "no restriction"."""
     p = Path(folder) / "manifest.json"
-    if not p.exists():
-        return []
-    return list(json.loads(p.read_text()).get("languages") or [])
+    if not p.exists() and not p.is_symlink():
+        return None
+    data = json.loads(p.read_text(encoding="utf-8"))            # unreadable or not JSON: the error is the caller's start error
+    if not isinstance(data, dict):
+        raise ValueError(f"{p} is not a JSON object")
+    if "languages" not in data:
+        return None
+    if not isinstance(data["languages"], list) or not all(isinstance(x, str) for x in data["languages"]):
+        raise ValueError(f"{p}: languages must be a list of language codes")
+    return list(data["languages"])
+
+
+def manifest_languages(folder: Path) -> list:
+    """The declared languages as a list ([] when none is declared): what the ready message has always carried."""
+    return manifest_languages_declared(folder) or []
 
 
 def right_align(widths: list) -> tuple:
@@ -201,7 +216,8 @@ class PhonemeBatchTTS:  # pragma: no cover - torch / weights
         model.to(torch.device(device)).eval()
         self = cls(model, **kw)
         self.info = {"model": folder.name, "tokenizer": Path(tok).name, "n_bins": n_bins_of(smoke, n_bins),
-                     "languages": manifest_languages(folder)}
+                     "languages": manifest_languages(folder),
+                     "languages_declared": manifest_languages_declared(folder) is not None}
         return self
 
     @property

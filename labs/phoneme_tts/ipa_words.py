@@ -229,7 +229,7 @@ def words_of(text: str, lang: str | None = None, g2p_tables: str | None = None) 
     v1 (default): exactly the split the released models were trained with. v2: boundaries resolved before the G2P
     (split_token_v2: punctuation inside a token separates words, quotes are quotes, Hausa 'y kept)."""
     import unicodedata
-    version = g2p_tables or DEFAULT_G2P_TABLES
+    version = DEFAULT_G2P_TABLES if g2p_tables is None else g2p_tables     # only "not given" is the default: "" or 0 is an unknown version
     if version not in G2P_TABLES:                      # as RuleG2P does: an unknown version is never read as v1
         raise ValueError(f"unknown G2P table version {version!r}; known: {list(G2P_TABLES)}")
     if version == "v2":
