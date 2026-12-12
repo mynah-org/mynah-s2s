@@ -15,6 +15,8 @@ This repository owns runtime integration, streaming, serving and performance. **
 (https://github.com/mynah-org/mynah-stit) owns reusable speech analysis, evaluator calibration and integrity
 tooling. Interfaces, versions and the cross-repository workflow: `docs/related-projects.md`.
 - Do not add training code, research checkpoints or evaluator implementations here: they belong to UPB or STIT.
+- UPB promotes its shared model generation by generation; a loader here targets a published generation's tag and
+  input contract, never a research checkpoint.
 - Do not import from a sibling checkout. A model reaches this runtime only as a published release tag.
 
 ## Rules

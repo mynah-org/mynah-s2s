@@ -9,6 +9,12 @@ mynah-s2s is one of several independent projects. They are separate repositories
 | **STIT** — Speech Training Integrity Toolkit | reusable phonetic and acoustic analysis; evaluator calibration; identity and modifier measurements; dataset and supervision integrity; completion and EOS diagnostics; regression and evaluation tooling | https://github.com/mynah-org/mynah-stit (start at its `AGENTS.md`, `docs/related-projects.md`) |
 | model and checkpoint releases | published weights with their model cards | Hugging Face, under the organisation's account |
 
+UPB develops its model on two tracks: supervised expansion (new languages from real speech with replay; one shared
+checkpoint promoted generation by generation) and compositionality research. Only a PROMOTED and PUBLISHED
+generation reaches this runtime, with its inference export, loader contract and capability matrix; research
+checkpoints of either track never do. STIT is the model-agnostic analysis toolkit both projects use (dataset
+checks, coverage and selection, calibrated measurements, regression gates).
+
 How they relate:
 - mynah-s2s does not contain UPB code and does not depend on it. The phoneme TTS path here (`labs/phoneme_tts`) uses
   its own G2P front end; where its documents mention the "UPB feature segmenter" they refer to the phonetic feature
