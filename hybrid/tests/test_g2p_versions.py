@@ -227,3 +227,54 @@ def test_word_pairs_counts_what_it_cannot_compare():
     st = {}
     assert G.word_pairs(al, ipa, st) == [("x", "X")]
     assert st == {"entries": 3, "compared": 1, "missing_path": 1, "word_count_mismatch": 1, "words": 1}
+
+
+# --- independent adversarial review of 2026-12-13 (M-01, M-08, M-09, M-10, N-6) ----------------------------------------
+def test_case_a_manifest_that_cannot_be_read_is_an_error_and_an_absent_one_is_the_released_default(tmp_path):
+    """A corrupt manifest was read as "v1 tables, no stress"; a JSON list crashed keep_stress with an AttributeError
+    and read as v1 for the tables. Both served a model with a front end it was not trained with, silently."""
+    from hybrid.tts.phonemes.server import manifest_g2p_tables, manifest_keep_stress, read_manifest
+    assert read_manifest(str(tmp_path)) == {} and manifest_keep_stress(str(tmp_path)) is False        # no manifest: legacy folder
+    for text in ("{corrupt json", "[1, 2, 3]", '"v2"', "null", ""):
+        (tmp_path / "manifest.json").write_text(text)
+        for fn in (manifest_g2p_tables, manifest_keep_stress, read_manifest):
+            with pytest.raises(ValueError):
+                fn(str(tmp_path))
+    (tmp_path / "manifest.json").write_text(json.dumps({"keep_stress": "yes"}))
+    with pytest.raises(ValueError):
+        manifest_keep_stress(str(tmp_path))
+    (tmp_path / "manifest.json").write_text(json.dumps({"keep_stress": True, "g2p_tables": "v2"}))
+    assert manifest_keep_stress(str(tmp_path)) is True and manifest_g2p_tables(str(tmp_path)) == "v2"
+
+
+def test_case_an_empty_language_list_is_not_a_licence_to_serve_every_language():
+    from hybrid.tts.phonemes.server import check_manifest
+    check_manifest(["xx", "zz"], None)                      # the model declares no list (legacy folder): nothing to check
+    check_manifest(["zu"], ["zu", "sw"])
+    for trained in ([], (), "zu", {}):
+        with pytest.raises(ValueError):
+            check_manifest(["xx"], trained)
+    with pytest.raises(ValueError):
+        check_manifest(["xx", "zu"], ["zu"])
+
+
+def test_case_the_rewrites_path_of_the_comparison_tool_accepts_keep_stress(tmp_path):
+    """backend_for_map(..., rewrites_json=...) wrapped phonemize without keep_stress: every call crashed."""
+    import rule_g2p as G
+    rw = tmp_path / "rw.json"; rw.write_text(json.dumps([["n", "ŋ"]]))
+    csvp = LAB / "g2p" / "v2" / "zu.csv"
+    plain, rewritten = G.backend_for_map(csvp), G.backend_for_map(csvp, rewrites_json=str(rw))
+    a, b = G.ours_of(["abantu"], plain), G.ours_of(["abantu"], rewritten)
+    assert "n" in a[0] and b == [x.replace("n", "ŋ") for x in a] and b != a
+    assert rewritten.phonemize(["abantu"], keep_stress=True) == [x.replace("n", "ŋ") for x in plain.phonemize(["abantu"], keep_stress=True)]
+
+
+def test_case_words_of_refuses_an_unknown_table_version_like_the_backends_do():
+    assert IW.words_of("a/b", "sw", "v1") == ["a/b"] and IW.words_of("a/b", "sw", None) == ["a/b"]
+    with pytest.raises(ValueError):
+        IW.words_of("a/b", "sw", "v99")
+
+
+def test_case_a_word_without_a_syllable_loses_the_stress_marks_it_came_with():
+    assert IW.swahili_penultimate_stress("ˈstr") == "str"
+    assert "ˈ" in IW.swahili_penultimate_stress("mtoto") and IW.swahili_penultimate_stress("mtoto").replace("ˈ", "") == "mtoto"

@@ -105,8 +105,8 @@ def backend_for_map(map_path, rewrites_json: str = ""):
         extra = json.loads(Path(rewrites_json).read_text())
         base = be.phonemize
 
-        def phonemize(words, separator=None, strip=True):
-            out = base(words)
+        def phonemize(words, separator=None, strip=True, keep_stress=False):     # the signature RuleG2P.phonemize has: callers pass keep_stress
+            out = base(words, keep_stress=keep_stress)
             for a, b in extra:
                 out = [x.replace(a, b) for x in out]
             return out

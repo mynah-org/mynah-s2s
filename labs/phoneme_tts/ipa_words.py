@@ -82,7 +82,7 @@ def swahili_penultimate_stress(ipa: str) -> str:
 
     nuclei = [i for i, atom in enumerate(atoms) if is_nucleus(atom)]
     if not nuclei:
-        return ipa
+        return "".join(atoms)                          # no syllable to stress: the word WITHOUT the marks it came with
     target = nuclei[-2] if len(nuclei) > 1 else nuclei[-1]
     onset = target
     while onset > 0 and not is_nucleus(atoms[onset - 1]):
@@ -229,7 +229,10 @@ def words_of(text: str, lang: str | None = None, g2p_tables: str | None = None) 
     v1 (default): exactly the split the released models were trained with. v2: boundaries resolved before the G2P
     (split_token_v2: punctuation inside a token separates words, quotes are quotes, Hausa 'y kept)."""
     import unicodedata
-    if (g2p_tables or DEFAULT_G2P_TABLES) == "v2":
+    version = g2p_tables or DEFAULT_G2P_TABLES
+    if version not in G2P_TABLES:                      # as RuleG2P does: an unknown version is never read as v1
+        raise ValueError(f"unknown G2P table version {version!r}; known: {list(G2P_TABLES)}")
+    if version == "v2":
         return [w for tok in text.split() for w in split_token_v2(tok, lang)]
     out = []
     for w in text.split():
