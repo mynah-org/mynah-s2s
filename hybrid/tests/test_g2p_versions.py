@@ -322,3 +322,11 @@ def test_case_only_a_version_that_is_not_given_is_the_default_and_secondary_stre
             IW.words_of("a/b", "sw", bad)
     assert IW.swahili_penultimate_stress("ˌstr") == "str"
     assert IW.words_of("a/b", "sw") == ["a/b"]
+
+
+def test_case_an_absent_manifest_reads_the_released_tables_and_a_number_is_not_a_stress_flag(tmp_path):
+    from hybrid.tts.phonemes.server import manifest_g2p_tables, manifest_keep_stress
+    assert manifest_g2p_tables(str(tmp_path)) == "v1" and manifest_keep_stress(str(tmp_path)) is False
+    (tmp_path / "manifest.json").write_text(json.dumps({"keep_stress": 1}))
+    with pytest.raises(ValueError):
+        manifest_keep_stress(str(tmp_path))

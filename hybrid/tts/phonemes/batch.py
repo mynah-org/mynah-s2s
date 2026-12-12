@@ -215,9 +215,9 @@ class PhonemeBatchTTS:  # pragma: no cover - torch / weights
         model = TTSModel.load_model(config=str(tmp))
         model.to(torch.device(device)).eval()
         self = cls(model, **kw)
+        declared = manifest_languages_declared(folder)          # read once
         self.info = {"model": folder.name, "tokenizer": Path(tok).name, "n_bins": n_bins_of(smoke, n_bins),
-                     "languages": manifest_languages(folder),
-                     "languages_declared": manifest_languages_declared(folder) is not None}
+                     "languages": declared or [], "languages_declared": declared is not None}
         return self
 
     @property
