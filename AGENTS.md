@@ -19,6 +19,13 @@ tooling. Interfaces, versions and the cross-repository workflow: `docs/related-p
   input contract, never a research checkpoint.
 - Do not import from a sibling checkout. A model reaches this runtime only as a published release tag.
 
+## Independent verification
+A change that can affect model quality, what is served, or execution safety (model loading, audio paths, gates,
+benchmarks whose numbers are published) is independently reviewed before its results are treated as authoritative,
+whoever wrote it; passing tests is not correctness. Show regression tests failing on the defective code and state
+what earlier results a found defect affects. Low-risk changes need no review. The shared policy is in the UPB
+repository (`docs/REVIEW_POLICY.md`, https://github.com/mynah-org/upb).
+
 ## Rules
 - This is a public repository: no hosts, addresses, home paths, credentials, client or person names in tracked
   files or commit messages.
